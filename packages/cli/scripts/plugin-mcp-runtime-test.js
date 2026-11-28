@@ -10,7 +10,6 @@ import { planGlobalUninstall, applyLifecyclePlan } from '../lib/lifecycle/operat
 import { mcpPackageConstants, acquireMcpExecutableClaim, mcpRuntimeRetirementState } from "../lib/mcp-lifecycle/package.js";
 import { COMPANION_JOURNAL, ensurePluginMcpRuntime, inspectPluginMcpDataRoot, launchPluginMcpServer, launcherFailureLine, parseLauncherArguments, retirePluginMcpDataRoot, supervisePluginMcpFacade } from "../lib/mcp-lifecycle/plugin-runtime.js";
 import { JOURNAL_DIRECTORY, JOURNAL_FILE, JOURNAL_LIMIT_BYTES, JOURNAL_ROTATED_FILE, appendJournalEvent } from "../../core/lib/companion/journal.js";
-import { EXECUTABLE_BOOT_BOUNDARY_NAME, checkpointExecutableBootBoundary } from "../../core/lib/companion/executable-boot-boundary.js";
 import { randomUUID } from "node:crypto";
 import { npmCalls, offlineNpm, pluginRoot, version } from "../../../scripts/support/plugin-mcp-fixture.js";
 
@@ -217,15 +216,14 @@ try {
   assert.equal(retirePluginMcpDataRoot(journalData), true);
   assert.equal(existsSync(journalData), false, "retirement removes the journal with the runtime");
 
-  // The Codex launcher's boot checkpoint (written only where the OS reports a boot id, so not on
-  // Windows) belongs to the owned root and is retired with it; a linked one stays foreign.
+  // SCN-V08: development builds of PR #84 left a boot checkpoint below the MCP data root. It is no longer
+  // written, but the data root stays owned and uninstall retires it with the runtime.
   const bootData = join(root, "boot");
   ensurePluginMcpRuntime({ pluginRoot: updateablePluginRoot, dataRoot: bootData, exec: offlineNpm });
-  assert.equal(checkpointExecutableBootBoundary(realpathSync(bootData), randomUUID()).state, "checkpointed");
-  assert.equal(existsSync(join(bootData, "mcp", EXECUTABLE_BOOT_BOUNDARY_NAME)), true);
-  assert.equal(inspectPluginMcpDataRoot(bootData), "owned", "the boot checkpoint keeps the data root owned");
+  writeFileSync(join(bootData, "mcp", "executable-boot-boundary.json"), JSON.stringify({ schema_version: 1, rows: [] }));
+  assert.equal(inspectPluginMcpDataRoot(bootData), "owned", "a leftover boot checkpoint keeps the data root owned");
   assert.equal(retirePluginMcpDataRoot(bootData), true);
-  assert.equal(existsSync(bootData), false, "retirement removes the boot checkpoint with the runtime");
+  assert.equal(existsSync(bootData), false, "retirement removes the leftover boot checkpoint with the runtime");
 } finally {
   rmSync(root, { recursive: true, force: true });
 }

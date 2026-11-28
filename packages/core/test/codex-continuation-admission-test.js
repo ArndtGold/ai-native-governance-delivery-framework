@@ -152,19 +152,28 @@ test('a reservation prunes only other Runs records that can no longer be live', 
     'pruning removes ended and aged unreadable files only; a live record and a young file stay');
 });
 
-// SCN-004
-test('a PR #84 record never blocks and an unreadable record blocks only until it ages out', t => {
+// SCN-004, SCN-V04, SCN-V06: only schema 2 is judged; another format blocks like unreadable content until it ages out.
+test('a record of another format or unreadable content blocks only until it ages out', t => {
   const clock = { time: Date.now() };
   const { scope, admission, file } = fixture(t, clock);
   handoff(admission, scope);
-  const legacy = { schema_version: 1, target_id: scope.target_id, run_id: scope.run_id, revision_id: scope.revision_id,
+  const older = { schema_version: 1, target_id: scope.target_id, run_id: scope.run_id, revision_id: scope.revision_id,
     operation_key: scope.operation_key, root: '/legacy', attempt_id: randomUUID(), phase: 'running', view_id: null,
     owner: randomUUID(), turn: null };
-  writeFileSync(file(), JSON.stringify(legacy));
-  assert.equal(admission.inspect(scope).state, 'ready');
-  const replaced = admission.reserve(scope, randomUUID(), eligible);
-  assert.equal(replaced.reserved, true);
-  assert.equal(JSON.parse(readFileSync(file(), 'utf8')).schema_version, 2);
+  const newer = { schema_version: 3, target_id: scope.target_id, run_id: scope.run_id, revision_id: scope.revision_id,
+    operation_key: scope.operation_key, attempt_id: randomUUID(), view_id: randomUUID(), phase: 'pending', since: clock.time };
+  for (const record of [older, newer]) {
+    const text = JSON.stringify(record);
+    writeFileSync(file(), text);
+    touch(file(), clock.time);
+    assert.equal(admission.inspect(scope).state, 'unavailable', `a young schema-${record.schema_version} record blocks`);
+    assert.equal(admission.reserve(scope, randomUUID(), eligible).state, 'unavailable');
+    assert.equal(readFileSync(file(), 'utf8'), text, `a young schema-${record.schema_version} record is never overwritten`);
+    touch(file(), clock.time - HANDOFF_BOUNDS.pending);
+    assert.equal(admission.inspect(scope).state, 'ready', `an aged schema-${record.schema_version} record no longer blocks`);
+    assert.equal(admission.reserve(scope, randomUUID(), eligible).reserved, true);
+    assert.equal(JSON.parse(readFileSync(file(), 'utf8')).schema_version, 2, 'the aged record is replaced');
+  }
 
   writeFileSync(file(), 'incomplete-write');
   touch(file(), clock.time);
@@ -227,52 +236,19 @@ test('a cancelled or stale reservation never earns a send permit and leaves no f
   assert.deepEqual(admission.claim(scope, stale.attempt_id, eligible), { state: 'stale' });
 });
 
-// Older retained runtimes (dc68ef35): a new Companion start waits, a pickup and chat never do.
-const retainedClaim = (root, generation) => {
-  const claims = join(root, 'mcp', 'generations', generation.repeat(64), '0.32.0', '.agdf-executable-claims');
-  mkdirSync(claims, { recursive: true });
-  const claim = join(claims, randomUUID() + '.json');
-  writeFileSync(claim, '{}'); // Unknown retained executable: no assertion of PID liveness.
-  return claim;
-};
-const legacy = { state: 'unavailable', legacy_runtime: true };
-
-test('an unresolved predecessor executable blocks a new Companion start until its retention is released', t => {
+// SCN-V01: executable claims of older AGDF versions never decide a Companion start.
+test('a retained executable claim of an older version never blocks a Companion start', t => {
   const { root, scope, view, admission } = fixture(t);
-  const claim = retainedClaim(root, 'a');
-  assert.deepEqual(admission.inspect(scope), legacy);
-  assert.deepEqual(admission.reserve(scope, view, eligible), legacy);
-  assert.deepEqual(records(root), [], 'no reservation is written');
-  rmSync(claim); // Simulated acknowledged release by the executable owner, never by admission.
-  assert.equal(admission.inspect(scope).state, 'ready');
-  assert.equal(admission.reserve(scope, view, eligible).reserved, true);
-});
-
-test('a predecessor appearing before publication ends the reservation without a send; after publication the pickup still works', t => {
-  const { root, scope, view, admission } = fixture(t);
-  const first = admission.reserve(scope, view, eligible);
-  let claim = retainedClaim(root, 'b');
-  assert.deepEqual(admission.publish(scope, view, first.attempt_id, eligible), legacy);
-  rmSync(claim);
-  assert.equal(admission.inspect(scope).state, 'ready', 'no send was issued and the reservation is gone');
-  const second = admission.reserve(scope, view, eligible);
-  assert.equal(admission.publish(scope, view, second.attempt_id, eligible).send, true);
-  claim = retainedClaim(root, 'b');
-  assert.equal(admission.inspect(scope).state, 'pending', 'a published handoff stays visible');
-  assert.equal(admission.claim(scope, second.attempt_id, eligible).admitted, true, 'the pickup in chat does not consult the boundary');
-  rmSync(claim);
-});
-
-test('only the adapter-owned current runtime is exempt and unsafe claim directories stay protected', t => {
-  const { root, scope, view } = fixture(t);
-  const current = join(root, 'mcp', 'generations', 'c'.repeat(64), '0.32.0');
-  mkdirSync(join(current, '.agdf-executable-claims'), { recursive: true });
-  writeFileSync(join(current, '.agdf-executable-claims', randomUUID() + '.json'), '{}');
-  const admission = createCodexContinuationAdmission(root, { runtimeRoot: current });
-  assert.equal(admission.inspect(scope).state, 'ready');
-  const other = join(root, 'mcp', 'generations', 'd'.repeat(64), '0.32.0');
-  mkdirSync(other, { recursive: true });
-  writeFileSync(join(other, '.agdf-executable-claims'), 'not a directory');
-  assert.deepEqual(admission.reserve(scope, view, eligible), legacy);
-  assert.equal(readFileSync(join(other, '.agdf-executable-claims'), 'utf8'), 'not a directory');
+  const generation = join(root, 'mcp', 'generations', 'a'.repeat(64), '0.32.0');
+  mkdirSync(join(generation, '.agdf-executable-claims'), { recursive: true });
+  const token = randomUUID();
+  // The schema-1 body the launcher writes on main and in 0.32.0.
+  writeFileSync(join(generation, '.agdf-executable-claims', token + '.json'), JSON.stringify({ schema_version: 1,
+    owner: 'create-agdf:mcp-runtime', token, owner_epoch: randomUUID(), generation: 1, root: generation,
+    server_digest: '1'.repeat(64), dispatcher_digest: '2'.repeat(64), sdk_digest: '3'.repeat(64) }));
+  assert.deepEqual(admission.inspect(scope), { state: 'ready' });
+  const reserved = admission.reserve(scope, view, eligible);
+  assert.equal(reserved.reserved, true);
+  assert.equal(admission.publish(scope, view, reserved.attempt_id, eligible).send, true);
+  assert.ok(existsSync(join(generation, '.agdf-executable-claims', token + '.json')), 'the claim is left to its retention owner');
 });

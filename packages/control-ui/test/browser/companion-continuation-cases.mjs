@@ -1,55 +1,12 @@
 import { expect } from '@playwright/test';
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { randomUUID } from 'node:crypto';
 import { counts, test } from './companion-continuation-fixture.mjs';
-import { checkpointExecutableBootBoundary } from '../../../core/lib/companion/executable-boot-boundary.js';
-import { readSystemBootId } from '../../../cli/lib/mcp-lifecycle/system-boot.js';
 
 const start = frame => frame.getByRole('button', { name: 'Run fortsetzen' });
 const pending = frame => frame.getByRole('button', { name: 'Übergabe prüfen' });
 const running = frame => frame.getByText('Codex arbeitet bereits an diesem Run.');
 
-test('SCN-015 the boot boundary explains the required recovery at 360 pixels without sending', async ({ page, lab }, info) => {
-  await page.setViewportSize({ width: 360, height: 900 });
-  const root = join(lab.root, 'mcp/generations', 'a'.repeat(64), '0.32.0');
-  mkdirSync(join(root, '.agdf-executable-claims'), { recursive: true });
-  const token = randomUUID(), path = join(root, '.agdf-executable-claims', token + '.json');
-  writeFileSync(path, JSON.stringify({ schema_version: 1, owner: 'create-agdf:mcp-runtime', token, root,
-    owner_epoch: randomUUID(), generation: 1, server_digest: '1'.repeat(64), dispatcher_digest: '2'.repeat(64), sdk_digest: '3'.repeat(64) }));
-  expect(checkpointExecutableBootBoundary(lab.root, readSystemBootId()).state).toBe('checkpointed');
-  const frame = await lab.open(page);
-  await expect(frame.getByText(/vollständiger Neustart des Computers/)).toBeVisible();
-  await expect(start(frame)).toHaveCount(0);
-  expect(await frame.locator('body').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
-  expect(lab.receive('ordinary').terminal, 'an ordinary chat continuation is never blocked').toBe(false);
-  expect(lab.tally()).toMatchObject({ permit: 0, message: 0, grant: 0 });
-  await page.screenshot({ path: info.outputPath('boot-boundary-360.png') });
-  rmSync(path); // Positive release of the fixture-owned executable, not a simulated native OS restart.
-  await expect(start(frame)).toBeVisible({ timeout: 10000 });
-  expect(lab.tally()).toMatchObject({ permit: 0, message: 0, grant: 0 });
-});
-
-test('SCN-013 legacy runtime blocks the narrow card and recovers without automatic send', async ({ page, lab }, info) => {
-  const claims = join(lab.root, 'mcp', 'generations', 'a'.repeat(64), '0.32.0', '.agdf-executable-claims');
-  mkdirSync(claims, { recursive: true });
-  const claim = join(claims, 'retained-fixture.json');
-  writeFileSync(claim, '{}');
-  const frame = await lab.open(page);
-  await expect(frame.getByText(/Der Abschluss einer älteren AGDF-Verbindung/)).toBeVisible();
-  await expect(start(frame)).toHaveCount(0);
-  await expect(frame.getByRole('button', { name: 'Run neu laden' })).toHaveCount(0);
-  expect(await frame.locator('body').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
-  expect(lab.receive('ordinary').terminal, 'an ordinary chat continuation is never blocked').toBe(false);
-  expect(lab.tally()).toMatchObject({ permit: 0, message: 0, grant: 0 });
-  await page.screenshot({ path: info.outputPath('legacy-blocked-360.png') });
-  rmSync(claim); // The fixture models acknowledged release by the old executable owner.
-  await expect(start(frame)).toBeVisible({ timeout: 10000 });
-  expect(lab.tally()).toMatchObject({ message: 0, grant: 0 });
-  await page.screenshot({ path: info.outputPath('legacy-released-360.png') });
-  await publish(lab, frame);
-  expect(lab.tally()).toMatchObject({ gesture: 1, permit: 1, message: 1, grant: 0 });
-});
 async function publish(lab, frame, keyboard = false) {
   const button = start(frame);
   await expect(button).toBeVisible({ timeout: 10000 });
@@ -262,7 +219,8 @@ for (const event of ['Stop', 'Interrupt']) test('SCN-009 running follows Codex a
   expect(lab.tally()).toMatchObject({ gesture: 1, permit: 1, message: 1, grant: 1 });
 });
 
-test('SCN-009 an interrupt-only record of the PR #84 build never blocks the restored action', async ({ page, lab }) => {
+// SCN-V05: a record of another format blocks the action only until it ages out of the longest handoff bound.
+test('SCN-009 an interrupt-only record of the PR #84 build blocks the action only until it ages out', async ({ page, lab }) => {
   const frame = await lab.open(page);
   await publish(lab, frame);
   attachTurn(lab, lab.receive());
@@ -273,6 +231,9 @@ test('SCN-009 an interrupt-only record of the PR #84 build never blocks the rest
   const { ended, ...legacy } = JSON.parse(readFileSync(recordPath, 'utf8'));
   writeFileSync(recordPath, JSON.stringify({ ...legacy, schema_version: 1, phase: 'running', interrupt_requested: true }));
   await page.reload();
+  await expect(frame.getByText('Die Fortsetzung ist gerade nicht verfügbar.', { exact: false })).toBeVisible({ timeout: 10000 });
+  await expect(start(frame)).toHaveCount(0);
+  lab.advance(10 * 60_000 + 1000);
   await expect(start(frame)).toBeVisible({ timeout: 10000 });
   await expect(running(frame)).toHaveCount(0);
   expect(lab.tally()).toMatchObject({ gesture: 1, permit: 1, message: 1, grant: 1 });

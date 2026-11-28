@@ -1,0 +1,21 @@
+## Aufgaben- und Testplan prüfen und entscheiden
+
+TP: Replace the Codex continuation boot boundary with a version rule
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Aufgaben: T-001 Übergabe-Speicher (Versionsregel, Boot-Prüfung raus) mit Core-Test; T-002 Boot-Code und Weitergabe löschen, MCP-Test anpassen; T-003 Claim-Format von main, Checkpoint-Aufrufe raus, Toleranz der Datenwurzel mit lokaler Konstante, Starter-Tests; T-004 Laufzeit-Inventar (Beobachtungsliste mit `predecessor_excluded` bleibt unverändert), Paketinhalt- und Sicherheitstest; T-005 Oberfläche mit fünf Zuständen, UI- und Browser-Tests (SCN-013/SCN-015 raus, SCN-009 angepasst); T-006 Probe-README und Probe-Aufruf; T-007 Build, Integrität, Payload, Tests, Suche, Kompatibilität; T-008 Commit, nach deiner Bestätigung Push nach #84 und Nachziehen nach #85/#86, CI.
+- Nachweise: 16 Szenarien SCN-V01 bis SCN-V16 decken AC-001 bis AC-010 und SDD-001 bis SDD-008 ab, überwiegend mit lokalen Node-, Vitest- und Suchbefehlen; SCN-V05 (Browser) notfalls und SCN-V16 (CI auf allen drei PRs) immer über GitHub.
+- Entscheidungen: Die Teständerungen sind je Datei festgelegt; der Grenzen-Test fliegt aus `test:companion-run-view`; Szenario-IDs mit V-Präfix; Push und Nachziehen erst nach deiner ausdrücklichen Bestätigung, OR erst nach grüner CI.
+- Risiken: Rote Tests oder rote CI blockieren; verbliebene Boot-Bezüge führen zu Nacharbeit; Konflikte beim Nachziehen werden durch Neuaufzeichnung gelöst.
+
+Die Brownfield-Analyse vor der Implementierung durchführen; die Implementierung startet nur nach bestandenem Ergebnis.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: TP.
+
+### Fassung und Quellen
+
+Run: `run-cce016cb-b5f1-41d5-a13d-2704a8c01bf7` · Aufgaben- und Testplan · Revision: `ee0340da-aeac-443c-8b81-5c0d531dbd00`
+
+SHA-256: `sha256:b8bb8ee7650d6d1125d319313edf8eb61aa0b8a7e191b1201d3c34bab4a530a0`

@@ -1,0 +1,26 @@
+## Nutzeranforderungen prüfen und entscheiden
+
+UR: Replace the Codex continuation boot boundary with a version rule
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Problem: Die Boot-Grenze aus dc68ef35 sperrt „Fortsetzen“ im Codex-Begleiter unter Windows dauerhaft und verlangt unter Linux und macOS einen Rechnerneustart, sobald ein einziger Nachweis einer älteren AGDF-Version herumliegt. Das Risiko, gegen das sie schützt, tritt mit veröffentlichten Versionen nicht auf.
+- Ziel: Fortsetzen über den Begleiter funktioniert unter Windows, Linux und macOS ohne Neustart-Forderung. Das Nebeneinander mit anderen Übergaberegeln sichert allein die Formatversion des Übergabe-Datensatzes.
+- Betroffene: Entwickler, die „Fortsetzen“ im Codex-Begleiter nutzen, vor allem unter Windows; Betreuer von #84, #85 und #86.
+- Umfang: Datensätze mit anderer `schema_version` (auch v1) sperren wie unbekannte Inhalte bis 10 Minuten; Boot-Grenze, Boot-ID-Weitergabe, Protokollfelder, Checkpoint-Aufrufe, `system-boot.js`, die Oberflächenzustände `legacy`/`legacy_restart`, die Beobachtung `predecessor_excluded` und der README-Abschnitt entfallen; die Toleranz der Datenwurzel für `executable-boot-boundary.json` bleibt; die native Probe wird korrigiert; danach Nachziehen nach #85 und #86.
+- Nicht-Ziele: Keine Änderung an Übergabephasen, Grenzen, Aktivitäts-Lease, gewöhnlichem `continue_delivery` und Claim-Aufräumen; keine neue native Qualifikation in diesem Run; kein Umbau des PR-Stapels, kein Merge.
+- Abnahmesignale: Mit echtem 0.32.0-Nachweis liefert der Begleiter `ready`/`pending` mit und ohne Boot-ID; v1- und v3-Datensätze sperren bis 10 Minuten und werden dann entfernt; Deinstallation mit vorhandener `executable-boot-boundary.json` klappt; keine Restbezüge außer der Toleranz; Tests, Integrität, Paketinhalt und Kompatibilität grün, CI auf allen drei PRs grün.
+- Quellen: `codex-continuation.js`, `executable-boot-boundary.js`, `system-boot.js`, `package.js`, `plugin-runtime.js`, `mcp-dispatch-runtime.js`, `cockpit-session.js`, `plugin-provenance.js`, Laufzeit-Inventarskripte, Begleiter-Oberfläche; Entscheidung „Schlank gewinnt“ beim Merge 1c28dc05, die hier für die Prüfung älterer Laufzeiten auf deinen Wunsch ersetzt wird.
+- Risiken: Ein noch laufender Entwicklungsstand von #84 könnte binnen 10 Minuten doppelt fortsetzen (Revisionsprüfung hält die Daten konsistent); das Laufzeit-Inventar ändert sich; die native Qualifikation muss später neu aufgezeichnet werden; Konflikte beim Nachziehen.
+- Nächster Schritt: UR mit `Approval: UR` freigeben; danach entscheidet das Brownfield Review die Route.
+
+Bestehende Owner prüfen und den angemessenen Lieferweg wählen; die Implementierung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: UR.
+
+### Fassung und Quellen
+
+Run: `run-cce016cb-b5f1-41d5-a13d-2704a8c01bf7` · Nutzeranforderungen · Revision: `5afe26aa-c59f-4751-9c32-f43b518fc7bc`
+
+SHA-256: `sha256:3fc4032812cf044f53af107aee24cc764c3e3376b16b309727c376e374264500`

@@ -17,11 +17,11 @@ import { COCKPIT_LIMITS, parseCockpitArguments, parseCockpitContinuationArgument
 export function createCockpitSessionService(root, {
   budget, poolFactory = viewRoot => new ReadWorkerPool(viewRoot, { limits: { total: COCKPIT_LIMITS.capture },
     maxOldGenerationSizeMb: COCKPIT_LIMITS.workerOldGeneration, budget }), now = Date.now, pluginMode = false, integrationSurface,
-  continuationQualified = false, companionDataRoot = process.env[COMPANION_DATA_ROOT_ENV], continuationRuntimeRoot, continuationBootId,
+  continuationQualified = false, companionDataRoot = process.env[COMPANION_DATA_ROOT_ENV],
 } = {}) {
   const target = pluginMode ? null : { target_id: resolveControlCommandTarget(root).target_id, display_path: root };
   const continueRun = pluginMode && integrationSurface === 'codex' && continuationQualified === true && companionDataRoot
-    ? createCodexContinuationAdmission(companionDataRoot, { now, runtimeRoot: continuationRuntimeRoot, bootId: continuationBootId }) : null;
+    ? createCodexContinuationAdmission(companionDataRoot, { now }) : null;
   const sessions = new Map();
   let closed = false, renderGeneration = 0, publication = null, resourceIdentity = null;
   const failure = (code, viewTarget = target) => ({ schema_version: '2', target: viewTarget, snapshot_id: null, observed_as_of: null,

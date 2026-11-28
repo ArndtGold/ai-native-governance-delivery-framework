@@ -6,8 +6,10 @@ import { createHash, randomUUID } from 'node:crypto';
 import { digestDirectory, digestPluginMcpDispatcherSource, mcpDispatcherRuntimeEntries, mcpDispatcherPackageExports } from "#agdf-core/runtime/plugin-provenance.js";
 import { acquireMcpExecutableClaim, inspectMcpServerPackage, mcpPackageConstants, mcpRuntimeRetirementState, prepareMcpServerPackage, createMcpRuntimeRetirementTransaction } from "./package.js";
 import { inspectPreparedCallJournals, retirePreparedCallJournals } from './prepared-call-journal.js';
-import { EXECUTABLE_BOOT_BOUNDARY_NAME, checkpointExecutableBootBoundary } from '#agdf-core/companion/executable-boot-boundary.js';
-import { readSystemBootId } from './system-boot.js';
+
+// Development builds of PR #84 wrote this boot checkpoint below the MCP data root. It is no longer written,
+// but a data root that holds it stays owned, so uninstall still retires it after the generations.
+const EXECUTABLE_BOOT_BOUNDARY_NAME = 'executable-boot-boundary.json';
 
 // Plugin-local AGDF MCP runtime shared by the hosts whose runtime plugin declares the server itself:
 // Claude Code passes ${CLAUDE_PLUGIN_DATA}, which it deletes on uninstall; Codex receives an absolute
@@ -280,10 +282,6 @@ export async function launchPluginMcpServer({
         || digestDirectory(join(pluginRoot, 'runtime/create-agdf')) !== manifest.digest) throw Error('AGDF_MCP_PLUGIN_RUNTIME_INVALID');
     }
     runtime = ensure({ pluginRoot, dataRoot, env, publicationDeadline });
-    if (surface === 'codex' && ensure === ensurePluginMcpRuntime) {
-      try { checkpointExecutableBootBoundary(realpathSync(dataRoot), readSystemBootId()); }
-      catch { stderr.write('AGDF_MCP_BOOT_BOUNDARY_UNAVAILABLE: historical executable use remains unconfirmed; read-only tools remain available.\n'); }
-    }
   } catch (error) {
     if (waitingOwner) { waitingOwner.stop(); await waitingOwner.settled.catch(() => {}); }
     const code = /^AGDF_[A-Z_]+/.exec(error?.message ?? "")?.[0] ?? 'AGDF_MCP_PLUGIN_RUNTIME_FAILED';
@@ -413,7 +411,7 @@ export function inspectPluginMcpDataRoot(dataRoot) {
     for (const name of readdirSync(mcpDataRoot)) {
       const path = join(mcpDataRoot, name);
       const stats = lstatSync(path);
-      // The launcher's own boot checkpoint is retired with the generations it describes.
+      // A leftover boot checkpoint of a development build is retired with the generations.
       if (name === EXECUTABLE_BOOT_BOUNDARY_NAME && stats.isFile()) continue;
       if (!stats.isDirectory() || stats.isSymbolicLink()) return "foreign";
       if (name === 'prepared-calls') {

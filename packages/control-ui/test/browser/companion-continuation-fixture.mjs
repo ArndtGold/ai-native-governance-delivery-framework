@@ -11,7 +11,6 @@ import { Client, InMemoryTransport } from '@modelcontextprotocol/client';
 import { buildAgdfServer } from '../../../mcp-server/src/server.js';
 import { createTestRuntime } from '../../../mcp-server/test/runtime-fixture.js';
 import { createMcpDispatchRuntime } from '../../../cli/lib/mcp-dispatch-runtime.js';
-import { readSystemBootId } from '../../../cli/lib/mcp-lifecycle/system-boot.js';
 import { buildCompanionFixtures, pendingCompanionCodeReview } from '../../../core/test/fixtures/companion-fixtures.js';
 import { currentFixture } from '../../../core/test/fixtures/current-run.js';
 import { createCockpitReader } from '../../../core/lib/control-inspect/cockpit.js';
@@ -56,7 +55,7 @@ export const test = base.extend({
     // The Cockpit clock can run ahead of the dispatch clock, so a picked-up handoff ends without waiting.
     let offset = 0;
     const options = { integrationSurface: 'codex', pluginMode: true, continuationQualified: true, companionDataRoot: root,
-      continuationBootId: readSystemBootId(), now: () => Date.now() + offset };
+      now: () => Date.now() + offset };
     let session = createCockpitSessionService(undefined, options);
     const tool = (definition, parse, method) => ({ name: definition.name, definition, parse: value => parse(value),
       execute: (value, signal) => session[method](value, signal) });

@@ -70,6 +70,7 @@ test('qualification matches candidate bytes and requires the native ordinary-con
   const check = (record, expected = candidate) => inspectCodexContinuationQualification(root, record, expected);
   assert.ok(CODEX_CONTINUATION_OBSERVATIONS.includes('running_from_activity'));
   assert.ok(!CODEX_CONTINUATION_OBSERVATIONS.includes('competing_normal_continuation'));
+  assert.ok(CODEX_CONTINUATION_OBSERVATIONS.includes('predecessor_excluded'), 'a new generation still respects a predecessor handoff');
   assert.equal(check(null).qualified, false);
   assert.equal(check(qualification).qualified, true);
   assert.equal(check(qualification, { ...candidate, dispatcher_digest: '4'.repeat(64) }).reason, 'qualification_candidate_mismatch');
@@ -173,21 +174,21 @@ test('missing ownership or generation identity keeps continuation unavailable', 
   }
 });
 
-test('an unresolved predecessor blocks a Companion start but never an ordinary continuation', async t => {
+// SCN-V02, SCN-V07: a retained claim of an older version decides neither a Companion start nor an ordinary continuation.
+test('a retained executable claim of an older version blocks neither a Companion start nor an ordinary continuation', async t => {
   const f = await approvalFixture();
   assert.equal(f.approve().outcome, 'accepted');
   const c = await companion(t, f);
   await c.display();
-  const claims = join(c.root, 'mcp', 'generations', 'a'.repeat(64), '0.32.0', '.agdf-executable-claims');
-  mkdirSync(claims, { recursive: true });
-  const path = join(claims, randomUUID() + '.json');
-  writeFileSync(path, '{}');
-  assert.equal(c.act('status').legacy_runtime, true);
-  assert.equal(c.act('reserve').reserved, undefined);
+  const generation = join(c.root, 'mcp', 'generations', 'a'.repeat(64), '0.32.0');
+  mkdirSync(join(generation, '.agdf-executable-claims'), { recursive: true });
+  const token = randomUUID();
+  writeFileSync(join(generation, '.agdf-executable-claims', token + '.json'), JSON.stringify({ schema_version: 1,
+    owner: 'create-agdf:mcp-runtime', token, owner_epoch: randomUUID(), generation: 1, root: generation,
+    server_digest: '1'.repeat(64), dispatcher_digest: '2'.repeat(64), sdk_digest: '3'.repeat(64) }));
+  assert.equal(c.act('status').state, 'ready');
+  assert.equal(c.act('reserve').reserved, true);
   const ordinary = c.dispatch({});
   assert.equal(ordinary.terminal, false, ordinary.host_action?.text);
   assert.ok(ordinary.continuation);
-  rmSync(path); // Fixture simulation of the retention owner's confirmed release.
-  assert.equal(c.act('status').state, 'ready');
-  assert.equal(c.act('reserve').reserved, true);
 });

@@ -1,0 +1,28 @@
+## Lösungsdesign prüfen und entscheiden
+
+SD: Replace the Codex continuation boot boundary with a version rule
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Überblick: Für alles, was die Boot-Grenze aus dc68ef35 berührt hat, kehrt der Code zur schlanken Fassung 450221f5 zurück; die übrigen Härtungen aus dc68ef35 bleiben. Neu ist nur eine Regel im Übergabe-Speicher.
+- SDD-001: Jeder Inhalt, der kein gültiger Schema-2-Datensatz ist (auch Schema 1 und 3), gilt als unbekannt und sperrt Begleiter-Starts bis 10 Minuten nach der Dateizeit; alte Restdateien werden beim ersten Zugriff entfernt.
+- SDD-002: Die Boot-Prüfung im Speicher entfällt; die Zulassung hat wieder nur `now` als Option, kein Durchlauf über `mcp/generations` mehr.
+- SDD-003: `executable-boot-boundary.js` samt Test und `system-boot.js` werden gelöscht, ebenso die Weitergabe von `runtimeRoot`/`bootId` und die Marke `CODEX_SHARED_ADMISSION_PROTOCOL`.
+- SDD-004: Claims haben wieder das Schema-1-Format von main; die Checkpoint-Aufrufe in Starter und Installer entfallen; die Datenwurzel akzeptiert `executable-boot-boundary.json` weiter über eine lokale Konstante.
+- SDD-005: `system-boot.js` verschwindet aus dem Laufzeit-Inventar; lokal installierte Entwicklungsgenerationen aus dc68ef35-Ständen bleiben dadurch aufbewahrt statt aufgeräumt.
+- SDD-006: Die Beobachtung `predecessor_excluded` entfällt; die native Qualifikation muss später neu aufgezeichnet werden.
+- SDD-007: Die Oberfläche kennt wieder nur die fünf Zustände `ready`, `pending`, `running`, `unavailable`, `stale`.
+- SDD-008: Die Boot-Absätze im Probe-README entfallen, der Absatz zur fehlenden Ende-Meldung bleibt; die Probe übergibt die Attempt-ID als Text.
+- Tests: Die Grenzen-Tests werden durch Tests für das neue Verhalten ersetzt (Schema-1-Claim blockiert nicht, Schema-1- und Schema-3-Datensätze sperren bis 10 Minuten, Toleranz der Datenwurzel, Claim-Format). SCN-013 und SCN-015 entfallen, SCN-009 wird angepasst. Danach folgen Build, Payload-Basis, Kompatibilität und CI auf allen drei PRs.
+- Entscheidungen: Signatur, Ort der Konstante und Wegfall des Inventar-Zweigs sind entschieden; die genauen Teständerungen legt der TP fest.
+
+Den Aufgaben- und Testplan entwerfen; die Implementierung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: SD.
+
+### Fassung und Quellen
+
+Run: `run-cce016cb-b5f1-41d5-a13d-2704a8c01bf7` · Lösungsdesign · Revision: `15c66263-76cf-4621-b62b-3cec78f726d8`
+
+SHA-256: `sha256:3a3e58ee12a924ef185976b638edfcd63dd6bb5b1ed861d96f032264e844bb99`

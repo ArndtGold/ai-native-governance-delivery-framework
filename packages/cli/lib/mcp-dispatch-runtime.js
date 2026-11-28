@@ -10,13 +10,11 @@ import { assertMcpControlReadBoundary } from "#agdf-core/control-read-boundary.j
 import { knownExecutionCode, validExecutionFacts } from '#agdf-core/mcp-tool-errors.js';
 import { COMPANION_DATA_ROOT_ENV, createCompanionJournal } from '#agdf-core/companion/journal.js';
 import { createCodexContinuationAdmission } from '#agdf-core/companion/codex-continuation.js';
-import { readSystemBootId } from './mcp-lifecycle/system-boot.js';
 import { isCurrentContinuation } from '#agdf-core/companion/codex-continuation-binding.js';
 import { resolveControlCommandTarget } from '#agdf-core/control-state/approval-command-contract.js';
 import { existsSync, lstatSync, realpathSync } from 'node:fs';
-import { isAbsolute, resolve } from 'node:path';
+import { isAbsolute } from 'node:path';
 import { composeMcpProtocolRuntime, errorSupport, inspectMcpDispatcherRuntime, configuredMcpCommandGroups } from './mcp-protocol-runtime.js';
-export const CODEX_SHARED_ADMISSION_PROTOCOL = 'codex-shared-v1';
 export { inspectMcpDispatcherRuntime, configuredMcpCommandGroups, CONTROL_INSPECT_FUNCTION_DEFINITION, SKILL_DISPATCH_FUNCTION_DEFINITION,
   parseControlInspectFunctionArguments, parseSkillDispatchFunctionArguments, serializeSkillDispatchResult, DECISION_UI_URI, OWNED_LOCK_CHANNEL, releaseAbandonedOwnedLock } from './mcp-protocol-runtime.js';
 // Core reasons that the tool-error contract names differently. Core's command service maps
@@ -53,9 +51,7 @@ export async function createMcpCockpitRuntime({ surface, cockpitDir, cockpitMode
     import("#agdf-core/control-inspect/cockpit-session.js"),
     import("#agdf-core/control-read/snapshot.js"),
   ]);
-  const session = createCockpitSessionService(root, { pluginMode, integrationSurface: surface, continuationQualified, companionDataRoot,
-    continuationRuntimeRoot: inspected.packageRoot ? resolve(inspected.packageRoot, '..', '..') : undefined,
-    continuationBootId: readSystemBootId() });
+  const session = createCockpitSessionService(root, { pluginMode, integrationSurface: surface, continuationQualified, companionDataRoot });
   const renderDefinition = pluginMode ? COCKPIT_PLUGIN_RENDER_DEFINITION : COCKPIT_RENDER_DEFINITION;
   const continuationHost = inspected.continuationHost;
   const matchingClient = host => !continuationHost || host?.client?.name === continuationHost.name && host.client.version === continuationHost.version;
@@ -141,8 +137,7 @@ export function createMcpDispatchRuntime({ surface, inspected = inspectMcpDispat
   // once, below the data root the launcher hands over; review facts read the sealed material here.
   const journal = createCompanionJournal({ sealedFiles: transferId => services.material.sealedFiles(transferId) });
   const admission = surface === 'codex' && continuationQualified === true && companionDataRoot
-    ? createCodexContinuationAdmission(companionDataRoot, { runtimeRoot: inspected.packageRoot ? resolve(inspected.packageRoot, '..', '..') : undefined,
-      bootId: readSystemBootId() }) : null;
+    ? createCodexContinuationAdmission(companionDataRoot) : null;
   const execute = input => {
     const result = services.dispatch(input);
     const admitted = admitCodexContinuation(admission, input, result);

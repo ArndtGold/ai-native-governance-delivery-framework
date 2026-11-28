@@ -1,0 +1,30 @@
+## Produktanforderungen prüfen und entscheiden
+
+PRD: Replace the Codex continuation boot boundary with a version rule
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Ziel: „Fortsetzen“ im Codex-Begleiter funktioniert unter Windows, Linux und macOS ohne Neustart-Forderung, auch wenn Nachweise älterer AGDF-Versionen vorliegen; über einen Begleiter-Start entscheidet allein der Übergabe-Speicher.
+- Umfang: Datensätze mit anderer `schema_version` als 2 (auch v1) sperren Begleiter-Starts für ihren Run, bis sie 10 Minuten alt sind, und werden dann entfernt. Boot-Grenze, Boot-ID-Leser samt Inventareinträgen, Boot- und Protokollfelder in den Claims, die Zustände `legacy`/`legacy_restart`, die Beobachtung `predecessor_excluded` und der README-Abschnitt entfallen. Datenwurzeln mit `executable-boot-boundary.json` bleiben deinstallierbar, die native Probe wird korrigiert. Umsetzung auf #84, danach Nachziehen nach #85 und #86.
+- Entscheidungen: Ersatz durch die Versionsregel samt 10-Minuten-Restrisiko für Entwicklungsstände ist durch dich entschieden; die Signatur der Zulassung und der Ort der Dateinamen-Konstante folgen im SD, die Testanpassungen im TP.
+- AC-001: Mit einem 0.32.0-Claim und ohne Boot-ID liefern Status, Reservierung und Veröffentlichung `ready` bzw. `pending`; kein `legacy_runtime`.
+- AC-002: Mit Boot-ID dasselbe Ergebnis; die Boot-ID wird gar nicht mehr gelesen, eine Neustart-Forderung erscheint nicht.
+- AC-003: Ein Schema-1-Datensatz sperrt Begleiter-Starts für seinen Run bis 10 Minuten und wird danach beim nächsten Zugriff entfernt.
+- AC-004: Ein Schema-3- oder unbekannter Datensatz verhält sich genauso.
+- AC-005: Gewöhnliches `continue_delivery` bleibt von allen Datensätzen unberührt.
+- AC-006: Eine Datenwurzel mit `mcp/executable-boot-boundary.json` gilt weiter als eigen und lässt sich deinstallieren.
+- AC-007: Keine Zustände `legacy`/`legacy_restart`, kein Boot-Modul, kein Boot-ID-Leser, kein `codex-shared-v1`, kein Claim-Feld `boot_id`, keine Beobachtung `predecessor_excluded`; nur die Toleranz aus AC-006 nennt die Checkpoint-Datei.
+- AC-008: Der Starter schreibt Claims wieder im Schema-1-Format von main.
+- AC-009: Die native Probe übergibt die Attempt-ID als Text an `claim`.
+- AC-010: Betroffene Tests, Laufzeit-Integrität, Paketinhalt und Kompatibilität sind lokal grün, die CI auf #84, #85 und #86 nach dem Nachziehen ebenfalls.
+
+Das Lösungsdesign entwerfen; die Implementierung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: PRD.
+
+### Fassung und Quellen
+
+Run: `run-cce016cb-b5f1-41d5-a13d-2704a8c01bf7` · Produktanforderungen · Revision: `558a49b1-2d24-4f36-9f66-a5a3a7df0d07`
+
+SHA-256: `sha256:dc6298db79b884a8b60be25bbfc2e2a59da3763edf99986fb3c81a8350d08060`

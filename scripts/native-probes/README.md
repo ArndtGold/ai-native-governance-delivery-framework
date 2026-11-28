@@ -28,30 +28,9 @@ gesperrt, solange noch zugehörige Schreibvorgänge oder eine ausstehende Run-Op
 Ein Abbruch über die Codex-App-Server-API prüft Engine und Hooks; er belegt keinen Klick auf
 die Stopp-Schaltfläche im Desktop.
 
-## Alte Codex-Laufzeiten beim lokalen Versionswechsel
-
-Ausführungsnachweise unter `.agdf-executable-claims` dienen weiterhin der Aufbewahrung unveränderlicher
-Pakete. Sie werden bei der Wiederherstellung weder gelöscht noch als laufende Modellrunde ausgegeben.
-Der Launcher erfasst alte, gültige Nachweise und Publikationsmarker getrennt unter
-`mcp/executable-boot-boundary.json`. Die erste beobachtete Betriebssystemsitzung bleibt dabei erhalten.
-Ein tatsächlich anderer Boot-Identifier beweist das Ende der damaligen ausführbaren Prozesse;
-ein abgelaufenes Zeitfenster, eine vermutete tote PID oder ein Codex-Neustart liefern diesen Nachweis nicht.
-
-Neue, frisch integritätsgeprüfte Produzenten deklarieren `codex-shared-v1`, wenn ihr Dispatcher
-die gemeinsame Startsperre unterstützt. Solche Generationen können dieselbe Run-Reservierung nutzen,
-ohne bei jedem Versionswechsel einen Systemneustart zu verlangen. Eine Änderung des gemeinsamen
-Speicherformats oder der verbindlichen Startprüfung erfordert ein neues, kompatibel geprüftes Protokoll.
-Ein Client kann diese Deklaration nicht über einen Tool-Aufruf setzen. Unbekannte Produzenten bleiben gesperrt.
-
-Unter macOS wird ausschließlich `kern.bootsessionuuid` gelesen, unter Linux der Kernel-Boot-Identifier.
-Andere Systeme behalten bei ungeklärten alten Prozessen die konservative Sperre.
-Der Boot-Nachweis gibt keine unbestätigte Chat-Übergabe oder ungeklärte Run-Schreiboperation frei.
 Für eine ausgebliebene Ende-Meldung kann ein akzeptierter nächster nativer Prompt die vorherige,
 zugeordnete Runde desselben Chats abschließen. Andere Chats, SessionStart/Compaction, doppelte oder
 bereits verworfene Prompts und fehlerhafte Aktivitätsdaten dürfen das nicht.
-
-`packages/core/test/executable-boot-boundary-test.js` simuliert Boot-Identifier in isolierten Daten.
-Diese Simulation ist kein Nachweis eines tatsächlich ausgeführten Systemneustarts.
 
 ## Standardtest: Codex CLI mit Luna
 

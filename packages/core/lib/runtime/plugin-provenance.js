@@ -216,8 +216,7 @@ const OWNER_MCP_DISPATCHER_RUNTIME_ENTRIES = Object.freeze([...WORKER_MCP_DISPAT
   'lib/mcp-lifecycle/owner-client.js', 'lib/mcp-lifecycle/thread-owner.js']);
 const DEFAULT_RESOURCE_ENTRIES = Object.freeze(['generated/plugins/agdf/meta/agdf-defaults.json', 'generated/plugins/agdf/meta/agdf-defaults.schema.json']);
 const PREPARED_JOURNAL_ENTRY = 'lib/mcp-lifecycle/prepared-call-journal.js';
-const SYSTEM_BOOT_ENTRY = 'lib/mcp-lifecycle/system-boot.js';
-export const MCP_DISPATCHER_RUNTIME_ENTRIES = Object.freeze([...OWNER_MCP_DISPATCHER_RUNTIME_ENTRIES, PREPARED_JOURNAL_ENTRY, SYSTEM_BOOT_ENTRY, ...DEFAULT_RESOURCE_ENTRIES]);
+export const MCP_DISPATCHER_RUNTIME_ENTRIES = Object.freeze([...OWNER_MCP_DISPATCHER_RUNTIME_ENTRIES, PREPARED_JOURNAL_ENTRY, ...DEFAULT_RESOURCE_ENTRIES]);
 function declaresOwnerEntry(root) {
   const entry = readJson(join(root, 'package.json'))?.exports?.['./mcp-owner-protocol'];
   if (entry !== undefined && entry !== './lib/mcp-owner-protocol.js') throw Error('AGDF_MCP_OWNER_EXPORT_INVALID');
@@ -248,11 +247,9 @@ const dispatcherEntries = root => {
   // The already-digested consuming module selects this new dependency. Older
   // images keep their original digest; deleting a required new helper cannot
   // masquerade as a historical image or silently downgrade its inventory.
-  const withJournal = entries.includes('lib/mcp-lifecycle/package.js')
+  return entries.includes('lib/mcp-lifecycle/package.js')
     && readFileSync(join(root, 'lib/mcp-lifecycle/package.js'), 'utf8').includes("from './prepared-call-journal.js'")
     ? [...withResources, PREPARED_JOURNAL_ENTRY] : withResources;
-  return readFileSync(join(root, 'lib/mcp-dispatch-runtime.js'), 'utf8').includes("from './mcp-lifecycle/system-boot.js'")
-    ? [...withJournal, SYSTEM_BOOT_ENTRY] : withJournal;
 };
 
 // Projection and digesting select the same actual declared image. Old packages

@@ -98,7 +98,7 @@ function serve(lab) {
         working_directory: z.literal(project), primary_target: z.literal(project), target_source: z.literal('continued_target'),
         continuation_attempt_id: z.string().uuid().optional(),
       }).strict() }, async ({ continuation_attempt_id }) => {
-      const result = admission.claim(scope, { attemptId: continuation_attempt_id }, eligible);
+      const result = admission.claim(scope, continuation_attempt_id, eligible);
       log(continuation_attempt_id ? 'bound_fixture_receiver' : 'ordinary_fixture_receiver', result);
       return reply({ state: result.state, granted: result.admitted === true, marker: result.admitted ? scope.run_id : null });
     });

@@ -1006,7 +1006,10 @@ test('MCP negative read retains correction; blocked run remains a successful vie
     // Finish session long polls before closing their SDK connection, as in the
     // adjacent close scenarios; a read still in flight must be able to settle.
     await sdkServer.closeAgdfRuntime();
-    if (server) await new Promise(resolve => server.close(resolve));
+    // Every tool reply has settled now. Node only drops connections it sees as
+    // idle at close time, so a browser keep-alive socket could hold close() open
+    // until the test timeout; end the remaining page connections explicitly.
+    if (server) await new Promise(resolve => { server.close(resolve); server.closeAllConnections(); });
     await client.close(); await sdkServer.close(); f.close(); rmSync(temporary, { recursive: true, force: true });
   }
 });

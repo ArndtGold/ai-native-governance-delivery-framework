@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { readFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { randomUUID, createHash } from 'node:crypto';
 import { createOwnedRuntimeFixture } from '../../../mcp-server/test/owned-runtime.js';
 import { withStdioClient } from '../../../mcp-server/test/helpers.js';
@@ -103,9 +103,9 @@ test('Confirmed approval handoff retires its assembled Core session while keepin
     // Explicit experimental qualification is confined to this disposable
     // synthetic SDK host. This is not native mediation/human-origin evidence.
     const entry = join(fixture.root, 'synthetic-approved-close.mjs');
-    writeFileSync(entry, `import {createMcpDispatchRuntime,createMcpDecisionRuntime,DECISION_UI_URI} from ${JSON.stringify(join(fixture.dispatcherRoot, 'lib/mcp-dispatch-runtime.js'))};
-import {runMcpServer} from ${JSON.stringify(join(fixture.serverRoot, 'src/main.js'))};
-import {loadCockpitResource} from ${JSON.stringify(join(fixture.serverRoot, 'src/cockpit-resource.js'))};
+    writeFileSync(entry, `import {createMcpDispatchRuntime,createMcpDecisionRuntime,DECISION_UI_URI} from ${JSON.stringify(pathToFileURL(join(fixture.dispatcherRoot, 'lib/mcp-dispatch-runtime.js')).href)};
+import {runMcpServer} from ${JSON.stringify(pathToFileURL(join(fixture.serverRoot, 'src/main.js')).href)};
+import {loadCockpitResource} from ${JSON.stringify(pathToFileURL(join(fixture.serverRoot, 'src/cockpit-resource.js')).href)};
 const ui={uri:DECISION_UI_URI,mimeType:'text/html;profile=mcp-app',limit:4*1024**2,kind:'decision'};ui.digest=loadCockpitResource(ui).digest;
 const runtime=await createMcpDecisionRuntime({runtime:createMcpDispatchRuntime({surface:'codex',commandGroups:['agdf_prepare','agdf_record','agdf_approve']}),ui,appOnlyMediationQualified:true,surfaceBinding:()=> '11111111-2222-4333-8444-555555555555'});
 await runMcpServer({surface:'codex',runtime,executor:{execute(input,{toolName,signal}){const tool=runtime.tool(toolName);return tool.execute(tool.parse(input),signal)},close:()=>runtime.close()}});`);

@@ -4,7 +4,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'vite';
 import { test as base } from '@playwright/test';
 import { Client, InMemoryTransport } from '@modelcontextprotocol/client';
@@ -35,7 +35,7 @@ export const test = base.extend({
   assets: [async ({}, use) => {
     const ui = readCockpitUiBuild();
     const built = await build({ configFile: false, logLevel: 'error', build: { write: false, target: 'es2022',
-      lib: { entry: new URL('./sdk-trace-host.ts', import.meta.url).pathname, formats: ['es'], fileName: 'host' } } });
+      lib: { entry: fileURLToPath(new URL('./sdk-trace-host.ts', import.meta.url)), formats: ['es'], fileName: 'host' } } });
     const host = [built].flat().flatMap(b => b.output).find(chunk => chunk.type === 'chunk' && chunk.isEntry).code;
     const hash = createHash('sha256');
     for (const path of ['sdk-trace-host.ts', 'companion-continuation-fixture.mjs', 'companion-continuation-cases.mjs'])

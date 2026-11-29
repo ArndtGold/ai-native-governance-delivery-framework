@@ -1,0 +1,23 @@
+## Nutzeranforderungen prüfen und entscheiden
+
+UR: Stabilize the Companion run switcher wait after a background snapshot change
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Ziel: Der Testfall zur Hintergrundänderung wartet auf den Run-Wechsler so, wie es die gemessene Ursache verlangt. Damit scheitert er nicht mehr am Timing, prüft aber weiter denselben Leser, keine Hinweise, genau einen Quellabruf und dieselbe Leseposition, und zwar in derselben Fassung auf #84, #85 und #86.
+- Problem: Auf #85 ist der Check Cockpit UI · Linux22 rot. Der Fall hat 1 Sekunde auf die Navigation Aktive Runs gewartet und dann aufgegeben, obwohl sich der geprüfte Code seit dem grünen Stand nicht geändert hat. Der Wechsler erscheint erst, wenn die neue Hintergrundabfrage in die Run-Details übernommen ist. Auf #84 liest der Fall den Wechsler sogar noch synchron. Ob er unter Last nur spät kommt oder auf eine spätere, zeitgesteuerte Abfrage wartet, ist offen.
+- Umfang: Mit vorübergehender Messung klären, wie lange der Wechsler braucht und ob er an einem Timer hängt. Dann nur diesen Fall passend anpassen, alle Erwartungen bleiben. Lieferung als Commit auf #84 mit Nachziehen in #85 und #86, lokal wiederholt und unter Last testen, dazu die gesamte Vitest-Suite einmal.
+- Nicht enthalten: kein Produktcode, keine anderen Testfälle, keine globalen Timeouts oder Vitest-Konfiguration, nichts auf main, kein Merge.
+- Abnahmesignale: Ursache mit Messwerten benannt, Fall wartet passend und behält seine Erwartungen, gleiche Fassung auf allen drei Branches, lokale Läufe und die Suite grün, Cockpit-UI-Checks auf den neuen Ständen von #84 bis #86 grün.
+- Risiken: Lokal lässt sich das Timing nur indirekt nachstellen. Wirkt das Verhalten der App selbst falsch, wird es nur gemeldet.
+
+Bestehende Owner prüfen und den angemessenen Lieferweg wählen; die Implementierung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: UR.
+
+### Fassung und Quellen
+
+Run: `run-902abfc4-d823-498f-acb4-da7132f1b07c` · Nutzeranforderungen · Revision: `0f968e43-91c7-401f-a046-59c0900476c7`
+
+SHA-256: `sha256:dd6267e84b16052ace8f26dee72d3c4cdbcef67aee6653f4c375074d40a590f5`

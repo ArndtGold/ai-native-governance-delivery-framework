@@ -1,0 +1,23 @@
+## Nutzeranforderungen prüfen und entscheiden
+
+UR: Fix the remaining control-ui browser spec failures on Windows
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Ziel: Die fünf Browser-Specs von control-ui laufen unter Windows gemeinsam grün, mit der bestehenden Playwright-Konfiguration und ohne abgeschwächte Prüfungen. Damit könnte eine Browser-Stufe in der CI grün starten.
+- Problem: Nach PR #87 bleiben drei Fehler. decision-close-integration importiert in einem erzeugten Modul rohe absolute Pfade, die Node unter Windows ablehnt. preview-review erwartet beim Aufzeichnen das Ergebnis recorded, bekommt aber accepted, wie es auch die Core-Tests erwarten; deshalb laufen die Fälle für 360 und 320 px gar nicht. Der sdk-trace-Fall in Zeile 945 läuft allein in 8,5 Sekunden, im gemeinsamen Lauf aber nach 60 Sekunden in den Timeout.
+- Umfang: Importe über pathToFileURL bilden, die veraltete Erwartung gegen den Core-Vertrag prüfen und angleichen, die Ursache des Timeouts finden und im Testgerüst beheben. Lieferung auf einem neuen Branch über #87 als eigener PR, mit Vorher-Nachher-Ergebnis pro Spec unter Windows.
+- Nicht enthalten: kein Produktcode, keine CI-Änderung, keine anderen Specs, keine abgeschwächten oder übersprungenen Prüfungen, nichts auf dem #84-Stapel, kein Merge.
+- Abnahmesignale: fünf Specs gemeinsam grün unter Windows, Diff nur in Testdateien, jede geänderte Erwartung mit Beleg aus Core-Test oder Vertrag, Ursache des Timeouts benannt, CI des neuen PR grün.
+- Risiken: Sobald die preview-review-Fälle laufen, können weitere Fehler sichtbar werden. Der Timeout kann aus geteiltem Zustand oder aus Produktcode kommen; Produktcode würde nur gemeldet. Der #84-Stapel hat eine eigene Kopie von sdk-trace, dort kann der Fix später nötig werden.
+
+Bestehende Owner prüfen und den angemessenen Lieferweg wählen; die Implementierung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: UR.
+
+### Fassung und Quellen
+
+Run: `run-92ac6d5e-c83b-4f76-9cdc-79ebf139561e` · Nutzeranforderungen · Revision: `c4faf1e4-3977-4ff3-a475-f5d24daa8837`
+
+SHA-256: `sha256:cb5246bf2e17a3606ee3f6ba53461d06b1e6b066757d6e45f67f4fff36610fb5`

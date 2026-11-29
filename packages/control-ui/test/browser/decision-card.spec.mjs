@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { readFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { readDecisionUiBuild } from '../../../../scripts/cockpit-ui-build.mjs';
 import { evidencePath } from './server-fixture.mjs';
 let server, origin, temporary;
@@ -11,7 +12,7 @@ const registry = JSON.parse(readFileSync(new URL('../../../../plugins/agdf/meta/
 test.beforeAll(async () => {
   temporary = mkdtempSync(join(tmpdir(), 'agdf-decision-browser-'));
   await build({ configFile: false, logLevel: 'error', build: { outDir: temporary, emptyOutDir: false,
-    lib: { entry: new URL('./decision-host.ts', import.meta.url).pathname, formats: ['es'], fileName: () => 'host.js' },
+    lib: { entry: fileURLToPath(new URL('./decision-host.ts', import.meta.url)), formats: ['es'], fileName: () => 'host.js' },
     target: 'es2022', minify: false } });
   const html = readDecisionUiBuild().files['decision.html'], host = readFileSync(join(temporary, 'host.js'));
   server = createServer((req, res) => {

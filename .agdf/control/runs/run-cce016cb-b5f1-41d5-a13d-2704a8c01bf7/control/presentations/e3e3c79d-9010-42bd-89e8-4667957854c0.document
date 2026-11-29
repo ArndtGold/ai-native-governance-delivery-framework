@@ -1,0 +1,20 @@
+## Qualitätssicherung prüfen und entscheiden
+
+QA Report: Replace the Codex continuation boot boundary with a version rule
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Ergebnis: Die bootgebundene Startgrenze des Begleiters aus PR #84 (dc68ef35) ist entfernt und durch eine Versionsregel im bestehenden Übergabespeicher ersetzt. Jeder Übergabedatensatz, der nicht Schema 2 hat, also auch die Schema-1-Datensätze der PR-#84-Entwicklungsstände, sperrt einen Begleiterstart nur, bis er älter als 10 Minuten ist, und wird danach beim Zugriff entfernt. Ein zurückgebliebener Claim einer älteren AGDF-Version sperrt weder Begleiterstart noch normale Fortsetzung. Boot-ID-Leser, Grenzmodul, Claim-Felder und die Begleiterzustände für Neustart und ältere Verbindung sind entfernt. Eine liegen gebliebene Grenzdatei wird weiter toleriert und aufgeräumt. Alle Tasks T-001 bis T-008 und Szenarien SCN-V01 bis SCN-V16 sind erfüllt, beide Reviews ohne Befund. Die CI ist auf #84, #85 und #86 grün (je 194 von 194).
+- Grenzen: Die Browserfälle laufen nicht in der CI. Lokal liefen sie einmal unter Windows (25 von 25), aber nur mit einer vorübergehenden, nicht committeten Korrektur des Fixture-Pfads. Die Angabe in CD_TESTS.md, die CI decke sie ab, ist falsch und im TP Review korrigiert. Eine echte Codex-App wurde nicht ausgeführt, und der native Qualifizierungsnachweis ist nicht neu aufgenommen.
+- Risiken: Ein noch laufender PR-#84-Entwicklungsstand kann einen Begleiterstart bis zu 10 Minuten sperren (in der Brownfield Review akzeptiert). Die Toleranz für die alte Grenzdatei bleibt, bis kein solcher Entwicklungsstand mehr existiert. #85 und #86 müssen weitere Änderungen an #84 erneut nachziehen.
+
+Die Nutzerabnahme vorbereiten; die Veröffentlichung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: QA.
+
+### Fassung und Quellen
+
+Run: `run-cce016cb-b5f1-41d5-a13d-2704a8c01bf7` · Qualitätssicherung · Revision: `c6a87a33-4e35-4af8-a8b6-9772715c4b81`
+
+SHA-256: `sha256:7891c4e3bf26d2e1fd4eaebde7c2e7ac2b240eb8edd423f6b4a55bd95b397e60`

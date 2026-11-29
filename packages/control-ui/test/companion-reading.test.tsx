@@ -974,9 +974,12 @@ it.each([
   const body = await screen.findByRole('article', { name: 'Originaldokument' });
   rejectSession = true;
   await act(async () => { fireEvent(document, new Event('visibilitychange')); });
+  const sessionNotice = `Die Sitzung ist ${state}. Öffne den Begleiter im Chat erneut.`;
+  await waitFor(() => expect(screen.getByRole('region', { name: 'Entwurf lesen' })
+    .querySelector('.companion-reader-notice')?.textContent).toBe(sessionNotice));
   const reader = screen.getByRole('region', { name: 'Entwurf lesen' });
   const notice = reader.querySelector('.companion-reader-notice');
-  expect(notice?.textContent).toBe(`Die Sitzung ist ${state}. Öffne den Begleiter im Chat erneut.`);
+  expect(notice?.textContent).toBe(sessionNotice);
   expect(notice?.querySelector('button')).toBeNull();
   expect(screen.getByRole('article', { name: 'Originaldokument' })).toBe(body);
   expect(screen.queryByRole('link', { name: 'Originaldatei herunterladen' })).toBeNull();

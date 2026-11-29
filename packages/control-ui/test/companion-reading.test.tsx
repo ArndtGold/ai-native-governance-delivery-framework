@@ -322,14 +322,21 @@ it('keeps the same decision and reading position through an unrelated background
   viewport.scrollTop = 310; viewport.scrollLeft = 12; viewport.focus(); fireEvent.scroll(viewport);
   const notices = () => screen.getByRole('region', { name: 'Entwurf lesen' }).querySelectorAll('.companion-reader-notice');
   refresh = true;
-  await act(async () => { fireEvent(document, new Event('visibilitychange')); });
+  const freshnessReads = () => vi.mocked(read).mock.calls.filter(([path]) => path.startsWith('/api/freshness')).length;
+  const checked = freshnessReads();
+  // The app re-registers its visibility listener in an effect after each capture state change, so a
+  // signal sent in that gap is not observed; repeat it until a freshness check has actually started.
+  await waitFor(() => {
+    if (freshnessReads() === checked) fireEvent(document, new Event('visibilitychange'));
+    expect(freshnessReads()).toBeGreaterThan(checked);
+  });
   expect(notices()).toHaveLength(0);
   const refreshed = structuredClone(base.run);
   const prd = refreshed.resources.find(source => source.type === 'PRD')!;
   refreshed.document_states!.find(row => row.type === 'PRD')!.resource_id = prd.resource_id = 'new-scope-prd';
   refreshed.active_run_ids = [refreshed.run_id, 'other-run'];
   await act(async () => { finish(runScope(refreshed, 'after-change')); });
-  expect(screen.getByRole('navigation', { name: 'Aktive Runs' })).toBeTruthy();
+  expect(await screen.findByRole('navigation', { name: 'Aktive Runs' })).toBeTruthy();
   expect(screen.getByRole('article', { name: 'Originaldokument' })).toBe(body);
   expect(notices()).toHaveLength(0);
   expect(sourceReads(read)).toBe(1);

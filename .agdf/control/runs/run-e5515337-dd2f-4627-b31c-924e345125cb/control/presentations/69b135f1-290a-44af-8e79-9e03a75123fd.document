@@ -1,0 +1,23 @@
+## Nutzeranforderungen prüfen und entscheiden
+
+UR: Make the control-ui browser fixtures run on Windows
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Ziel: Die Playwright-Browsertests in packages/control-ui laufen auch unter Windows. Pfade werden auf allen Betriebssystemen korrekt gebildet, und du bekommst eine Empfehlung, ob und wie die Browserfälle in die CI gehören.
+- Problem: Mehrere Specs und eine Fixture bilden Dateipfade über die `pathname`-Eigenschaft einer Datei-URL. Unter Windows beginnt der Pfad dann mit `/C:/`, der Testhost lässt sich nicht bauen, und alle Fälle der betroffenen Specs scheitern vor der eigentlichen Testlogik. Weil die CI kein Playwright ausführt, fällt das dort nicht auf.
+- Umfang: Umstellung auf `fileURLToPath` aus `node:url` in fünf Spec-Dateien als PR gegen main, dazu die Begleiter-Fixture als kleiner Commit auf #84 mit Nachziehen in #85 und #86. Anschließend die betroffenen Specs unter Windows ausführen und eine CI-Empfehlung in den PR-Text schreiben.
+- Nicht enthalten: keine Änderung an Testlogik, Assertions oder Timeouts, keine Änderung an der CI, keine Korrektur anderer Windows-Fehler (die werden gemeldet), kein Merge.
+- Abnahmesignale: keine `import.meta.url).pathname`-Pfadbildung mehr in test/browser, Ergebnis pro Spec unter Windows berichtet, CI der PRs bleibt grün, CI-Empfehlung liegt vor.
+- Risiken: Nach dem Fix können weitere Windows-Fehler sichtbar werden, etwa Symlink-Rechte oder fehlende dist-Builds. Laufzeit und Voraussetzungen der kompletten Browser-Suite sind noch offen.
+
+Bestehende Owner prüfen und den angemessenen Lieferweg wählen; die Implementierung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: UR.
+
+### Fassung und Quellen
+
+Run: `run-e5515337-dd2f-4627-b31c-924e345125cb` · Nutzeranforderungen · Revision: `f2710095-81a9-4ecc-8fb7-c6409b55b32b`
+
+SHA-256: `sha256:397d36249c341e435ab46db03108292a1f5f71b5e5d661a42ba5c060a576b1e0`

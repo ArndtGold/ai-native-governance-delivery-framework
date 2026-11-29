@@ -1,0 +1,23 @@
+## Nutzeranforderungen prüfen und entscheiden
+
+UR: Stabilize the Companion reader session notice test
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Ziel: Die zwei Testfälle zum Hinweis im Lesebereich des Begleiters warten auf den Hinweis, statt ihn nur einmal abzufragen. Damit scheitern sie nicht mehr am Timing, prüfen aber weiter denselben Text und genau einen Hinweis.
+- Problem: Auf #84 ist der Check „CI / Cockpit UI · Linux22“ rot. Der Fall zu session_invalid bei 1360 px fand den Hinweis nicht, obwohl sich der geprüfte Code seit dem grünen Stand nicht geändert hat und die Datei lokal in 6 von 6 Läufen besteht. Der Fall liest den Hinweis direkt nach einem einzigen act, bevor die abgelehnte Freshness-Abfrage sicher verarbeitet ist. Der Nachbarfall zum einzelnen Wiederherstellungshinweis liest genauso.
+- Umfang: In companion-reading.test.tsx beide Fälle auf waitFor umstellen, alle Erwartungen bleiben. Lieferung als Commit auf #84 mit Nachziehen in #85 und #86. Lokal wiederholt und unter Last testen, dazu die gesamte Vitest-Suite einmal.
+- Nicht enthalten: kein Produktcode, keine anderen Testfälle, keine Timeouts oder Vitest-Konfiguration, nichts auf main (dort gibt es die Fälle nicht), kein Merge.
+- Abnahmesignale: beide Fälle mit waitFor und unveränderten Erwartungen; lokale Wiederholungs- und Lastläufe grün; der Check Cockpit UI ist auf den neuen Ständen von #84, #85 und #86 grün.
+- Risiken: Lokal lässt sich das Timing nur indirekt nachstellen, der eigentliche Nachweis ist die grüne CI. Andere Fälle der Datei lesen ebenfalls sofort nach visibilitychange, sind aber bisher stabil und bleiben unverändert.
+
+Bestehende Owner prüfen und den angemessenen Lieferweg wählen; die Implementierung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: UR.
+
+### Fassung und Quellen
+
+Run: `run-1e669a72-0db0-496b-b3d0-78160636e742` · Nutzeranforderungen · Revision: `fc887a81-9443-417c-bbd4-3d1225f96b3b`
+
+SHA-256: `sha256:ebe5ab1576483a6049015c2069cfa5c5772bd9e1b6685331f986bfdeb2364024`

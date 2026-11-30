@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { readFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { randomUUID, createHash } from 'node:crypto';
 import { createOwnedRuntimeFixture } from '../../../mcp-server/test/owned-runtime.js';
 import { withStdioClient } from '../../../mcp-server/test/helpers.js';
@@ -20,13 +21,13 @@ test('Automatic iframe disposal reaches the actual assembled Core and expires on
   test.setTimeout(90_000);
   const temporary = mkdtempSync(join(tmpdir(), 'agdf-core-close-browser-'));
   const fixture = createOwnedRuntimeFixture({
-    dispatcherSourceRoot: new URL('../../../../dist/npm/create-agdf', import.meta.url).pathname,
-    candidateServerRoot: new URL('../../../../dist/npm/agdf-mcp-server', import.meta.url).pathname
+    dispatcherSourceRoot: fileURLToPath(new URL('../../../../dist/npm/create-agdf', import.meta.url)),
+    candidateServerRoot: fileURLToPath(new URL('../../../../dist/npm/agdf-mcp-server', import.meta.url))
   });
   let server;
   try {
     await build({ configFile: false, logLevel: 'error', build: { outDir: temporary, emptyOutDir: false,
-      lib: { entry: new URL('./decision-core-host.ts', import.meta.url).pathname, formats: ['es'], fileName: () => 'host.js' }, target: 'es2022', minify: false } });
+      lib: { entry: fileURLToPath(new URL('./decision-core-host.ts', import.meta.url)), formats: ['es'], fileName: () => 'host.js' }, target: 'es2022', minify: false } });
     const f = createSdDefinitionTestRun(fixture.governanceTarget, join(fixture.dispatcherRoot, 'bin/create-agdf.js'), 'browser-close-only', process.env, { typedApprovals: true });
     writeFileSync(f.file('SD.md'), syntheticSd()); expect(f.recordSd().value.outcome).toBe('accepted');
     const before = readFileSync(f.state), exchange = [];
@@ -87,12 +88,12 @@ test('Automatic iframe disposal reaches the actual assembled Core and expires on
 test('Confirmed approval handoff retires its assembled Core session while keeping the receipt and exact historical document (synthetic host)', async ({ page }) => {
   test.setTimeout(90_000);
   const temporary = mkdtempSync(join(tmpdir(), 'agdf-core-approved-close-'));
-  const fixture = createOwnedRuntimeFixture({ dispatcherSourceRoot: new URL('../../../../dist/npm/create-agdf', import.meta.url).pathname,
-    candidateServerRoot: new URL('../../../../dist/npm/agdf-mcp-server', import.meta.url).pathname });
+  const fixture = createOwnedRuntimeFixture({ dispatcherSourceRoot: fileURLToPath(new URL('../../../../dist/npm/create-agdf', import.meta.url)),
+    candidateServerRoot: fileURLToPath(new URL('../../../../dist/npm/agdf-mcp-server', import.meta.url)) });
   let server;
   try {
     await build({ configFile: false, logLevel: 'error', build: { outDir: temporary, emptyOutDir: false,
-      lib: { entry: new URL('./decision-core-host.ts', import.meta.url).pathname, formats: ['es'], fileName: () => 'host.js' }, target: 'es2022', minify: false } });
+      lib: { entry: fileURLToPath(new URL('./decision-core-host.ts', import.meta.url)), formats: ['es'], fileName: () => 'host.js' }, target: 'es2022', minify: false } });
     const cli = join(fixture.dispatcherRoot, 'bin/create-agdf.js');
     const f = createSdDefinitionTestRun(fixture.governanceTarget, cli, 'browser-approved-close', process.env, { typedApprovals: true });
     writeFileSync(f.file('SD.md'), syntheticSd()); expect(f.recordSd().value.outcome).toBe('accepted');
@@ -102,9 +103,9 @@ test('Confirmed approval handoff retires its assembled Core session while keepin
     // Explicit experimental qualification is confined to this disposable
     // synthetic SDK host. This is not native mediation/human-origin evidence.
     const entry = join(fixture.root, 'synthetic-approved-close.mjs');
-    writeFileSync(entry, `import {createMcpDispatchRuntime,createMcpDecisionRuntime,DECISION_UI_URI} from ${JSON.stringify(join(fixture.dispatcherRoot, 'lib/mcp-dispatch-runtime.js'))};
-import {runMcpServer} from ${JSON.stringify(join(fixture.serverRoot, 'src/main.js'))};
-import {loadCockpitResource} from ${JSON.stringify(join(fixture.serverRoot, 'src/cockpit-resource.js'))};
+    writeFileSync(entry, `import {createMcpDispatchRuntime,createMcpDecisionRuntime,DECISION_UI_URI} from ${JSON.stringify(pathToFileURL(join(fixture.dispatcherRoot, 'lib/mcp-dispatch-runtime.js')).href)};
+import {runMcpServer} from ${JSON.stringify(pathToFileURL(join(fixture.serverRoot, 'src/main.js')).href)};
+import {loadCockpitResource} from ${JSON.stringify(pathToFileURL(join(fixture.serverRoot, 'src/cockpit-resource.js')).href)};
 const ui={uri:DECISION_UI_URI,mimeType:'text/html;profile=mcp-app',limit:4*1024**2,kind:'decision'};ui.digest=loadCockpitResource(ui).digest;
 const runtime=await createMcpDecisionRuntime({runtime:createMcpDispatchRuntime({surface:'codex',commandGroups:['agdf_prepare','agdf_record','agdf_approve']}),ui,appOnlyMediationQualified:true,surfaceBinding:()=> '11111111-2222-4333-8444-555555555555'});
 await runMcpServer({surface:'codex',runtime,executor:{execute(input,{toolName,signal}){const tool=runtime.tool(toolName);return tool.execute(tool.parse(input),signal)},close:()=>runtime.close()}});`);
@@ -183,7 +184,7 @@ await runMcpServer({surface:'codex',runtime,executor:{execute(input,{toolName,si
 test('prepared PRD review uses the verified archive and the exact current source (synthetic host)', async ({ page }) => {
   test.setTimeout(90_000);
   const temporary = mkdtempSync(join(tmpdir(), 'agdf-core-review-browser-'));
-  const fixture = createOwnedRuntimeFixture({ candidateServerRoot: new URL('../../../../dist/npm/agdf-mcp-server/', import.meta.url).pathname });
+  const fixture = createOwnedRuntimeFixture({ candidateServerRoot: fileURLToPath(new URL('../../../../dist/npm/agdf-mcp-server/', import.meta.url)) });
   const root = fixture.governanceTarget, cli = join(fixture.dispatcherRoot, 'bin/create-agdf.js');
   const target = { working_directory: root, primary_target: root, target_source: 'explicit_target', target_id: resolveControlCommandTarget(root).target_id };
   const bind = (run, kind, payload) => ({ schema_version: '1', assurance: 'cooperative_local', presentation_language: 'en', ...target,
@@ -205,7 +206,7 @@ test('prepared PRD review uses the verified archive and the exact current source
     const baseline = noPrior.record();
     expect(baseline.value?.outcome, baseline.text).toBe('accepted');
     await build({ configFile: false, logLevel: 'error', build: { outDir: temporary, emptyOutDir: false,
-      lib: { entry: new URL('./decision-core-host.ts', import.meta.url).pathname, formats: ['es'], fileName: () => 'host.js' },
+      lib: { entry: fileURLToPath(new URL('./decision-core-host.ts', import.meta.url)), formats: ['es'], fileName: () => 'host.js' },
       target: 'es2022', minify: false } });
     const ui = readDecisionUiBuild();
     await withStdioClient({ ...fixture, capabilities: { extensions: { 'io.modelcontextprotocol/ui': { mimeTypes: ['text/html;profile=mcp-app'] } } } }, async client => {

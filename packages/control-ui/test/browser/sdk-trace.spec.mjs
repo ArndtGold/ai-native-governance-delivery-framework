@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { readFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Client, InMemoryTransport } from '@modelcontextprotocol/client';
 import { createTestRuntime } from '../../../mcp-server/test/runtime-fixture.js';
 import { buildAgdfServer } from '../../../mcp-server/src/server.js';
@@ -115,7 +115,7 @@ for (const surface of ['inline', 'panel', ...(referenceDirectory ? ['reference']
     const display = async () => (await client.callTool({ name: displayCheck.tool, arguments: displayCheck.arguments })).structuredContent.data.display;
     expect(await display()).toEqual({ state: 'pending', run_id: fixture.runId });
     await build({ configFile: false, logLevel: 'error', build: { outDir: temporary, emptyOutDir: false,
-      lib: { entry: new URL('./sdk-trace-host.ts', import.meta.url).pathname, formats: ['es'], fileName: () => 'host.js' }, target: 'es2022' } });
+      lib: { entry: fileURLToPath(new URL('./sdk-trace-host.ts', import.meta.url)), formats: ['es'], fileName: () => 'host.js' }, target: 'es2022' } });
     server = createServer(async (req, res) => {
       try {
         if (req.url === '/tool' && req.method === 'POST') {
@@ -914,7 +914,7 @@ for (const closeMode of ['accepted', 'ignored', 'deny-release']) test(`built Coc
     const prepared = await client.callTool({ name: 'agdf_cockpit', arguments: { run_id: 'fixture-a' } });
     const provider = prepared._meta['agdf/provider'];
     await build({ configFile: false, logLevel: 'error', build: { outDir: temporary, emptyOutDir: false,
-      lib: { entry: new URL('./sdk-trace-host.ts', import.meta.url).pathname, formats: ['es'], fileName: () => 'host.js' }, target: 'es2022', minify: false } });
+      lib: { entry: fileURLToPath(new URL('./sdk-trace-host.ts', import.meta.url)), formats: ['es'], fileName: () => 'host.js' }, target: 'es2022', minify: false } });
     server = createServer(async (req, res) => {
       try {
         if (req.url === '/tool' && req.method === 'POST') {
@@ -1083,7 +1083,7 @@ test('MCP negative read retains correction; blocked run remains a successful vie
     const prepared = await client.callTool({ name: 'agdf_cockpit', arguments: { run_id: 'fixture-a' } });
     expect(prepared.isError).toBeUndefined(); expect(prepared._meta.agdf_cockpit.session_id).toBeTruthy();
     await build({ configFile: false, logLevel: 'error', build: { outDir: temporary, emptyOutDir: false,
-      lib: { entry: new URL('./sdk-trace-host.ts', import.meta.url).pathname, formats: ['es'], fileName: () => 'host.js' }, target: 'es2022', minify: false } });
+      lib: { entry: fileURLToPath(new URL('./sdk-trace-host.ts', import.meta.url)), formats: ['es'], fileName: () => 'host.js' }, target: 'es2022', minify: false } });
     server = createServer(async (req, res) => {
       const path = new URL(req.url, 'http://127.0.0.1').pathname;
       if (path === '/tool') {
@@ -1125,7 +1125,10 @@ test('MCP negative read retains correction; blocked run remains a successful vie
     // Finish session long polls before closing their SDK connection, as in the
     // adjacent close scenarios; a read still in flight must be able to settle.
     await sdkServer.closeAgdfRuntime();
-    if (server) await new Promise(resolve => server.close(resolve));
+    // Every tool reply has settled now. Node only drops connections it sees as
+    // idle at close time, so a browser keep-alive socket could hold close() open
+    // until the test timeout; end the remaining page connections explicitly.
+    if (server) await new Promise(resolve => { server.close(resolve); server.closeAllConnections(); });
     await client.close(); await sdkServer.close(); f.close(); rmSync(temporary, { recursive: true, force: true });
   }
 });

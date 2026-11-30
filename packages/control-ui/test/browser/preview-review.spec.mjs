@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { readFileSync, mkdtempSync, rmSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createPreviewPresentationFixture } from '../../../core/test/preview-presentation-test.js';
 import { createDecisionSessionService } from '../../../core/lib/control-inspect/decision-session.js';
 import { digest } from '../../../core/lib/control-state/approval-command-contract.js';
@@ -13,7 +14,7 @@ let server, origin, temporary, view, fixture, sessions, requests = [];
 test.beforeAll(async () => {
   temporary = mkdtempSync(join(tmpdir(), 'agdf-preview-browser-'));
   await build({ configFile: false, logLevel: 'error', define: {'process.env.NODE_ENV': JSON.stringify('production')}, build: { outDir: temporary, emptyOutDir: false,
-    lib: { entry: new URL('./preview-host.tsx', import.meta.url).pathname, formats: ['es'], fileName: () => 'host.js' }, target: 'es2022', minify: false } });
+    lib: { entry: fileURLToPath(new URL('./preview-host.tsx', import.meta.url)), formats: ['es'], fileName: () => 'host.js' }, target: 'es2022', minify: false } });
   fixture = createPreviewPresentationFixture('preview-browser');
   const f = fixture.preview, files = f.bytes();
   const malicious = `
@@ -36,7 +37,7 @@ test.beforeAll(async () => {
   const asset=files.find(file=>file.path.endsWith('main.js'));asset.data=Buffer.from(asset.data.toString().replaceAll('http://127.0.0.1:1/leak',origin+'/leak'));
   writeFileSync(join(fixture.root,asset.path),asset.data);
   const row=f.descriptor.files.find(row=>row.path===asset.path);row.bytes=asset.data.length;row.digest=digest(asset.data);
-  writeFileSync(fixture.f.file('PRD.md'),f.prd());expect(fixture.f.record(true).value.outcome).toBe('recorded');
+  writeFileSync(fixture.f.file('PRD.md'),f.prd());expect(fixture.f.record(true).value.outcome).toBe('accepted');
   const input={...fixture.input,expected_revision_id:fixture.f.revision(),presentation_language:'de'};
   const prepared=fixture.command('agdf_prepare',input);sessions=createDecisionSessionService({appOnlyMediationQualified:true});
   view=(await sessions.open(input,prepared))._meta?.agdf_decision;expect(view?.preview).toBeTruthy();

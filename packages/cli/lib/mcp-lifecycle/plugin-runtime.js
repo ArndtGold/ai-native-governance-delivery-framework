@@ -7,6 +7,10 @@ import { digestDirectory, digestPluginMcpDispatcherSource, mcpDispatcherRuntimeE
 import { acquireMcpExecutableClaim, inspectMcpServerPackage, mcpPackageConstants, mcpRuntimeRetirementState, prepareMcpServerPackage, createMcpRuntimeRetirementTransaction } from "./package.js";
 import { inspectPreparedCallJournals, retirePreparedCallJournals } from './prepared-call-journal.js';
 
+// Development builds of PR #84 wrote this boot checkpoint below the MCP data root. It is no longer written,
+// but a data root that holds it stays owned, so uninstall still retires it after the generations.
+const EXECUTABLE_BOOT_BOUNDARY_NAME = 'executable-boot-boundary.json';
+
 // Plugin-local AGDF MCP runtime shared by the hosts whose runtime plugin declares the server itself:
 // Claude Code passes ${CLAUDE_PLUGIN_DATA}, which it deletes on uninstall; Codex receives an absolute
 // AGDF-owned data root from the installer-written declaration. The plugin ships the server and
@@ -169,9 +173,10 @@ export function ensurePluginMcpRuntime({
 
 const CONCURRENT_REPLACEMENT_ATTEMPTS = 6;
 const CONCURRENT_REPLACEMENT_DELAY_MS = 150;
-// SDK acquisition and copying can exceed the old 2.25-second retry window on
-// Windows. Wait for the publication owner without taking or removing its lock.
-const CONCURRENT_PUBLICATION_WAIT_MS = 30_000;
+// Allow a loaded desktop to finish verification and concurrent publication.
+// Hosts must leave additional time for the MCP handshake after this deadline.
+// A waiter still never takes over or removes another publisher's lock.
+const CONCURRENT_PUBLICATION_WAIT_MS = 60_000;
 
 // Only states another launcher can cause: a runtime moved away mid-inspection or a lost stage rename.
 // npm, SDK and verification failures are never retried.
@@ -406,6 +411,8 @@ export function inspectPluginMcpDataRoot(dataRoot) {
     for (const name of readdirSync(mcpDataRoot)) {
       const path = join(mcpDataRoot, name);
       const stats = lstatSync(path);
+      // A leftover boot checkpoint of a development build is retired with the generations.
+      if (name === EXECUTABLE_BOOT_BOUNDARY_NAME && stats.isFile()) continue;
       if (!stats.isDirectory() || stats.isSymbolicLink()) return "foreign";
       if (name === 'prepared-calls') {
         if (inspectPreparedCallJournals(mcpDataRoot) !== 'owned') return 'foreign';
@@ -451,6 +458,9 @@ export function retirePluginMcpDataRoot(dataRoot, revalidate = () => {}) {
       rmdirSync(publication);
     }
     if (existsSync(generations)) rmdirSync(generations);
+    // Only after every described generation is gone: a concurrent publication fails rmdir above.
+    const checkpoint = join(mcp, EXECUTABLE_BOOT_BOUNDARY_NAME);
+    if (existsSync(checkpoint)) { revalidate(); unlinkSync(checkpoint); }
     retirePreparedCallJournals(mcp);
     if (existsSync(mcp)) rmdirSync(mcp);
     const journal = join(dataRoot, COMPANION_JOURNAL.directory);

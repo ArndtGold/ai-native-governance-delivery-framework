@@ -83,6 +83,10 @@ try {
   await holderEnded;
   assert.equal(mcpRuntimeRetirementState(runtime.root), 'eligible');
   const first = acquireMcpExecutableClaim(runtime), second = acquireMcpExecutableClaim(runtime);
+  const firstRecord = JSON.parse(readFileSync(join(runtime.root, '.agdf-executable-claims', first.token + '.json'), 'utf8'));
+  // SCN-V13: claims keep the schema-1 body of main; no boot or protocol fields.
+  assert.deepEqual(Object.keys(firstRecord).sort(), ['dispatcher_digest', 'generation', 'owner', 'owner_epoch', 'root', 'schema_version', 'sdk_digest', 'server_digest', 'token']);
+  assert.equal(firstRecord.schema_version, 1);
   assert.equal(Object.isFrozen(first.verifiedRuntime), true);
   for (const key of ['root', 'entrypoint', 'packageRoot', 'dispatcherRoot', 'markerPath', 'version', 'digest', 'dispatcherDigest', 'sdkDigest'])
     assert.equal(first.verifiedRuntime[key], runtime[key], `claim retains its actual canonical inspection: ${key}`);

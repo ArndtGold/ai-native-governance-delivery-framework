@@ -2,7 +2,12 @@ export type Availability = 'available' | 'empty' | 'partial' | 'invalid' | 'miss
 export interface Target { target_id: string; display_path: string }
 export interface ActivityScope { target_id: string; run_id: string; revision_id: string; gate: string }
 export interface CompanionActivity extends ActivityScope { expires_at: number }
-export interface Envelope<T> { schema_version: '2'; target: Target; snapshot_id: string | null; observed_as_of: string | null; source_digest: string | null; state: Availability; code: string | null; retryable: boolean; data: T | null; companion_observation?: { activity?: CompanionActivity; liveness?: 'unknown' } }
+export interface CompanionEvent { id: string; at: string | null; run_id?: string | null; kind: string; gate: string | null; reason: string | null }
+export interface CompanionObservation {
+  run_id?: string; revision_id?: string; activity?: CompanionActivity; liveness?: 'unknown';
+  events?: { state: 'available' | 'unavailable'; items: CompanionEvent[] };
+}
+export interface Envelope<T> { schema_version: '2'; target: Target; snapshot_id: string | null; observed_as_of: string | null; source_digest: string | null; state: Availability; code: string | null; retryable: boolean; data: T | null; companion_observation?: CompanionObservation }
 export interface Run { run_id: string; valid: boolean; lifecycle: string | null; revision_id: string | null; objective: string | null; title: string; source_path: string; status: string | null; current_gate: string | null; code: string | null;
   attention?: { blocking_reason: string; missing_approval: string; missing_evidence_count: number } }
 export interface WorkEntry { section: string; key: string; original_key: string; title: string; title_source?: 'objective' | 'run_id' | 'ur'; stored_status: string; scope: string;
@@ -40,6 +45,8 @@ export interface CompanionStatus { route: string; path: { gate: string; status: 
   uat_presentation?: { resource_id: string; content_digest: string }; closeout_report?: { resource_id: string; content_digest: string };
   finding?: { resource_id: string; content_digest: string } }
 export interface Detail { run_id: string; title?: string; title_source?: 'ur' | 'objective' | 'run_id'; revision_id: string | null; lifecycle: string | null; objective?: string | null; resources: Resource[]; diagnostics?: Diagnostic[];
+  // The newest receipt time of the run, for the companion card's rule on uncertain outcomes.
+  last_activity?: string | null;
   active_run_ids?: string[];
   figure?: CompanionFigure;
   companion?: CompanionStatus;

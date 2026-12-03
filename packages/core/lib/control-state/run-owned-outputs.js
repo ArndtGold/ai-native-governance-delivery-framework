@@ -26,10 +26,10 @@ export function ownedOutputText(root, runId, path) {
   const file = ownedOutputPath(root, runId, path);
   if (!existsSync(file)) return null;
   const stat = lstatSync(file); if (!stat.isFile() || stat.isSymbolicLink() || stat.size > 131072) throw Error('AGDF_RUN_STEP_RECOVERY_REQUIRED');
-  return new TextDecoder('utf-8', { fatal: true }).decode(readFileSync(file));
+  return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(readFileSync(file));
 }
-export function validOwnedOutputs(runId, outputs) {
-  return Array.isArray(outputs) && outputs.length <= 1 && new Set(outputs.map(row => row?.path)).size === outputs.length
+export function validOwnedOutputs(runId, outputs, maximum = 1) {
+  return Array.isArray(outputs) && outputs.length <= maximum && new Set(outputs.map(row => row?.path)).size === outputs.length
     && outputs.every(row => exactObject(row, ['path', 'old', 'next', 'old_digest', 'next_digest'])
       && allowedPath(runId, row.path)
       && (row.old === null || typeof row.old === 'string') && typeof row.next === 'string'

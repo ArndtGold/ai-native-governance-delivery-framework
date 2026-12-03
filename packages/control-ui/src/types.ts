@@ -2,8 +2,12 @@ export type Availability = 'available' | 'empty' | 'partial' | 'invalid' | 'miss
 export interface Target { target_id: string; display_path: string }
 export interface ActivityScope { target_id: string; run_id: string; revision_id: string; gate: string }
 export interface CompanionActivity extends ActivityScope { expires_at: number }
-export interface CompanionEvent { id: string; at: string | null; run_id?: string | null; kind: string; gate: string | null; reason: string | null }
+export interface CompanionEvent {
+  id: string; at: string | null; run_id?: string | null; revision_id?: string; kind: string; gate: string | null; reason: string | null;
+  document_version?: number; required_reviews?: string[]; effective_document_version?: number; source_revision?: boolean;
+}
 export interface CompanionObservation {
+  delivered_material_version?: string;
   run_id?: string; revision_id?: string; activity?: CompanionActivity; liveness?: 'unknown';
   events?: { state: 'available' | 'unavailable'; items: CompanionEvent[] };
 }
@@ -70,6 +74,7 @@ export interface DraftCheckData {
     checks: { name: string; ready: boolean; [key: string]: unknown }[]; diagnostics: Diagnostic[]; next_action: string; readiness_details?: Record<string, unknown>; current_gate?: string; blocking_reason?: string };
 }
 export interface DocumentState {
+  document_version?: number;
   schema_version: '1'; resource_id: string; run_id: string; revision_id: string; type: string; registered_reference: string;
   source_state: 'available' | 'missing' | 'blocked' | 'unsupported' | 'unavailable'; content_digest: string | null;
   state: 'approved' | 'draft' | 'draft_checked' | 'revision_required' | 'check_unavailable' | 'approval_unconfirmed' | 'unavailable';

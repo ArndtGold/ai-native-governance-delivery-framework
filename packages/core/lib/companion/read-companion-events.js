@@ -3,7 +3,8 @@
 // Claude companion reads. Lines are parsed only by events.js; nothing here writes.
 import { constants, closeSync, fstatSync, lstatSync, openSync, readSync, realpathSync } from 'node:fs';
 import { isAbsolute, join, relative } from 'node:path';
-import { SOURCE_MATCHES, parseEventLines } from './events.js';
+import { SOURCE_MATCHES, parseEventLines, revisionReviewFields } from './events.js';
+import { REVISION_ID_PATTERN } from '../control-state/run-identity.js';
 import { JOURNAL_DIRECTORY, JOURNAL_FILE, JOURNAL_LIMIT_BYTES, JOURNAL_ROTATED_FILE } from './journal.js';
 
 // Concurrent writers may cross the writer's bound before the next rotation (journal.js), so the
@@ -83,6 +84,11 @@ function item(event, { review }) {
     at: Number.isFinite(time) ? new Date(time).toISOString() : null,
     run_id: boundedText(event.run_id, 128),
     kind: event.kind,
+    ...(['approval_recorded','approval_requested'].includes(event.kind) && event.source_revision === true && { source_revision: true }),
+    ...((event.kind === 'revision_review_required' || event.source_revision === true && ['approval_recorded','approval_requested'].includes(event.kind))
+      && REVISION_ID_PATTERN.test(event.revision_id ?? '') && { revision_id: event.revision_id }),
+    ...(event.kind === 'revision_review_required' && revisionReviewFields(event.required_reviews, event.effective_document_version)),
+    ...(Number.isSafeInteger(event.document_version) && event.document_version > 0 && { document_version: event.document_version }),
     gate: boundedText(event.gate, 64),
     reason: typeof event.reason === 'string' && reasonCode.test(event.reason) ? event.reason : null,
   };

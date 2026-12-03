@@ -1,4 +1,5 @@
 import { APPROVAL_OPERATION_VERSION } from './approval-operations.js';
+import { documentVersionFields } from './document-version.js';
 import { bindInputResolution } from './input-resolution.js';
 import { assertRunOperationIdentity } from "./run-operation-identity.js";
 import { randomUUID } from "node:crypto";
@@ -14,6 +15,9 @@ import { appendApprovalOperation, readApprovalOperations } from "./approval-oper
 import { approvalRequestDigest, commandBinding, COOPERATIVE_ASSURANCE, ownDataValue, resolveControlCommandTarget, validateApprovalCommand } from "./approval-command-contract.js";
 import { flushRunCommit } from "./run-state-writer.js";
 import { withRunMutationLock, writeRunMutationLocked } from "./run-mutation.js";
+import { prepareReplacementApproval } from './revision-approval.js';
+import { commitRunStepLocked } from './run-step-transaction.js';
+import { readSourceRevisions } from './run-source-revisions.js';
 
 function sealIsValid(root, content) {
   try { return runSealState(root, content).status === "valid"; } catch { return false; }
@@ -79,11 +83,22 @@ export function executeApprovalCommand(root, command, { evaluateGateCheck, packa
       if (existing) {
         if (existing.request_digest !== requestDigest || (existing.command_digest ?? null) !== (commandContext?.request_digest ?? null)) return result("rejected", "operation_payload_conflict");
         flush(path);
-        return result("already_applied", null, existing);
+        const revised = readSourceRevisions(run.content).receipts.some(r => r.replacement?.approval_id === command.operation_id);
+        return result("already_applied", null, existing, { ...documentVersionFields(run.content, command.gate, existing.effect.artefact_digest, existing.effect.revision),
+          ...(revised && { source_revision_approved: true }) });
       }
       const ended = endedRunRejection(command.run_id, run.content);
       if (ended) return result("rejected", ended.reason, null, { closure: ended.closure, message: ended.message, next_action: ended.next_action });
-      const prepared = prepareGateApproval(target.root, {
+      const presented = validateRunPresentationRecord(target.root, { runId: command.run_id, revisionId: command.expected_revision_id,
+        gate: command.gate, presentationId: command.presentation_id });
+      const candidate = presented.record?.candidate_revision;
+      const resultingId = randomUUID();
+      let prepared;
+      if (candidate) {
+        if (!commandContext) return result('rejected', 'revision_command_required');
+        try { prepared = prepareReplacementApproval(target.root, run, command, presented, commandContext, packageVersion, resultingId); }
+        catch (error) { return result('rejected', error.revision_reason ?? error.message); }
+      } else prepared = prepareGateApproval(target.root, {
         runId: command.run_id, gate: command.gate, revisionId: command.expected_revision_id,
         presentationId: command.presentation_id, response: command.response,
       }, { evaluateGateCheck });
@@ -94,7 +109,7 @@ export function executeApprovalCommand(root, command, { evaluateGateCheck, packa
         schema_version: APPROVAL_OPERATION_VERSION, action: command.action, operation_id: command.operation_id,
         request_digest: requestDigest, command_digest: commandContext?.request_digest ?? null, binding: commandBinding(command), assurance: COOPERATIVE_ASSURANCE,
         created_at: new Date().toISOString(), producer: { contract: "approval-service/1", package_version: packageVersion },
-        effect: { previous_revision_id: command.expected_revision_id, resulting_revision_id: randomUUID(),
+        effect: { previous_revision_id: command.expected_revision_id, resulting_revision_id: resultingId,
           revision: Number(run.meta.revision) + 1, gate: command.gate, approval: `Approval: ${command.gate}`,
           material_version: prepared.material.material_version, material_sources: prepared.material.sources,
           artefact_digest: prepared.digest, presentation_digest: prepared.presentation.digest,
@@ -102,14 +117,22 @@ export function executeApprovalCommand(root, command, { evaluateGateCheck, packa
           next_gate_after_approval: prepared.after.current_gate, allowed_after_approval: prepared.after.next_allowed_action },
       });
       checkpoint("before_final_validation");
-      const written = writeRunMutationLocked(target.root, path, appendApprovalOperation(prepared.next, receipt), command.expected_revision_id, {
+      const content = appendApprovalOperation(prepared.next, receipt);
+      if (candidate) {
+        commitRunStepLocked(target.root, { runId: command.run_id, runPath: path, content, revisionId: command.expected_revision_id,
+          expectedContent: run.content, nextRevisionId: resultingId, history: prepared.history, outputs: prepared.outputs,
+          operationContext, afterWrite: afterWrite ?? checkpoint, writeOptions: { allowApprovalChange: true, appendedRevision: prepared.source, appendedReceipt: receipt,
+            appendedBinding: prepared.binding, appendedEvidence: prepared.evidence.length ? prepared.evidence : undefined,
+            validateBeforeWrite: prepared.validateBeforeWrite } });
+      } else writeRunMutationLocked(target.root, path, content, command.expected_revision_id, {
         allowApprovalChange: true, expectedContent: run.content, appendedReceipt: receipt,
         nextRevisionId: receipt.effect.resulting_revision_id, validateBeforeWrite: prepared.validateBeforeWrite,
         validateDuringTransaction: prepared.validateDuringTransaction, checkpoint, afterWrite,
         operationContext,
       });
       checkpoint("before_response");
-      return result("accepted", null, receipt);
+      return result("accepted", null, receipt, candidate ? { document_version: candidate.document_version, source_revision_approved: true }
+        : documentVersionFields(run.content, command.gate, prepared.digest));
     }, { checkpoint, operationContext });
   } catch (error) {
     if (error.message === 'AGDF_OPERATION_PAYLOAD_CONFLICT') return result('rejected', 'operation_payload_conflict');

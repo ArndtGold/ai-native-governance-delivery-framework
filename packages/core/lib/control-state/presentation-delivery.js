@@ -5,6 +5,9 @@ import { runSealState } from './run-seal.js';
 import { currentInputResolution } from './input-resolution.js';
 import { assertInputConfigurationCurrent } from '../resources/configuration.js';
 import { preparedCommandCall } from './prepared-control-calls.js';
+import { decisionMaterial } from './presentation-decision.js';
+import { prepareRunContentState } from '../control-evaluation/run-state.js';
+import { validateRunPresentation, revisionChatDelivery, readDocumentSnapshot } from './run-presentation.js';
 
 export const presentationDeliveryKey = input => [input.target_id, input.run_id, input.expected_revision_id,
   input.command?.payload?.presentation_id ?? input.presentation_id ?? input.operation_id].join(':');
@@ -23,11 +26,12 @@ export function createPresentationDelivery({ now = Date.now } = {}) {
   return Object.freeze({
     remember(input, result) {
       expire();
-      if (closed || !['accepted', 'already_applied'].includes(result.outcome) || !result.family_result?.text) return;
+      if (closed || !['accepted', 'already_applied'].includes(result.outcome)
+        || !(result.family_result?.text || result.family_result?.chat_pages_ready)) return;
       const prepared = result.family_result, key = presentationDeliveryKey({ ...input, operation_id: prepared.presentation_id });
       if (rows.has(key)) return;
-      if (rows.size >= 64 || [...rows.values()].reduce((n, d) => n + Buffer.byteLength(d.result.family_result.text) + d.resolutionBytes, 0)
-        + Buffer.byteLength(prepared.text) > 8 * 1024 ** 2) return;
+      if (rows.size >= 64 || [...rows.values()].reduce((n, d) => n + d.result.family_result.document_bytes + d.resolutionBytes, 0)
+        + prepared.document_bytes > 8 * 1024 ** 2) return;
       rows.set(key, { input, result, created: now(), selected: null, view: null, pending: false, resolutions: new Map(), resolutionBytes: 0 });
     },
     prepared(input) { return rows.get(presentationDeliveryKey(input)) ?? null; },
@@ -50,14 +54,18 @@ export function createPresentationDelivery({ now = Date.now } = {}) {
         ...(!historical ? { approval_call: preparedCommandCall('agdf_approve', 'approval.record', input,
           { gate: payload.gate, presentationId: payload.presentation_id }) } : {}), presentation_delivery: {
         delivery_id: selected?.operation_id ?? input.operation_id, mode, text, historical_delivery: historical,
+        ...(row.material && { gate: payload.gate, material_version: row.material }),
+        ...(row.result.family_result.document_version && { document_version: row.result.family_result.document_version }),
         presentation_id: payload.presentation_id, revision_id: input.expected_revision_id, document_digest: row.result.family_result.document_digest,
         cleanup_state: row.cleanup ?? 'not_required',
         instruction: historical ? 'Already delivered. Do not repeat the summary or decision question.' : 'Forward this exact text once; append no second summary or decision request.', authorizes: false } });
+      if (payload.page_start !== undefined && !row.result.family_result.candidate_revision) return { ...base, ...failure('presentation_page_invalid') };
       if (selected && !(payload.route === 'fallback' && selected.mode === 'ui_primary')) return emit(selected.mode, '', true);
       const resolution = currentInputResolution();
       if (resolution && !row.resolutions.has(input.operation_id)) {
         const bytes = Buffer.byteLength(JSON.stringify(resolution));
-        if (row.resolutions.size >= 4 || [...rows.values()].reduce((n, d) => n + Buffer.byteLength(d.result.family_result.text) + d.resolutionBytes, bytes) > 8 * 1024 ** 2)
+        const capacity = row.result.family_result.candidate_revision ? Math.ceil(row.result.family_result.document_bytes / 8192) + 2 : 4;
+        if (row.resolutions.size >= capacity || [...rows.values()].reduce((n, d) => n + d.result.family_result.document_bytes + d.resolutionBytes, bytes) > 8 * 1024 ** 2)
           return { ...base, ...failure('resource_limit') };
         row.resolutions.set(input.operation_id, resolution);
         row.resolutionBytes += bytes;
@@ -70,6 +78,36 @@ export function createPresentationDelivery({ now = Date.now } = {}) {
         const run = readRun(root, input.run_id);
         if (run.rejection || run.meta.revision_id !== input.expected_revision_id || runSealState(root, run.content).status !== 'valid') {
           await row.view?.retire().catch(() => {}); return { ...base, ...failure('presentation_binding_changed') };
+        }
+        if (row.result.family_result.candidate_revision) {
+          const record = row.result.family_result;
+          const valid = validateRunPresentation(root, { runId: input.run_id, revisionId: input.expected_revision_id,
+            gate: payload.gate, presentationId: payload.presentation_id }, {});
+          if (valid.reason) return { ...base, ...failure(valid.reason) };
+          const start = payload.page_start ?? 0;
+          const prior = row.pages?.get(start);
+          if (prior) return prior.operation_id === input.operation_id && prior.request_digest === base.request_digest
+            ? prior : { ...base, ...failure('presentation_page_already_delivered') };
+          if (start !== (row.offset ?? 0)) return { ...base, ...failure('presentation_page_out_of_order') };
+          const bytes = readDocumentSnapshot(root, record);
+          let end = Math.min(start + 8192, bytes.length);
+          while (end < bytes.length && (bytes[end] & 0xc0) === 0x80) end--;
+          const complete = end === bytes.length;
+          const german = record.presentation_language.startsWith('de');
+          const action = german ? 'Diese Fassung freigeben oder weiter bearbeiten?' : 'Approve this version or continue editing?';
+          const result = emit('full_markdown', bytes.subarray(start, end).toString('utf8') + (complete ? '\n\n' + action : ''));
+          Object.assign(result.presentation_delivery, { page_start: start, page_end: end, complete, gate: payload.gate });
+          if (complete) {
+            if (!revisionChatDelivery(root, record, { publish: true })) return { ...base, ...failure('presentation_delivery_unconfirmed') };
+            row.selected = { mode: 'full_markdown', operation_id: input.operation_id, digest: base.request_digest };
+          } else {
+            delete result.approval_call;
+            result.next_calls = [preparedCommandCall('agdf_prepare', 'presentation.deliver', input,
+              { gate: payload.gate, presentationId: payload.presentation_id, pageStart: end }).call];
+          }
+          row.offset = end;
+          (row.pages ??= new Map()).set(start, result);
+          return result;
         }
         const priorViews = [...rows.values()].filter(peer => peer !== row && sameRun(peer.input, input) && peer.view);
         const retired = await Promise.all(priorViews.map(peer => peer.view.retire().then(() => 'confirmed', () => 'unconfirmed')));
@@ -84,6 +122,10 @@ export function createPresentationDelivery({ now = Date.now } = {}) {
           row.cleanup = row.cleanup === 'unconfirmed' ? row.cleanup : cleanup;
         }
         const mode = displayed ? 'ui_primary' : 'full_markdown';
+        if (['UR', 'PRD', 'SD', 'TP'].includes(payload.gate)) {
+          const material = decisionMaterial(root, prepareRunContentState(root, run.content, run.path), payload.gate);
+          if (material.available) row.material = material.material_version;
+        }
         row.selected = { mode, operation_id: input.operation_id, digest: base.request_digest };
         return emit(mode, displayed ? row.result.family_result.companion_text : row.result.family_result.text);
       } finally { row.pending = false; pendingRuns.delete(runKey); }

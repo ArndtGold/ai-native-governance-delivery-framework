@@ -16,6 +16,8 @@ import {
 import { TaskTargetInputError } from '#agdf-core/task-target-resolution.js';
 import { ReadSelectionError } from '#agdf-core/control-inspect/selection.js';
 import { localePack } from '#agdf-core/interaction-presentation.js';
+import { deriveEvent } from '#agdf-core/companion/events.js';
+import { companionEventLabel } from '#agdf-core/companion/event-label.js';
 import { TOOL_ERROR_CONTRACT, TOOL_RESULT_META, describeToolResult, projectToolResult, consumeToolResult, executionFacts, validExecutionFacts, isEphemeralControlCommand } from '#agdf-core/mcp-tool-errors.js';
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -53,6 +55,11 @@ export function errorSupport(cockpit = false) {
       const serialize = name === 'agdf_dispatch' ? compactDispatchResult : name === 'agdf_inspect' ? compactInspectResult : JSON.stringify;
       const checked = JSON.parse(serialize(domain));
       const projected = projectToolResult(name, input, { ...checked, ...(_meta ? { _meta } : {}) }, pack, facts);
+      const event = deriveEvent(name, input, projected);
+      if (event?.run_id && event.operation_id && event.kind !== 'material_staged') {
+        projected._meta['agdf/activity'] = { run_id: event.run_id, operation_id: event.operation_id, gate: event.gate,
+          kind: event.kind, ...(event.document_version && { document_version: event.document_version }), text: companionEventLabel(event, pack) };
+      }
       // Existing serializers can replace oversized output before projection.
       // Their terminal instruction must agree with the same bounded guidance.
       if (checked.outcome === 'evaluator_error' && checked.diagnostics?.some(d => ['dispatch_output_too_large', 'inspect_output_too_large'].includes(d.code))) {

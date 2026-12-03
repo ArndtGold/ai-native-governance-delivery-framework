@@ -41,10 +41,10 @@ export function projectRunFacts(content) {
   const evidence = recordRows(content, 'Evidence Bindings');
   const byId = new Map(evidence.map(row => [row.operation_id, row]));
   const events = [
+    ...recordRows(content, 'Source Revisions').map(record => ({ type: 'revision', revision: record.revision, record })),
     ...recordRows(content, 'Run Operations').map(record => ({ type: 'operation', revision: record.effect?.revision, record })),
     ...recordRows(content, 'Artefact Bindings').map(record => ({ type: 'binding', revision: record.operation?.revision, record })),
     ...recordRows(content, 'Approval Operations').map(record => ({ type: 'approval', revision: record.effect?.revision, record })),
-    ...recordRows(content, 'Source Revisions').map(record => ({ type: 'revision', revision: record.revision, record })),
   ].sort((a, b) => a.revision - b.revision);
   const put = (type, path, status) => artefacts.set(type, {
     path, status, notes: '', raw_path: path, path_format: 'plain', path_reason: path ? 'none' : 'empty',
@@ -61,6 +61,13 @@ export function projectRunFacts(content) {
       const retained = new Set(record.analyses.filter(row => row.disposition === 'retain').map(row => row.type));
       for (const name of new Set([...artefacts.keys(), 'Brownfield Analysis', 'CD+Tests', 'CR'])) if (!['UR', 'PRD', 'SD', 'TP'].includes(name) && !retained.has(name)) {
         put(name, '', 'missing'); chain.delete(name);
+      }
+      for (const id of record.replacement?.evidence ?? []) {
+        const row = byId.get(id);
+        if (!row) throw Error('AGDF_EVIDENCE_BINDINGS_INVALID');
+        const name = ({ ur: 'UR', route: 'Brownfield Review' })[row.step] ?? row.step;
+        put(name, row.report.path, name === 'UR' ? 'draft' : 'done');
+        currentEvidence.set(row.step, row);
       }
     } else if (type === 'binding') {
       const destination = record.destination;

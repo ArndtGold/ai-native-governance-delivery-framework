@@ -1,4 +1,5 @@
 import { extractField } from '../control-evaluation/verified-change.js';
+import { documentVersionFields } from './document-version.js';
 import { transitionDecisionForRunState } from '../control-evaluation/gate-policy.js';
 import { runDocumentPath, runEvidencePath, isRunDataPath, RUN_STEP_SLOTS } from './run-identity.js';
 import { resolutionRecordVersion } from './input-resolution.js';
@@ -372,6 +373,7 @@ function recordRunStepLocked(root, input, { policy, date, afterWrite, operationC
   return Object.freeze({
     schema_version: "1",
     outcome: "recorded",
+    ...documentVersionFields(text, step === 'ur' ? 'UR' : input.gate, appendedEvidence?.report.digest ?? recording?.receipt.destination.digest),
     run_id: runId,
     step,
     previous_revision_id: revisionId,

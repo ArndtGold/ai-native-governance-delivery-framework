@@ -7,7 +7,7 @@ import { artefactFileDigest, APPROVAL_GATES } from "./run-seal-compute.js";
 import { containedRegularFile, hasSymlinkComponent } from "./contained-file.js";
 import { readArtefactBindings, validArtefactBinding } from "./artefact-bindings.js";
 import { readSourceRevisions } from "./run-source-revisions.js";
-import { validateRunPresentationEnvelope } from './run-presentation-envelope.js';
+import { validateRunPresentationEnvelope, isPresentationDocumentPath, REVISION_PRESENTATION_BYTES } from './run-presentation-envelope.js';
 import { previewProof } from './preview-snapshot.js';
 import { reviewCorrections } from './presentation-decision.js';
 
@@ -29,7 +29,8 @@ export function exactApprovedArtefacts(root, control, options = {}) {
 export function inspectApprovedArtefact(root, control, gate, { fileDigest = path => artefactFileDigest(root, path), readJson = path => readContainedJson(root, path), historical = false,
   rawFileDigest = path => {
     const file = containedRegularFile(root, path);
-    return file.status === "valid" && !hasSymlinkComponent(root, path) && statSync(file.path).size <= 131072 ? digest(readFileSync(file.path)) : "missing";
+    const limit = isPresentationDocumentPath(path, control.meta.run_id) ? REVISION_PRESENTATION_BYTES : 131072;
+    return file.status === "valid" && !hasSymlinkComponent(root, path) && statSync(file.path).size <= limit ? digest(readFileSync(file.path)) : "missing";
   } } = {}) {
   const unconfirmed = () => ({ confirmed: false, reason: 'approval_proof_unconfirmed' });
   if (!APPROVAL_GATES.includes(gate) || gate === 'UAT' || control.approvals.get(gate)?.status !== 'approved') return unconfirmed();

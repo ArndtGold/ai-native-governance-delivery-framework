@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import { resolveControlCommandTarget } from '../lib/control-state/approval-command-contract.js';
 import { agdfDispatchToolPattern, codexTurnBound } from '../lib/companion/activity.js';
 import { CODEX_HOOK_PROFILE, observeCodexActivity, readCodexObservation } from '../lib/companion/codex-activity.js';
+import { chatDecisionShown } from '../lib/companion/codex-chat-delivery.js';
 import { DISPATCH_TOOL_MATCHER, codexCompanionHooks } from '../../../plugins/agdf/scripts/codex-companion-hooks.mjs';
 
 const HOUR = codexTurnBound;
@@ -176,7 +177,11 @@ test('the Codex hook profile observes only session start, prompts, the AGDF disp
   assert.deepEqual(Object.keys(hooks).sort(), ['Interrupt', 'PostToolUse', 'SessionStart', 'Stop', 'UserPromptSubmit']);
   assert.equal(hooks.SessionStart[0], shared.hooks.SessionStart[0], 'the shared runtime check stays first');
   assert.equal(hooks.SessionStart.length, 2);
-  assert.deepEqual(hooks.PostToolUse.map(group => group.matcher), [agdfDispatchToolPattern]);
+  assert.equal(hooks.PostToolUse[0].matcher, agdfDispatchToolPattern);
+  const decisions = new RegExp(hooks.PostToolUse[1].matcher);
+  assert.match('mcp__agdf__agdf_prepare', decisions);
+  assert.match('mcp__agdf_cockpit__agdf_cockpit', decisions);
+  assert.doesNotMatch('mcp__other__agdf_prepare', decisions);
   for (const group of Object.values(hooks).flat()) {
     assert.ok(group.matcher === undefined || !['', '*', '.*'].includes(group.matcher), 'no catch-all matcher');
   }
@@ -186,7 +191,7 @@ test('the Codex hook profile observes only session start, prompts, the AGDF disp
 });
 
 // SCN-003 (SDD-004): any change to the Companion hooks or their entry script needs a new profile.
-const PINNED_PROFILE = { profile: '2', digest: '5b270e8a41d9cbf5ee588a94c0cf9f1430aa60ee5d00824682f864bf2287fc45' };
+const PINNED_PROFILE = { profile: '3', digest: 'f347e99e44b79dd5c69a49b196322e63ea5e8dc928fe862c10792601bf26498f' };
 test('the hook profile identity is pinned to the hook entries and the entry script', () => {
   const entries = codexCompanionHooks({ hooks: {} }).hooks;
   const script = readFileSync(new URL('../../../plugins/agdf/host-templates/codex/companion-activity.mjs', import.meta.url), 'utf8').replace(/\r\n/gu, '\n');
@@ -296,4 +301,36 @@ test('a companion directory reached through a junction is neither read nor writt
   assert.equal(activity(binding, 1001), null);
   assert.equal(observeCodexActivity(root, { ...post, tool_use_id: 'through-junction' }, 1002), false);
   assert.equal(readFileSync(join(moved, 'codex-activity.json'), 'utf8'), bytes);
+});
+
+test('only the final exact decision in the chat that opened this Companion hides its shortcut', t => {
+  const { root, binding, common } = fixture(t);
+  const target = resolveControlCommandTarget(root).target_id;
+  const display = randomUUID(), otherDisplay = randomUUID(), material = 'sha256:' + 'b'.repeat(64);
+  const decision = { ...binding, target_id: target, gate: 'PRD', material };
+  const time = 100000;
+  function post(chat, tool, result) {
+    observeCodexActivity(root, { ...common, session_id: chat, hook_event_name: 'PostToolUse',
+      tool_name: tool, tool_response: { structuredContent: result } }, time);
+  }
+  for (const [chat, id] of [[common.session_id, display], ['other-chat', otherDisplay]]) {
+    post(chat, 'mcp__agdf_cockpit__agdf_cockpit', { target: { target_id: target },
+      next_calls: [{ tool: 'agdf_cockpit_read', arguments: { operation: 'display_status', display_id: id } }] });
+  }
+  const text = '# PRD\n\nReview this version.\n\nApproval: PRD';
+  const delivery = { outcome: 'accepted', binding: { kind: 'presentation.deliver', target_id: target,
+    run_id: binding.run_id, expected_revision_id: binding.revision_id }, presentation_delivery: { mode: 'full_markdown', text,
+      gate: 'PRD', revision_id: binding.revision_id, presentation_id: randomUUID(), material_version: material } };
+  const stop = message => observeCodexActivity(root, { ...common, hook_event_name: 'Stop', last_assistant_message: message }, time + 1);
+  post(common.session_id, 'mcp__agdf__agdf_prepare', delivery);
+  assert.equal(chatDecisionShown(root, display, decision, time), false);
+  stop('Approval: PRD');
+  assert.equal(chatDecisionShown(root, display, decision, time + 1), false);
+  post(common.session_id, 'mcp__agdf__agdf_prepare', delivery);
+  stop(text);
+  assert.equal(chatDecisionShown(root, display, decision, time + 1), true);
+  assert.equal(chatDecisionShown(root, otherDisplay, decision, time + 1), false);
+  assert.equal(chatDecisionShown(root, display, { ...decision, material: 'sha256:' + 'c'.repeat(64) }, time + 1), false);
+  assert.equal(chatDecisionShown(root, display, { ...decision, revision_id: randomUUID() }, time + 1), false);
+  assert.equal(chatDecisionShown(root, display, decision, time + 30 * 60000), false);
 });

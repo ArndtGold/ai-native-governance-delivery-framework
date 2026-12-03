@@ -28,7 +28,8 @@ export function codexCompanionHooks(shared) {
       // The shared runtime check stays first; the Companion then records a sign of life.
       SessionStart: [...(shared?.hooks?.SessionStart ?? []), { hooks: [observer("AGDF Companion · Record Session Start")] }],
       UserPromptSubmit: [{ hooks: [observer("AGDF Companion · Record Turn Start")] }],
-      PostToolUse: [{ matcher: DISPATCH_TOOL_MATCHER, hooks: [observer("AGDF Companion · Detect Run Activity")] }],
+      PostToolUse: [{ matcher: DISPATCH_TOOL_MATCHER, hooks: [observer("AGDF Companion · Detect Run Activity")] },
+        { matcher: "^mcp__(?:plugin_agdf_)?agdf(?:[-_]cockpit)?__agdf_(cockpit|prepare)$", hooks: [observer("AGDF Companion · Match Chat Delivery")] }],
       Stop: [{ hooks: [observer("AGDF Companion · Record Turn End")] }],
       Interrupt: [{ hooks: [observer("AGDF Companion · Record Turn Interruption")] }],
     },

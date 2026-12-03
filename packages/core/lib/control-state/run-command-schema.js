@@ -55,6 +55,10 @@ const recordStep = { oneOf: [
 
 const spec = (group, payload, owner, effects, confirmation = 'authorized_recording') => ({ group, payload_schema: payload, owner, effects, confirmation });
 const proposal = strictObject({ source_gate: enumeration(['UR', 'PRD', 'SD', 'TP']), proposal: materialSource });
+const candidateProposal = strictObject({ impact: materialSource, candidate: materialSource,
+    reviews: strictObject({ 'Brownfield Review': materialSource, 'UX Intent Definition': materialSource }, []),
+  }, ['impact', 'candidate']);
+const reviewProposal = strictObject({ ...proposal.properties, proposal: { oneOf: [...materialSource.oneOf, candidateProposal] } });
 const apply = strictObject({ ...proposal.properties, preview_digest: hash, confirmation: string(8192) });
 const closeout = strictObject({ or: materialSource, confirmation: string(8192) });
 const runId = { type: 'string', pattern: RUN_ID_PATTERN.source };
@@ -77,16 +81,19 @@ const descriptors = {
   'run.create_from_planned': spec('agdf_run', strictObject({ title: string(1024) }), 'planned-handoff.createRunFromPlanned', ['explicit source-bound handoff; replay returns the same unapproved Run']),
   'run.create': spec('agdf_run', strictObject({ title: { type: 'string', minLength: 1, maxLength: 1024, pattern: '^(?=.*\\S)[^\\u0000-\\u001f\\u007f\\u2028\\u2029|]+(?![\\s\\S])' } }), 'run-state-repository.createRun', ['create one unapproved Run; replay by original UUID']),
   'runtime_generation.replace': spec('agdf_record', strictObject({ candidate: source, confirmation: string(256) }), 'owned-runtime-generation.replace', ['replace only the serving facade own runtime; no Run or gate write'], 'concrete_candidate_digest'),
-  'presentation.prepare': spec('agdf_prepare', strictObject({ gate: enumeration(APPROVAL_GATES) }), 'run-presentation.prepareRunPresentation', ['create immutable exact presentation'], 'no_gate_approval'),
+  'presentation.prepare': spec('agdf_prepare', { oneOf: [strictObject({ gate: enumeration(APPROVAL_GATES) }),
+    strictObject({ gate: proposal.properties.source_gate, proposal: candidateProposal, proposal_operation_id: identity, preview_digest: hash })] },
+    'run-presentation.prepareRunPresentation', ['create immutable exact presentation'], 'no_gate_approval'),
   'presentation.deliver': spec('agdf_prepare', strictObject({ gate: enumeration(APPROVAL_GATES), presentation_id: identity,
-    route: enumeration(['automatic', 'markdown', 'fallback']) }), 'decision-session', ['select one primary delivery; no gate effect'], 'no_gate_approval'),
+    route: enumeration(['automatic', 'markdown', 'fallback']), page_start: integer(1048576) }, ['gate', 'presentation_id', 'route']),
+    'decision-session', ['select one primary delivery; no gate effect'], 'no_gate_approval'),
   'step.record': spec('agdf_record', recordStep, 'run-steps.recordRunStep', ['register bounded actual internal/evidence result; update selected Run']),
   'artefact.record': spec('agdf_record', strictObject({ gate: enumeration(['PRD', 'SD', 'TP', 'QA']), material: materialSource, reviewer: string(1024), reviewed: { const: true }, update_draft: { type: 'boolean' } }), 'run-artefact-recording.prepareArtefactRecording', ['register reviewed source mapping; replace only unapproved draft']),
   'approval.record': spec('agdf_approve', strictObject({ gate: enumeration(APPROVAL_GATES), presentation_id: identity, response: string(8192) }), 'approval-command.executeApprovalCommand', ['record one exact deliberate gate reply'], 'new_deliberate_exact_reply'),
   'presentation_decision.record': spec('agdf_record', strictObject({ gate: enumeration(APPROVAL_GATES), presentation_id: identity,
     action: enumeration(['request_change', 'reject']), comment: { type: 'string', maxLength: 8192 } }),
     'run-steps.recordRunPresentationDecision', ['record one exact deliberate change request or rejection; no gate approval'], 'new_deliberate_bound_human_reply'),
-  'source_revision.preview': spec('agdf_revise', proposal, 'run-revision.previewSourceRevision', ['read exact revision impact'], 'no_mutation'),
+  'source_revision.preview': spec('agdf_revise', reviewProposal, 'run-revision.previewSourceRevision', ['read exact revision impact and optional full candidate'], 'no_mutation'),
   'source_revision.apply': spec('agdf_revise', apply, 'run-revision.applySourceRevision', ['archive selected material; invalidate affected decisions; reopen earliest source'], 'exact_material_confirmation'),
   'source_revision.recover': spec('agdf_revise', strictObject({ proposal: materialSource, source_gate: enumeration(['UR', 'PRD', 'SD', 'TP']), recovery_revision_id: identity, pending_digest: hash }), 'run-revision.recoverSourceRevision', ['recover original bounded source revision'], 'original_confirmed_effect'),
   'prd_revision.reopen': spec('agdf_revise', strictObject({ prd: source, confirmation: string(8192) }), 'run-revision.reopenPrdRevision', ['reopen existing early PRD boundary preserving history'], 'exact_material_confirmation'),

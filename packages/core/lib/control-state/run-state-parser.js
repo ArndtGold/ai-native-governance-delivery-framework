@@ -7,7 +7,7 @@ import { readRunOperations } from "./run-operations.js";
 import { readEvidenceBindings } from './evidence-bindings.js';
 import { readApprovalOperations } from "./approval-operations.js";
 import { REVISION_ID_PATTERN, RUN_ID_PATTERN } from "./run-identity.js";
-import { readSourceRevisions } from "./run-source-revisions.js";
+import { readSourceRevisions, validReplacementRecords } from "./run-source-revisions.js";
 import { readArtefactBindings } from "./artefact-bindings.js";
 
 export { RUN_ID_PATTERN } from "./run-identity.js";
@@ -69,20 +69,22 @@ export function parseRunState(content, expected) {
   }
   const revisions = readSourceRevisions(content);
   const bindings = readArtefactBindings(content);
+  const evidenceBindings = readEvidenceBindings(content);
   if (!revisions.valid || revisions.receipts.some(row => row.run_id !== id || row.revision > Number(values.get("revision"))
       || operations.receipts.some(item => item.operation_id === row.operation_id
-        || item.effect.resulting_revision_id === row.resulting_revision_id || item.effect.revision === row.revision)
+        || (item.effect.resulting_revision_id === row.resulting_revision_id || item.effect.revision === row.revision) && item.operation_id !== row.replacement?.approval_id)
       || bindings.receipts.some(item => item.operation.id === row.operation_id
-        || item.operation.resulting_revision_id === row.resulting_revision_id || item.operation.revision === row.revision)
+        || (item.operation.resulting_revision_id === row.resulting_revision_id || item.operation.revision === row.revision) && item.binding_id !== row.replacement?.binding_id)
+      || row.replacement && !validReplacementRecords(row, operations.receipts, bindings.receipts, evidenceBindings.bindings)
       || row.invalidated_bindings.some(bindingId => !bindings.receipts.some(item => item.binding_id === bindingId && item.operation.revision < row.revision))
       || row.revision === Number(values.get("revision")) && row.resulting_revision_id !== values.get("revision_id"))) {
     findings.push({ code: "AGDF_SOURCE_REVISIONS_INVALID" });
   }
   const runOperations = readRunOperations(content);
-  const evidenceBindings = readEvidenceBindings(content);
   if (!evidenceBindings.valid || evidenceBindings.bindings.some(row => row.run_id !== id
     || (['step.record', 'ur_draft.replace'].includes(row.action)
       ? !runOperations.receipts.some(r => r.operation_id === row.operation_id && r.kind === row.action && r.effect.record.evidence_binding_id === row.operation_id)
+      : row.action === 'source_revision.approve' ? !revisions.receipts.some(r => r.replacement?.evidence.includes(row.operation_id))
       : !bindings.receipts.some(r => r.operation.id === row.operation_id && r.relationship.from === (row.step === 'QA' ? 'QA_REPORT' : row.step)
           && r.destination.path === row.report.path && r.destination.digest === row.report.digest)))) findings.push({ code: 'AGDF_EVIDENCE_BINDINGS_INVALID' });
   const existingEffects = [

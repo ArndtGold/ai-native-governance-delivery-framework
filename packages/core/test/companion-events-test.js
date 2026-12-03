@@ -9,6 +9,8 @@ import { join } from 'node:path';
 import { projectToolResult, TOOL_RESULT_META } from '../lib/mcp-tool-errors.js';
 import { interactionLocales } from '../lib/resources/context.js';
 import { localePack } from '../lib/interaction-presentation.js';
+import { companionEventLabel } from '../lib/companion/event-label.js';
+import { readCompanionEvents } from '../lib/companion/read-companion-events.js';
 import { COMPANION_EVENT_SCHEMA, EVENT_KINDS, PREVIEW_LIMITS, TOAST_KINDS, TOOL_RESULT_META_KEY, deriveEvent, eventKind,
   parseEventLines, reviewFact, reviewPreview, sameRoot } from '../lib/companion/events.js';
 import { COMPANION_DATA_ROOT_ENV, JOURNAL_LIMIT_BYTES, JOURNAL_ROTATED_FILE, appendJournalEvent, createCompanionJournal, eventRoot, journalPath, reviewFacts } from '../lib/companion/journal.js';
@@ -32,6 +34,11 @@ test('the descriptor key and the launcher variable agree with their owners', () 
 
 test('SCN-012: each kind is derived exactly once from its MCP outcome; reads, replays and other commands derive none', () => {
   const cases = [
+    ['agdf_revise', input('source_revision.preview', { source_gate: 'TP' }), accepted, undefined, 'revision_previewed', 'TP'],
+    ['agdf_revise', input('source_revision.preview', { source_gate: 'SD' }),
+      { ...accepted, family_result: { revision_review: { required_before_decision: [{ type: 'UX Intent Definition' }] } } },
+      undefined, 'revision_review_required', 'SD'],
+    ['agdf_revise', input('source_revision.apply', { source_gate: 'SD' }), accepted, undefined, 'revision_opened', 'SD'],
     ['agdf_prepare', input('presentation.deliver', { gate: 'SD', presentation_id: base.operation_id, route: 'markdown' }), accepted, undefined, 'approval_requested', 'SD'],
     ['agdf_approve', input('approval.record', { gate: 'SD', presentation_id: base.operation_id, response: 'Approval: SD' }), accepted, undefined, 'approval_recorded', 'SD'],
     ['agdf_closeout', input('closeout.record', { or: { path: 'x.md', digest: `sha256:${'b'.repeat(64)}` }, confirmation: 'c' }), accepted, undefined, 'run_completed', 'OR'],
@@ -41,7 +48,7 @@ test('SCN-012: each kind is derived exactly once from its MCP outcome; reads, re
     ['agdf_record', input('artefact.record', { gate: 'PRD', material: { material_id: base.operation_id, digest: `sha256:${'d'.repeat(64)}` }, reviewer: 'r', reviewed: true }), accepted, undefined, 'document_recorded', 'PRD'],
     // Review finding 7: the two other document recordings of run-steps.recordRunStep are events too.
     ['agdf_record', input('verified_change.record', { phase: 'execution', source: { path: 'v.md', digest: `sha256:${'c'.repeat(64)}` } }), accepted, undefined, 'document_recorded', 'Verified Change'],
-    ['agdf_revise', input('ur_draft.replace', { title: 't', source: { material_id: base.operation_id, digest: `sha256:${'d'.repeat(64)}` } }), accepted, undefined, 'document_recorded', 'UR'],
+    ['agdf_revise', input('ur_draft.replace', { title: 't', source: { material_id: base.operation_id, digest: `sha256:${'d'.repeat(64)}` } }), accepted, undefined, 'document_revised', 'UR'],
     ['agdf_record', input('step.record', { step: 'ur', title: 't', source: { path: 'u.md', digest: `sha256:${'c'.repeat(64)}` } }),
       { schema_version: '1', outcome: 'rejected', authorizes: false, reason: 'material_transfer_expired', dispatch: 'not_dispatched' }, { code: 'material_transfer_expired', dispatch: 'not_dispatched' }, 'write_rejected', 'UR'],
     ['agdf_approve', input('approval.record', { gate: 'UR', presentation_id: base.operation_id, response: 'Approval: UR' }),
@@ -83,6 +90,34 @@ test('historical presentation delivery does not project a request, and fresh fal
   const fallback = { ...delivery, command: { ...delivery.command, payload: { ...delivery.command.payload, route: 'fallback' } } };
   assert.equal(eventKind('agdf_prepare', fallback, { ...accepted, presentation_delivery: { historical_delivery: false } }), 'approval_requested');
   assert.equal(eventKind('agdf_prepare', delivery, { outcome: 'rejected', reason: 'busy' }), 'write_rejected');
+});
+
+test('a prerequisite review names the actual checks and the effective predecessor in chat and history', t => {
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'agdf-revision-event-')));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const request = input('source_revision.preview', { source_gate: 'PRD' });
+  const reviews = ['UX Intent Definition', 'Brownfield Review'];
+  const facts = { effective_source: { type: 'PRD', document_version: 2 },
+    required_before_decision: reviews.map(type => ({ type })) };
+  const event = deriveEvent('agdf_revise', request, { ...accepted, family_result: {
+    run_id: RUN, expected_revision_id: base.expected_revision_id, revision_review: facts,
+  } }, { ...at, root: dir });
+  appendJournalEvent(dir, event);
+  const saved = readCompanionEvents(dir, dir, { runId: RUN }).items[0];
+  assert.deepEqual(saved.required_reviews, ['Brownfield Review', 'UX Intent Definition']);
+  assert.equal(saved.effective_document_version, 2);
+  assert.equal(saved.revision_id, base.expected_revision_id);
+  assert.equal(saved.document_version, undefined);
+  const de = localePack(interactionLocales, 'de');
+  assert.equal(companionEventLabel(event, de), 'Produktanforderungen in Überarbeitung · Bestandsprüfung, UX-Prüfung ausstehend · Fassung 2 gilt weiter');
+  assert.equal(companionEventLabel(saved, de), companionEventLabel(event, de));
+  assert.equal(companionEventLabel({ ...saved, effective_document_version: undefined, required_reviews: ['UX Intent Definition'] }, de),
+    'Produktanforderungen in Überarbeitung · UX-Prüfung ausstehend');
+  const invalid = { ...facts, effective_source: { type: 'UR', document_version: 7 }, required_before_decision: [{ type: 'arbitrary text' }] };
+  const unknown = deriveEvent('agdf_revise', request, { ...accepted, family_result: { revision_review: invalid } }, at);
+  assert.equal(unknown.effective_document_version, undefined);
+  assert.equal(unknown.required_reviews, undefined);
+  assert.equal(companionEventLabel(unknown, de), 'Erneute Prüfung für die Revision erforderlich · Produktanforderungen');
 });
 
 test('SCN-013: the preview keeps exactly 40 lines and 4096 bytes and truncates beyond', () => {

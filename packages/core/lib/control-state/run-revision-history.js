@@ -17,12 +17,14 @@ import { readSourceRevisions, revisionHistoryPrefix, SOURCE_GATES, sourceRevisio
 import { REVISION_PROPOSAL_FIELDS, SOURCE_REVISION_PROPOSAL_VERSION } from './recording-formats.js';
 import { sourceRevisionBoundary, earlyPrdRevisionBoundary } from "./run-revision-boundary.js";
 import { readRunOperations } from './run-operations.js';
+import { isPresentationDocumentPath, REVISION_PRESENTATION_BYTES, validateRunPresentationEnvelope } from './run-presentation-envelope.js';
 
 export const byteDigest = bytes => `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
 const DOCUMENT_LIMIT = 131072;
 const CONTROL_STATE_LIMIT = 1048576;
 const canonicalRunPath = path => /^\.agdf\/control\/runs\/[a-z0-9][a-z0-9._-]{0,127}\/RUN_STATE\.md$/u.test(path);
-const historyLimit = path => canonicalRunPath(path) ? CONTROL_STATE_LIMIT : DOCUMENT_LIMIT;
+const historyLimit = (path, runId = path.split('/')[3]) => canonicalRunPath(path) && path === '.agdf/control/runs/' + runId + '/RUN_STATE.md'
+  ? CONTROL_STATE_LIMIT : isPresentationDocumentPath(path, runId) ? REVISION_PRESENTATION_BYTES : DOCUMENT_LIMIT;
 // A long-lived canonical control record is not an input document. Ordinary sources,
 // proposals and manifests retain their existing bound; every read checks before allocation.
 function readBoundedHistoryBytes(root, path, limit) {
@@ -38,8 +40,7 @@ export function collectRevisionHistory(root, runId, operationId, paths, { propos
   const prefix = revisionHistoryPrefix(runId, operationId);
   const files = [...new Set(paths)].sort().map((path, i) => {
     if (!isSafeControlRelativePath(path) || !path.startsWith(".agdf/control/")) throw Error("AGDF_REVISION_HISTORY_INVALID");
-    const bytes = proposalMaterial?.path === path ? Buffer.from(proposalMaterial.content) : readBoundedHistoryBytes(root, path,
-      path === `.agdf/control/runs/${runId}/RUN_STATE.md` ? CONTROL_STATE_LIMIT : DOCUMENT_LIMIT);
+    const bytes = proposalMaterial?.path === path ? Buffer.from(proposalMaterial.content) : readBoundedHistoryBytes(root, path, historyLimit(path, runId));
     if (proposalMaterial?.path === path && (bytes.length > DOCUMENT_LIMIT || byteDigest(Buffer.from(canonicalRunText(bytes.toString('utf8')))) !== proposalMaterial.digest
       || path !== runEvidencePath(runId, `EVIDENCE-${proposalMaterial.digest.slice(7)}.json`))) throw Error('AGDF_REVISION_HISTORY_INVALID');
     return { path, snapshot: `${prefix}files/${i}.bin`, bytes, digest: byteDigest(bytes),
@@ -67,13 +68,11 @@ export function readValidatedRevisionArchive(root, receipt) {
           || !isSafeControlRelativePath(row.path) || !row.path.startsWith(".agdf/control/")
           || !new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")}files/[0-9]+\\.bin$`, "u").test(row.snapshot)
           || !Number.isSafeInteger(row.length) || row.length < 0
-          || row.length > (row.path === `.agdf/control/runs/${receipt.run_id}/RUN_STATE.md` ? CONTROL_STATE_LIMIT : DOCUMENT_LIMIT)
+          || row.length > historyLimit(row.path, receipt.run_id)
           || !DIGEST_PATTERN.test(row.digest) || !DIGEST_PATTERN.test(row.canonical_digest)
           || names.has(row.path) || snapshots.has(row.snapshot)) return false;
-      // Only the exact original Run record permits a larger archive snapshot.
-      // Arbitrary .bin names and other document rows cannot widen the reader.
-      const actual = readBoundedHistoryBytes(root, row.snapshot,
-        row.path === `.agdf/control/runs/${receipt.run_id}/RUN_STATE.md` ? CONTROL_STATE_LIMIT : DOCUMENT_LIMIT);
+      // The original bound path determines the read budget of the archived bytes.
+      const actual = readBoundedHistoryBytes(root, row.snapshot, historyLimit(row.path, receipt.run_id));
       if (actual.length !== row.length || byteDigest(actual) !== row.digest
           || byteDigest(Buffer.from(canonicalRunText(actual.toString("utf8")))) !== row.canonical_digest) return false;
       names.add(row.path); snapshots.add(row.snapshot);
@@ -106,7 +105,7 @@ export function validateRevisionHistory(root, receipt) {
     const closure = readValidatedRevisionArchive(root, receipt);
     if (!closure) return false;
     const { original, parsed, archived, digests, names, readers, control } = closure;
-    if (resolutionRecordVersion(receipt) !== '4') return false;
+    if (!['4','5'].includes(resolutionRecordVersion(receipt))) return false;
     const boundary = sourceRevisionBoundary(control, receipt.source_gate, 2);
     if (!boundary || !boundary.sources.every(type => names.has(`${runDocumentPath(receipt.run_id, '')}/${type}.md`))) return false;
     const bindings = readArtefactBindings(original);
@@ -136,6 +135,18 @@ export function validateRevisionHistory(root, receipt) {
       sources, impact, archive_digest: receipt.archive.digest,
       current_run_digest: byteDigest(archived.get(`.agdf/control/runs/${receipt.run_id}/RUN_STATE.md`)) };
     if (digest(canonicalJson(preview)) !== receipt.preview_digest) return false;
+    if (resolutionRecordVersion(receipt) === '5') {
+      const replacement = receipt.replacement;
+      const path = '.agdf/control/runs/' + receipt.run_id + '/control/presentations/' + replacement.presentation_id;
+      const envelope = JSON.parse(readHistoryBytes(root, path + '.json').toString('utf8'));
+      const checked = validateRunPresentationEnvelope(envelope, { runId: receipt.run_id, gate: receipt.source_gate,
+        revisionId: receipt.previous_revision_id, presentationId: replacement.presentation_id });
+      const candidate = checked.record?.candidate_revision;
+      if (!candidate || checked.digest !== replacement.presentation_digest || candidate.proposal_id !== receipt.operation_id
+        || candidate.base_digest !== sources.find(source => source.type === receipt.source_gate)?.digest
+        || ['source_digest', 'content_digest', 'review_digest', 'document_version'].some(key => candidate[key] !== replacement[key])
+        || byteDigest(readHistoryBytes(root, path + '.document')) !== checked.record.document_digest) return false;
+    }
     return boundary.approved.every(type => control.approvals.get(type)?.status === "approved")
       && exactApprovedArtefacts(root, control, readers) && bindings.valid
       && boundary.bindings.every(type => bindings.active.some(row => row.destination.type === type && validateBindingProof(root, row, readers)))

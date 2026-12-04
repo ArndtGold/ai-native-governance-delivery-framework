@@ -13,8 +13,10 @@ import { readSourceRevisions } from '../lib/control-state/run-source-revisions.j
 import { createRunMaterialStore } from '../lib/control-state/run-material.js';
 import { createRunCommandService } from '../lib/control-state/run-command-service.js';
 import { createPresentationDelivery } from '../lib/control-state/presentation-delivery.js';
-import { documentVersionFields } from '../lib/control-state/document-version.js';
+import { documentVersionFields, presentedDocumentVersionFields } from '../lib/control-state/document-version.js';
+import { createHash } from 'node:crypto';
 import { recoverPendingRunStep } from '../lib/control-state/run-step-transaction.js';
+import { canonicalRunText } from '../lib/control-state/run-text.js';
 import { createControlInspectService } from '../lib/control-inspect/service.js';
 import { parseControlInspectFunctionArguments } from '../lib/control-inspect/contract.js';
 import { createCoreServices } from '../lib/index.js';
@@ -67,6 +69,20 @@ try {
       assert.notEqual(inspected.family_result.preview_digest, preview.family_result.preview_digest);
       assert.equal(inspected.family_result.confirmation_selector, undefined);
       assert.equal(inspected.recording_calls, undefined);
+      {
+        const restyled = '\uFEFF' + base.replace(/\r?\n/g, '\r\n');
+        const restaged = store.stage({ ...envelope(), command: { kind: 'material.stage', payload: { action: 'put', files: [
+          { slot: 'EVIDENCE', content: JSON.stringify(p.value) }, { slot: gate, content: restyled },
+        ] } } });
+        assert.equal(restaged.outcome, 'accepted', JSON.stringify(restaged));
+        const [restyledImpact, restyledDocument] = restaged.family_result.files.map(file => file.reference);
+        const request = { ...input, command: { kind: 'source_revision.preview', payload: { source_gate: gate,
+          proposal: { impact: restyledImpact, candidate: restyledDocument } } } };
+        const restyledPreview = createRunCommandService({ materialGrants: store.grants(request) })('agdf_revise', request);
+        assert.equal(restyledPreview.outcome, 'accepted', JSON.stringify(restyledPreview));
+        assert.deepEqual(restyledPreview.family_result.revision_review.candidate.changes, [],
+          'Line endings and a byte order mark are no change to the bound text');
+      }
       const { prerequisite_reviews: checks } = inspected.family_result.revision_review;
       assert.deepEqual(checks.map(row => row.type), gate === 'UR' ? [] : required);
       function withReports(reports) {
@@ -87,6 +103,14 @@ try {
         assert.ok(brownfield?.basis_digest);
         const report = '# Brownfield Review\n\n## Mode / Slice Decision\n\n- decision: ' + old.mode_slice_decision.decision
           + '\n\n## UI / UX Impact Routing\n\n- ux_intent_definition_required: yes\n\n## Revision Review\n\n- review_basis: ' + brownfield.basis_digest;
+        const route = old.mode_slice_decision.decision, otherRoute = route === 'structured_delivery' ? 'structured_slice' : 'structured_delivery';
+        const rerouted = withReports({ 'Brownfield Review': report.replace('- decision: ' + route, '- decision: ' + otherRoute) });
+        assert.equal(rerouted.outcome, 'accepted', JSON.stringify(rerouted));
+        const [changedRoute] = rerouted.family_result.revision_review.prerequisite_reviews;
+        assert.equal(changedRoute.status, 'blocked');
+        assert.equal(changedRoute.reason, 'revision_route_changed');
+        assert.ok([route, otherRoute, 'source_revision.apply'].every(text => changedRoute.recovery.includes(text)), changedRoute.recovery);
+        assert.ok(rerouted.family_result.next_action.includes(changedRoute.recovery), 'A changed route names its reason and way forward');
         const reviewed = withReports({ 'Brownfield Review': report });
         assert.equal(reviewed.outcome, 'accepted', JSON.stringify(reviewed));
         const [bf, ux] = reviewed.family_result.revision_review.prerequisite_reviews;
@@ -105,13 +129,13 @@ try {
         const restated = withReports({ 'Brownfield Review': report + '\n', 'UX Intent Definition': reportUx });
         assert.equal(restated.reason, 'revision_review_basis_changed', 'UX depends on the exact renewed Brownfield report');
       }
-      const original = base.split('\n'), updated = candidate.split('\n');
+      const original = canonicalRunText(base).split('\n'), updated = canonicalRunText(candidate).split('\n');
       for (const change of proposed.changes.toReversed()) {
         assert.deepEqual(original.slice(change.previous_line - 1, change.previous_line - 1 + change.removed.length), change.removed);
         const index = change.proposed_line - 1;
         original.splice(change.previous_line - 1, change.removed.length, ...updated.slice(index, index + change.proposed_line_count));
       }
-      assert.equal(original.join('\n'), candidate);
+      assert.equal(original.join('\n'), canonicalRunText(candidate));
       assert.equal(read(old.artefacts.get(gate).path), base);
       assert.equal(readFileSync(f.state, 'utf8'), before);
       const wrongSlot = { ...compare, command: { ...compare.command, payload: { ...compare.command.payload, proposal: { impact, candidate: impact } } } };
@@ -120,7 +144,8 @@ try {
       const offer = createRunCommandService({materialGrants:store.grants(prepareCall.arguments)})(prepareCall.tool,prepareCall.arguments);
       assert.equal(offer.outcome, 'accepted', JSON.stringify(offer).slice(0,800));
       const { presentation_id,document_version } = offer.family_result;
-      const approval = { ...envelope(), command: { kind: 'approval.record', payload: {gate,presentation_id,response:'Approval: '+gate} } };
+      // The ordinary approval path accepts a reply with surrounding whitespace.
+      const approval = { ...envelope(), command: { kind: 'approval.record', payload: {gate,presentation_id,response:' Approval: '+gate+'\n'} } };
       assert.equal(service('agdf_approve', approval).outcome,'rejected','Preparing a replacement is insufficient');
       const delivery = createPresentationDelivery(); delivery.remember(prepareCall.arguments,offer);
       let part = offer.next_calls[0], exact = '';
@@ -162,6 +187,10 @@ try {
       assert.equal(updatedState.approvals.get(gate).status,'approved');
       assert.equal(read(updatedState.artefacts.get(gate).path),candidate);
       assert.equal(documentVersionFields(updatedState.content,gate,document.digest).document_version,document_version);
+      const exactDigest = 'sha256:' + createHash('sha256').update(readFileSync(join(root, updatedState.artefacts.get(gate).path))).digest('hex');
+      assert.deepEqual(documentVersionFields(updatedState.content, gate, exactDigest), {}, 'Version entries hold canonical digests');
+      assert.equal(presentedDocumentVersionFields(root, updatedState.content, gate, exactDigest).document_version, document_version,
+        'A presentation of the exact BOM and CRLF bytes still shows its version');
       assert.equal(validateRevisionHistory(root,promoted),true);
       assert.equal(runSealState(root,updatedState.content).status,'valid');
       for (const later of downstream) assert.equal(updatedState.approvals.get(later).status,'missing');
@@ -212,6 +241,42 @@ try {
     const tampered={...receipt,initiating_phase:phase==='QA'?'CD+Tests':'QA'};assert.equal(validateRevisionHistory(root,tampered),false,'Archive pins original phase');
   }
   assert.equal(cells,22);
+  // A decision card prepared again while a replacement waits leaves that
+  // replacement current. The card stays part of the archived history.
+  restore('UAT');
+  {
+    const { p, input } = prepare('UR');
+    const store = createRunMaterialStore();
+    const candidate = read(state().artefacts.get('UR').path).replace(/^# .*$/m, '# Proposed revision while UAT waits');
+    const staged = store.stage({ ...envelope(), command: { kind: 'material.stage', payload: { action: 'put', files: [
+      { slot: 'EVIDENCE', content: JSON.stringify(p.value) }, { slot: 'UR', content: candidate },
+    ] } } });
+    assert.equal(staged.outcome, 'accepted', JSON.stringify(staged));
+    const [impact, document] = staged.family_result.files.map(file => file.reference);
+    const compare = { ...input, command: { kind: 'source_revision.preview', payload: { source_gate: 'UR', proposal: { impact, candidate: document } } } };
+    const eligible = createRunCommandService({ materialGrants: store.grants(compare) })('agdf_revise', compare);
+    assert.equal(eligible.outcome, 'accepted', JSON.stringify(eligible));
+    const prepareCall = eligible.next_calls[0];
+    const offer = createRunCommandService({ materialGrants: store.grants(prepareCall.arguments) })(prepareCall.tool, prepareCall.arguments);
+    assert.equal(offer.outcome, 'accepted', JSON.stringify(offer).slice(0, 800));
+    const delivery = createPresentationDelivery(); delivery.remember(prepareCall.arguments, offer);
+    for (let part = offer.next_calls[0]; part;) {
+      const page = await delivery.deliver(part.arguments);
+      assert.equal(page.outcome, 'accepted', JSON.stringify(page).slice(0, 800));
+      part = page.next_calls[0];
+    }
+    const card = service('agdf_prepare', { ...envelope(), command: { kind: 'presentation.prepare', payload: { gate: 'UAT' } } });
+    assert.equal(card.outcome, 'accepted', JSON.stringify(card));
+    const approved = service('agdf_approve', { ...envelope(), command: { kind: 'approval.record', payload: { gate: 'UR',
+      presentation_id: offer.family_result.presentation_id, response: 'Approval: UR' } } });
+    assert.equal(approved.outcome, 'accepted', JSON.stringify({ reason: approved.reason, details: approved.family_result }));
+    const promoted = readSourceRevisions(state().content).receipts.at(-1);
+    assert.equal(promoted.replacement.presentation_id, offer.family_result.presentation_id);
+    assert.equal(validateRevisionHistory(root, promoted), true);
+    const manifest = JSON.parse(readFileSync(join(root, promoted.archive.path), 'utf8'));
+    assert.ok(manifest.files.some(row => row.path.endsWith('/' + card.family_result.presentation_id + '.json')), 'The pending card is archived');
+    delivery.close(); store.close();
+  }
   // A design gap found by implementation-preparation Brownfield Analysis reaches its SD source and resets the analysis.
   restore('Brownfield Analysis');
   {

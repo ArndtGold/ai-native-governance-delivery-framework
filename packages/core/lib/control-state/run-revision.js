@@ -87,11 +87,15 @@ function collectRunRevisionClosure(root, run, state, operationId, approvedGates,
   // too. In particular an unapproved SD card must not be lost on early UR reopening.
   const presentations = `${runControlPath(runId, 'presentations')}`;
   if (hasSymlinkComponent(root, presentations)) throw revisionError("revision_path_invalid");
+  // Ordinary decision cards prepared at the current revision are archived, but
+  // a card shown again while a replacement waits must not stale that replacement.
+  const settled = new Set(paths), pending = new Set();
   for (const name of readdirSync(join(root, presentations))) {
     if (!name.endsWith(".json") || !REVISION_ID_PATTERN.test(name.slice(0, -5))) continue;
     const path = `${presentations}/${name}`;
     let envelope;
-    try { envelope = JSON.parse(readHistoryBytes(root, path).toString('utf8')); } catch { paths.push(path); continue; }
+    try { envelope = JSON.parse(readHistoryBytes(root, path).toString('utf8')); } catch { paths.push(path); settled.add(path); continue; }
+    let owned = [path], current = false;
     if (resolutionRecordVersion(envelope.record) === 7) {
       const record = envelope.record;
       if (!APPROVAL_GATES.includes(record.gate) || validateRunPresentationEnvelope(envelope,
@@ -99,25 +103,31 @@ function collectRunRevisionClosure(root, run, state, operationId, approvedGates,
       // Preparing another replacement does not change the effective source or
       // its impact. Historical presentations remain part of the archive.
       if (record.candidate_revision && record.revision_id === run.meta.revision_id) continue;
+      current = record.revision_id === run.meta.revision_id;
       const documentPath = `${presentations}/${record.presentation_id}.document`, bytes = readHistoryBytes(root, documentPath);
       if (bytes.length !== record.document_bytes || byteDigest(bytes) !== record.document_digest) throw revisionError('presentation_document_digest_mismatch');
-      paths.push(documentPath);
+      owned.push(documentPath);
       if (resolutionRecordVersion(record) === 7 && record.preview_review) {
         for (const file of [...record.preview_review.files, ...record.preview_review.chunks]) {
           const bytes = readHistoryBytes(root, file.snapshot);
           if (bytes.length !== file.bytes || byteDigest(bytes) !== file.digest) throw revisionError('preview_snapshot_changed');
-          paths.push(file.snapshot);
+          owned.push(file.snapshot);
           if (file.path) {
             const original = readHistoryBytes(root, file.path);
             if (original.length !== file.bytes || byteDigest(original) !== file.digest) throw revisionError('preview_file_changed');
-            paths.push(file.path);
+            owned.push(file.path);
           }
         }
       }
     }
-    paths.push(path);
+    paths.push(...owned);
+    for (const item of owned) (current ? pending : settled).add(item);
   }
-  return collectRevisionHistory(root, runId, operationId, paths, options);
+  const history = collectRevisionHistory(root, runId, operationId, paths, options);
+  // The replacement binding covers the same files except those only present
+  // because of a pending card of the current revision.
+  const binding = history.files.filter(row => settled.has(row.path) || !pending.has(row.path)).map(row => [row.path, row.digest]);
+  return Object.defineProperty(history, 'bindingDigest', { value: digest(canonicalJson(binding)) });
 }
 
 export function prepareSourceRevision(root, input) {
@@ -191,7 +201,8 @@ export function prepareSourceRevision(root, input) {
   const preview = { schema_version: "2", target_id: proposal.target_id, run_id: runId, expected_revision_id: revisionId,
     operation_id: operationId, request_digest: requestDigest, reason: proposal.reason, intended_change: proposal.intended_change,
     sources, impact, archive_digest: history.digest, current_run_digest: byteDigest(Buffer.from(run.content)) };
-  return { run, state, proposal, requestDigest, preview, previewDigest: digest(canonicalJson(preview)), history, affected, boundProposal };
+  return { run, state, proposal, requestDigest, preview, previewDigest: digest(canonicalJson(preview)), history, affected, boundProposal,
+    candidateBasisDigest: digest(canonicalJson({ ...preview, archive_digest: history.bindingDigest })) };
 }
 
 // Line numbers are one-based. The full proposed Markdown supplies the new
@@ -260,16 +271,22 @@ function candidatePrerequisites(work, input, candidate, required) {
       if (type === 'Brownfield Review') {
         row.decision = readAuthoredContent(content, 'brownfield_mode')?.decision ?? null;
         const ux = readAuthoredContent(content, 'brownfield_ux')?.ux_intent_definition_required;
-        row.status = row.decision === work.state.mode_slice_decision.decision && ['yes', 'no'].includes(ux) ? 'complete' : 'blocked';
+        const route = work.state.mode_slice_decision.decision;
+        row.status = row.decision === route && ['yes', 'no'].includes(ux) ? 'complete' : 'blocked';
         if (row.status === 'complete') {
           uxRequired = ux;
           if (ux === 'yes') requested.add('UX Intent Definition');
-        }
+        } else if (row.decision !== route) Object.assign(row, { reason: 'revision_route_changed',
+          recovery: `The renewed Brownfield Review selects ${row.decision ?? 'no Mode/Slice decision'}, but this Run uses ${route}. A replacement approval keeps the current route. Record a renewed review that keeps ${route}, or revise without a candidate through source_revision.preview and source_revision.apply, which reopen Brownfield Review and Mode/Slice routing after the revision.` });
+        else Object.assign(row, { reason: 'revision_ux_routing_missing',
+          recovery: 'Record ux_intent_definition_required as yes or no in the renewed Brownfield Review.' });
       } else {
         row.decision = readRevisionUxDecision(content);
         const notRequired = row.decision === 'not_applicable' && uxRequired === 'no'
           && !previewRequirement(archived(work.state.artefacts.get('UR')?.path));
         row.status = row.decision === 'ready' || notRequired ? 'complete' : 'blocked';
+        if (row.status === 'blocked') Object.assign(row, { reason: 'revision_ux_intent_not_ready',
+          recovery: 'Record a renewed UX Intent Definition with decision ready, or not_applicable when the renewed Brownfield Review requires none and the UR asks for no preview.' });
       }
     }
     if (type === 'Brownfield Review') brownfield = row;
@@ -299,15 +316,17 @@ export function previewSourceRevision(root, input) {
       const { content } = input.candidate;
       if (base?.canonical_digest !== source.digest || !content.trim() || digest(canonicalRunText(content)) !== input.candidate.digest)
         throw revisionError('revision_candidate_binding_invalid');
+      // Bindings compare canonical text, so line endings and a byte order mark
+      // are not changes. Line numbers are unaffected by that normalisation.
       candidate = { digest: input.candidate.digest, content_digest: byteDigest(Buffer.from(content)), content,
-        changes: compareRevisionLines(base.bytes.toString('utf8'), content) };
+        changes: compareRevisionLines(canonicalRunText(base.bytes.toString('utf8')), canonicalRunText(content)) };
     }
     const checks = candidate && candidatePrerequisites(work, input, candidate, beforeDecision);
     const pending = checks ? checks.filter(row => row.status !== 'complete').map(row => {
       const prior = work.preview.impact.analyses.find(analysis => analysis.type === row.type);
       return { type: row.type, path: prior?.path ?? null, digest: prior?.digest ?? null };
     }) : beforeDecision.map(row => ({ type: row.type, path: row.path, digest: row.digest }));
-    const previewDigest = candidate ? digest(canonicalJson({ impact: work.previewDigest, candidate: candidate.content_digest, checks })) : work.previewDigest;
+    const previewDigest = candidate ? digest(canonicalJson({ impact: work.candidateBasisDigest, candidate: candidate.content_digest, checks })) : work.previewDigest;
     return { outcome: "preview", authority: "proposed_only", authorizes: false, ...work.preview, preview_digest: previewDigest,
       revision_review: {
         effective_source: { ...source, ...documentVersionFields(work.run.content, input.sourceGate, source.digest) },
@@ -317,7 +336,9 @@ export function previewSourceRevision(root, input) {
         required_before_decision: pending,
         required_after_decision: input.sourceGate === 'UR' ? assessments.map(row => row.type) : [],
       },
-      ...(candidate ? { next_action: pending.length
+      ...(candidate ? { next_action: checks.some(row => row.recovery)
+        ? checks.filter(row => row.recovery).map(row => row.recovery).join(' ') + ' The previous approval is effective.'
+        : pending.length
         ? 'Review the complete working draft and resolve the listed prerequisite reviews. The previous approval is effective.'
         : 'Inspect the complete proposed text, changed lines and affected records. The previous approval is effective.' }
         : { confirmation_selector: sourceRevisionConfirmation({ ...input, previewDigest: work.previewDigest }),

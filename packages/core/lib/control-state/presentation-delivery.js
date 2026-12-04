@@ -12,6 +12,25 @@ import { validateRunPresentation, revisionChatDelivery, readDocumentSnapshot } f
 export const presentationDeliveryKey = input => [input.target_id, input.run_id, input.expected_revision_id,
   input.command?.payload?.presentation_id ?? input.presentation_id ?? input.operation_id].join(':');
 
+const CANDIDATE_PAGE_BYTES = 8192;
+
+// A chat page ends after a complete line, so no Markdown line is split across
+// two messages. Only a line longer than a page is cut, on a UTF-8 boundary.
+export function candidatePageEnd(bytes, start) {
+  if (bytes.length - start <= CANDIDATE_PAGE_BYTES) return bytes.length;
+  const newline = bytes.lastIndexOf(0x0a, start + CANDIDATE_PAGE_BYTES - 1);
+  if (newline >= start) return newline + 1;
+  let end = start + CANDIDATE_PAGE_BYTES;
+  while (end > start && (bytes[end] & 0xc0) === 0x80) end--;
+  return end;
+}
+
+// Two consecutive pages always hold more than a page minus one partial UTF-8
+// character, which bounds the number of pages of a document.
+export function candidatePageCount(total) {
+  return 2 * Math.ceil(total / (CANDIDATE_PAGE_BYTES - 3)) + 1;
+}
+
 // Connection-local delivery bookkeeping, shared by every MCP host. A private UI
 // view may offer a live confirmation/retirement hook; it never grants a gate.
 export function createPresentationDelivery({ now = Date.now } = {}) {
@@ -64,7 +83,7 @@ export function createPresentationDelivery({ now = Date.now } = {}) {
       const resolution = currentInputResolution();
       if (resolution && !row.resolutions.has(input.operation_id)) {
         const bytes = Buffer.byteLength(JSON.stringify(resolution));
-        const capacity = row.result.family_result.candidate_revision ? Math.ceil(row.result.family_result.document_bytes / 8192) + 2 : 4;
+        const capacity = row.result.family_result.candidate_revision ? candidatePageCount(row.result.family_result.document_bytes) + 2 : 4;
         if (row.resolutions.size >= capacity || [...rows.values()].reduce((n, d) => n + d.result.family_result.document_bytes + d.resolutionBytes, bytes) > 8 * 1024 ** 2)
           return { ...base, ...failure('resource_limit') };
         row.resolutions.set(input.operation_id, resolution);
@@ -90,8 +109,7 @@ export function createPresentationDelivery({ now = Date.now } = {}) {
             ? prior : { ...base, ...failure('presentation_page_already_delivered') };
           if (start !== (row.offset ?? 0)) return { ...base, ...failure('presentation_page_out_of_order') };
           const bytes = readDocumentSnapshot(root, record);
-          let end = Math.min(start + 8192, bytes.length);
-          while (end < bytes.length && (bytes[end] & 0xc0) === 0x80) end--;
+          const end = candidatePageEnd(bytes, start);
           const complete = end === bytes.length;
           const german = record.presentation_language.startsWith('de');
           const action = german ? 'Diese Fassung freigeben oder weiter bearbeiten?' : 'Approve this version or continue editing?';

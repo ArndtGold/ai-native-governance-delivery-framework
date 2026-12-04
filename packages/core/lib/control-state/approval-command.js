@@ -1,5 +1,5 @@
 import { APPROVAL_OPERATION_VERSION } from './approval-operations.js';
-import { documentVersionFields } from './document-version.js';
+import { decidedSourceDigest, documentVersionFields } from './document-version.js';
 import { bindInputResolution } from './input-resolution.js';
 import { assertRunOperationIdentity } from "./run-operation-identity.js";
 import { randomUUID } from "node:crypto";
@@ -84,7 +84,8 @@ export function executeApprovalCommand(root, command, { evaluateGateCheck, packa
         if (existing.request_digest !== requestDigest || (existing.command_digest ?? null) !== (commandContext?.request_digest ?? null)) return result("rejected", "operation_payload_conflict");
         flush(path);
         const revised = readSourceRevisions(run.content).receipts.some(r => r.replacement?.approval_id === command.operation_id);
-        return result("already_applied", null, existing, { ...documentVersionFields(run.content, command.gate, existing.effect.artefact_digest, existing.effect.revision),
+        return result("already_applied", null, existing, { ...documentVersionFields(run.content, command.gate,
+          decidedSourceDigest(existing.effect.material_sources, command.gate, existing.effect.artefact_digest), existing.effect.revision),
           ...(revised && { source_revision_approved: true }) });
       }
       const ended = endedRunRejection(command.run_id, run.content);
@@ -132,7 +133,7 @@ export function executeApprovalCommand(root, command, { evaluateGateCheck, packa
       });
       checkpoint("before_response");
       return result("accepted", null, receipt, candidate ? { document_version: candidate.document_version, source_revision_approved: true }
-        : documentVersionFields(run.content, command.gate, prepared.digest));
+        : documentVersionFields(run.content, command.gate, decidedSourceDigest(prepared.material.sources, command.gate, prepared.digest)));
     }, { checkpoint, operationContext });
   } catch (error) {
     if (error.message === 'AGDF_OPERATION_PAYLOAD_CONFLICT') return result('rejected', 'operation_payload_conflict');

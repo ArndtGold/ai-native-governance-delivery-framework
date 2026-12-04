@@ -29,6 +29,9 @@ export function prepareReplacementApproval(root, run, command, presented, contex
     expectedApproval: 'Approval: ' + gate, expectedRunId: runId, currentRunId: run.meta.run_id, expectedGate: gate, currentGate: record.gate,
     expectedRevisionId: record.revision_id, currentRevisionId: run.meta.revision_id, durableArtefactReady: revisionChatDelivery(root, record) });
   if (!reply.accepted) throw Error(reply.reason);
+  // The validator accepts surrounding whitespace, as the ordinary approval path
+  // does. Records hold the exact approval formula, never the raw reply.
+  const approval = 'Approval: ' + gate;
   const current = validateRunPresentation(root, identity, {});
   if (current.reason || current.digest !== presented.digest) throw Error(current.reason ?? 'revision_preview_stale');
   const capsule = readRevisionCapsule(root, record);
@@ -87,7 +90,7 @@ export function prepareReplacementApproval(root, run, command, presented, contex
     previous_revision_id: record.revision_id, resulting_revision_id: resultingId, revision,
     invalidated_bindings: work.preview.impact.invalidated_bindings, analyses: proposal.impact_assessment.analyses, retained_sources: proposal.impact_assessment.upstream,
     archive: { path: revisionHistoryPrefix(runId, proposal.operation_id) + 'manifest.json', digest: work.history.digest },
-    reason: proposal.reason, command_digest: context.request_digest, confirmation_digest: digest(command.response),
+    reason: proposal.reason, command_digest: context.request_digest, confirmation_digest: digest(approval),
     proposal_reference: capsule.proposalBinding, producer, assurance: COOPERATIVE_ASSURANCE, policy_version: 2, initiating_phase: proposal.initiating_phase,
     impact_digest: digest(canonicalJson(work.preview.impact)), quality_digest: digest(canonicalJson(proposal.quality_assessment)),
     replacement: { approval_id: command.operation_id, presentation_id: command.presentation_id, presentation_digest: presented.digest,
@@ -98,7 +101,7 @@ export function prepareReplacementApproval(root, run, command, presented, contex
   const material = decisionMaterial(root, state, gate, { readArtefact });
   if (!material.available || material.sources.at(-1)?.digest !== version.source_digest) throw Error('revision_candidate_binding_invalid');
   const afterState = prepareRunContentState(root, next, run.path, { proposedArtefacts });
-  afterState.approvals.set(gate, { status: 'approved', evidence: command.response });
+  afterState.approvals.set(gate, { status: 'approved', evidence: approval });
   afterState.artefacts.set(gate, { ...afterState.artefacts.get(gate), status: 'approved' });
   const after = transitionDecisionForRunState(afterState);
   return { next, after, digest: version.source_digest, material, presentation: presented, outputs, history: work.history,

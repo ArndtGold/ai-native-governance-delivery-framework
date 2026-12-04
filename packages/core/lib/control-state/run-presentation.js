@@ -1,5 +1,5 @@
 import { PRESENTATION_RECORD_VERSION, presentationByteLimit } from './run-presentation-envelope.js';
-import { documentVersionFields } from './document-version.js';
+import { presentedDocumentVersionFields } from './document-version.js';
 import { assertInputConfigurationCurrent } from '../resources/configuration.js';
 import { bindInputResolution } from './input-resolution.js';
 import { resolutionRecordVersion } from './input-resolution.js';
@@ -127,7 +127,7 @@ function prepareRunPresentationAdmitted(root, input, { evaluateGateCheck, checkp
             text = current.text; summary = current.summary; companion = current.companion_text;
             const run = readRun(root, runId);
             if (run.meta?.revision_id === input.revisionId) version = current.candidate_revision
-              ? { document_version: current.candidate_revision.document_version } : documentVersionFields(run.content, gate, current.artefact_digest);
+              ? { document_version: current.candidate_revision.document_version } : presentedDocumentVersionFields(root, run.content, gate, current.artefact_digest);
           }
         } catch { /* Historical preparations cannot attest to a current document. */ }
         return Object.freeze({ ...previous.record, schema_version: "1", outcome: "already_prepared", record_digest: previous.digest,
@@ -187,7 +187,7 @@ function prepareRunPresentationAdmitted(root, input, { evaluateGateCheck, checkp
     const fresh = binding(root, input, evaluateGateCheck);
     if (JSON.stringify(fresh) !== JSON.stringify(prepared)) throw new Error("presentation_state_changed");
     return Object.freeze({ ...record, ...(record.candidate_revision ? { document_version: record.candidate_revision.document_version }
-      : documentVersionFields(current.content, gate, record.artefact_digest)),
+      : presentedDocumentVersionFields(root, current.content, gate, record.artefact_digest)),
       schema_version: "1", outcome: "prepared", text, summary, companion_text: companion, record_digest: hash(body),
       next_action: "Show text verbatim before waiting for a deliberate response. Pass this presentation_id to run-approve only for that response." });
   } catch (error) {

@@ -1,7 +1,7 @@
 import { runDocumentPath, runEvidencePath, runControlPath } from './run-identity.js';
 import { assertInputConfigurationCurrent } from '../resources/configuration.js';
 import { bindInputResolution, resolutionRecord, resolutionRecordVersion, recordedInputResolution } from './input-resolution.js';
-import { validOwnedOutputs, publishOwnedOutputs, recoverOwnedOutputs, ownedOutputText } from "./run-owned-outputs.js";
+import { validOwnedOutputs, publishOwnedOutputs, recoverOwnedOutputs, ownedOutputText, ownedOutputUnchanged } from "./run-owned-outputs.js";
 import { readRunOperations } from "./run-operations.js";
 import { readApprovalOperations } from "./approval-operations.js";
 import { readArtefactBindings } from "./artefact-bindings.js";
@@ -225,7 +225,7 @@ export function recoverPendingRunStepLocked(root, runId, { sourceRevision = fals
       const original = computeRunSeals(root, runText, { artefactDigests: new Map(journal.outputs.map(row => [row.path,
         row.old === null ? "missing" : `sha256:${digest(canonicalRunText(row.old))}`])) });
       if (original.content_seal !== current.meta.content_seal || original.approval_seal !== current.meta.approval_seal
-          || journal.outputs.some(row => { const value = ownedOutputText(root, runId, row.path); return value !== row.old && value !== row.next; })) throw recoveryError(runId);
+          || journal.outputs.some(row => { const value = ownedOutputText(root, runId, row.path); return !ownedOutputUnchanged(value, row.old) && value !== row.next; })) throw recoveryError(runId);
       if (journal.proposal_id && journal.archive.sources.some(row => {
         const output = journal.outputs.find(item => item.path === row.path);
         const oldDigest = output ? output.old_digest : byteDigest(journal.proposal_material?.path === row.path

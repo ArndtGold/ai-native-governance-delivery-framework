@@ -9,6 +9,7 @@ import { join, resolve } from 'node:path';
 import { createLateSourceRevisionTestRun } from '../../cli/scripts/fixtures/late-source-revision.js';
 import { recordRunStep } from '../lib/control-state/run-steps.js';
 import { recoverPendingRunStep, readPendingRunStepJournal } from '../lib/control-state/run-step-transaction.js';
+import { outputBytesDigest } from '../lib/control-state/run-owned-outputs.js';
 import { policyForRunContent } from '../lib/control-evaluation/run-step-policy.js';
 import { artefactFileDigest, runSealState } from '../lib/control-state/run-seal.js';
 import { readRunOperations } from '../lib/control-state/run-operations.js';
@@ -63,6 +64,16 @@ try {
   assert.equal(readFileSync(f.state, 'utf8'), oldRun); assert.equal(readFileSync(output, 'utf8'), '# Foreign interference\n'); assert.equal(readFileSync(pending, 'utf8'), oldPending);
   reset(); assert.equal(worker('intent').status, 71); const invalid = JSON.parse(readFileSync(pending, 'utf8')); invalid.unknown_output_authority = true; writeFileSync(pending, JSON.stringify(invalid));
   assert.throws(() => recoverPendingRunStep(root, f.runId), /AGDF_RUN_STEP_RECOVERY_REQUIRED/); assert.equal(existsSync(output), false);
+  // Journals written before byte order marks were kept recorded the earlier
+  // text without one. Recovery still recognises that unchanged file.
+  reset(); const earlier = '\uFEFF# Earlier CD+Tests\n- decision: pass\nKept with its byte order mark.\n'; writeFileSync(output, earlier);
+  assert.equal(worker('intent').status, 71);
+  const legacy = JSON.parse(readFileSync(pending, 'utf8'));
+  assert.equal(legacy.outputs[0].old, earlier, 'current journals keep the byte order mark');
+  legacy.outputs[0].old = earlier.slice(1); legacy.outputs[0].old_digest = outputBytesDigest(legacy.outputs[0].old); writeFileSync(pending, JSON.stringify(legacy));
+  assert.equal(recoverPendingRunStep(root, f.runId).status, 'rolled_back');
+  assert.equal(readFileSync(output, 'utf8'), earlier); assert.equal(existsSync(pending), false);
+  assert.equal(runSealState(root, readFileSync(f.state, 'utf8')).status, 'valid');
   reset(); const negative = createRunCommandService()('agdf_record', { ...input,command:{kind:'step.record',payload:{...input.command.payload,internal_step:'CR',decision:'not_applicable'}} });
   assert.equal(negative.outcome, 'rejected'); assert.equal(existsSync(pending), false);
   console.log('Strict current owned-output process interruption, pre-commit rollback, post-commit forward recovery, receipt replay and interference rejection passed (no power-loss claim).');

@@ -28,6 +28,11 @@ export function ownedOutputText(root, runId, path) {
   const stat = lstatSync(file); if (!stat.isFile() || stat.isSymbolicLink() || stat.size > 131072) throw Error('AGDF_RUN_STEP_RECOVERY_REQUIRED');
   return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(readFileSync(file));
 }
+// Journals written before byte order marks were kept recorded `old` without
+// one. Such a file still holds its recorded text and is left unchanged.
+export function ownedOutputUnchanged(text, old) {
+  return text === old || typeof old === 'string' && !old.startsWith('\uFEFF') && text === '\uFEFF' + old;
+}
 export function validOwnedOutputs(runId, outputs, maximum = 1) {
   return Array.isArray(outputs) && outputs.length <= maximum && new Set(outputs.map(row => row?.path)).size === outputs.length
     && outputs.every(row => exactObject(row, ['path', 'old', 'next', 'old_digest', 'next_digest'])
@@ -60,8 +65,8 @@ export function recoverOwnedOutputs(root, journal, committed) {
     const text = ownedOutputText(root, journal.run_id, row.path);
     if (committed) { if (text !== row.next) throw Error('AGDF_RUN_STEP_RECOVERY_REQUIRED'); }
     else {
-      if (text !== row.old && text !== row.next) throw Error('AGDF_RUN_STEP_RECOVERY_REQUIRED');
-      if (text !== row.old) {
+      if (!ownedOutputUnchanged(text, row.old) && text !== row.next) throw Error('AGDF_RUN_STEP_RECOVERY_REQUIRED');
+      if (!ownedOutputUnchanged(text, row.old)) {
         const file = ownedOutputPath(root, journal.run_id, row.path);
         if (row.old === null) { unlinkSync(file); fsyncDirectory(dirname(file)); }
         else atomicWrite(file, row.old);

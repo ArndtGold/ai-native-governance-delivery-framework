@@ -175,7 +175,8 @@ for (const modern of [false, true]) {
       assert.deepEqual(closeout.inputSchema.properties.command.oneOf.map(row => row.properties.kind.const), ['closeout.record', 'closure.preview', 'closure.apply', 'operation.recover']);
       assert.ok(!closeout.inputSchema.required.includes('run_id') && !closeout.inputSchema.required.includes('expected_revision_id'));
       assert.ok(Buffer.byteLength(JSON.stringify(commandGroupDefinition('agdf_closeout'))) <= 8192);
-      assert.ok(groups.reduce((sum, group) => sum + Buffer.byteLength(JSON.stringify(commandGroupDefinition(group))), 0) <= 24576);
+      // Raised by 2 KiB with the aggregate budget for candidate revision review.
+      assert.ok(groups.reduce((sum, group) => sum + Buffer.byteLength(JSON.stringify(commandGroupDefinition(group))), 0) <= 26624);
       for (const group of groups.filter(group => !['agdf_project', 'agdf_run', 'agdf_record', 'agdf_closeout'].includes(group))) {
         const required = tools.find(tool => tool.name === group).inputSchema.anyOf[0].required;
         assert.ok(required.includes('run_id') && required.includes('expected_revision_id'), group);

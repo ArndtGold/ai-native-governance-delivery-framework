@@ -11,8 +11,10 @@ export const RUN_COMMAND_VERSION = '1';
 // Planning adds three typed record variants, without adding permission groups.
 // Keep request/material bounds unchanged and budget the complete published
 // command/decision composition, including its explicit scope constraints.
+// The aggregate grew by one 2 KiB step for candidate presentation and revision
+// review (agdf_prepare, agdf_revise); per-group limits are unchanged.
 export const RUN_COMMAND_LIMITS = Object.freeze({ input_bytes: 65536, result_bytes: 1048576, definition_bytes: 8192,
-  definition_bytes_by_group: Object.freeze({ agdf_record: 9216 }), aggregate_definition_bytes: 28672 });
+  definition_bytes_by_group: Object.freeze({ agdf_record: 9216 }), aggregate_definition_bytes: 30720 });
 const string = (maxLength = 4096) => ({ type: 'string', minLength: 1, maxLength });
 const identity = { type: 'string', pattern: REVISION_ID_PATTERN.source };
 const hash = { type: 'string', pattern: DIGEST_PATTERN.source };

@@ -1,0 +1,26 @@
+## Nutzeranforderungen prüfen und entscheiden
+
+UR: Fix PR 89 review findings in gate revision approval
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Ziel: Der mit PR 89 eingeführte Freigabeweg für überarbeitete Gate-Dokumente soll so zuverlässig arbeiten wie die normale Gate-Freigabe. Dazu werden die sieben Review-Befunde vom 2026-12-03 behoben.
+- Problem: Gültige Freigaben mit Leerraum werden abgelehnt. Eine normale Präsentation macht eine vorbereitete Fassung ungültig. Zeilenenden und BOM erscheinen als Änderungen. Chat-Teile trennen Markdown-Zeilen. Eine geänderte Mode/Slice-Entscheidung blockiert ohne Begründung. Die Wiederherstellung älterer Journale scheitert bei BOM-Dateien. Die Fassungsnummer fehlt bei CRLF- und BOM-Dokumenten.
+- Betroffene: Delivery-Verantwortliche, die überarbeitete Dokumente freigeben, Coding-Agenten, die Fassungen vorbereiten und zustellen, Nutzer des Begleiters und Maintainer, die unterbrochene Schritte nach einem Update wiederherstellen.
+- Umfang: Die sieben Korrekturen in den zuständigen Core-Modulen auf dem PR-89-Branch, je ein Regressionstest pro Befund und die nötigen Folgeänderungen (zum Beispiel die Copilot-Payload-Baseline). Das Ergebnis sind lokale Commits; Push und PR-Aktualisierung erst nach gesonderter Entscheidung.
+- Nicht enthalten: Kein Umbau des Freigabeablaufs oder der Begleiter-Oberfläche, keine Änderung des klassischen Revisionswegs ohne Not, keine Prüfung der übrigen generierten Nachweisdateien, kein Push, Merge oder PR-Kommentar ohne Entscheidung.
+- Abnahmesignale: Freigabe mit Leerraum wird angenommen. Eine normale Präsentation lässt den Kandidaten gültig, echte Änderungen machen ihn weiterhin ungültig. Reine Zeilenende- oder BOM-Unterschiede zeigen keine Änderung. Chat-Teile enden an Zeilengrenzen. Eine geänderte Mode/Slice-Entscheidung liefert Grund und nächsten Schritt. Alte Journale mit BOM lassen sich wiederherstellen. Die Fassungsnummer erscheint auch bei CRLF und BOM. Alle bestehenden und neuen Tests laufen durch.
+- Quellen: PR-89-Diff, die Review-Befunde und die genannten Core-Module, die Interaktions- und Gate-Verträge sowie die Kette für Payload- und Kompatibilitätsnachweise.
+- Risiken: Für Befund 5 muss das Design entscheiden, ob der Ersatzweg einen Moduswechsel erlaubt oder auf einen bestehenden Revisionsweg leitet. Für Befund 2 muss geklärt werden, welche Präsentationen im Archiv bleiben, aber nicht in die Veraltungsprüfung eingehen. Das alte Journalformat muss genau bestimmt werden. Die Payload kann wachsen. Der Remote-Branch kann sich bewegen.
+- Nächster Schritt: UR prüfen und mit `Approval: UR` freigeben; danach folgen Brownfield Review und Mode/Slice-Entscheidung.
+
+Bestehende Owner prüfen und den angemessenen Lieferweg wählen; die Implementierung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: UR.
+
+### Fassung und Quellen
+
+Run: `run-e4594001-cdc3-4877-88cd-d7dc1f7a73e3` · Nutzeranforderungen · Revision: `3b557a49-4a99-44c6-9de2-4f245e00f681`
+
+SHA-256: `sha256:ae3133fa1665d932365d7e43595361a7cb4fa3870b60f9f2a0d3c8db9d918ad0`

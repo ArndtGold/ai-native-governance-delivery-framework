@@ -1,9 +1,26 @@
 import { spawn } from "node:child_process";
 import process from "node:process";
+import { posix, win32 } from "node:path";
+import { sessionCommand } from "../host-adapters/codex/session-command.js";
 
 const HASH = /^sha256:[a-f0-9]{64}$/;
 const TRUST = new Set(["managed", "trusted", "modified", "untrusted"]);
 const unavailable = () => ({ status: "unavailable" });
+
+function isRuntimeCheck(hook, count) {
+  if (hook.command == null) {
+    return count === 1 && hook.key === "agdf@agdf:hooks/hooks.json:session_start:0:0";
+  }
+  if (typeof hook.command !== "string") return false;
+  const command = hook.command.trim();
+  if (command === sessionCommand(null, "linux") || command === sessionCommand(null, "win32")) return true;
+  if (typeof hook.sourcePath !== "string") return false;
+  const path = posix.isAbsolute(hook.sourcePath) ? posix : win32;
+  if (!path.isAbsolute(hook.sourcePath) || path.basename(path.dirname(hook.sourcePath)) !== "hooks") return false;
+  const root = path.dirname(path.dirname(hook.sourcePath));
+  const script = path.join(root, "runtime", "agdf-session-check.js");
+  return command === `node "${script}"`;
+}
 
 // Native metadata is permission evidence only. This client never starts a task,
 // executes a hook, calculates a replacement trust hash or writes host settings.
@@ -16,8 +33,9 @@ export function parseCodexHookObservation(response, cwd) {
       || !Array.isArray(entry.warnings) || entry.warnings.length) return unavailable();
   const hooks = entry.hooks.filter((hook) => hook?.pluginId === "agdf@agdf"
     && hook.eventName === "sessionStart");
-  if (hooks.length !== 1) return unavailable();
-  const hook = hooks[0];
+  const candidates = hooks.filter(hook => isRuntimeCheck(hook, hooks.length));
+  if (candidates.length !== 1) return unavailable();
+  const hook = candidates[0];
   if (hook.source !== "plugin" || hook.handlerType !== "command"
       || typeof hook.enabled !== "boolean" || typeof hook.key !== "string" || !hook.key.trim()
       || typeof hook.currentHash !== "string" || !HASH.test(hook.currentHash) || !TRUST.has(hook.trustStatus)

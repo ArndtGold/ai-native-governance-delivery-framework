@@ -4,11 +4,11 @@
 // Read-only tools produce none. Review facts (SDD-008) are computed by the runtime and handed in.
 // Host-neutral: no Node built-in, no host API.
 import { COMMAND_TOOL_NAMES, TOOL_RESULT_META } from '../mcp-tool-errors.js';
-import { RUN_STEP_SLOTS } from '../control-state/run-identity.js';
+import { REVISION_ID_PATTERN, RUN_STEP_SLOTS } from '../control-state/run-identity.js';
 
 export const COMPANION_EVENT_SCHEMA = 'companion-event/1';
 export const EVENT_KINDS = Object.freeze(['approval_requested', 'approval_recorded', 'write_rejected', 'effect_unknown',
-  'recovery_required', 'run_completed', 'material_staged', 'document_recorded']);
+  'recovery_required', 'run_completed', 'material_staged', 'document_recorded', 'document_revised', 'revision_previewed', 'revision_review_required', 'revision_opened']);
 // Decision P1: these kinds interrupt as a toast, together with a digest mismatch (a drift warning of
 // the run view); approval recorded and write rejected appear in the pane only.
 export const TOAST_KINDS = Object.freeze(['approval_requested', 'effect_unknown', 'recovery_required', 'run_completed']);
@@ -72,6 +72,7 @@ export function commandGate(command = {}) {
   if (command.kind === 'step.record') return payload.internal_step ?? RUN_STEP_SLOTS[payload.step] ?? null;
   if (command.kind === 'verified_change.record') return 'Verified Change';
   if (command.kind === 'ur_draft.replace') return 'UR';
+  if (command.kind === 'source_revision.preview' || command.kind === 'source_revision.apply') return payload.source_gate ?? null;
   if (command.kind === 'operation.recover') return null;
   return typeof payload.gate === 'string' ? payload.gate : null;
 }
@@ -79,10 +80,16 @@ export function commandGate(command = {}) {
 function successKind(command, result) {
   const kind = command?.kind;
   if (kind === 'presentation.deliver') {
-    return result.historical_effect === true || result.presentation_delivery?.historical_delivery === true
+    return result.historical_effect === true || result.presentation_delivery?.historical_delivery === true || result.presentation_delivery?.complete === false
       ? null : 'approval_requested';
   }
   if (kind === 'approval.record') return 'approval_recorded';
+  if (kind === 'source_revision.preview') {
+    const pending = result.family_result?.revision_review?.required_before_decision;
+    return Array.isArray(pending) && pending.length ? 'revision_review_required' : 'revision_previewed';
+  }
+  if (kind === 'source_revision.apply') return 'revision_opened';
+  if (kind === 'ur_draft.replace' || (['step.record', 'artefact.record'].includes(kind) && result.family_result?.document_version > 1)) return 'document_revised';
   if (kind === 'closeout.record') return 'run_completed';
   if (kind === 'material.stage' && command.payload?.action === 'seal') return 'material_staged';
   // Every document recording of run-steps.recordRunStep (run-command-service.js).
@@ -104,6 +111,18 @@ export function eventKind(toolName, input, result) {
   return null;
 }
 
+// Only reviewed Core analysis types can name a prerequisite in a user-facing
+// event. The effective version identifies the still-approved predecessor.
+const revisionChecks = ['Brownfield Review', 'UX Intent Definition'];
+export function revisionReviewFields(reviews, version) {
+  const required = Array.isArray(reviews) && reviews.length && reviews.every(type => revisionChecks.includes(type))
+    ? revisionChecks.filter(type => reviews.includes(type)) : [];
+  return {
+    ...(required.length && { required_reviews: required }),
+    ...(Number.isSafeInteger(version) && version > 0 && { effective_document_version: version }),
+  };
+}
+
 // The event of one final tool result: { schema_version, id, at, root, run_id, gate, kind, outcome,
 // reason, operation_id, review } or null. `id`, `at` and `root` come from the writer; `review` holds
 // the runtime's review facts for staged or recorded material.
@@ -111,7 +130,14 @@ export function deriveEvent(toolName, input, result, { id, at, root = null, revi
   const kind = eventKind(toolName, input, result);
   if (!kind) return null;
   const descriptor = result._meta?.[TOOL_RESULT_META_KEY] ?? null;
-  const facts = Array.isArray(review) && review.length && ['material_staged', 'document_recorded'].includes(kind) ? review.slice(0, 4) : null;
+  const facts = Array.isArray(review) && review.length && ['material_staged', 'document_recorded', 'document_revised'].includes(kind) ? review.slice(0, 4) : null;
+  const version = result.presentation_delivery?.document_version ?? result.family_result?.document_version;
+  const revision = result.family_result?.revision_review;
+  const previewRevision = result.family_result?.expected_revision_id;
+  const decidedRevision = kind === 'approval_recorded' && result.family_result?.source_revision_approved === true
+    ? result.receipt?.effect?.resulting_revision_id : null;
+  const requestedRevision = kind === 'approval_requested' && result.presentation_delivery?.complete === true
+    && result.presentation_delivery.revision_id === input.expected_revision_id ? input.expected_revision_id : null;
   return {
     schema_version: COMPANION_EVENT_SCHEMA,
     id: bounded(id),
@@ -120,6 +146,16 @@ export function deriveEvent(toolName, input, result, { id, at, root = null, revi
     run_id: bounded(input?.run_id) ?? bounded(result.run_id),
     gate: kind === 'material_staged' ? facts?.[0]?.slot ?? null : commandGate(input?.command),
     kind,
+    ...((kind === 'approval_recorded' && result.family_result?.source_revision_approved === true
+      || kind === 'approval_requested' && result.presentation_delivery?.complete === true) && { source_revision: true }),
+    ...(REVISION_ID_PATTERN.test(decidedRevision ?? requestedRevision ?? '') && { revision_id: decidedRevision ?? requestedRevision }),
+    ...(kind === 'revision_review_required' && result.family_result?.run_id === input.run_id
+      && previewRevision === input.expected_revision_id && REVISION_ID_PATTERN.test(previewRevision ?? '')
+      && { revision_id: previewRevision }),
+    ...(kind === 'revision_review_required' && revisionReviewFields(
+      revision.required_before_decision.map(row => row?.type),
+      revision.effective_source?.type === commandGate(input.command) ? revision.effective_source.document_version : undefined)),
+    ...(Number.isSafeInteger(version) && version > 0 && { document_version: version }),
     outcome: bounded(result.outcome) ?? (descriptor?.failed ? 'failed' : null),
     reason: descriptor?.failed ? bounded(descriptor.code) ?? bounded(result.reason) : null,
     operation_id: bounded(input?.operation_id),

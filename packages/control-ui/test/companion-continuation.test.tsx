@@ -174,7 +174,7 @@ it('shows a claimed Run on the next read while the host response is still open',
 it('requests the existing decision without supplying an approval', async () => {
   const { app, port } = fixture('approval.record');
   render(<CompanionContinuationAction port={port} selection={selection} approval/>);
-  fireEvent.click(await screen.findByRole('button', { name: 'Freigabe prüfen' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Entscheidung im Chat anzeigen' }));
   await act(async () => {});
   expect(app.sendMessage).toHaveBeenCalledTimes(1);
   const request = app.sendMessage.mock.calls[0][0];

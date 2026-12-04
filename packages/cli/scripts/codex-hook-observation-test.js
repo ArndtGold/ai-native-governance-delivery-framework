@@ -15,6 +15,24 @@ const response = (hooks = [nativeHook]) => ({ id: 2, result: { data: [{ cwd, hoo
 const observed = parseCodexHookObservation(response(), cwd);
 assert.equal(observed.status, "observed");
 assert.equal(observed.hook.current_hash, nativeHook.currentHash);
+const runtime = { ...nativeHook, key: "agdf@agdf:hooks/codex.json:session_start:0:0",
+  sourcePath: "/installed plugin/hooks/codex.json", command: 'node "/installed plugin/runtime/agdf-session-check.js"' };
+const companion = { ...runtime, key: "agdf@agdf:hooks/codex.json:session_start:1:0",
+  command: 'node "/installed plugin/hooks/companion-activity.mjs"' };
+for (const hooks of [[runtime, companion], [companion, runtime]]) {
+  assert.equal(parseCodexHookObservation(response(hooks), cwd).hook.key, runtime.key);
+}
+for (const override of [{ enabled: false }, { trustStatus: "modified" }, { trustStatus: "untrusted" }]) {
+  const selected = parseCodexHookObservation(response([companion, { ...runtime, ...override }]), cwd).hook;
+  assert.equal(selected.enabled, override.enabled ?? true);
+  assert.equal(selected.trust_status, override.trustStatus ?? "trusted");
+}
+for (const hooks of [[companion], [runtime, runtime], [{ ...runtime, command: undefined }],
+  [{ ...runtime, command: 'node "/other/runtime/agdf-session-check.js"' }, companion]]) {
+  assert.equal(parseCodexHookObservation(response(hooks), cwd).status, "unavailable");
+}
+assert.equal(parseCodexHookObservation(response([{ ...runtime, sourcePath: "C:\\AGDF\\hooks\\codex.json",
+  command: 'node "C:\\AGDF\\runtime\\agdf-session-check.js"' }, companion]), cwd).hook.key, runtime.key);
 for (const trustStatus of ["trusted", "managed", "modified", "untrusted"]) {
   assert.equal(parseCodexHookObservation(response([{ ...nativeHook, trustStatus, isManaged: trustStatus === "managed" }]), cwd).status, "observed");
 }

@@ -3,8 +3,8 @@
 Generated dated evidence snapshot. Inspect existing AGDF local status for your own installation.
 
 AGDF canonical version: **0.32.0**.
-Observation dates: 2026-10-24T07:50:45.438Z to 2026-11-28T16:43:07.997Z.
-Source fingerprint: `a8cc1ca858b0e4f7d615bc3ed093456049b86aa75e39637b23580dcf13055b4e`.
+Observation dates: 2026-10-24T07:50:45.438Z to 2026-12-04T08:16:25.062Z.
+Source fingerprint: `a2b7221afe48517a4d0a7565afec939bfe5d38a24c6ce835f16e1502a54b4009`.
 Report consistency: **valid**. Deterministic scenarios: **56 evaluated, 0 unexpected failures**.
 
 These scenario results describe isolated production fixtures. Expected negative cases can pass the test while the observed capability is failed. They provide no fresh-host or human-UAT proof.

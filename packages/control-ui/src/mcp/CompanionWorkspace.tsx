@@ -11,6 +11,23 @@ const READER_INLINE_HIDE_WIDTH = 763;
 const READER_PANEL_HIDE_WIDTH = 523;
 const READER_FULL_OPACITY_WIDTH = 800;
 
+function DraftNotice({ version, label }: { version: string | null; label: string }) {
+  const announced = useRef(new Set<string>());
+  const [notice, setNotice] = useState<{ version: string; label: string } | null>(null);
+  useEffect(() => {
+    if (!version || announced.current.has(version)) return;
+    announced.current.add(version);
+    setNotice({ version, label });
+  }, [version, label]);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(null), 4_000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+  return <span className="companion-draft-notice" role="status">{notice && notice.version === version
+    ? `Neue Fassung verfügbar: ${notice.label}` : ''}</span>;
+}
+
 function ApprovalNotice({ confirmed }: { confirmed: boolean }) {
   const [phase, setPhase] = useState<'waiting' | 'visible' | 'expired'>('waiting');
   useEffect(() => {
@@ -121,7 +138,7 @@ export function CompanionWorkspace({ reader, children, footer, onWidth, constrai
     if (reader.loading) return;
     switchFocusRun.current = null;
     const active = document.activeElement;
-    if (reader.problem && (!active || active === document.body || !active.isConnected)) {
+    if (reader.problem && (!active || active === document.body || !active.isConnected || active.classList.contains('companion-new-version'))) {
       const retry = retryButton.current;
       (retry && !retry.disabled ? retry : reader.readerHeading.current)?.focus({ preventScroll: true });
     }
@@ -133,10 +150,13 @@ export function CompanionWorkspace({ reader, children, footer, onWidth, constrai
   const isDraft = shownDocument ? shownDocument.document_state?.version_kind === 'draft' : reader.source?.draft;
   const recheck = () => { reader.retry(); onReload(); };
   const offered = reader.offered;
-  const openCurrent = offered && <button type="button" disabled={!reader.canOpen} onClick={event => {
+  const inTitle = !!(reader.shownSource && ['UR', 'PRD', 'SD'].includes(reader.shownSource.type)
+    && reader.shownSource.type === offered?.resource.type);
+  const newVersion = reader.open && inTitle && reader.pendingDecision ? offered?.decision ?? null : null;
+  const openCurrent = offered && <button className={inTitle ? 'companion-new-version' : undefined} type="button" disabled={!reader.canOpen} onClick={event => {
     switchFocusRun.current = document.activeElement === event.currentTarget ? reader.run : null;
     void reader.openSource(offered);
-  }}>Aktuelle Fassung öffnen</button>;
+  }}>{inTitle ? 'Neue Fassung öffnen' : 'Aktuelle Fassung öffnen'}</button>;
   const sessionMessage = reader.expired ? 'Die Sitzung ist abgelaufen.' : reader.sessionInvalid ? 'Die Sitzung ist ungültig.' : null;
   const reopen = sessionMessage && `${sessionMessage} Öffne den Begleiter im Chat erneut.`;
   const readerLabel = documentType === 'UAT Presentation' || documentType === 'OR' ? typeLabel : 'Entwurf';
@@ -161,6 +181,8 @@ export function CompanionWorkspace({ reader, children, footer, onWidth, constrai
           <Icon name="document"/>
           <span>{typeLabel}{isDraft && <span className="reader-draft-label"><span className="reader-label-divider"> · </span>Entwurf</span>}</span>
         </h2>
+        {inTitle && reader.pendingDecision && openCurrent}
+        <DraftNotice version={newVersion} label={typeLabel}/>
         {shown && <OriginalDocumentDownload className="companion-reader-action" result={shown.document} detail={shown.detail} current={reader.current}>
           <Icon name="download"/>
           <span className="companion-reader-download-hint" aria-hidden="true">Download</span>
@@ -176,9 +198,9 @@ export function CompanionWorkspace({ reader, children, footer, onWidth, constrai
         : reader.loading ? <p className="companion-reader-notice" role="status">{reader.source?.draft ? 'Entwurf wird geladen …' : 'Quelle wird gelesen …'}</p>
         : reader.problem ? <div className="companion-reader-notice" role="alert">{reader.problem}
           <button ref={retryButton} type="button" disabled={!reader.canReload} onClick={recheck}>Erneut prüfen</button>
-          {reader.pendingDecision && openCurrent}
+          {reader.pendingDecision && !inTitle && openCurrent}
         </div>
-        : reader.pendingDecision ? <div className="companion-reader-notice" role="status">Neue Fassung verfügbar.{openCurrent}</div>
+        : reader.pendingDecision ? (!inTitle && <div className="companion-reader-notice" role="status">Neue Fassung verfügbar.{openCurrent}</div>)
         : shown && !reader.decisionClosed && !reader.current && !reader.checking ? <div className="companion-reader-notice" role="status">Aktueller Stand nicht bestätigt.
           <button type="button" disabled={!reader.canReload} onClick={recheck}>Erneut prüfen</button>
         </div> : null}

@@ -4,7 +4,7 @@ import { assertEvidenceBindingsChange, validEvidenceBinding } from './evidence-b
 import { validateEarlyPrdHistory, validEarlyPrdEffect, earlyPrdHistoryReference } from './run-revision-history.js';
 import { assertApprovalOperationsChange, readApprovalOperations, validApprovalReceipt } from "./approval-operations.js";
 import { assertArtefactBindingsChange, validArtefactBinding } from "./artefact-bindings.js";
-import { assertSourceRevisionsChange, validSourceRevision, validSourceRevisionEffect } from "./run-source-revisions.js";
+import { assertSourceRevisionsChange, validSourceRevision, validSourceRevisionEffect, validReplacementRecords } from "./run-source-revisions.js";
 import { validateRevisionHistory, archivedRunMatches } from "./run-revision-history.js";
 import { randomUUID } from "node:crypto";
 import { closeSync, fsyncSync, existsSync, lstatSync, openSync, readFileSync } from "node:fs";
@@ -64,21 +64,24 @@ export function writeRunLocked(path, content, expectedRevisionId, { allowApprova
     assertRunOperationsChange(currentContent, content, appendedOperation);
     assertEvidenceBindingsChange(currentContent, content, appendedEvidence);
     assertPlannedOriginImmutable(root, currentContent, content);
-    if (appendedEvidence && (!validEvidenceBinding(appendedEvidence) || appendedEvidence.run_id !== current.meta.run_id
+    const replacement = appendedRevision?.replacement;
+    if (replacement && (!appendedReceipt || !validReplacementRecords(appendedRevision, [appendedReceipt], appendedBinding ? [appendedBinding] : [], appendedEvidence ?? [])
+      || !Array.isArray(appendedEvidence ?? []) || (appendedEvidence ?? []).some(e => !validEvidenceBinding(e)))) throw Error('AGDF_SOURCE_REVISIONS_INVALID');
+    if (appendedEvidence && !replacement && (!validEvidenceBinding(appendedEvidence) || appendedEvidence.run_id !== current.meta.run_id
       || appendedEvidence.operation_id !== (appendedOperation?.operation_id ?? appendedBinding?.operation.id))) throw Error('AGDF_EVIDENCE_BINDINGS_INVALID');
     if (appendedOperation && (!validRunOperation(appendedOperation) || (allowApprovalChange !== (appendedOperation.kind === 'prd_revision.reopen')) || appendedReceipt || appendedBinding || appendedRevision
         || appendedOperation.run_id !== current.meta.run_id || appendedOperation.expected_revision_id !== expectedRevisionId
         || appendedOperation.effect.resulting_revision_id !== nextRevisionId || appendedOperation.effect.revision !== Number(current.meta.revision) + 1)) throw Error("AGDF_RUN_OPERATIONS_INVALID");
     if (appendedOperation?.kind === 'prd_revision.reopen' && (!validateBeforeWrite || !validateEarlyPrdHistory(root, appendedOperation)
       || !archivedRunMatches(root, earlyPrdHistoryReference(appendedOperation), currentContent) || !validEarlyPrdEffect(currentContent, content))) throw Error('AGDF_RUN_OPERATIONS_INVALID');
-    if (appendedRevision && (!allowApprovalChange || appendedReceipt || appendedBinding || !validateBeforeWrite
+    if (appendedRevision && (!allowApprovalChange || !replacement && (appendedReceipt || appendedBinding) || !validateBeforeWrite
         || !validSourceRevision(appendedRevision) || appendedRevision.run_id !== current.meta.run_id
         || appendedRevision.previous_revision_id !== expectedRevisionId || appendedRevision.resulting_revision_id !== nextRevisionId
         || appendedRevision.revision !== Number(current.meta.revision) + 1 || !validateRevisionHistory(root, appendedRevision)
         || !archivedRunMatches(root, appendedRevision, currentContent) || !validSourceRevisionEffect(currentContent, content, appendedRevision))) {
       throw Error("AGDF_SOURCE_REVISIONS_INVALID");
     }
-    if (appendedBinding && (!validArtefactBinding(appendedBinding) || allowApprovalChange
+    if (appendedBinding && (!validArtefactBinding(appendedBinding) || allowApprovalChange && !replacement
         || appendedBinding.run_id !== current.meta.run_id || appendedBinding.operation.previous_revision_id !== expectedRevisionId
         || appendedBinding.operation.resulting_revision_id !== nextRevisionId
         || appendedBinding.operation.revision !== Number(current.meta.revision) + 1)) throw new Error("AGDF_ARTEFACT_BINDINGS_INVALID");

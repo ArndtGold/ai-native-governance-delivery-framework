@@ -9,7 +9,27 @@ import { createCoreServices } from '../lib/index.js';
 import { createDecisionSessionService } from '../lib/control-inspect/decision-session.js';
 import { resolveControlCommandTarget } from '../lib/control-state/approval-command-contract.js';
 import { validateRunCommandResult } from '../lib/control-state/run-command-contract.js';
-import { createPresentationDelivery } from '../lib/control-state/presentation-delivery.js';
+import { candidatePageCount, candidatePageEnd, createPresentationDelivery } from '../lib/control-state/presentation-delivery.js';
+
+// Candidate chat pages end after a complete Markdown line. Only a line longer
+// than a page is cut, on a UTF-8 boundary, and the page count stays bounded.
+{
+  const pages = text => {
+    const bytes = Buffer.from(text), result = [];
+    for (let start = 0; start < bytes.length;) { const end = candidatePageEnd(bytes, start); assert.ok(end > start); result.push(bytes.subarray(start, end)); start = end; }
+    assert.ok(Buffer.concat(result).equals(bytes), 'joined pages equal the document bytes');
+    assert.ok(result.every(page => page.length <= 8192));
+    assert.ok(result.length <= candidatePageCount(bytes.length));
+    return result;
+  };
+  const table = pages('| Row | Value |\n|---|---|\n' + Array.from({ length: 900 }, (_, i) => `| ${i} | Ä value ${i} |\n`).join(''));
+  assert.ok(table.length > 1);
+  for (const page of table.slice(0, -1)) assert.equal(page.at(-1), 0x0a, 'no table row is split across messages');
+  const long = pages('Intro\n' + 'ä'.repeat(6000) + '\nTail line\n');
+  assert.equal(long[0].toString(), 'Intro\n');
+  for (const page of long) assert.doesNotThrow(() => new TextDecoder('utf-8', { fatal: true }).decode(page));
+  pages(Array.from({ length: 12 }, () => 'a\n' + 'b'.repeat(8191) + '\n').join(''));
+}
 
 const root = mkdtempSync(join(tmpdir(), 'agdf-primary-delivery-'));
 try {
@@ -109,3 +129,25 @@ try {
   assert.equal(readFileSync(f.state,'utf8'),before);
   console.log('Exact Markdown, private display, unqualified actions, monotonic replay, cross-presentation retirement and expiry capacity passed; private host fixtures are not native qualification.');
 } finally { rmSync(root, { recursive: true, force: true }); }
+
+// Presentations and approvals bind the exact bytes of a CRLF document with a
+// byte order mark; its document version must still be reported.
+const crlfRoot = mkdtempSync(join(tmpdir(), 'agdf-crlf-version-'));
+try {
+  const cli = resolve(import.meta.dirname, '../../cli/bin/create-agdf.js');
+  execFileSync('git', ['init', '-q', crlfRoot]); execFileSync(process.execPath, [cli, 'init', '--dir', crlfRoot, '--language', 'en']);
+  const f = createSdDefinitionTestRun(crlfRoot, cli, 'crlf', process.env, { typedApprovals: true });
+  writeFileSync(f.file('SD.md'), '\uFEFF' + syntheticSd().replace(/\r?\n/g, '\r\n')); assert.equal(f.recordSd().value.outcome, 'accepted');
+  const command = createCoreServices().command;
+  const envelope = () => ({ schema_version: '1', presentation_language: 'en', working_directory: crlfRoot, primary_target: crlfRoot,
+    target_source: 'explicit_target', target_id: resolveControlCommandTarget(crlfRoot).target_id, run_id: f.runId,
+    expected_revision_id: f.revision(), operation_id: randomUUID(), assurance: 'cooperative_local' });
+  const prepared = command('agdf_prepare', { ...envelope(), command: { kind: 'presentation.prepare', payload: { gate: 'SD' } } });
+  assert.equal(prepared.outcome, 'accepted', JSON.stringify(prepared));
+  assert.equal(prepared.family_result.document_version, 1, 'the prepared CRLF document shows its version');
+  const approved = command('agdf_approve', { ...envelope(), command: { kind: 'approval.record',
+    payload: { gate: 'SD', presentation_id: prepared.family_result.presentation_id, response: 'Approval: SD' } } });
+  assert.equal(approved.outcome, 'accepted', JSON.stringify(approved));
+  assert.equal(approved.family_result.document_version, 1, 'the approved CRLF document shows its version');
+  console.log('Line-bounded candidate pages and CRLF/BOM document versions passed.');
+} finally { rmSync(crlfRoot, { recursive: true, force: true }); }

@@ -76,7 +76,7 @@ export function CompanionContinuationAction({ port, selection, approval, stepId,
   };
 
   if (state === 'ready') return <button type="button" className="companion-source" aria-describedby={stepId} onClick={() => void start()}>
-    {retry ? 'Erneut versuchen' : approval ? 'Freigabe prüfen' : 'Run fortsetzen'}
+    {retry ? 'Erneut versuchen' : approval ? 'Entscheidung im Chat anzeigen' : 'Run fortsetzen'}
   </button>;
   if (state === 'starting') return <p role="status">Der Begleiter bereitet die Übergabe an Codex vor.</p>;
   if (state === 'running') return <p role="status">Codex arbeitet bereits an diesem Run.</p>;

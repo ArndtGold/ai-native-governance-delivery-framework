@@ -354,6 +354,8 @@ host adapters before being claimed as available. An agent must not invent envelo
 receipt, a preview button or an approval card to fill that gap. Generic source links or free-text
 digests alone do not establish machine-enforced preview binding. Report the actual capability gap.
 
+For an approved UR, PRD, SD or TP under revision, keep the current approval while the author edits and completes any required earlier checks. Follow the candidate preview's prepared presentation and deliver the complete final source, changed lines and consequences in Chat. Follow each supplied continuation until the final part. Offer the decision there once. Continue editing on request. Only the deliberate approval on the exact final presentation commits the replacement and its archive.
+
 ### Common Approval Sequence
 
 Before presenting `gate_approval`, the agent must:

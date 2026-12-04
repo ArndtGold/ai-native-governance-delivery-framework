@@ -1,7 +1,7 @@
 import { runDocumentPath, runEvidencePath, runControlPath } from './run-identity.js';
 import { assertInputConfigurationCurrent } from '../resources/configuration.js';
 import { bindInputResolution, resolutionRecord, resolutionRecordVersion, recordedInputResolution } from './input-resolution.js';
-import { validOwnedOutputs, publishOwnedOutputs, recoverOwnedOutputs, ownedOutputText } from "./run-owned-outputs.js";
+import { validOwnedOutputs, publishOwnedOutputs, recoverOwnedOutputs, ownedOutputText, ownedOutputUnchanged } from "./run-owned-outputs.js";
 import { readRunOperations } from "./run-operations.js";
 import { readApprovalOperations } from "./approval-operations.js";
 import { readArtefactBindings } from "./artefact-bindings.js";
@@ -39,7 +39,7 @@ function checkedFile(path) {
 
 function invalidJournalArchive(journal, runId) {
   return !exactObject(journal.archive, ["path", "digest", "files", "sources"])
-    || journal.archive.path !== `${revisionHistoryPrefix(runId, journal.operation_id)}manifest.json`
+    || journal.archive.path !== `${revisionHistoryPrefix(runId, journal.proposal_id ?? journal.operation_id)}manifest.json`
     || !DIGEST_PATTERN.test(journal.archive.digest) || !Array.isArray(journal.archive.files) || !journal.archive.files.length
     || journal.archive.files.some((name, i) => name !== `${i}.bin`)
     || !Array.isArray(journal.archive.sources) || journal.archive.sources.length !== journal.archive.files.length
@@ -64,8 +64,12 @@ const sourceJournal = journal => resolutionRecordVersion(journal) === RUN_TRANSA
 const outputJournal = journal => resolutionRecordVersion(journal) === RUN_TRANSACTION_VERSION && commandKinds.includes(journal.kind);
 
 function validJournalOutputs(journal) {
-  if (!validOwnedOutputs(journal.run_id, journal.outputs)) return false;
+  const replacement = journal.kind === 'approval.record' && journal.proposal_id;
+  if (!validOwnedOutputs(journal.run_id, journal.outputs, replacement ? 3 : 1)) return false;
   const paths = journal.outputs.map(row => row.path), doc = name => runDocumentPath(journal.run_id, name);
+  if (replacement) return REVISION_ID_PATTERN.test(replacement) && replacement !== journal.operation_id
+    && ['UR','PRD','SD','TP'].some(gate => paths[0] === doc(gate + '.md'))
+    && paths.slice(1).every(path => [doc('BROWNFIELD_REVIEW.md'), doc('UX_INTENT_DEFINITION.md')].includes(path));
   if (journal.kind === 'ur_draft.replace') return paths.length === 1 && paths[0] === doc('UR.md');
   if (journal.kind === 'artefact.record') return paths.length === 1 && ['PRD.md', 'SD.md', 'TP.md', 'QA_REPORT.md'].some(name => paths[0] === doc(name));
   if (journal.kind === 'closeout.record') return paths.length === 1 && ['OR.md', 'VERIFIED_CHANGE.md'].some(name => paths[0] === doc(name));
@@ -74,8 +78,10 @@ function validJournalOutputs(journal) {
 }
 function validJournal(root, journal, runId) {
   const source = journal.kind === 'source_revision', update = journal.kind === 'run.update';
+  const replacement = journal.kind === 'approval.record' && journal.proposal_id;
   const fields = ['schema_version', 'run_id', 'operation_id', 'old_revision_id', 'next_revision_id', 'old_run_digest', 'kind', 'target_id', 'request_digest', 'outputs'];
   if (source) fields.push('preview_digest', 'archive', ...(Object.hasOwn(journal, 'proposal_material') ? ['proposal_material'] : []));
+  else if (replacement) fields.push('proposal_id', 'archive', ...(Object.hasOwn(journal, 'proposal_material') ? ['proposal_material'] : []));
   else if (journal.kind === 'prd_revision.reopen') fields.push('archive');
   return exactObject(journal, fields) && journal.schema_version === RUN_TRANSACTION_VERSION && journal.run_id === runId
     && [journal.operation_id, journal.old_revision_id, journal.next_revision_id].every(value => REVISION_ID_PATTERN.test(value))
@@ -85,8 +91,8 @@ function validJournal(root, journal, runId) {
     && (source || update || commandKinds.includes(journal.kind))
     && (source || update ? Array.isArray(journal.outputs) && journal.outputs.length === 0 : validJournalOutputs(journal))
     && (!source || DIGEST_PATTERN.test(journal.preview_digest))
-    && (!(source || journal.kind === 'prd_revision.reopen') || !invalidJournalArchive(journal, runId))
-    && (!Object.hasOwn(journal, 'proposal_material') || source && validJournalProposal(journal));
+    && (!(source || replacement || journal.kind === 'prd_revision.reopen') || !invalidJournalArchive(journal, runId))
+    && (!Object.hasOwn(journal, 'proposal_material') || (source || replacement) && validJournalProposal(journal));
 }
 function journalState(root, runId, { readJournal } = {}) {
   const path = pendingRunStepPath(root, runId);
@@ -134,7 +140,7 @@ export function readPendingSourceRevisionJournal(root, runId) {
 }
 
 function archiveDirectories(root, journal) {
-  const final = revisionHistoryPrefix(journal.run_id, journal.operation_id).slice(0, -1);
+  const final = revisionHistoryPrefix(journal.run_id, journal.proposal_id ?? journal.operation_id).slice(0, -1);
   const stage = `${final}.pending`;
   if (hasSymlinkComponent(root, final) || hasSymlinkComponent(root, stage)) throw recoveryError(journal.run_id);
   return { final: join(root, final), stage: join(root, stage) };
@@ -143,7 +149,7 @@ function archiveDirectories(root, journal) {
 function discardOwnedArchive(root, journal) {
   const dirs = archiveDirectories(root, journal);
   const tempSuffix = `.tmp-${journal.operation_id}`;
-  const expected = collectRevisionHistory(root, journal.run_id, journal.operation_id, journal.archive.sources.map(row => row.path), { proposalMaterial: journal.proposal_material });
+  const expected = collectRevisionHistory(root, journal.run_id, journal.proposal_id ?? journal.operation_id, journal.archive.sources.map(row => row.path), { proposalMaterial: journal.proposal_material });
   if (expected.digest !== journal.archive.digest) throw recoveryError(journal.run_id);
   const partialMatches = (path, bytes) => {
     const stats = lstatSync(path);
@@ -219,9 +225,16 @@ export function recoverPendingRunStepLocked(root, runId, { sourceRevision = fals
       const original = computeRunSeals(root, runText, { artefactDigests: new Map(journal.outputs.map(row => [row.path,
         row.old === null ? "missing" : `sha256:${digest(canonicalRunText(row.old))}`])) });
       if (original.content_seal !== current.meta.content_seal || original.approval_seal !== current.meta.approval_seal
-          || journal.outputs.some(row => { const value = ownedOutputText(root, runId, row.path); return value !== row.old && value !== row.next; })) throw recoveryError(runId);
+          || journal.outputs.some(row => { const value = ownedOutputText(root, runId, row.path); return !ownedOutputUnchanged(value, row.old) && value !== row.next; })) throw recoveryError(runId);
+      if (journal.proposal_id && journal.archive.sources.some(row => {
+        const output = journal.outputs.find(item => item.path === row.path);
+        const oldDigest = output ? output.old_digest : byteDigest(journal.proposal_material?.path === row.path
+          ? Buffer.from(journal.proposal_material.content) : readHistoryBytes(root, row.path));
+        return oldDigest !== row.digest;
+      })) throw recoveryError(runId);
       recoverOwnedOutputs(root, journal, false);
       if (runSealState(root, runText).status !== "valid") throw recoveryError(runId);
+      if (journal.proposal_id) discardOwnedArchive(root, journal);
     }
     unlinkSync(path);
     fsyncDirectory(dirname(path));
@@ -241,6 +254,11 @@ export function recoverPendingRunStepLocked(root, runId, { sourceRevision = fals
   if (outputJournal(journal)) {
     if (!currentReceiptMatches(journal, runText)) throw recoveryError(runId);
     recoverOwnedOutputs(root, journal, true);
+    if (journal.proposal_id) {
+      const source = readSourceRevisions(runText).receipts.find(r => r.operation_id === journal.proposal_id);
+      if (source?.replacement?.approval_id !== journal.operation_id || source.archive.digest !== journal.archive.digest
+        || !validateRevisionHistory(root, source)) throw recoveryError(runId);
+    }
     if (journal.kind === "prd_revision.reopen") {
       const receipt = readRunOperations(runText).receipts.find(row => row.operation_id === journal.operation_id);
       if (!receipt || receipt.effect.record.archive.digest !== journal.archive.digest || !validateEarlyPrdHistory(root, receipt)) throw recoveryError(runId);
@@ -295,9 +313,9 @@ export function commitRunStepLocked(root, { runId, runPath, content, revisionId,
     target_id: operationContext?.target_id ?? resolveControlCommandTarget(root).target_id,
     request_digest: operationContext?.request_digest ?? writeOptions.appendedRevision?.request_digest
       ?? `sha256:${digest(canonicalJson({ expectedContent, content }))}`,
-    outputs,
+    outputs, ...(writeOptions.appendedRevision?.replacement && { proposal_id: writeOptions.appendedRevision.operation_id }),
   };
-  if (operationContext && (history && operationContext.kind !== 'prd_revision.reopen'
+  if (operationContext && (history && operationContext.kind !== 'prd_revision.reopen' && !(journal.proposal_id && operationContext.kind === 'approval.record')
     || !validJournalOutputs(journal) || outputs.some(row => ownedOutputText(root, runId, row.path) !== row.old))) throw recoveryError(runId);
   if (history) {
     const receipt = writeOptions.appendedRevision ?? writeOptions.appendedOperation;

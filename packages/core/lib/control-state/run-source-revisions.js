@@ -125,7 +125,15 @@ export function validSourceRevision(row) {
   if (!row) return false;
   const commandFields = ['command_digest', 'confirmation_digest', 'proposal_reference', 'producer', 'assurance'];
   const expandedFields = ['policy_version', 'initiating_phase', 'impact_digest', 'quality_digest'];
-  if (!exactObject(row, [...fields, ...commandFields, ...expandedFields]) || row.schema_version !== SOURCE_REVISION_VERSION || !uuid(row.operation_id)
+  const replacement = row.schema_version === '5' && row.replacement;
+  if (replacement && (!exactObject(replacement, ['approval_id','presentation_id','presentation_digest','review_digest','source_digest','content_digest','document_version','binding_id','evidence'])
+    || ![replacement.approval_id, replacement.presentation_id].every(uuid)
+    || ![replacement.presentation_digest, replacement.review_digest, replacement.source_digest, replacement.content_digest].every(hashes)
+    || !Number.isSafeInteger(replacement.document_version) || replacement.document_version < 1
+    || (row.source_gate === 'UR' ? replacement.binding_id !== null : !uuid(replacement.binding_id))
+    || !Array.isArray(replacement.evidence) || replacement.evidence.length > 2
+    || !replacement.evidence.every(id => uuid(id)) || new Set([row.operation_id, replacement.approval_id, replacement.presentation_id, ...replacement.evidence]).size !== 3 + replacement.evidence.length)) return false;
+  if (!exactObject(row, [...fields, ...commandFields, ...expandedFields, ...(replacement ? ['replacement'] : [])]) || (!replacement && row.schema_version !== SOURCE_REVISION_VERSION) || !uuid(row.operation_id)
       || !RUN_ID_PATTERN.test(row.run_id ?? "") || !SOURCE_GATES.includes(row.source_gate)
       || ![row.target_id, row.request_digest, row.preview_digest].every(hashes)
       || ![row.previous_revision_id, row.resulting_revision_id].every(uuid)
@@ -151,7 +159,7 @@ export function validSourceRevision(row) {
     || !isSafeControlRelativePath(row.proposal_reference.path) || !row.proposal_reference.path.startsWith(`${runHistoryPath(row.run_id, '')}/`) && !row.proposal_reference.path.startsWith(`${runEvidencePath(row.run_id, '')}/`)
     || !exactObject(row.producer, ['contract', 'package_version']) || row.producer.contract !== 'run-command/1' || typeof row.producer.package_version !== 'string'
     || canonicalJson(row.assurance) !== canonicalJson(COOPERATIVE_ASSURANCE)
-    || row.confirmation_digest !== digest(sourceRevisionConfirmation({ runId: row.run_id, revisionId: row.previous_revision_id, operationId: row.operation_id, sourceGate: row.source_gate, previewDigest: row.preview_digest })))) return false;
+    || row.confirmation_digest !== digest(replacement ? 'Approval: ' + row.source_gate : sourceRevisionConfirmation({ runId: row.run_id, revisionId: row.previous_revision_id, operationId: row.operation_id, sourceGate: row.source_gate, previewDigest: row.preview_digest })))) return false;
   if ((row.policy_version !== 2 || !['PRD', 'SD', 'TP', 'Brownfield Analysis', 'CD+Tests', 'QA', 'UAT'].includes(row.initiating_phase)
     || ![row.impact_digest, row.quality_digest].every(hashes))) return false;
   return row.source_gate !== "UR" || row.analyses.every(item => item.disposition === "reassess");
@@ -210,6 +218,31 @@ export function bindingIsEffective(content, receipt) {
   return history.valid && !history.receipts.some(row => row.invalidated_bindings.includes(receipt.binding_id));
 }
 
+// Only this explicitly linked group may share one committed Run revision.
+export function validReplacementRecords(row, approvals, bindings, evidence) {
+  const replacement = row.replacement;
+  const sameEffect = effect => effect?.previous_revision_id === row.previous_revision_id
+    && effect.resulting_revision_id === row.resulting_revision_id && effect.revision === row.revision;
+  const approved = approvals.find(r => r.operation_id === replacement.approval_id);
+  if (!approved || !sameEffect(approved.effect) || approved.binding.target_id !== row.target_id
+    || approved.binding.presentation_id !== replacement.presentation_id || approved.binding.gate !== row.source_gate
+    || approved.effect.presentation_digest !== replacement.presentation_digest || approved.effect.artefact_digest !== replacement.source_digest
+    || approved.command_digest !== row.command_digest) return false;
+  const mapping = bindings.find(b => b.binding_id === replacement.binding_id);
+  if (row.source_gate !== 'UR' && (!mapping || !sameEffect(mapping.operation) || mapping.target_id !== row.target_id
+    || mapping.destination.digest !== replacement.source_digest || mapping.destination.type !== row.source_gate
+    || mapping.operation.request_digest !== row.command_digest)) return false;
+  const records = replacement.evidence.map(id => evidence.find(r => r.operation_id === id));
+  if (!records.every(r => r?.action === 'source_revision.approve' && r.run_id === row.run_id)) return false;
+  if (row.source_gate === 'UR') return records.length === 1 && records[0].step === 'ur'
+    && records[0].report.path === runDocumentPath(row.run_id, 'UR.md') && records[0].report.digest === replacement.source_digest;
+  const allowed = { route: 'BROWNFIELD_REVIEW.md', 'UX Intent Definition': 'UX_INTENT_DEFINITION.md' };
+  if (new Set(records.map(r => r.step)).size !== records.length
+    || !records.every(r => Object.hasOwn(allowed, r.step) && r.report.path === runDocumentPath(row.run_id, allowed[r.step]))) return false;
+  return row.analyses.filter(a => a.disposition === 'reassess').every(a => records.some(r =>
+    r.step === (a.type === 'Brownfield Review' ? 'route' : a.type)));
+}
+
 export function sourceRevisionObservation(content, unavailable = false) {
   const history = readSourceRevisions(content);
   if (!history.present) return null;
@@ -227,6 +260,8 @@ export function validSourceRevisionEffect(before, after, receipt) {
   return SOURCE_GATES.every((gate, i) => i < index
     ? canonicalJson(next.approvals.get(gate)) === canonicalJson(old.approvals.get(gate))
       && next.artefacts.get(gate)?.path === old.artefacts.get(gate)?.path && next.artefacts.get(gate)?.status === "approved"
+    : receipt.replacement && i === index ? next.approvals.get(gate)?.status === 'approved'
+      && next.artefacts.get(gate)?.path === runDocumentPath(receipt.run_id, gate + '.md') && next.artefacts.get(gate)?.status === 'approved'
     : next.approvals.get(gate)?.status === "missing" && !next.approvals.get(gate)?.evidence
       && next.artefacts.get(gate)?.status === "missing" && !next.artefacts.get(gate)?.path
       && !next.artefact_chain.some(row => row.from === gate))
@@ -236,7 +271,8 @@ export function validSourceRevisionEffect(before, after, receipt) {
       .every(type => next.artefacts.get(type)?.status === "missing" && !next.artefacts.get(type)?.path)
     && receipt.analyses.every(row => row.disposition === "retain"
       ? canonicalJson(old.artefacts.get(row.type)) === canonicalJson(next.artefacts.get(row.type))
+      : receipt.replacement && receipt.source_gate !== 'UR' ? next.artefacts.get(row.type)?.status === 'done'
       : next.artefacts.get(row.type)?.status === "missing" && !next.artefacts.get(row.type)?.path)
-    && (receipt.source_gate !== "UR" && !receipt.analyses.some(row => row.type === "Brownfield Review" && row.disposition === "reassess")
+    && (receipt.source_gate !== "UR" && (receipt.replacement || !receipt.analyses.some(row => row.type === "Brownfield Review" && row.disposition === "reassess"))
       || next.artefacts.get("Brownfield Review")?.status === "missing" && next.mode_slice_decision.decision === "undecided");
 }

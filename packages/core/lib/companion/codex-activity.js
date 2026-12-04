@@ -1,5 +1,6 @@
 import { constants, closeSync, fstatSync, lstatSync, mkdirSync, openSync, readSync } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
+import { observeChatDelivery } from './codex-chat-delivery.js';
 import { atomicWrite, withOwnedFileLockWait } from '../owned-file-lock.js';
 import { resolveControlCommandTarget } from '../control-state/approval-command-contract.js';
 import { hasSymlinkComponent } from '../control-state/contained-file.js';
@@ -9,7 +10,7 @@ import { activityRecordLimit, codexTurnBound, isActivityId, isAgdfDispatchTool, 
 // The Codex Companion hook profile this build observes with. Codex runs a new or changed hook only after
 // the person trusts it again, so a sign of life counts only for the profile that wrote it. A Core test pins
 // this value to the digest of the Companion hook entries and the hook entry script.
-export const CODEX_HOOK_PROFILE = '2';
+export const CODEX_HOOK_PROFILE = '3';
 // A sign of life of the hooks counts this long; every later session start or prompt renews it.
 const LIVENESS_WINDOW = 24 * 60 * 60_000;
 // A row holds at most 14 ASCII IDs of 128 bytes: session, turn and 12 tool IDs. The ASCII scope,
@@ -93,6 +94,7 @@ function mutate(dataRoot, create, now, change) {
 }
 
 export function observeCodexActivity(dataRoot, input, now = Date.now()) {
+  observeChatDelivery(dataRoot, input, now);
   const { hook_event_name: event, session_id: session, turn_id: turn, tool_use_id: tool } = input ?? {};
   if (!isActivityId(session)) return false;
   try {

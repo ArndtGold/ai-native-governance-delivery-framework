@@ -259,7 +259,7 @@ it('keeps old bytes and focus on new decisions, switches deliberately, and dismi
   render(<App host="codex" compact transport={read} initialRunId={current.run_id} continuation={continuation}/>);
   await screen.findByText('Letzter Absatz.');
   const approval = () => screen.queryByText('Approval: PRD', { exact: true });
-  const approvalAction = { name: 'Freigabe prüfen' };
+  const approvalAction = { name: 'Entscheidung im Chat anzeigen' };
   expect(approval()).toBeTruthy();
   await screen.findByRole('button', approvalAction);
   const header = screen.getByRole('region', { name: 'Entwurf lesen' }).querySelector('header')!;
@@ -278,7 +278,7 @@ it('keeps old bytes and focus on new decisions, switches deliberately, and dismi
     content = '# Neue Fassung ' + version;
   };
   next('b'); reload();
-  expect(await screen.findAllByRole('button', { name: 'Aktuelle Fassung öffnen' })).toHaveLength(1);
+  expect(await screen.findAllByRole('button', { name: 'Neue Fassung öffnen' })).toHaveLength(1);
   expect(screen.queryByRole('button', { name: 'PRD-Entwurf öffnen' })).toBeNull();
   expect(approval()).toBeNull();
   expect(screen.queryByRole('button', approvalAction)).toBeNull();
@@ -287,7 +287,7 @@ it('keeps old bytes and focus on new decisions, switches deliberately, and dismi
   expect(screen.queryByText('Neue Fassung b')).toBeNull();
   expect(viewport.scrollTop).toBe(300);
   expect(screen.queryByRole('link', { name: 'Originaldatei herunterladen' })).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: 'Aktuelle Fassung öffnen' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Neue Fassung öffnen' }));
   await screen.findByRole('heading', { name: 'Neue Fassung b' });
   expect(approval()).toBeTruthy();
   await screen.findByRole('button', approvalAction);
@@ -295,14 +295,14 @@ it('keeps old bytes and focus on new decisions, switches deliberately, and dismi
   expect(header.textContent).not.toContain('Aktuelles Vorhaben b');
   expect(viewport.scrollTop).toBe(0);
   expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Produktanforderungen · Entwurf' }));
-  next('c'); reload(); await screen.findByRole('button', { name: 'Aktuelle Fassung öffnen' });
+  next('c'); reload(); await screen.findByRole('button', { name: 'Neue Fassung öffnen' });
   close(); await screen.findByRole('button', { name: 'PRD-Entwurf öffnen' });
   reload(); resize(320); resize(1360);
   await waitFor(() => expect(screen.getByText('Du bist dran')).toBeTruthy());
   expect(screen.queryByRole('region', { name: 'Entwurf lesen' })).toBeNull();
   next('d'); reload();
   await screen.findByRole('heading', { name: 'Neue Fassung d' });
-  expect(screen.queryByRole('button', { name: 'Aktuelle Fassung öffnen' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Neue Fassung öffnen' })).toBeNull();
 });
 
 it('keeps the same decision and reading position through an unrelated background snapshot change', async () => {
@@ -366,7 +366,7 @@ it('keeps an approved draft open for reference and shows the next gate instead o
   await screen.findByText('Deine Abnahme ist erfasst.');
   expect(screen.getByText('Lösungsdesign vorbereiten.')).toBeTruthy();
   expect(screen.getByRole('article', { name: 'Originaldokument' })).toBeTruthy();
-  expect(screen.queryByRole('button', { name: 'Aktuelle Fassung öffnen' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Neue Fassung öffnen' })).toBeNull();
   expect(screen.queryByText('Aktueller Stand nicht bestätigt.')).toBeNull();
   expect(sourceReads(read)).toBe(1);
   expect(screen.queryByRole('button', { name: 'Zum nächsten Schritt' })).toBeNull();
@@ -473,7 +473,7 @@ it('keeps the workspace freshness loop running while the narrow card is hidden a
   run = { ...run, companion: { ...run.companion!, decision_material_version: 'sha256:' + 'b'.repeat(64) } }; changed = true;
   await act(async () => { fireEvent(document, new Event('visibilitychange')); });
   expect(vi.mocked(read).mock.calls.some(([path]) => path.startsWith('/api/freshness'))).toBe(true);
-  expect(screen.getByRole('button', { name: 'Aktuelle Fassung öffnen' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Neue Fassung öffnen' })).toBeTruthy();
   expect(start).not.toHaveBeenCalled();
 });
 
@@ -491,7 +491,7 @@ it.each([false, true])('recovers after a failed switch (user moved focus: %s)', 
   const viewport = screen.getByRole('generic', { name: 'Dokumentinhalt' }); viewport.scrollTop = 251; viewport.scrollLeft = 17; fireEvent.scroll(viewport);
   run = { ...run, companion: { ...run.companion!, decision_material_version: 'sha256:' + 'b'.repeat(64) } };
   reload();
-  const sameBytes = await screen.findByRole('button', { name: 'Aktuelle Fassung öffnen' });
+  const sameBytes = await screen.findByRole('button', { name: 'Neue Fassung öffnen' });
   expect(screen.queryByText('Approval: PRD', { exact: true })).toBeNull();
   fireEvent.click(sameBytes);
   // This same-byte decision is still an explicit new decision; switch failure must keep the old reading.
@@ -500,7 +500,7 @@ it.each([false, true])('recovers after a failed switch (user moved focus: %s)', 
   viewport.scrollTop = 251; viewport.scrollLeft = 17; fireEvent.scroll(viewport);
   run = { ...run, companion: { ...run.companion!, decision_material_version: 'sha256:' + 'c'.repeat(64) } };
   reload();
-  const replace = await screen.findByRole('button', { name: 'Aktuelle Fassung öffnen' });
+  const replace = await screen.findByRole('button', { name: 'Neue Fassung öffnen' });
   fail = true;
   replace.focus();
   fireEvent.click(replace);
@@ -516,9 +516,9 @@ it.each([false, true])('recovers after a failed switch (user moved focus: %s)', 
   const before = sourceReads(read);
   fail = false;
   fireEvent.click(retry);
-  const openLatest = await screen.findByRole('button', { name: 'Aktuelle Fassung öffnen' });
+  const openLatest = await screen.findByRole('button', { name: 'Neue Fassung öffnen' });
   await waitFor(() => expect((openLatest as HTMLButtonElement).disabled).toBe(false));
-  fireEvent.click(screen.getByRole('button', { name: 'Aktuelle Fassung öffnen' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Neue Fassung öffnen' }));
   await screen.findByRole('link', { name: 'Originaldatei herunterladen' });
   expect(screen.getByText('Letzter Absatz.')).toBeTruthy();
   expect(screen.queryByText(/Die gewählte Fassung konnte nicht bestätigt werden/)).toBeNull();
@@ -605,6 +605,24 @@ it('says that activity is unknown while the Codex hooks give no sign of life', a
   expect(screen.getByText('Das Vorhaben ist in der Phase „Umsetzung und Tests“.', { selector: '.companion-signal' })).toBeTruthy();
   expect(screen.queryByText('Aktivität unbekannt')).toBeNull();
   expect(card.getAttribute('data-tone')).toBe('working');
+});
+
+it.each(['current', 'stale', 'superseded', 'foreign'])('shows a prerequisite revision review in the status only while current (%s)', async mode => {
+  width(650);
+  const run = runData('run-a');
+  const review = { id: 'check', at: '2026-12-01T10:00:00Z', kind: 'revision_review_required', gate: 'PRD', reason: null,
+    required_reviews: ['UX Intent Definition'], effective_document_version: 2,
+    run_id: mode === 'foreign' ? 'run-b' : run.run_id, revision_id: mode === 'stale' ? 'earlier' : run.revision_id };
+  const events = mode === 'superseded' ? [{ ...review, id: 'new', kind: 'revision_previewed' }, review] : [review];
+  const observation = { run_id: run.run_id, revision_id: run.revision_id, events: { state: 'available', items: events } };
+  const read: ReadTransport = async () => ({ ...runScope(run), companion_observation: observation }) as never;
+  render(<App host="codex" compact transport={read} initialRunId={run.run_id}/>);
+  await screen.findByRole('heading', { name: run.run_id });
+  const message = 'Produktanforderungen in Überarbeitung · UX-Prüfung ausstehend · Fassung 2 gilt weiter';
+  const expected = mode === 'current' ? message : 'Das Vorhaben ist in der Phase „Umsetzung und Tests“.';
+  expect(await screen.findByText(expected, { selector: '.companion-signal' })).toBeTruthy();
+  if (mode === 'current') expect(screen.getByRole('region', { name: 'Ereignisse' }).textContent).toContain(message);
+  if (mode === 'foreign') expect(screen.queryByText(message)).toBeNull();
 });
 
 it('dates earlier events of the selected Codex Run and hides the history once the session expires', async () => {
@@ -831,7 +849,7 @@ it.each(['pending', 'changed response', 'changed rejection'])('automatically off
   stage = 'after';
   await act(async () => { await vi.advanceTimersByTimeAsync(600); });
   expect(captures()).toBe(4);
-  expect(screen.getAllByRole('button', { name: 'Aktuelle Fassung öffnen' })).toHaveLength(1);
+  expect(screen.getAllByRole('button', { name: 'Neue Fassung öffnen' })).toHaveLength(1);
   expect(screen.queryByRole('button', { name: 'PRD-Entwurf öffnen' })).toBeNull();
   expect(screen.getByRole('article', { name: 'Originaldokument' })).toBe(body);
   expect(viewport.scrollTop).toBe(250);

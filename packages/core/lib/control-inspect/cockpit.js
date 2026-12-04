@@ -22,6 +22,8 @@ import { readControlLayout } from '../control-state/control-layout.js';
 import { inspectPlannedEntry } from '../control-state/planned-entry.js';
 import { runWorkSummary } from '../control-evaluation/run-work-summary.js';
 import { runSealState } from '../control-state/run-seal.js';
+import { documentVersionFields } from '../control-state/document-version.js';
+import { canonicalEvidenceDigest } from '../control-state/evidence-bindings.js';
 import { ARTIFACT_READINESS_GATES, projectArtifactReadiness, describeArtifactReadiness } from './artifact-readiness.js';
 import { artefactFileDigest } from '../control-state/run-seal-compute.js';
 import { inspectApprovedArtefact } from '../control-state/artefact-binding-proof.js';
@@ -233,6 +235,7 @@ export function createCockpitReader(root, options = {}) {
       try { if (decoder.decode(file.bytes).includes('\0')) throw Error(); }
       catch { return { ...record, source_state: 'unsupported', reason: 'document_unsupported' }; }
       record.source_state = 'available'; record.content_digest = rawDigest(file.bytes); record.version_kind = 'current';
+      if (integrity) Object.assign(record, documentVersionFields(run.content, resource.type, canonicalEvidenceDigest(decoder.decode(file.bytes))));
       if (recorded_approval) {
         const proof = integrity ? inspectApprovedArtefact(root, { ...state, meta: { ...run.meta, run_id: run.run_id } }, resource.type) : null;
         const confirmed = proof?.confirmed && proof.path === resource.path && proof.raw_digest === `sha256:${record.content_digest}`;

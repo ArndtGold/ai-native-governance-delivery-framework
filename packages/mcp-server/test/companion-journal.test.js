@@ -181,6 +181,20 @@ for (const { label, modern, options } of variants) {
       assert.equal((await h.call('agdf_approve', approveArgs)).outcome, 'already_applied');
       assert.equal(ofOperation(dataRoot, approveArgs.operation_id).length, 1);
 
+      // Simulate exit between the canonical commit and publication of its notification.
+      const stateAfterApproval = readFileSync(h.state, 'utf8');
+      const [original] = ofOperation(dataRoot, approveArgs.operation_id);
+      const file = journalPath(dataRoot);
+      const remaining = readFileSync(file, 'utf8').trimEnd().split('\n').filter(line => JSON.parse(line).id !== original.id);
+      writeFileSync(file, remaining.join('\n') + '\n');
+      assert.equal((await h.call('agdf_approve', approveArgs)).outcome, 'already_applied');
+      const repaired = ofOperation(dataRoot, approveArgs.operation_id);
+      assert.equal(repaired.length, 1, 'replay repairs the missing notification from the canonical receipt');
+      assert.deepEqual({ ...repaired[0], id: original.id }, original);
+      assert.equal((await h.call('agdf_approve', approveArgs)).outcome, 'already_applied');
+      assert.equal(ofOperation(dataRoot, approveArgs.operation_id).length, 1);
+      assert.equal(readFileSync(h.state, 'utf8'), stateAfterApproval);
+
       // SCN-021: a not-dispatched rejection (the consumed reference is no longer granted) journals
       // exactly one write_rejected line in the executing process.
       const rejectArgs = { ...h.bound(), command: { kind: 'step.record', payload: { step: 'route', route: 'quick_task', reason: 'again', source: reference } } };

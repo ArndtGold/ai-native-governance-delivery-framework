@@ -158,6 +158,9 @@ const summaryFields = new Set(['problem', 'ziel', 'goal', 'betroffene', 'users',
   'risiken', 'risks', 'nächster schritt', 'next step', 'quellen und abgrenzung', 'risiken und klärung',
   'entscheidung', 'decision', 'tp-abdeckung', 'task plan coverage', 'lücken', 'missing evidence']);
 const contentProfiles = Object.freeze({
+  revision_review: { heading: /^Revision Review$/iu, fields: ['review_basis'] },
+  brownfield_mode: { heading: /^Mode\s*\/\s*Slice Decision$/iu, fields: ['decision', 'required_next_gate', 'scope_reason', 'transparency_note'] },
+  brownfield_ux: { heading: /^UI\s*\/\s*UX Impact Routing$/iu, fields: ['delivery_context', 'ui_ux_impact', 'ui_ux_impact_reason', 'ux_intent_definition_required', 'ux_intent_definition_result'] },
   objective: { heading: /^Objective$/iu, paragraph: true },
   goal: { heading: /^(?:\d+\.[\t ]+)?Goal$/iu, paragraph: true },
   result: { heading: /^(?:\d+\.[\t ]+)?TP Coverage$/iu, fields: ['delivered_result'] },
@@ -243,4 +246,19 @@ export function readReportDecision(text, { allowNotApplicable = false } = {}) {
     else if (field.toLowerCase() === 'decision') return null;
   }
   return results.size === 1 ? [...results][0] : null;
+}
+
+// Renewed reviews must contain one authored decision. Quoted examples, fences
+// and decisions embedded in unrelated sections cannot qualify a candidate.
+export function readRevisionUxDecision(text) {
+  const decisions = [];
+  const statuses = [];
+  for (const [field, raw] of authoredFields(text)) {
+    const value = raw.trim();
+    if (field.toLowerCase() === 'decision') decisions.push(value);
+    else if (['ready', 'blocked', 'not_applicable'].includes(value)) statuses.push(value);
+  }
+  const [decision] = decisions;
+  return decisions.length === 1 && ['ready', 'blocked', 'not_applicable'].includes(decision)
+    && statuses.every(status => status === decision) ? decision : null;
 }

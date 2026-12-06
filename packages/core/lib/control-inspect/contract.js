@@ -65,7 +65,7 @@ const inputSchema = {
     u: { not: { anyOf: [{ required: ['run_id'] }, { required: ['expected_revision_id'] }] } },
   },
   properties: Object.fromEntries(Object.entries(fieldModel).map(([name, field]) => [name, { ...field.schema, description: field.description }])),
-  dependentRequired: { target_source: ['primary_target'], primary_target: ['target_source'], target_id: ['primary_target', 'target_source'] },
+  dependentRequired: { target_source: ['primary_target'], primary_target: ['target_source'], target_id: ['primary_target'] },
   dependentSchemas: Object.fromEntries(Object.entries(fieldModel).filter(([, f]) => f.operations).map(([name, field]) => [name,
     // Bundle selects authoring-inputs, whose Run binding requires an expected revision.
     name === 'authoring_scope' ? { properties: { bundle: { const: true } }, required: ['bundle', 'run_id'] }
@@ -103,7 +103,7 @@ Object.assign(inputSchema.properties.target_source, { description: 'Pair primary
 Object.assign(inputSchema.properties.primary_target, { description: 'Confirmed target.' });
 Object.assign(inputSchema.properties.module, { description: 'Contract, group/kind, UUID.' });
 Object.assign(inputSchema.properties.gate, { description: 'No gate-check.' });
-Object.assign(inputSchema.properties.target_id, { description: 'Docs & gate-check.' });
+Object.assign(inputSchema.properties.target_id, { description: 'Required for docs; gate-check.' });
 
 const inspectContract = {
   name: "agdf_inspect",

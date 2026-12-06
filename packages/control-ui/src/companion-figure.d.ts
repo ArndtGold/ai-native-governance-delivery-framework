@@ -60,3 +60,7 @@ declare module '*claude/companion/events.mjs' {
     runs?: { id: string; lifecycle: string | null; path: { gate: string; status: string }[]; updatedAt: string }[],
     options?: { limit?: number }): T[];
 }
+declare module '*core/lib/companion/event-label.js' {
+  export function companionEventLabel(event: { gate: string | null; kind: string; reason?: string | null; document_version?: number; required_reviews?: string[]; effective_document_version?: number },
+    pack: { gateTitles: Record<string, string>; companion: { events: Record<string, string> } }): string;
+}

@@ -19,6 +19,7 @@ for (const modern of [false, true]) {
   try {
     const early = createSdDefinitionTestRun(root, cli, 'mcp-early-prd', process.env, { typedApprovals: true });
     const late = createLateSourceRevisionTestRun(root, cli, 'mcp-late-source');
+    const single = createLateSourceRevisionTestRun(root, cli, 'mcp-single-decision');
     const earlyUr = createEarlyUrRevisionTestRun(root, cli, 'mcp-early-ur');
     const bound = f => ({ working_directory: root, target_source: 'explicit_target',
       primary_target: root, target_id: resolveControlCommandTarget(root).target_id, run_id: f.runId,
@@ -38,6 +39,58 @@ for (const modern of [false, true]) {
       const proposal = late.proposal('TP'), envelope = { ...bound(late), operation_id: proposal.input.operationId };
       const payload = { source_gate: 'TP', proposal: { path: proposal.input.evidence, digest: artefactFileDigest(root, proposal.input.evidence) } };
       const old = readFileSync(late.state, 'utf8');
+      const candidate = '# Task plan\n\nComplete proposed scope.\n\nLast line of the candidate.\n';
+      const contract = await client.callTool({ name: 'agdf_inspect', arguments: {
+        working_directory: root, primary_target: root, target_source: 'explicit_target', run_id: late.runId,
+        expected_revision_id: envelope.expected_revision_id, operation: 'operation-contract',
+        module: 'agdf_revise/source_revision.preview', gate: 'TP',
+      } });
+      const form = contract.structuredContent.report.prepared_call;
+      assert.deepEqual(form.required_inputs, ['proposal']);
+      const assessment = JSON.parse(readFileSync(join(root, proposal.input.evidence), 'utf8'));
+      assessment.operation_id = form.operation.operation_id;
+      const transfer = await client.callTool({ name: 'agdf_record', arguments: {
+        ...bound(late), command: { kind: 'material.stage', payload: { action: 'put', files: [
+          { slot: 'EVIDENCE', content: JSON.stringify(assessment) },
+          { slot: 'TP', content: candidate },
+        ] } },
+      } });
+      assert.equal(transfer.structuredContent?.outcome, 'accepted', JSON.stringify(transfer.content));
+      const [impact, document] = transfer.structuredContent.family_result.files.map(file => file.reference);
+      const comparison = await call({ ...form.call.arguments, inputs: { proposal: { impact, candidate: document } } });
+      assert.equal(comparison.outcome, 'accepted', JSON.stringify(comparison));
+      assert.equal(comparison.family_result.revision_review.candidate.content, candidate);
+      assert.equal(comparison.family_result.confirmation_selector, undefined);
+      assert.equal(readFileSync(late.state, 'utf8'), old);
+      // Exercise the same prepared-call and paged chat route as an actual host,
+      // including a fresh synthetic decision only after the final fragment.
+      const request = single.proposal('TP');
+      const source = readFileSync(join(root,single.prefix+'TP.md'),'utf8') + '\nFinal proposed test scope.\n';
+      const staged = (await client.callTool({name:'agdf_record',arguments:{...bound(single),
+        command:{kind:'material.stage',payload:{action:'put',files:[{slot:'EVIDENCE',content:JSON.stringify(request.value)},{slot:'TP',content:source}]}}}})).structuredContent;
+      const [proof,draft] = staged.family_result.files.map(row=>row.reference);
+      const originalSource = readFileSync(single.state,'utf8');
+      const review = await call({...bound(single),operation_id:request.input.operationId,
+        command:{kind:'source_revision.preview',payload:{source_gate:'TP',proposal:{impact:proof,candidate:draft}}}});
+      const forward = async (result, inputs={}) => {
+        const action = result.next_action.call;
+        assert.ok(action?.arguments?.prepared_call_id,JSON.stringify(result.next_action));
+        const response = await client.callTool({name:action.tool,arguments:{...action.arguments,inputs}});
+        assert.equal(response.structuredContent?.outcome,'accepted',JSON.stringify(response.content).slice(0,600));
+        return response.structuredContent;
+      };
+      const presented = await forward(review);
+      let delivered = await forward(presented), received = delivered.presentation_delivery.text;
+      while (!delivered.presentation_delivery.complete) {
+        assert.equal(delivered.approval_call,undefined);
+        delivered = await forward(delivered);
+        received += delivered.presentation_delivery.text;
+      }
+      assert.ok(received.includes(source));
+      assert.equal(readFileSync(single.state,'utf8'),originalSource);
+      const decided = await forward(delivered,{response:'Approval: TP'});
+      assert.equal(decided.family_result.source_revision_approved,true);
+      assert.equal(runSealState(root,readFileSync(single.state,'utf8')).status,'valid');
       const preview = await call({ ...envelope, command: { kind: 'source_revision.preview', payload } });
       assert.equal(preview.outcome, 'accepted', JSON.stringify(preview)); assert.equal(readFileSync(late.state, 'utf8'), old);
       const apply = { ...envelope, command: { kind: 'source_revision.apply', payload: { ...payload,

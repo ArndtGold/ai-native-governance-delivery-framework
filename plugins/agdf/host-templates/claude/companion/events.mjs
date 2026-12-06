@@ -7,7 +7,7 @@
 // The journal file whose size and modification time tell the companion that new events may exist.
 export const JOURNAL_FILE = 'events.jsonl';
 export const EVENT_KINDS = Object.freeze(['approval_requested', 'approval_recorded', 'write_rejected', 'effect_unknown',
-  'recovery_required', 'run_completed', 'material_staged', 'document_recorded']);
+  'recovery_required', 'run_completed', 'material_staged', 'document_recorded', 'document_revised', 'revision_previewed', 'revision_review_required', 'revision_opened']);
 // Decision P1: these interrupt as a toast; approval recorded and write rejected stay in the pane.
 export const TOAST_KINDS = Object.freeze(['approval_requested', 'effect_unknown', 'recovery_required', 'run_completed']);
 // Durable facts are confirmed against the run view before they are shown as final (SD 2, CR finding B4).
@@ -81,8 +81,19 @@ export function namedEventText(text, runId, t, naming = {}) {
 
 // The text of one event; gate titles and reasons come localized from the caller.
 export function eventText(event, t, { gateTitle = gate => gate, shownRunId = null, runs = [] } = {}) {
-  const text = t(`events.${event.kind}`, { gate: event.gate ? gateTitle(event.gate) : '', reason: event.reason ?? '' });
-  return namedEventText(text, event.run_id, t, { shownRunId, runs });
+  const gate = event.gate ? gateTitle(event.gate) : '';
+  const pending = event.kind === 'revision_review_required';
+  const key = event.source_revision && ['approval_requested','approval_recorded'].includes(event.kind) ? 'revision_' + event.kind : event.kind;
+  const text = pending && event.required_reviews?.length
+    ? t('events.revision_checks_pending', { gate, checks: event.required_reviews.map(type => t(`events.${type}`)).join(', ') })
+    : t(`events.${key}`, { gate, reason: event.reason ?? '' });
+  if (pending && Number.isSafeInteger(event.effective_document_version) && event.effective_document_version > 0) {
+    const effective = t('events.effective_version', { text, version: String(event.effective_document_version) });
+    return namedEventText(effective, event.run_id, t, { shownRunId, runs });
+  }
+  const versioned = Number.isSafeInteger(event.document_version) && event.document_version > 0
+    ? t('events.versioned', { text, version: String(event.document_version) }) : text;
+  return namedEventText(versioned, event.run_id, t, { shownRunId, runs });
 }
 
 const shortDigest = digest => (typeof digest === 'string' ? `${digest.slice(0, 15)}…` : '–');

@@ -99,15 +99,23 @@ function boundedRecover(root, input) {
 
 // Fixed permission groups; adapters share this service. Test seams are private.
 function proposalInput(root, input, grants) {
-  const reference = input.command.payload.proposal;
-  if (!reference.material_id) return { reference };
+  const proposal = input.command.payload.proposal;
+  const reference = proposal.impact ?? proposal;
+  function readReviewedSource(ref, slot) {
+    const source = ref.material_id ? grantedMaterial(input, ref, grants) : readOperationSource(root, input.run_id, ref, { preserveBom: true });
+    if (ref.material_id && source.slot !== slot) throw Error('material_binding_invalid');
+    return { content: source.content, digest: ref.digest };
+  }
+  const candidate = proposal.candidate && readReviewedSource(proposal.candidate, input.command.payload.source_gate ?? input.command.payload.gate);
+  const reviews = Object.fromEntries(Object.entries(proposal.reviews ?? {}).map(([type, ref]) => [type, readReviewedSource(ref, type)]));
+  if (!reference.material_id) return { reference, candidate, reviews };
   const canonical = { path: runEvidencePath(input.run_id, `EVIDENCE-${reference.digest.slice(7)}.json`), digest: reference.digest };
   const observed = safeOperationStatus(root, input);
   if (observed.status === 'recorded' || input.command.kind === 'source_revision.recover' && observed.status === 'committed_recovery_required') return { reference: canonical };
   const material = grantedMaterial(input, reference, grants);
   if (material.slot !== PROPOSAL_MATERIAL_SLOT) throw Object.assign(Error('material_binding_invalid'), {
     recovery: `A source revision proposal must be staged in slot ${PROPOSAL_MATERIAL_SLOT}, not ${material.slot}. Stage it with the material_call of operation-contract agdf_revise/${input.command.kind}, then retry with the new reference. No command was dispatched.` });
-  return { reference: canonical, material: { path: canonical.path, digest: canonical.digest, content: material.content } };
+  return { reference: canonical, material: { path: canonical.path, digest: canonical.digest, content: material.content }, candidate, reviews };
 }
 export function createRunCommandService({ packageVersion = '0.14.5', enabledGroups = Object.keys(RUN_COMMAND_GROUPS), checkpoint = () => {}, runtimeControl, materialGrants = [], gitObservation, initializationProducer, inputDefaults = resources.defaults } = {}) {
   if (!Array.isArray(enabledGroups) || new Set(enabledGroups).size !== enabledGroups.length) throw Error('command_group_unsupported');
@@ -152,6 +160,10 @@ export function createRunCommandService({ packageVersion = '0.14.5', enabledGrou
           // The envelope already carries this exact receipt; the family copy only doubled the response.
           family_result: family.receipt && receipt && canonicalJson(family.receipt) === canonicalJson(receipt)
             ? (({ receipt: _receipt, ...rest }) => rest)(family) : family, ...extra };
+        if (input.command.kind === 'presentation.prepare' && family.candidate_revision && family.text) {
+          const { text, ...descriptor } = response.family_result;
+          response.family_result = { ...descriptor, chat_pages_ready: true };
+        }
         response.operation_status_call = originalOperationCall(input);
         if (['accepted', 'already_applied'].includes(outcome)) {
           const common = { presentation_language: input.presentation_language, working_directory: input.working_directory,
@@ -178,6 +190,9 @@ export function createRunCommandService({ packageVersion = '0.14.5', enabledGrou
             response.recording_calls = [preparedCommandCall('agdf_revise', 'source_revision.apply', input, { revision: {
               operation_id: input.operation_id, source_gate: input.command.payload.source_gate,
               preview_digest: family.preview_digest, confirmation_selector: family.confirmation_selector } })];
+          if (input.command.kind === 'source_revision.preview' && family.revision_review?.prerequisites_complete)
+            response.next_calls = [preparedCommandCall('agdf_prepare', 'presentation.prepare', input,
+              { gate: input.command.payload.source_gate, candidatePreview: family.preview_digest }).call];
           if (input.command.kind === 'source_revision.apply' && response.current.available
               && response.current.lifecycle === 'active' && response.current.status === 'open'
               && response.current.revision_id === status?.current_revision_id) {
@@ -296,13 +311,19 @@ export function createRunCommandService({ packageVersion = '0.14.5', enabledGrou
         }
         // Binding the staged proposal is input validation: a missing or misplaced
         // proposal is rejected before dispatch, never reported as an unknown effect.
-        const proposal = PROPOSAL_COMMAND_KINDS.includes(kind) ? proposalInput(root, input, materialGrants) : null;
+        const replayPreparation = kind === 'presentation.prepare' && payload.proposal && safeOperationStatus(root, input).status === 'recorded';
+        const proposal = !replayPreparation && (PROPOSAL_COMMAND_KINDS.includes(kind) || kind === 'presentation.prepare' && payload.proposal)
+          ? proposalInput(root, input, materialGrants) : null;
         checkpoint('before_dispatch'); dispatched = true;
         if (kind === 'presentation.prepare') {
           family = withOwnedFileLock(runPath(root, input.run_id), () => {
             const run = readRun(root, input.run_id); if (run.rejection) return run.rejection;
             assertRunOperationIdentity(root, run, input.operation_id, kind);
-            return prepareRunPresentation(root, { ...bound, gate: payload.gate, language: input.presentation_language, requestDigest }, { evaluateGateCheck, checkpoint });
+            const candidateRevision = proposal && { runId: input.run_id, revisionId: input.expected_revision_id,
+              sourceGate: payload.gate, operationId: payload.proposal_operation_id, previewDigest: payload.preview_digest,
+              evidence: proposal.reference.path, proposalBinding: proposal.reference, proposalMaterial: proposal.material,
+              candidate: proposal.candidate, reviews: proposal.reviews };
+            return prepareRunPresentation(root, { ...bound, gate: payload.gate, language: input.presentation_language, requestDigest, candidateRevision }, { evaluateGateCheck, checkpoint });
           });
         } else if (kind === 'approval.record') {
           family = executeApprovalCommand(root, { schema_version: '1', action: 'record_gate_approval', target_id: input.target_id,
@@ -321,7 +342,8 @@ export function createRunCommandService({ packageVersion = '0.14.5', enabledGrou
         } else if (kind === 'operation.recover') family = boundedRecover(root, input);
         else if (kind === 'source_revision.preview' || kind === 'source_revision.apply') {
           const revised = { ...bound, sourceGate: payload.source_gate, evidence: proposal.reference.path, previewDigest: payload.preview_digest,
-            proposalBinding: proposal.reference, proposalMaterial: proposal.material, confirmation: payload.confirmation, commandContext: context, packageVersion };
+            proposalBinding: proposal.reference, proposalMaterial: proposal.material, candidate: proposal.candidate, reviews: proposal.reviews,
+            confirmation: payload.confirmation, commandContext: context, packageVersion };
           family = kind.endsWith('.apply') ? applySourceRevision(root, revised, { afterWrite: checkpoint }) : previewSourceRevision(root, revised);
         } else if (kind === 'source_revision.recover') {
           family = recoverSourceRevision(root, { ...bound, proposalBinding: proposal.reference, proposalMaterial: proposal.material, evidence: proposal.reference.path, sourceGate: payload.source_gate,

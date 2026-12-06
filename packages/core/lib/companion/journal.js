@@ -9,7 +9,8 @@ import { resolveTaskTarget } from '../task-target-resolution.js';
 import { artefactFileDigest } from '../control-state/run-seal-compute.js';
 import { containedRegularFile } from '../control-state/contained-file.js';
 import { atomicWrite, withOwnedFileLockWait } from '../owned-file-lock.js';
-import { commandGate, deriveEvent, eventKind, reviewFact } from './events.js';
+import { commandGate, deriveEvent, eventKind, parseEventLines, reviewFact } from './events.js';
+import { validApprovalReceipt } from '../control-state/approval-operations.js';
 
 export const JOURNAL_DIRECTORY = 'companion';
 export const JOURNAL_FILE = 'events.jsonl';
@@ -23,8 +24,8 @@ const RESERVATIONS_FILE = 'approval-requests.json';
 const RESERVATIONS_LIFETIME_MS = 30 * 60_000;
 const RESERVATIONS_MAX_ENTRIES = 8192;
 const RESERVATIONS_MAX_BYTES = 1024 * 1024;
-// A reservation waits for another server's fsync-backed write, which a slow Windows runner can stretch.
-const RESERVATIONS_LOCK_WAIT_MS = 250;
+// Windows rename retries alone can hold the lock for 500 ms.
+const APPROVAL_LOCK_WAIT_MS = 2_000;
 const DIGEST = /^[a-f0-9]{64}$/u;
 
 export const journalPath = dataRoot => join(dataRoot, JOURNAL_DIRECTORY, JOURNAL_FILE);
@@ -68,15 +69,14 @@ function reserveApprovalRequest(dataRoot, input, at) {
       if (Buffer.byteLength(bytes) > RESERVATIONS_MAX_BYTES) return false;
       atomicWrite(path, bytes);
       return true;
-    }, { waitMs: RESERVATIONS_LOCK_WAIT_MS });
+    }, { waitMs: APPROVAL_LOCK_WAIT_MS });
   } catch {
     return false;
   }
 }
 
-// Appends one event line; rotates first when the line would cross the bound. Returns whether the line
-// was written. Concurrent servers may interleave whole lines or lose some at rotation (accepted).
-export function appendJournalEvent(dataRoot, event, { limit = JOURNAL_LIMIT_BYTES } = {}) {
+// Serialize rotation, deduplication and append across the two MCP producers.
+export function appendJournalEvent(dataRoot, event, { limit = JOURNAL_LIMIT_BYTES, committedApproval = false } = {}) {
   try {
     if (typeof dataRoot !== 'string' || !dataRoot || !event) return false;
     const directory = join(dataRoot, JOURNAL_DIRECTORY);
@@ -86,12 +86,27 @@ export function appendJournalEvent(dataRoot, event, { limit = JOURNAL_LIMIT_BYTE
     const size = Buffer.byteLength(line, 'utf8');
     if (size > limit) return false;
     const file = join(directory, JOURNAL_FILE);
-    if (isLink(file)) return false;
-    let current = 0;
-    try { current = statSync(file).size; } catch { current = 0; }
-    if (current > 0 && current + size > limit) renameSync(file, join(directory, JOURNAL_ROTATED_FILE));
-    appendFileSync(file, line, 'utf8');
-    return true;
+    return withOwnedFileLockWait(file, () => {
+      const rotated = join(directory, JOURNAL_ROTATED_FILE);
+      if (isLink(file) || isLink(rotated)) return false;
+      if (committedApproval && event.operation_id && event.kind === 'approval_recorded') {
+        for (const log of [file, rotated]) {
+          let stat;
+          try { stat = lstatSync(log); } catch (error) { if (error.code === 'ENOENT') continue; throw error; }
+          if (!stat.isFile() || stat.size > 2 * JOURNAL_LIMIT_BYTES) return false;
+          const retained = parseEventLines(readFileSync(log, 'utf8'));
+          if (retained.some(row => row.root === event.root && row.run_id === event.run_id && row.kind === event.kind
+            && row.operation_id === event.operation_id)) return false;
+          // A replay of a fact older than the retained history stays historical.
+          if (log === rotated && retained[0]?.at > event.at) return false;
+        }
+      }
+      let current = 0;
+      try { current = statSync(file).size; } catch (error) { if (error.code !== 'ENOENT') throw error; }
+      if (current > 0 && current + size > limit) renameSync(file, rotated);
+      appendFileSync(file, line, 'utf8');
+      return true;
+    }, { waitMs: event.kind === 'approval_requested' ? APPROVAL_LOCK_WAIT_MS : 250 });
   } catch {
     return false;
   }
@@ -140,13 +155,23 @@ export function reviewFacts(toolName, input, result, { sealedFiles = () => null,
     const files = sealedFiles(command.payload?.transfer_id) ?? [];
     return files.map(file => reviewFact({ slot: file.slot, source: 'staged', digest: file.digest, text: file.content, sourceMatch: 'not_determinable' }));
   }
-  if (kind !== 'document_recorded') return null;
+  if (kind !== 'document_recorded' && kind !== 'document_revised') return null;
   const payload = command.payload ?? {};
   const source = payload.source ?? payload.material ?? null;
   const slot = commandGate(command);
   if (source?.path) return [pathFact(root, slot, source)];
   if (source?.material_id) return [reviewFact({ slot, source: 'staged', digest: source.digest, sourceMatch: 'not_determinable' })];
   return null;
+}
+
+// The original receipt can reconstruct a missed approval notification after a crash.
+function committedApproval(toolName, input, result) {
+  const receipt = result?.receipt;
+  return toolName === 'agdf_approve' && input?.command?.kind === 'approval.record'
+    && ['accepted', 'already_applied'].includes(result?.outcome) && validApprovalReceipt(receipt)
+    && receipt.operation_id === input.operation_id && receipt.binding.target_id === input.target_id
+    && receipt.binding.run_id === input.run_id && receipt.binding.gate === input.command.payload.gate
+    && receipt.binding.expected_revision_id === input.expected_revision_id && receipt.binding.presentation_id === input.command.payload.presentation_id;
 }
 
 // The runtime's observer of final tool results. Without a data root it does nothing.
@@ -160,20 +185,26 @@ export function createCompanionJournal({ dataRoot = process.env[COMPANION_DATA_R
     // result its generation produced, and so already journaled.
     observes(toolName, input, result) {
       if (!enabled) return false;
-      try { return Boolean(eventKind(toolName, input, result)); } catch { return false; }
+      try { return Boolean(eventKind(toolName, input, result)) || committedApproval(toolName, input, result); } catch { return false; }
     },
     observe(toolName, input, result) {
       if (!enabled) return false;
       try {
+        // The commit can survive a process exit before its event was published.
+        // Only the original receipt can repair that projection on replay. The
+        // caller still receives its historical result and no new approval.
+        const receipt = result.receipt;
+        const approval = committedApproval(toolName, input, result);
+        if (approval && result.outcome === 'already_applied') result = { ...result, outcome: 'accepted' };
         const kind = eventKind(toolName, input, result);
         if (!kind) return false;
         const root = commandRoot(input);
         const review = reviewFacts(toolName, input, result, { sealedFiles, root });
-        const at = now();
+        const at = approval ? new Date(receipt.created_at) : now();
         const event = deriveEvent(toolName, input, result, { id: newId(), at: at.toISOString(), root: eventRoot(input, root), review });
         if (!event) return false;
         if (kind === 'approval_requested' && !reserveApprovalRequest(dataRoot, input, at.getTime())) return false;
-        return appendJournalEvent(dataRoot, event, { limit });
+        return appendJournalEvent(dataRoot, event, { limit, committedApproval: approval });
       } catch {
         return false;
       }

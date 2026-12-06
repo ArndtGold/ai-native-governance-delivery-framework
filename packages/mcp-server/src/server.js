@@ -39,7 +39,8 @@ function toolResult(runtime, name, input, result, { serialize = runtime.serializ
     // Additive MCP navigation has its own explicit wire projection; it is not
     // passed back into a closed Core result serializer as canonical state.
     const canonical = JSON.parse(serialize(domain));
-    const navigable = followup ? { ...canonical, next_read: followup } : canonical;
+    const navigable = { ...canonical, ...(followup && { next_read: followup }),
+      ...(decorate && metadata['agdf/activity'] && { activity_status: metadata['agdf/activity'] }) };
     const decorated = decorate && preparedCalls ? preparedCalls.decorate(navigable) : navigable;
     if (decorated.next_read?.result?.report?.material_transport?.instructions) {
       const transport = decorated.next_read.result.report.material_transport;
@@ -125,7 +126,7 @@ export function buildAgdfServer({ runtime, executor, era, preparedCallStore } = 
   const server = new AgdfServer(
     { name: SERVER_NAME, version: runtime.trustedContext.expectedVersion },
     { capabilities: { tools: {}, ...(runtime.ui ? { resources: {} } : {}) },
-      instructions: 'Use the returned next_action.call as the normal path for reads and writes. Fill only its named inputs from actual authored content, review or a new deliberate reply; ready calls retain inputs:{} and are forwarded unchanged. The adapter retains the exact target, Run, revision, selectors and original operation identity. Do not reconstruct raw reads or status requests, retype references or use cloning helpers. Owned plugin references retain their original lifetime across reconnects at the same runtime; other connections use explicit recovery_only instructions and the saved original request. A safe inspect may already be included as next_read.result; consume it without repeating it. next_read.tool/arguments describe that executed read; next_read.call is its supplied retry only. A terminal action stops work. No reference or continuation grants authority or approval.' },
+      instructions: 'Use the returned next_action.call as the normal path for reads and writes. Fill only its named inputs from actual authored content, review or a new deliberate reply; ready calls retain inputs:{} and are forwarded unchanged. The adapter retains the exact target, Run, revision, selectors and original operation identity. Do not reconstruct raw reads or status requests, retype references or use cloning helpers. Owned plugin references retain their original lifetime across reconnects at the same runtime; other connections use explicit recovery_only instructions and the saved original request. A safe inspect may already be included as next_read.result; consume it without repeating it. next_read.tool/arguments describe that executed read; next_read.call is its supplied retry only. On Codex, give each new activity its own current heading. When activity_status is present, use its localized text as the actual outcome for that operation through update_running_summary if available, or as the chat progress text. A new task gets its own heading even within the same Run. Preserve exact presentation deliveries and terminal text. A terminal action stops work. No reference or continuation grants authority or approval.' },
   );
   // Capability checks guard execution and resource access. Codex must first
   // discover the plugin tool metadata before selecting its UI-capable route.

@@ -88,7 +88,7 @@ function stagedCloseoutOperationId(binding, reportDigest) {
 
 // `revision` continues an accepted source revision preview: apply keeps the
 // preview's operation UUID, which the proposal binds, and its preview digest.
-export function preparedCommandCall(group, kind, input, { gate, material, recording, presentationId, revision, sourceGate } = {}) {
+export function preparedCommandCall(group, kind, input, { gate, material, recording, presentationId, revision, sourceGate, candidatePreview, pageStart } = {}) {
   if (!RUN_COMMAND_DESCRIPTORS[kind] || RUN_COMMAND_DESCRIPTORS[kind].group !== group) return undefined;
   let payload = {}, slot;
   if (kind === 'material.stage') {
@@ -103,6 +103,10 @@ export function preparedCommandCall(group, kind, input, { gate, material, record
     ...(gate ? { gate } : {}), ...(presentationId ? { presentation_id: presentationId } : {}),
     ...(kind === 'presentation.deliver' ? { route: 'automatic' } : {}) };
   if (kind === 'ur_draft.replace' && material) payload = { source: material };
+  if (kind === 'presentation.prepare' && candidatePreview) Object.assign(payload, {
+    proposal_operation_id: input.operation_id, preview_digest: candidatePreview, proposal: input.command.payload.proposal,
+  });
+  if (kind === 'presentation.deliver' && pageStart !== undefined) payload.page_start = pageStart;
   if (kind === 'step.record') payload = { ...(material ? { source: material } : {}), ...recordingStep(gate) };
   // The proposal reference stays an input: staged material rarely outlives the
   // person's confirmation, and restaging identical bytes keeps the same digest.

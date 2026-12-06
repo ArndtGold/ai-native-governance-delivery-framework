@@ -13,7 +13,7 @@ import { maskFindingCells, readNormalizedFindings, reviewFindingDiagnostics } fr
 import { readReportDecision } from '../control-evaluation/report-decision.js';
 import { approvalMaterialTypes, reviewRecordingChain } from './presentation-decision.js';
 
-export function readOperationSource(root, runId, source) {
+export function readOperationSource(root, runId, source, { preserveBom = false } = {}) {
   if (!exactObject(source, ['path', 'digest']) || !DIGEST_PATTERN.test(source.digest ?? '')
     || typeof source.path !== 'string' || ![runDocumentPath(runId, ''), runEvidencePath(runId, '')].some(prefix => source.path.startsWith(`${prefix}/`))
     || source.path.endsWith('/RUN_STATE.md') || hasSymlinkComponent(root, source.path)) throw Error('AGDF_RUN_OPERATION_SOURCE_INVALID');
@@ -21,7 +21,7 @@ export function readOperationSource(root, runId, source) {
   if (file.status !== 'valid' || statSync(file.path).size > 131072) throw Error('AGDF_RUN_OPERATION_SOURCE_INVALID');
   const bytes = readFileSync(file.path);
   if (bytes.length > 131072) throw Error('AGDF_RUN_OPERATION_SOURCE_INVALID');
-  const content = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  const content = new TextDecoder('utf-8', { fatal: true, ignoreBOM: preserveBom }).decode(bytes);
   if (artefactFileDigest(root, source.path) !== source.digest || !canonicalRunText(content).trim()) throw Error('AGDF_RUN_OPERATION_SOURCE_INVALID');
   return { content, validate: () => { if (hasSymlinkComponent(root, source.path) || containedRegularFile(root, source.path).status !== 'valid' || artefactFileDigest(root, source.path) !== source.digest) throw Error('AGDF_RUN_OPERATION_SOURCE_CHANGED'); } };
 }

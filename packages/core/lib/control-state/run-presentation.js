@@ -1,4 +1,5 @@
-import { PRESENTATION_RECORD_VERSION } from './run-presentation-envelope.js';
+import { PRESENTATION_RECORD_VERSION, presentationByteLimit } from './run-presentation-envelope.js';
+import { presentedDocumentVersionFields } from './document-version.js';
 import { assertInputConfigurationCurrent } from '../resources/configuration.js';
 import { bindInputResolution } from './input-resolution.js';
 import { resolutionRecordVersion } from './input-resolution.js';
@@ -6,7 +7,7 @@ import { validateRunPresentationEnvelope, PRESENTATION_ID_PATTERN as UUID, PRESE
 export { validateRunPresentationEnvelope } from "./run-presentation-envelope.js";
 import { randomUUID } from "node:crypto";
 import { closeSync, constants, fstatSync, fsyncSync, lstatSync, mkdirSync, existsSync, openSync, opendirSync, readSync, writeFileSync } from "node:fs";
-import { fsyncDirectory, withOwnedFileLock } from "./run-state-writer.js";
+import { atomicWrite, fsyncDirectory, withOwnedFileLock } from "./run-state-writer.js";
 import { withControlMutation, markControlMutationEffect } from './control-layout.js';
 import { dirname, join } from "node:path";
 import { TextDecoder } from 'node:util';
@@ -19,6 +20,7 @@ import { REVISION_ID_PATTERN, RUN_ID_PATTERN } from './run-identity.js';
 import { prepareRunContentState } from '../control-evaluation/run-state.js';
 import { previewForState } from './preview-review.js';
 import { previewSnapshotBinding, publishPreviewSnapshot, readPreviewSnapshot, validateCurrentPreviewRecord } from './preview-snapshot.js';
+import { buildRevisionPresentation } from './revision-presentation.js';
 
 // JSON Schema uses the pattern without RegExp flags.
 const DISCOVERABLE_UUID = new RegExp(REVISION_ID_PATTERN.source, 'u');
@@ -39,13 +41,21 @@ function checkedRunDirectory(root, runId) {
   return path;
 }
 
-function binding(root, { runId, gate, revisionId, language, presentationId }, evaluateGateCheck) {
+function binding(root, input, evaluateGateCheck) {
+  const { runId, gate, revisionId, language, presentationId } = input;
   checkedRunDirectory(root, runId);
   const run = readRun(root, runId);
   if (run.rejection) throw new Error(run.rejection.reason);
   if (run.meta.revision_id !== revisionId) throw new Error("stale_revision");
   const seal = runSealState(root, run.content);
   if (seal.status !== "valid") throw new Error("presentation_state_changed");
+  if (input.candidateRevision) return buildRevisionPresentation(root, input, run, (base, contentDigest) => {
+    const latest = latestCandidatePresentation(root, runId, gate, presentationId);
+    const prior = latest?.record.candidate_revision;
+    const same = latest?.record.revision_id === revisionId && prior.content_digest === contentDigest;
+    return { document_version: same ? prior.document_version : Math.max(base ?? 0, prior?.document_version ?? 0) + 1,
+      sequence: (prior?.sequence ?? 0) + 1 };
+  });
   const report = evaluateGateCheck(root, { runId, ...(language ? { presentationLanguage: language } : {}) });
   const artefactPresentation = report.approval_presentation;
   let text = artefactPresentation?.markdown;
@@ -108,10 +118,20 @@ function prepareRunPresentationAdmitted(root, input, { evaluateGateCheck, checkp
       if (existsSync(path)) {
         const previous = validateRunPresentationRecord(root, { runId, gate, revisionId: input.revisionId, presentationId: operationId });
         if (previous.reason || previous.record.operation_id !== operationId || previous.record.request_digest !== requestDigest) return rejected(runId, "operation_payload_conflict");
-        let text = null, summary = null, companion = null;
-        try { const current = binding(root, input, evaluateGateCheck); if (current.presentation_digest === previous.record.presentation_digest) { text = current.text; summary = current.summary; companion = current.companion_text; } } catch {}
+        let text = null, summary = null, companion = null, version = {};
+        try {
+          if (previous.record.candidate_revision) input.candidateRevision = readRevisionCapsule(root, previous.record);
+          const current = binding(root, input, evaluateGateCheck);
+          if (current.presentation_digest === previous.record.presentation_digest && (!previous.record.candidate_revision
+            || latestCandidatePresentation(root, runId, gate)?.record.presentation_id === previous.record.presentation_id)) {
+            text = current.text; summary = current.summary; companion = current.companion_text;
+            const run = readRun(root, runId);
+            if (run.meta?.revision_id === input.revisionId) version = current.candidate_revision
+              ? { document_version: current.candidate_revision.document_version } : presentedDocumentVersionFields(root, run.content, gate, current.artefact_digest);
+          }
+        } catch { /* Historical preparations cannot attest to a current document. */ }
         return Object.freeze({ ...previous.record, schema_version: "1", outcome: "already_prepared", record_digest: previous.digest,
-          text, summary, companion_text: companion, historical_effect: true, next_action: text ? "Show the exact current text before waiting for a new deliberate reply." : "Observe current control; this historical preparation cannot authorize a current decision." });
+          ...version, text, summary, companion_text: companion, historical_effect: true, next_action: text ? "Show the exact current text before waiting for a new deliberate reply." : "Observe current control; this historical preparation cannot authorize a current decision." });
       }
     }
     const current = readRun(root, runId), ended = current.rejection ? null : endedRunRejection(runId, current.content);
@@ -124,9 +144,9 @@ function prepareRunPresentationAdmitted(root, input, { evaluateGateCheck, checkp
     directory(control);
     try { mkdirSync(dir); } catch (error) { if (error.code !== "EEXIST") throw error; }
     const identity = directory(dir);
-    const { text, summary, companion_text: companion, document_content: documentContent, preview_content: previewContent, ...bindingRecord } = prepared;
+    const { text, summary, companion_text: companion, document_content: documentContent, preview_content: previewContent, capsule, ...bindingRecord } = prepared;
     const record = bindInputResolution({ schema_version: PRESENTATION_RECORD_VERSION, presentation_id: presentationId, ...(operationId ? { operation_id: operationId, request_digest: requestDigest } : {}), created_at: new Date().toISOString(), ...bindingRecord });
-    if (typeof documentContent !== 'string' || record.document_bytes > 131072) throw Error('presentation_document_invalid');
+    if (typeof documentContent !== 'string' || record.document_bytes > presentationByteLimit(record)) throw Error('presentation_document_invalid');
     // A contained snapshot belongs to the existing presentation owner. It never
     // substitutes a later mutable artefact or exposes a caller-selected path.
     let documentFd;
@@ -144,6 +164,16 @@ function prepareRunPresentationAdmitted(root, input, { evaluateGateCheck, checkp
     }
     fsyncDirectory(dir);
     checkpoint('presentation_document_published');
+    if (capsule) {
+      const path = join(dir, presentationId + '.candidate');
+      try {
+        const fd = openSync(path, 'wx', 0o600);
+        try { writeFileSync(fd, capsule); fsyncSync(fd); } finally { closeSync(fd); }
+      } catch (error) {
+        if (error.code !== 'EEXIST') throw error;
+        readRevisionCapsule(root, record);
+      }
+    }
     effectStarted = true; markControlMutationEffect();
     publishPreviewSnapshot(root, record, previewContent, { resume: Boolean(operationId), checkpoint });
     fsyncDirectory(dir);
@@ -156,7 +186,9 @@ function prepareRunPresentationAdmitted(root, input, { evaluateGateCheck, checkp
     if (after.dev !== identity.dev || after.ino !== identity.ino) throw new Error("presentation_path_invalid");
     const fresh = binding(root, input, evaluateGateCheck);
     if (JSON.stringify(fresh) !== JSON.stringify(prepared)) throw new Error("presentation_state_changed");
-    return Object.freeze({ ...record, schema_version: "1", outcome: "prepared", text, summary, companion_text: companion, record_digest: hash(body),
+    return Object.freeze({ ...record, ...(record.candidate_revision ? { document_version: record.candidate_revision.document_version }
+      : presentedDocumentVersionFields(root, current.content, gate, record.artefact_digest)),
+      schema_version: "1", outcome: "prepared", text, summary, companion_text: companion, record_digest: hash(body),
       next_action: "Show text verbatim before waiting for a deliberate response. Pass this presentation_id to run-approve only for that response." });
   } catch (error) {
     return rejected(runId, effectStarted ? 'presentation_recovery_required' : error.code ?? error.message,
@@ -190,6 +222,66 @@ export function validateRunPresentationRecord(root, { runId, gate, revisionId, p
 }
 
 export const PRESENTATION_CATALOG_LIMITS = Object.freeze({ page_candidates: 16, record_files: 256, record_bytes: 1048576, directory_entries: 1024 });
+
+// The published envelope owns this ordinal, including after an abandoned edit.
+// The caller holds the Run lock when allocating the next occurrence.
+export function latestCandidatePresentation(root, runId, gate, excludeId) {
+  const path = join(checkedRunDirectory(root, runId), 'control', 'presentations');
+  if (!existsSync(path)) return null;
+  directory(path);
+  const dir = opendirSync(path);
+  let latest = null, entries = 0, bytes = 0, entry;
+  const sequences = new Set();
+  try {
+    while ((entry = dir.readSync())) {
+      if (++entries > PRESENTATION_CATALOG_LIMITS.directory_entries) throw Error('presentation_catalog_directory_limit');
+      if (!entry.name.endsWith('.json')) continue;
+      const id = entry.name.slice(0, -5);
+      if (!UUID.test(id) || id === excludeId) continue;
+      bytes += lstatSync(join(path, entry.name)).size;
+      if (bytes > PRESENTATION_CATALOG_LIMITS.record_bytes) throw Error('presentation_catalog_byte_limit');
+      const envelope = readPresentationEnvelope(root, runId, id);
+      const record = envelope.record;
+      if (!record?.candidate_revision || record.gate !== gate) continue;
+      const verified = validateRunPresentationEnvelope(envelope, { runId, gate, presentationId: id, revisionId: record.revision_id });
+      if (verified.reason || sequences.has(record.candidate_revision.sequence)) throw Error('presentation_binding_invalid');
+      sequences.add(record.candidate_revision.sequence);
+      if (!latest || latest.record.candidate_revision.sequence < record.candidate_revision.sequence) latest = envelope;
+    }
+  } finally { dir.closeSync(); }
+  return latest;
+}
+
+export function readRevisionCapsule(root, record) {
+  const dir = join(checkedRunDirectory(root, record.run_id), 'control', 'presentations');
+  directory(dir);
+  const file = join(dir, record.presentation_id + '.candidate');
+  const fd = openSync(file, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
+  try {
+    const identity = fstatSync(fd);
+    if (!identity.isFile() || lstatSync(file).isSymbolicLink()) throw Error('presentation_path_invalid');
+    const bytes = readBoundedSnapshot(fd, identity, 1048576);
+    if (hash(bytes) !== record.candidate_revision.bundle_digest) throw Error('revision_capsule_changed');
+    return JSON.parse(bytes.toString('utf8'));
+  } finally { closeSync(fd); }
+}
+
+// A durable mark for the final chat fragment binds the exact presentation
+// that was delivered. Preparing, browsing, or opening the Companion cannot set it.
+export function revisionChatDelivery(root, record, { publish = false } = {}) {
+  const dir = join(checkedRunDirectory(root, record.run_id), 'control', 'presentations');
+  directory(dir);
+  const file = join(dir, record.presentation_id + '.chat');
+  const receipt = JSON.stringify({ presentation_id: record.presentation_id, revision_id: record.revision_id,
+    document_digest: record.document_digest, review_digest: record.candidate_revision.review_digest, bytes: record.document_bytes });
+  if (publish && !existsSync(file)) atomicWrite(file, receipt);
+  if (!existsSync(file) || lstatSync(file).isSymbolicLink()) return false;
+  const fd = openSync(file, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
+  try {
+    const stat = fstatSync(fd);
+    return stat.isFile() && readBoundedSnapshot(fd, stat, 2048).toString('utf8') === receipt;
+  } finally { closeSync(fd); }
+}
 
 // Discovery is an observation of existing prepared records, never evidence of human
 // visibility. Reuse this owner's contained envelope/snapshot readers; no index/cache.
@@ -226,7 +318,7 @@ export function readPresentationCatalog(root, { runId, revisionId, targetId, gat
       }
     } finally { dir.closeSync(); }
     ids.sort();
-    const candidates = [], records = [], observedFiles = [];
+    const candidates = [], records = [], observedFiles = [], latestRevision = new Map(), revisionIds = new Set();
     let recordBytes = 0;
     for (const id of ids) {
       const stat = lstatSync(join(path, `${id}.json`));
@@ -245,12 +337,22 @@ export function readPresentationCatalog(root, { runId, revisionId, targetId, gat
       if (identity(lstatSync(join(path, `${id}.json`))) !== identity(stat)) return fail('presentation_catalog_changed');
       records.push([id, checked.digest]);
       if (gate !== undefined && record.gate !== gate) continue;
+      if (record.candidate_revision && record.revision_id === revisionId) {
+        revisionIds.add(id);
+        const prior = latestRevision.get(record.gate);
+        if (!prior || prior.sequence < record.candidate_revision.sequence)
+          latestRevision.set(record.gate, { id, sequence: record.candidate_revision.sequence });
+      }
       candidates.push({ presentation_id: id, gate: record.gate, original_revision_id: record.revision_id,
         prepared_status: 'prepared', applicability: record.revision_id === revisionId ? 'current' : 'historical',
         content_digest: record.document_digest, document_language: record.document_language, total_bytes: record.document_bytes,
         read_arguments: { operation: 'presentation-document', presentation_language: language, working_directory: workingDirectory,
           target_source: targetSource, primary_target: primaryTarget, target_id: targetId, run_id: runId, gate: record.gate,
           expected_revision_id: record.revision_id, presentation_id: id } });
+    }
+    for (const candidate of candidates) {
+      if (revisionIds.has(candidate.presentation_id) && latestRevision.get(candidate.gate)?.id !== candidate.presentation_id)
+        candidate.applicability = 'historical';
     }
     const prefix = `${hash(JSON.stringify(['agdf-presentation-catalog/1', targetId, runId, revisionId, 'agdf_prepare/presentation.prepare', gate ?? null, records])).slice(7)}:`;
     if (cursor !== undefined && (typeof cursor !== 'string' || !cursor.startsWith(prefix) || !/^(0|[1-9][0-9]{0,6})$/u.test(cursor.slice(prefix.length)))) return fail('presentation_catalog_cursor_invalid');
@@ -274,17 +376,22 @@ export function validateRunPresentation(root, input, { evaluateGateCheck }) {
   if (envelope.reason) return envelope;
   try {
     if (resolutionRecordVersion(envelope.record) === 7) readDocumentSnapshot(root, envelope.record);
-    if (resolutionRecordVersion(envelope.record) === 7 && envelope.record.preview_review) validateCurrentPreviewRecord(root, envelope.record);
-    const fresh = binding(root, { ...input, language: envelope.record.presentation_language }, evaluateGateCheck);
-    if (Object.entries(fresh).some(([key, value]) => !['text', 'summary', 'companion_text', 'document_content', 'preview_content'].includes(key)
-      && (['qa_acceptance', 'preview_review'].includes(key) ? JSON.stringify(envelope.record[key]) !== JSON.stringify(value) : envelope.record[key] !== value))) throw new Error("presentation_state_changed");
+    const revision = envelope.record.candidate_revision;
+    if (revision && latestCandidatePresentation(root, input.runId, input.gate)?.record.presentation_id !== input.presentationId)
+      throw Error('revision_presentation_superseded');
+    const candidateRevision = revision && readRevisionCapsule(root, envelope.record);
+    if (resolutionRecordVersion(envelope.record) === 7 && envelope.record.preview_review)
+      validateCurrentPreviewRecord(root, envelope.record, { candidateContent: candidateRevision?.candidate.content });
+    const fresh = binding(root, { ...input, language: envelope.record.presentation_language, candidateRevision }, evaluateGateCheck);
+    if (Object.entries(fresh).some(([key, value]) => !['text', 'summary', 'companion_text', 'document_content', 'preview_content', 'capsule'].includes(key)
+      && (['qa_acceptance', 'preview_review', 'candidate_revision'].includes(key) ? JSON.stringify(envelope.record[key]) !== JSON.stringify(value) : envelope.record[key] !== value))) throw new Error("presentation_state_changed");
     return { presentationId: envelope.presentationId, digest: envelope.digest };
   } catch (error) {
     return { reason: error.code === "ENOENT" ? "presentation_missing" : error.message, recovery: error.recovery ?? recovery };
   }
 }
 
-function readDocumentSnapshot(root, record) {
+export function readDocumentSnapshot(root, record) {
   const dir = join(checkedRunDirectory(root, record.run_id), 'control', 'presentations'); directory(dir);
   const path = join(dir, `${record.presentation_id}.document`), stat = lstatSync(path);
   if (stat.isSymbolicLink() || !stat.isFile() || stat.size !== record.document_bytes) throw Error('presentation_document_invalid');
@@ -293,7 +400,7 @@ function readDocumentSnapshot(root, record) {
   try {
     const actual = fstatSync(fd);
     if (!actual.isFile() || actual.ino !== stat.ino || actual.dev !== stat.dev || actual.size !== record.document_bytes) throw Error('presentation_document_invalid');
-    bytes = readBoundedSnapshot(fd, actual, 131072);
+    bytes = readBoundedSnapshot(fd, actual, presentationByteLimit(record));
   } finally { closeSync(fd); }
   if (bytes.length !== record.document_bytes || hash(bytes) !== record.document_digest) throw Error('presentation_document_digest_mismatch');
   return bytes;
@@ -333,6 +440,7 @@ export function readPresentationDocument(root, { runId, gate, revisionId, presen
     const currentRun = readRun(root, runId);
     const applicability = currentRun.rejection ? 'unknown'
       : currentRun.meta.revision_id !== record.revision_id ? 'historical'
+      : record.candidate_revision && latestCandidatePresentation(root, runId, gate)?.record.presentation_id !== presentationId ? 'historical'
       : runSealState(root, currentRun.content).status === 'valid' ? 'current' : 'unknown';
     return { available: true, target_id: targetId, run_id: runId, gate, revision_id: revisionId,
       presentation_id: presentationId, applicability, presentation_digest: checked.digest, content_digest: record.document_digest,
@@ -362,7 +470,11 @@ export function readPresentationPreview(root, { runId, gate, revisionId, present
     let applicability = run.rejection ? 'unknown' : run.meta.revision_id !== revisionId ? 'historical'
       : runSealState(root, run.content).status === 'valid' ? 'current' : 'unknown';
     if (applicability === 'current') {
-      try { validateCurrentPreviewRecord(root, checked.record); } catch { applicability = 'stale'; }
+      try {
+        const record = checked.record;
+        if (record.candidate_revision && latestCandidatePresentation(root, runId, gate)?.record.presentation_id !== presentationId) applicability = 'historical';
+        else validateCurrentPreviewRecord(root, record, { candidateContent: record.candidate_revision ? readRevisionCapsule(root, record).candidate.content : undefined });
+      } catch { applicability = 'stale'; }
     }
     return { available: true, target_id: targetId, run_id: runId, gate, revision_id: revisionId, presentation_id: presentationId,
       applicability, presentation_digest: checked.digest, content_digest: checked.record.preview_review.rendered_digest,

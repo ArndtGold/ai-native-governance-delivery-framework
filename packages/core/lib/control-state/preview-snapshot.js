@@ -82,12 +82,12 @@ export function readPreviewSnapshot(root, record, { readBytes = path => readPrev
   return bytes;
 }
 
-export function validateCurrentPreviewRecord(root, record) {
+export function validateCurrentPreviewRecord(root, record, { candidateContent } = {}) {
   if (!(resolutionRecordVersion(record) === 7 && record.preview_review)) return;
   readPreviewSnapshot(root, record, { current: true });
   readStandalone(root, record);
   const base = `${runDocumentPath(record.run_id, '')}/`;
-  if (digest(readPreviewBytes(root, base + 'PRD.md')) !== (record.artefact_digest)
+  if (digest(candidateContent ?? readPreviewBytes(root, base + 'PRD.md')) !== (record.artefact_digest)
     || digest(canonicalRunText(readPreviewBytes(root, base + 'UR.md').toString('utf8'))) !== record.preview_review.descriptor.source_ur_digest) previewError('source_changed');
 }
 

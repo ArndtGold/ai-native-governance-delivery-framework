@@ -27,7 +27,9 @@ const ownPath = (value, runId) => isSafeControlRelativePath(value) && [runDocume
 export function validEvidenceBinding(row) {
   return exactObject(row, ['schema_version', 'run_id', 'operation_id', 'action', 'step', 'report', 'sources', 'source_set_digest', 'producer', 'assurance'])
     && row.schema_version === (row.action === 'ur_draft.replace' ? '2' : '1') && RUN_ID_PATTERN.test(row.run_id ?? '') && REVISION_ID_PATTERN.test(row.operation_id ?? '')
-    && ['step.record', 'ur_draft.replace', 'artefact.record'].includes(row.action) && (row.action !== 'ur_draft.replace' || row.step === 'ur') && Object.hasOwn(EVIDENCE_PREREQUISITES, row.step)
+    && ['step.record', 'ur_draft.replace', 'artefact.record', 'source_revision.approve'].includes(row.action)
+    && (row.action !== 'source_revision.approve' || ['ur', 'route', 'UX Intent Definition'].includes(row.step))
+    && (row.action !== 'ur_draft.replace' || row.step === 'ur') && Object.hasOwn(EVIDENCE_PREREQUISITES, row.step)
     && exactObject(row.report, ['path', 'digest']) && ownPath(row.report.path, row.run_id) && hash(row.report.digest)
     && Array.isArray(row.sources) && row.sources.length === EVIDENCE_PREREQUISITES[row.step].length
     && row.sources.every((s, i) => exactObject(s, ['type', 'path', 'digest', 'status']) && s.type === EVIDENCE_PREREQUISITES[row.step][i]
@@ -71,7 +73,7 @@ export function appendEvidenceBinding(content, binding) {
 export function assertEvidenceBindingsChange(current, candidate, appended) {
   const before = readEvidenceBindings(current), after = readEvidenceBindings(candidate);
   if (!before.valid || !after.valid || after.present !== (before.present || Boolean(appended))
-    || canonicalJson(after.bindings) !== canonicalJson(appended ? [...before.bindings, appended] : before.bindings)) throw Error('AGDF_EVIDENCE_BINDINGS_CHANGED');
+    || canonicalJson(after.bindings) !== canonicalJson(appended ? before.bindings.concat(appended) : before.bindings)) throw Error('AGDF_EVIDENCE_BINDINGS_CHANGED');
 }
 
 // Compares the recorded sources of one binding with the current Run. `lateTypes` names

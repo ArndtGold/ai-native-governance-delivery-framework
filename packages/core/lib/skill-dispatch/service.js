@@ -538,7 +538,7 @@ export function createSkillDispatchService(dependencies = {}) {
           result.continuation = Object.freeze({ phase: "source_revision_preparation", skill_id: "gate-check",
             governance_target: target.governance_target, run_id: result.control.run_id, revision_id: result.control.revision_id,
             source_gate: sourceGate, presentation_language: input.presentation_language,
-            instruction: "Prepare the existing source revision preview for the affected approved source. Review the exact change and impact using the current operation contract. Ask a focused question if the proposed change is not known. Preparation does not apply or approve anything. Use a new deliberate confirmation bound to the delivered preview." });
+            instruction: "Prepare the complete proposed source and reviewed impact as proposal.candidate and proposal.impact. Resolve required prior reviews against the candidate and include their reports in proposal.reviews. Keep the existing approval effective. Follow the prepared presentation and deliver every part in Chat. Offer one decision on the final version or continue editing. Only a new deliberate approval for that presentation can replace the source. Ask a focused question if the intended change is unclear." });
           timing.total_ms = round(milliseconds(started, now()));
           return bindHostAction(result);
         }

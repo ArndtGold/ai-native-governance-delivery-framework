@@ -38,6 +38,11 @@ export function operationContract(group, kind, { gate } = {}) {
     reviewed_binding_format: kind === 'artefact.record' ? { ...REVIEWED_BINDING_FORMAT, current_relationship: relationshipForGate(gate) ?? null,
       destination_status: gate === 'QA' ? 'pass | revise | block matching the actual QA report' : 'draft' } : undefined,
     proposal_format: kind.startsWith('source_revision.') ? REVISION_PROPOSAL_FORMAT : undefined,
+    ...(kind === 'source_revision.preview' && { candidate_review: {
+      input: 'Supply proposal as {impact, candidate} to the same prepared preview. Each value is an exact Run-local source reference or sealed material reference. Stage the reviewed impact in EVIDENCE and the complete replacement in the selected document slot.',
+      reviews: 'For each pending prerequisite, reassess the proposed text and actual consequences against its basis_digest. Include that value as "- review_basis: <digest>" in a "## Revision Review" section in the renewed analytical report. Stage the report in its own slot and pass its reference in proposal.reviews keyed by report type. If a renewed Brownfield result is required, use it before preparing dependent UX findings. A changed candidate requires a fresh basis.',
+      result: 'While prerequisites remain open, keep the current approval and complete the identified reviews. For the ready candidate, follow next_action.call to prepare the final presentation, then deliver every part in Chat. Offer one decision on the exact new version or continue editing. A new deliberate approval archives the predecessor and promotes that version in the same operation.',
+    } }),
     ...(kind === 'closeout.record' ? { confirmation_format: closeoutConfirmation('{run_id}', '{expected_revision_id}', '{operation_id}', '{or.digest}'),
       confirmation_binding: 'The confirmation names the operation UUID of the prepared closeout form. Keep using that same form: if the staged OR expired, stage the identical bytes and put the new reference into or; digest and confirmation stay valid. A newly read form has a new UUID and needs a new confirmation.',
       closeout_modes: { quick_task: 'OR-lite: Result, Evidence, Risk, Next Step', verified_change: 'Verified Change Mini-Closeout; retain the same canonical record',

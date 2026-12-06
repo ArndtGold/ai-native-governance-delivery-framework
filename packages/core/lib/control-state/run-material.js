@@ -113,7 +113,7 @@ export function createRunMaterialStore({ now = Date.now } = {}) {
           // whole set before allocating; canonical recording still uses its owner.
           const files = p.action === 'put' ? p.files.map(({ slot, content }) => {
             const bytes = Buffer.from(content, 'utf8');
-            if (bytes.length > MATERIAL_LIMITS.inline || new TextDecoder('utf-8', { fatal: true }).decode(bytes) !== content)
+            if (bytes.length > MATERIAL_LIMITS.inline || new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes) !== content)
               throw Error('material_text_invalid');
             return { slot, bytes: bytes.length, content, data: bytes };
           }) : p.files;
@@ -161,7 +161,7 @@ export function createRunMaterialStore({ now = Date.now } = {}) {
           if (row.files.some(f => f.received !== f.bytes)) throw materialError('material_incomplete', 'file_incomplete',
             { files: row.files.map(({ received, bytes }) => ({ received, bytes })) });
           // Validate every file before publishing any sealed reference.
-          const decoded = row.files.map(f => new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(f.parts)));
+          const decoded = row.files.map(f => new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(Buffer.concat(f.parts)));
           row.files.forEach((f, i) => { f.content = decoded[i]; f.digest = digest(canonicalRunText(f.content)); });
         }
         return envelope('accepted', null, { transfer_id: p.transfer_id, files: row.files.map(({ slot, bytes, received, content, material_id, digest: hash }) => ({
@@ -169,7 +169,10 @@ export function createRunMaterialStore({ now = Date.now } = {}) {
       } catch (e) { return e.detail ? explained(e.message, e.detail, e.facts) : envelope('rejected', e.message); }
     },
     grants(input) {
-      const refs = [input.command?.payload?.source, input.command?.payload?.material, input.command?.payload?.or, input.command?.payload?.proposal].filter(r => r?.material_id);
+      const payload = input.command?.payload;
+      const proposal = payload?.proposal;
+      const refs = [payload?.source, payload?.material, payload?.or, proposal?.impact ?? proposal, proposal?.candidate,
+        ...Object.values(proposal?.reviews ?? {})].filter(r => r?.material_id);
       if (!refs.length) return [];
       const target = resolveTaskTarget({ workingDirectory: input.working_directory, targetSource: input.target_source, primaryTarget: input.primary_target });
       if (target.resolution_state === 'resolved' && resolveControlCommandTarget(target.governance_target).target_id === input.target_id) {

@@ -154,7 +154,9 @@ export function createMcpDispatchRuntime({ surface, inspected = inspectMcpDispat
     verifyProducer,
     prepareDispatch(name, input) {
       try {
-        return { inputContext: protocol.inputContextFor(input), materialGrants: ['agdf_record', 'agdf_revise', 'agdf_closeout'].includes(name) ? services.material.grants(input) : [] };
+        const readsMaterial = ['agdf_record', 'agdf_revise', 'agdf_closeout'].includes(name)
+          || name === 'agdf_prepare' && input.command?.kind === 'presentation.prepare' && input.command.payload?.proposal;
+        return { inputContext: protocol.inputContextFor(input), materialGrants: readsMaterial ? services.material.grants(input) : [] };
       } catch (error) { throw preDispatchFailure(error); }
     },
     readBudget,
@@ -165,7 +167,8 @@ export function createMcpDispatchRuntime({ surface, inspected = inspectMcpDispat
       const configuration = protocol.configurationProjection(input);
       if (configuration && name === 'agdf_inspect' && result.report) result = { ...result, report: { ...result.report, effective_configuration: configuration } };
       if (['agdf_record', 'agdf_revise', 'agdf_closeout'].includes(name)) services.material.settle(input, result);
-      if (name !== 'agdf_prepare' || input.command?.kind !== 'presentation.prepare' || !result.family_result?.text) return result;
+      if (name !== 'agdf_prepare' || input.command?.kind !== 'presentation.prepare'
+        || !(result.family_result?.text || result.family_result?.chat_pages_ready)) return result;
       delivery.remember(input, result);
       const prepared = result.family_result;
       return { ...result, presentation_delivery: { mode: 'prepared', text: '', presentation_id: prepared.presentation_id,

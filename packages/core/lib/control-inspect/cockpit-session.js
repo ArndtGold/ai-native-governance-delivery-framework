@@ -3,6 +3,7 @@ import { relative, sep } from 'node:path';
 import { COMPANION_DATA_ROOT_ENV } from '../companion/journal.js';
 import { readCompanionEvents } from '../companion/read-companion-events.js';
 import { readCodexObservation } from '../companion/codex-activity.js';
+import { chatDecisionShown } from '../companion/codex-chat-delivery.js';
 import { createCodexContinuationAdmission } from '../companion/codex-continuation.js';
 import { continuationBinding, isCurrentContinuation } from '../companion/codex-continuation-binding.js';
 import { ReadWorkerPool } from '../control-read/cockpit-pool.js';
@@ -316,6 +317,8 @@ export function createCockpitSessionService(root, {
           const run = result.data?.run;
           session.run_id = run?.run_id ?? null;
           session.draft = run?.draft_check?.source ?? null;
+          session.chatDecision = run?.companion?.decision_material_version ? { target_id: session.target.target_id, run_id: run.run_id,
+            revision_id: run.revision_id, gate: run.evaluation?.current_gate, material: run.companion.decision_material_version } : null;
           session.continuationBinding = session.continuation && continuationBinding(session.target.target_id, run);
           session.companionBinding = run?.revision_id ? {
             target_id: session.target.target_id, run_id: run.run_id, revision_id: run.revision_id,
@@ -329,6 +332,9 @@ export function createCockpitSessionService(root, {
           // Without a data root the journal writer is disabled, so there is no event history to report.
           if (typeof companionDataRoot === 'string' && companionDataRoot) {
             observation.events = selectedRunEvents(companionDataRoot, session.root, binding.run_id);
+            if (chatDecisionShown(companionDataRoot, session.displayId, session.chatDecision, now())) {
+              observation.delivered_material_version = session.chatDecision.material;
+            }
           }
           if (binding.gate) {
             const seen = companionDataRoot && readCodexObservation(companionDataRoot, binding, now());

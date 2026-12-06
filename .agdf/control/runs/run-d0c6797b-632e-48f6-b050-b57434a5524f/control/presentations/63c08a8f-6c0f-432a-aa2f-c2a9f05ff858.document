@@ -1,0 +1,24 @@
+## Nutzeranforderungen prüfen und entscheiden
+
+UR: Fix PR 89 CI package inventory and MCP definition budgets
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Ziel: Die drei CI-Prüfungen, die PR 89 selbst rot gemacht hat, laufen wieder durch. Die Modulliste passt zu den Paketprofilen, und die Größenbudgets der MCP-Tool-Definitionen werden bewusst und dokumentiert angehoben statt stillschweigend überschritten.
+- Problem: Der Paketinhalt-Test kennt die neuen Begleiter-Module codex-chat-delivery.js und event-label.js nicht. Die veröffentlichten MCP-Definitionen sind mit 30.595 Byte über dem Gesamtbudget von 28.672 Byte, die rohen Gruppendefinitionen mit 26.384 Byte über 24.576 Byte. Ursache sind die PR-Erweiterungen in agdf_prepare und agdf_revise.
+- Umfang: Modullisten im Test ergänzen. Gesamtbudget auf 30.720 Byte und die Testgrenze für die Rohdefinitionen auf 26.624 Byte anheben, jeweils mit Begründung im Code. Tests und Nachweiskette neu laufen lassen. Lokale Commits auf dem PR-Branch, Push erst nach gesonderter Entscheidung.
+- Nicht enthalten: Kein Kürzen oder Umbauen der Tool-Definitionen, keine Änderung der Paketprofile, keine Korrektur anderer, noch unbekannter CI-Fehler, kein Push ohne Entscheidung.
+- Abnahmesignale: Paketinhalt-Test, die beiden MCP-Budgettests, der Vertrags- und der Entscheidungstest sowie compatibility:check laufen durch. Die CI scheitert auf dem neuen Stand nicht mehr an diesen drei Ursachen.
+- Risiken: Hosts erhalten rund 2 KB mehr Tool-Definition im Kontext. Der verbleibende Puffer ist klein (125 bzw. 240 Byte). Noch laufende CI-Jobs können weitere Fehler zeigen.
+- Nächster Schritt: UR prüfen und mit `Approval: UR` freigeben; danach folgt der Brownfield Review.
+
+Bestehende Owner prüfen und den angemessenen Lieferweg wählen; die Implementierung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: UR.
+
+### Fassung und Quellen
+
+Run: `run-d0c6797b-632e-48f6-b050-b57434a5524f` · Nutzeranforderungen · Revision: `ddf28ea1-3fac-4182-9dc8-16ad0d7b3090`
+
+SHA-256: `sha256:689c5c6a99e3344331a371fb3b12cac94ba39634cebb32e53e8a5077ccda030e`

@@ -2,8 +2,9 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent
 import { BUILD_MARK, gateMarks } from '../../../../plugins/agdf/host-templates/claude/companion/gate-bar.mjs';
 import { matchesActivity } from '../../../core/lib/companion/activity.js';
 import { activityOf, eventTimeText } from '../../../../plugins/agdf/host-templates/claude/companion/view.mjs';
-import { EVENT_KINDS, eventText, historyEvents } from '../../../../plugins/agdf/host-templates/claude/companion/events.mjs';
-import { companionLabels, gateTitle, label } from '../../../../plugins/agdf/host-templates/claude/companion/localization.mjs';
+import { EVENT_KINDS, historyEvents } from '../../../../plugins/agdf/host-templates/claude/companion/events.mjs';
+import { companionLabels, label } from '../../../../plugins/agdf/host-templates/claude/companion/localization.mjs';
+import { companionEventLabel } from '../../../core/lib/companion/event-label.js';
 import registry from '../../../../plugins/agdf/meta/agdf-interaction-locales.json';
 import { RunFigure, useReducedFigureMotion } from '../RunFigure';
 import { gateName, phaseName } from '../presentation';
@@ -16,9 +17,9 @@ import { companionDecision, companionSource } from '../companion-source';
 import { Icon } from './Icon';
 import { CompanionGatePath, CompanionProgress } from './CompanionProgress';
 import { CompanionContinuationAction } from './CompanionContinuationAction';
+import { CompanionEventRow } from './CompanionEventRow';
 import type { CompanionContinuation } from './companion-continuation';
 
-const eventGateTitle = (gate: string) => gateTitle(registry, 'de', gate);
 const gateRationales = registry.locales.de.gateRationale;
 type PurposeGate = keyof typeof gateRationales;
 const purposeHeadings: Record<PurposeGate, string> = {
@@ -52,7 +53,11 @@ export function CompanionCard({ state, data, observation, current, confirmedGate
 }) {
   const evaluation = data.evaluation;
   const companion = data.companion;
-  const { assessment, waiting, human } = companionDecision(data, !mismatch && state.detail?.state === 'available');
+  const detailAvailable = !mismatch && state.detail?.state === 'available';
+  const { assessment, waiting, human: humanTurn } = companionDecision(data, detailAvailable);
+  const source = companionSource(data, state.scope?.target.target_id ?? '', detailAvailable);
+  const resource = source?.resource;
+  const human = humanTurn && (!waiting || !!resource);
   const gate = evaluation?.current_gate;
   const differentNextStep = confirmedGate && mismatch;
   const completed = assessment === 'completed' && evaluation?.completion?.fulfilled === true;
@@ -69,6 +74,7 @@ export function CompanionCard({ state, data, observation, current, confirmedGate
   // completion only once this run detail confirms it, a still-uncertain outcome kept beyond the newest.
   const events = eventHistory?.state === 'available' && Array.isArray(eventHistory.items)
     ? historyEvents(eventHistory.items.filter(event => typeof event?.id === 'string' && EVENT_KINDS.includes(event.kind)
+      && (!event.run_id || event.run_id === data.run_id)
       && (event.at === null || typeof event.at === 'string' && Number.isFinite(Date.parse(event.at)))
       && (event.gate === null || typeof event.gate === 'string') && (event.reason === null || typeof event.reason === 'string')),
     [{ id: data.run_id, lifecycle: data.lifecycle, path: companion?.path ?? [], updatedAt: data.last_activity ?? '' }]) : [];
@@ -91,14 +97,19 @@ export function CompanionCard({ state, data, observation, current, confirmedGate
     ? gateMark?.gate ?? gate
     : undefined;
   const displayedPhase = observedGate ? gateName(observedGate) : undefined;
-  const status = displayedPhase && (previous || expired)
+  const latest = eventHistory?.state === 'available' && Array.isArray(eventHistory.items) ? eventHistory.items[0] : undefined;
+  const reviewOutcome = current && confirmedGate && pending && !mismatch && !work && !state.refreshing
+    && latest && (latest.kind === 'revision_review_required' || latest.source_revision && ['approval_requested','approval_recorded'].includes(latest.kind))
+    && latest.run_id === data.run_id
+    && latest.revision_id && latest.revision_id === data.revision_id
+    ? companionEventLabel(latest, registry.locales.de) : null;
+  const phaseStatus = displayedPhase && (previous || expired)
     ? `Zuletzt war das Vorhaben in der Phase „${displayedPhase}“.`
     : completed ? 'Das Vorhaben ist abgeschlossen.'
     : displayedPhase ? `Das Vorhaben ist in der Phase „${displayedPhase}“.`
     : expired ? 'Die Sitzung ist abgelaufen.' : 'Der aktuelle Stand konnte nicht bestätigt werden.';
+  const status = reviewOutcome || phaseStatus;
   const tone = previous || expired ? 'previous' : blocked ? 'blocked' : human ? 'decision' : completed ? 'completed' : work ? 'working' : undefined;
-  const source = companionSource(data, state.scope?.target.target_id ?? '', !mismatch && state.detail?.state === 'available');
-  const resource = source?.resource;
   const widthHintId = useId();
   const stepId = useId();
   const showSourceHint = current && !blocked && showWidthHint && !!resource && !sourceInReader;
@@ -111,13 +122,16 @@ export function CompanionCard({ state, data, observation, current, confirmedGate
   const reason = differentNextStep ? evaluation?.next_action_de || evaluation?.next_allowed_action
     : acceptance ? resource ? 'Prüfe das gelieferte Ergebnis und die offenen Punkte. Entscheide dann, ob du das Ergebnis abnimmst.'
       : 'Die aktuelle Abnahmeunterlage ist noch nicht verfügbar.'
+    : waiting && !resource ? 'Der registrierte Entwurf ist nicht verfügbar.'
     : review ? 'Lies den Entwurf und prüfe, ob er zu deinem Auftrag passt.' : blocked
     ? companion?.blocking_text || 'Die Kontrollauswertung meldet ein Hindernis.'
     : nextStep;
   const turnText = work?.turn.what || reason;
   const separateNextStep = work && reason !== turnText ? reason : null;
-  const offerApproval = waiting && canOfferApproval && (!acceptance || !!resource);
+  const offerApproval = waiting && canOfferApproval && !!resource;
   const approval = current && offerApproval ? evaluation?.missing_approval : null;
+  const pendingVersion = approval && data.document_states?.find(row => row.type === gate && row.version_kind === 'draft'
+    && row.run_id === data.run_id && row.revision_id === data.revision_id)?.document_version;
   const title = data.title ?? data.run_id;
   const displayGoal = companion?.goal ?? data.objective;
   const goal = displayGoal && displayGoal !== title ? displayGoal : null;
@@ -134,8 +148,11 @@ export function CompanionCard({ state, data, observation, current, confirmedGate
   }, [goal]);
   const purposeGate = (human || pending) && hasPurpose(gate) ? gate : null;
   const snapshotId = state.scope?.snapshot_id;
+  const chatShowsDecision = !!approval && sourceInReader && observation?.run_id === data.run_id
+    && observation?.revision_id === data.revision_id && !!companion?.decision_material_version
+    && observation?.delivered_material_version === companion.decision_material_version;
   const action = current && visible && snapshotId && data.revision_id && data.lifecycle === 'active'
-    && (offerApproval || (pending && evaluation?.next_operation?.actor === 'agent'));
+    && ((offerApproval && !chatShowsDecision) || (pending && evaluation?.next_operation?.actor === 'agent'));
 
   return <article className="compact-run companion-card" data-tone={tone} aria-label="Companion-Statuskarte"
     data-display-gate={displayGate?.gate} data-display-gate-state={displayGate?.mark}>
@@ -154,8 +171,9 @@ export function CompanionCard({ state, data, observation, current, confirmedGate
         <button type="button" className="companion-source" aria-disabled={!current || sourcePending || undefined}
           aria-describedby={showSourceHint ? widthHintId : undefined} data-focus-id={`companion:${resource.resource_id}`}
           onClick={() => { if (current && !sourcePending) onOpen(resource, source.digest); }}>{resource.type === 'OR' ? 'Lieferbericht öffnen' : blocked ? 'Befund öffnen' : acceptance ? 'Abnahmeunterlage öffnen' : `${resource.type}-Entwurf öffnen`}</button>}
-      {current && !resource && !acceptance && (waiting || blocked) && <p className="compact-muted">{waiting ? 'Der registrierte Entwurf ist nicht verfügbar.' : 'Kein passender registrierter Befund verfügbar.'}</p>}
+      {current && !resource && blocked && <p className="compact-muted">Kein passender registrierter Befund verfügbar.</p>}
       {approval && <p className="compact-muted">{acceptance ? 'Wenn du das Ergebnis abnimmst, antworte im Chat mit ' : 'Wenn der Entwurf passt, antworte im Chat mit '}<code>{approval}</code>.</p>}
+      {pendingVersion && gate && <p>{companionEventLabel({ gate, kind: 'approval_requested', document_version: pendingVersion }, registry.locales.de)}</p>}
       {action && continuation && snapshotId && data.revision_id && <CompanionContinuationAction
         key={snapshotId} port={continuation} approval={waiting}
         stepId={reason ? stepId : undefined} onReload={onReload}
@@ -183,10 +201,9 @@ export function CompanionCard({ state, data, observation, current, confirmedGate
     </details>}
     {(events.length > 0 || eventHistory?.state === 'unavailable') && <section className="companion-events" aria-label={companionLabel('fields.events')}>
       <h3>{companionLabel('fields.events')}</h3>
-      {eventHistory?.state === 'unavailable' ? <p>{companionLabel('messages.eventsUnavailable')}</p> : <ul>{events.map(event => <li key={event.id}>
-        {event.at && <><time dateTime={event.at}>{eventTimeText(event.at, { locale: 'de' })}</time>{' '}</>}
-        {eventText(event, companionLabel, { gateTitle: eventGateTitle, shownRunId: data.run_id })}
-      </li>)}</ul>}
+      {eventHistory?.state === 'unavailable' ? <p>{companionLabel('messages.eventsUnavailable')}</p> : <ul>{events.map(event =>
+        <CompanionEventRow key={event.id} at={event.at} time={event.at ? eventTimeText(event.at, { locale: 'de' }) : ''}
+          message={companionEventLabel(event, registry.locales.de)}/>)}</ul>}
     </section>}
   </article>;
 }
@@ -215,11 +232,15 @@ export function CompanionMenu({ state, enabled, motion, onToggleMotion, sound, o
   }, [openAt]);
   useEffect(() => {
     if (!openAt) return;
-    const dismissOutside = (event: PointerEvent) => {
+    const dismissOutside = (event: Event) => {
       if (event.target instanceof Node && !control.current?.contains(event.target)) setOpenAt(null);
     };
     document.addEventListener('pointerdown', dismissOutside);
-    return () => document.removeEventListener('pointerdown', dismissOutside);
+    document.addEventListener('focusin', dismissOutside);
+    return () => {
+      document.removeEventListener('pointerdown', dismissOutside);
+      document.removeEventListener('focusin', dismissOutside);
+    };
   }, [openAt]);
   const navigateMenu = (event: KeyboardEvent<HTMLDivElement>) => {
     const buttons = items();

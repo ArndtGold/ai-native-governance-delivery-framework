@@ -16,6 +16,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/server';
 import { pluginRoot } from '../../../scripts/support/plugin-mcp-fixture.js';
 import { parseEventLines } from '../../core/lib/companion/events.js';
 import { COMPANION_DATA_ROOT_ENV, createCompanionJournal, journalPath } from '../../core/lib/companion/journal.js';
+import { OWNED_LOCK_CHANNEL, withOwnedFileLock } from '../../core/lib/owned-file-lock.js';
 import { artefactFileDigest } from '../../core/lib/control-state/run-seal-compute.js';
 import { resolveControlCommandTarget } from '../../core/lib/control-state/approval-command-contract.js';
 import { fixture as cockpitFixture } from '../../core/test/control-cockpit-fixtures.js';
@@ -42,25 +43,46 @@ const freshDelivery = { outcome: 'accepted', presentation_delivery: { historical
 
 // Producers share only the files. A barrier releases both after importing the
 // observer so the two reservations can contend in the same retry window.
-async function concurrentRequests(dataRoot, operationIds) {
-  const gate = new Int32Array(new SharedArrayBuffer(4));
+async function concurrentRequests(dataRoot, operationIds, contendedFile) {
+  const gate = new Int32Array(new SharedArrayBuffer(2 * Int32Array.BYTES_PER_ELEMENT));
   const journalUrl = new URL('../../core/lib/companion/journal.js', import.meta.url).href;
   const workers = operationIds.map(id => new Worker(`
     const { parentPort, workerData } = require('node:worker_threads');
     (async () => {
       const { createCompanionJournal } = await import(workerData.journalUrl);
+      if (workerData.contendedFile) {
+        require('node:diagnostics_channel').channel(workerData.channel).subscribe(event => {
+          if (event.phase === 'intent' && event.lock_path === workerData.contendedFile + '.lock') {
+            Atomics.store(workerData.gate, 1, 1);
+            Atomics.notify(workerData.gate, 1);
+          }
+        });
+      }
       parentPort.postMessage('ready');
       if (Atomics.wait(workerData.gate, 0, 0, 10000) === 'timed-out') throw Error('reservation barrier timed out');
       const journal = createCompanionJournal({ dataRoot: workerData.dataRoot });
       parentPort.postMessage(journal.observe('agdf_prepare', workerData.input, workerData.result));
     })().catch(error => { throw error; });
-  `, { eval: true, workerData: { gate, journalUrl, dataRoot, input: deliveryInput(id), result: freshDelivery } }));
+  `, { eval: true, workerData: { gate, journalUrl, dataRoot, input: deliveryInput(id), result: freshDelivery,
+    contendedFile, channel: OWNED_LOCK_CHANNEL } }));
   try {
     const ready = await Promise.all(workers.map(worker => once(worker, 'message')));
     assert.deepEqual(ready, workers.map(() => ['ready']));
     const results = Promise.all(workers.map(worker => once(worker, 'message')));
-    Atomics.store(gate, 0, 1);
-    Atomics.notify(gate, 0);
+    const start = () => {
+      Atomics.store(gate, 0, 1);
+      Atomics.notify(gate, 0);
+    };
+    if (contendedFile) {
+      withOwnedFileLock(contendedFile, () => {
+        start();
+        assert.notEqual(Atomics.wait(gate, 1, 0, 10000), 'timed-out', 'a writer reached the held lock');
+        // Hold it past the old 250 ms budget, as a slow Windows file replacement can do.
+        Atomics.wait(gate, 0, 1, 650);
+      });
+    } else {
+      start();
+    }
     return (await results).flat();
   } finally {
     await Promise.all(workers.map(worker => worker.terminate()));
@@ -73,11 +95,12 @@ async function concurrentRequests(dataRoot, operationIds) {
     const duplicate = randomUUID();
     assert.deepEqual((await concurrentRequests(dataRoot, [duplicate, duplicate])).sort(), [false, true]);
     assert.deepEqual(ofOperation(dataRoot, duplicate).map(row => row.kind), ['approval_requested']);
-    const independent = [randomUUID(), randomUUID()];
-    assert.deepEqual(await concurrentRequests(dataRoot, independent), [true, true]);
-    for (const id of independent) assert.deepEqual(ofOperation(dataRoot, id).map(row => row.kind), ['approval_requested']);
-
     const index = join(dataRoot, 'companion', 'approval-requests.json');
+    for (const heldFile of [undefined, index, journalPath(dataRoot)]) {
+      const independent = [randomUUID(), randomUUID()];
+      assert.deepEqual(await concurrentRequests(dataRoot, independent, heldFile), [true, true], heldFile);
+      for (const id of independent) assert.deepEqual(ofOperation(dataRoot, id).map(row => row.kind), ['approval_requested']);
+    }
     let current = Date.now();
     const journal = createCompanionJournal({ dataRoot, now: () => new Date(current) });
     const submit = id => journal.observe('agdf_prepare', deliveryInput(id), freshDelivery);

@@ -24,8 +24,8 @@ const RESERVATIONS_FILE = 'approval-requests.json';
 const RESERVATIONS_LIFETIME_MS = 30 * 60_000;
 const RESERVATIONS_MAX_ENTRIES = 8192;
 const RESERVATIONS_MAX_BYTES = 1024 * 1024;
-// A reservation waits for another server's fsync-backed write, which a slow Windows runner can stretch.
-const RESERVATIONS_LOCK_WAIT_MS = 250;
+// Windows rename retries alone can hold the lock for 500 ms.
+const APPROVAL_LOCK_WAIT_MS = 2_000;
 const DIGEST = /^[a-f0-9]{64}$/u;
 
 export const journalPath = dataRoot => join(dataRoot, JOURNAL_DIRECTORY, JOURNAL_FILE);
@@ -69,7 +69,7 @@ function reserveApprovalRequest(dataRoot, input, at) {
       if (Buffer.byteLength(bytes) > RESERVATIONS_MAX_BYTES) return false;
       atomicWrite(path, bytes);
       return true;
-    }, { waitMs: RESERVATIONS_LOCK_WAIT_MS });
+    }, { waitMs: APPROVAL_LOCK_WAIT_MS });
   } catch {
     return false;
   }
@@ -106,7 +106,7 @@ export function appendJournalEvent(dataRoot, event, { limit = JOURNAL_LIMIT_BYTE
       if (current > 0 && current + size > limit) renameSync(file, rotated);
       appendFileSync(file, line, 'utf8');
       return true;
-    }, { waitMs: RESERVATIONS_LOCK_WAIT_MS });
+    }, { waitMs: event.kind === 'approval_requested' ? APPROVAL_LOCK_WAIT_MS : 250 });
   } catch {
     return false;
   }

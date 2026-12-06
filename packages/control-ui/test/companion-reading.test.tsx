@@ -372,6 +372,26 @@ it('keeps an approved draft open for reference and shows the next gate instead o
   expect(screen.queryByRole('button', { name: 'Zum nächsten Schritt' })).toBeNull();
 });
 
+it('offers SD approval only once its current draft can be opened', async () => {
+  width(360);
+  const { run } = fixture();
+  run.evaluation!.current_gate = run.persisted!.current_gate = 'SD';
+  run.evaluation!.missing_approval = 'Approval: SD';
+  const pending = { ...run, resources: run.resources.filter(row => row.type !== 'SD') };
+  let visibleRun = pending;
+  const read = vi.fn(async () => runScope(visibleRun)) as unknown as ReadTransport;
+  render(<App host="codex" compact transport={read} initialRunId={run.run_id}/>);
+  await screen.findByText('Der registrierte Entwurf ist nicht verfügbar.');
+  expect(screen.queryByText('Approval: SD')).toBeNull();
+  expect(screen.queryByText('Du bist dran')).toBeNull();
+
+  visibleRun = run;
+  reload();
+  await screen.findByRole('button', { name: 'SD-Entwurf öffnen' });
+  expect(screen.getByText('Approval: SD')).toBeTruthy();
+  expect(screen.getByText('Du bist dran')).toBeTruthy();
+});
+
 it.each(['missing material', 'finding', 'unregistered', 'mismatch', 'unavailable'])('does not auto-open %s', async kind => {
   width(1360); const { run, read } = fixture();
   if (kind === 'missing material') delete run.companion!.decision_material_version;

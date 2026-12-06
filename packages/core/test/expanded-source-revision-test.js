@@ -51,7 +51,8 @@ try {
     if (phase === 'CD+Tests') {
       const store = createRunMaterialStore();
       const base = read(old.artefacts.get(gate).path);
-      const candidate = '\uFEFF' + base.replace(/^# .*$/m, '# Proposed revision') + '\r\nLast candidate line.\r\n';
+      const candidate = '\uFEFF' + base.replace(/^# .*$/m, '# Proposed revision')
+        + '\r\nKeep "  Alpha   Beta  " as written.\r\n  Verify exact equality.\r\n';
       const staged = store.stage({ ...envelope(), command: { kind: 'material.stage', payload: { action: 'put', files: [
         { slot: 'EVIDENCE', content: JSON.stringify(p.value) }, { slot: gate, content: candidate },
       ] } } });
@@ -160,6 +161,9 @@ try {
         part = page.next_calls[0];
       }
       assert.ok(exact.includes(candidate));
+      const comparison = exact.split('\n## Changes\n').at(-1).split('\n## Effects of approval\n')[0];
+      assert.match(comparison, /Previous · lines 1\n+```diff\n-# [^\n]+\n```\n+Proposed · lines 1\n+```diff\n\+# Proposed revision/);
+      assert.ok(comparison.includes('+Keep "  Alpha   Beta  " as written.\n+  Verify exact equality.'));
       assert.equal(readFileSync(f.state,'utf8'),before);
       if (gate === 'PRD') {
         const snapshot = join(seeds,'revision-decision');

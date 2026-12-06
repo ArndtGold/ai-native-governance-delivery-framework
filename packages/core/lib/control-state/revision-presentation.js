@@ -12,6 +12,7 @@ import { evaluateApprovalSummaryReadiness } from './run-presentation-render.js';
 import { previewForState } from './preview-review.js';
 import { previewSnapshotBinding } from './preview-snapshot.js';
 import { runControlPath } from './run-identity.js';
+import { canonicalRunText } from './run-text.js';
 
 function inspectCandidate(root, run, base, candidate, language) {
   const gate = base.type, languages = resolveArtifactPresentationLanguages(root, language);
@@ -66,12 +67,19 @@ export function buildRevisionPresentation(root, input, run, ordinal) {
   const proposed = gate + ' · ' + t.version + ' ' + position.document_version;
   const summary = '# ' + proposed + '\n\n' + t.current + ' · ' + gate + ' · ' + (base.document_version ?? base.digest.slice(7, 19)) + '\n\n' + t.review;
   const list = rows => rows.length ? rows.join(', ') : t.none;
-  const range = (line, length) => length > 1 ? line + '–' + (line + length - 1) : String(line);
+  const proposedLines = canonicalRunText(candidate.content).split('\n');
+  function showLines(label, start, lines, marker) {
+    if (!lines.length) return '';
+    const range = lines.length === 1 ? String(start) : start + '–' + (start + lines.length - 1);
+    // The diff marker preserves indentation and keeps source fences inside the code block.
+    return label + ' · ' + t.lines + ' ' + range + '\n\n```diff\n'
+      + lines.map(line => marker + line).join('\n') + '\n```';
+  }
   const changes = candidate.changes.map(change => {
-    const old = change.removed.length ? t.before + ' · ' + t.lines + ' ' + range(change.previous_line, change.removed.length) + '\n'
-      + change.removed.map(line => '> ' + line).join('\n') : '';
-    const next = change.proposed_line_count ? t.after + ' · ' + t.lines + ' ' + range(change.proposed_line, change.proposed_line_count) : '';
-    return [old, next].filter(Boolean).join('\n\n');
+    const start = change.proposed_line - 1;
+    return [showLines(t.before, change.previous_line, change.removed, '-'),
+      showLines(t.after, change.proposed_line, proposedLines.slice(start, start + change.proposed_line_count), '+')]
+      .filter(Boolean).join('\n\n');
   });
   const text = [summary, '## ' + t.reason, checked.reason, checked.intended_change,
     '## ' + t.proposed, candidate.content, '## ' + t.changes, changes.join('\n\n') || t.none,

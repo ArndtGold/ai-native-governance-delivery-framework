@@ -53,7 +53,11 @@ export function CompanionCard({ state, data, observation, current, confirmedGate
 }) {
   const evaluation = data.evaluation;
   const companion = data.companion;
-  const { assessment, waiting, human } = companionDecision(data, !mismatch && state.detail?.state === 'available');
+  const detailAvailable = !mismatch && state.detail?.state === 'available';
+  const { assessment, waiting, human: humanTurn } = companionDecision(data, detailAvailable);
+  const source = companionSource(data, state.scope?.target.target_id ?? '', detailAvailable);
+  const resource = source?.resource;
+  const human = humanTurn && (!waiting || !!resource);
   const gate = evaluation?.current_gate;
   const differentNextStep = confirmedGate && mismatch;
   const completed = assessment === 'completed' && evaluation?.completion?.fulfilled === true;
@@ -106,8 +110,6 @@ export function CompanionCard({ state, data, observation, current, confirmedGate
     : expired ? 'Die Sitzung ist abgelaufen.' : 'Der aktuelle Stand konnte nicht bestätigt werden.';
   const status = reviewOutcome || phaseStatus;
   const tone = previous || expired ? 'previous' : blocked ? 'blocked' : human ? 'decision' : completed ? 'completed' : work ? 'working' : undefined;
-  const source = companionSource(data, state.scope?.target.target_id ?? '', !mismatch && state.detail?.state === 'available');
-  const resource = source?.resource;
   const widthHintId = useId();
   const stepId = useId();
   const showSourceHint = current && !blocked && showWidthHint && !!resource && !sourceInReader;
@@ -120,12 +122,13 @@ export function CompanionCard({ state, data, observation, current, confirmedGate
   const reason = differentNextStep ? evaluation?.next_action_de || evaluation?.next_allowed_action
     : acceptance ? resource ? 'Prüfe das gelieferte Ergebnis und die offenen Punkte. Entscheide dann, ob du das Ergebnis abnimmst.'
       : 'Die aktuelle Abnahmeunterlage ist noch nicht verfügbar.'
+    : waiting && !resource ? 'Der registrierte Entwurf ist nicht verfügbar.'
     : review ? 'Lies den Entwurf und prüfe, ob er zu deinem Auftrag passt.' : blocked
     ? companion?.blocking_text || 'Die Kontrollauswertung meldet ein Hindernis.'
     : nextStep;
   const turnText = work?.turn.what || reason;
   const separateNextStep = work && reason !== turnText ? reason : null;
-  const offerApproval = waiting && canOfferApproval && (!acceptance || !!resource);
+  const offerApproval = waiting && canOfferApproval && !!resource;
   const approval = current && offerApproval ? evaluation?.missing_approval : null;
   const pendingVersion = approval && data.document_states?.find(row => row.type === gate && row.version_kind === 'draft'
     && row.run_id === data.run_id && row.revision_id === data.revision_id)?.document_version;
@@ -168,7 +171,7 @@ export function CompanionCard({ state, data, observation, current, confirmedGate
         <button type="button" className="companion-source" aria-disabled={!current || sourcePending || undefined}
           aria-describedby={showSourceHint ? widthHintId : undefined} data-focus-id={`companion:${resource.resource_id}`}
           onClick={() => { if (current && !sourcePending) onOpen(resource, source.digest); }}>{resource.type === 'OR' ? 'Lieferbericht öffnen' : blocked ? 'Befund öffnen' : acceptance ? 'Abnahmeunterlage öffnen' : `${resource.type}-Entwurf öffnen`}</button>}
-      {current && !resource && !acceptance && (waiting || blocked) && <p className="compact-muted">{waiting ? 'Der registrierte Entwurf ist nicht verfügbar.' : 'Kein passender registrierter Befund verfügbar.'}</p>}
+      {current && !resource && blocked && <p className="compact-muted">Kein passender registrierter Befund verfügbar.</p>}
       {approval && <p className="compact-muted">{acceptance ? 'Wenn du das Ergebnis abnimmst, antworte im Chat mit ' : 'Wenn der Entwurf passt, antworte im Chat mit '}<code>{approval}</code>.</p>}
       {pendingVersion && gate && <p>{companionEventLabel({ gate, kind: 'approval_requested', document_version: pendingVersion }, registry.locales.de)}</p>}
       {action && continuation && snapshotId && data.revision_id && <CompanionContinuationAction

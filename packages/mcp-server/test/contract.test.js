@@ -29,6 +29,10 @@ const inspected = { expectedVersion: runtime.trustedContext.expectedVersion, ski
   interactionLocales: runtime.trustedContext.interactionLocales, provenanceStatus: 'matched',
   runtimeEvidence: { machine_validation: 'test_fixture', plugin_root: null, runtime_digest: null, provenance_status: 'matched' } };
 const thin = createMcpTransportRuntime({ surface: 'codex', inspected });
+for (const [presentation_language, expected] of [['de-CH', 'Produktanforderungen speichern'], ['en-US', 'Save product requirements']]) {
+  const command = { kind: 'artefact.record', payload: { gate: 'PRD' } };
+  assert.equal(thin.documentSaveTitle({ tool: 'agdf_record', arguments: { presentation_language, command } }), expected);
+}
 assert.deepEqual(thin.tools.map(t => t.definition), runtime.tools.map(t => t.definition));
 assert.deepEqual(thin.tool('agdf_dispatch').parse(unresolvedArguments), runtime.tool('agdf_dispatch').parse(unresolvedArguments));
 assert.throws(() => thin.execute(unresolvedArguments), error => error.code === 'generation_unavailable' && error.dispatch === 'not_dispatched');

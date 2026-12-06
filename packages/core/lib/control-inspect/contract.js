@@ -101,9 +101,9 @@ delete inputSchema.allOf;
 for (const field of Object.values(inputSchema.properties)) delete field.description;
 Object.assign(inputSchema.properties.target_source, { description: 'Pair primary_target.' });
 Object.assign(inputSchema.properties.primary_target, { description: 'Confirmed target.' });
-Object.assign(inputSchema.properties.module, { description: 'Contract, group/kind or receipt UUID.' });
-Object.assign(inputSchema.properties.gate, { description: 'Not for gate-check.' });
-Object.assign(inputSchema.properties.target_id, { description: 'Required for docs; gate-check.' });
+Object.assign(inputSchema.properties.module, { description: 'Contract, group/kind, UUID.' });
+Object.assign(inputSchema.properties.gate, { description: 'No gate-check.' });
+Object.assign(inputSchema.properties.target_id, { description: 'Docs & gate-check.' });
 
 const inspectContract = {
   name: "agdf_inspect",

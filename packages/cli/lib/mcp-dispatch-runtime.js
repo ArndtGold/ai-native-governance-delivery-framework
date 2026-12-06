@@ -14,7 +14,7 @@ import { isCurrentContinuation } from '#agdf-core/companion/codex-continuation-b
 import { resolveControlCommandTarget } from '#agdf-core/control-state/approval-command-contract.js';
 import { existsSync, lstatSync, realpathSync } from 'node:fs';
 import { isAbsolute } from 'node:path';
-import { composeMcpProtocolRuntime, errorSupport, inspectMcpDispatcherRuntime, configuredMcpCommandGroups } from './mcp-protocol-runtime.js';
+import { chatPresentation, composeMcpProtocolRuntime, errorSupport, inspectMcpDispatcherRuntime, configuredMcpCommandGroups } from './mcp-protocol-runtime.js';
 export { inspectMcpDispatcherRuntime, configuredMcpCommandGroups, CONTROL_INSPECT_FUNCTION_DEFINITION, SKILL_DISPATCH_FUNCTION_DEFINITION,
   parseControlInspectFunctionArguments, parseSkillDispatchFunctionArguments, serializeSkillDispatchResult, DECISION_UI_URI, OWNED_LOCK_CHANNEL, releaseAbandonedOwnedLock } from './mcp-protocol-runtime.js';
 // Core reasons that the tool-error contract names differently. Core's command service maps
@@ -66,7 +66,7 @@ export async function createMcpCockpitRuntime({ surface, cockpitDir, cockpitMode
         ? session.continue(value, signal) : { schema_version: '1', authorizes: false, state: 'unavailable' } }] : []),
   ];
   // Claude Code renders no MCP app UI today; its cockpit stays hidden until a client declares support.
-  return Object.freeze({ ...errorSupport(true), mode: 'cockpit', definition: renderDefinition, tools,
+  return Object.freeze({ ...errorSupport(true), ...chatPresentation(root), mode: 'cockpit', definition: renderDefinition, tools,
     bindResourceIdentity: identity => session.bindResourceIdentity(identity),
     producerIdentity: inspected.generationIdentity ?? null,
     uiCapabilityRequired: pluginMode || surface === 'claude', responseLimit: READ_LIMITS.response,

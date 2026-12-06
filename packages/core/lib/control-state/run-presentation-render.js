@@ -8,6 +8,8 @@ import { interactionLocales, resolveArtifactPresentationLanguages } from "../res
 import { localePack, resolvePresentationLocale, resolveHumanRunTitle } from "../interaction-presentation.js";
 import { readSourceRevisions, SOURCE_GATES } from './run-source-revisions.js';
 import { readRunOperations } from './run-operations.js';
+import { documentVersionFields } from './document-version.js';
+import { canonicalRunText } from './run-text.js';
 import { qaDeviationPresentation } from './qa-deviation-acceptance.js';
 import { observeDecisionContent, decisionContentRecovery, localizedDecisionFields } from '../control-evaluation/decision-content-readiness.js';
 import { readReportDecision } from '../control-evaluation/report-decision.js';
@@ -411,6 +413,7 @@ export function renderReviewableApproval(root, report, { runId, gate, revisionId
   let decisionMarkdown;
   let documentLanguage = p.presentation_language;
   let documentHeading;
+  let documentVersion;
   const qaAcceptance = gate === 'QA' ? qaDeviationPresentation(runState?.qa_acceptance, p.presentation_language) : null;
   if (gate === "UAT") {
     const observation = observeDecisionContent(root, runState, { gate, locale: german ? 'de' : 'en',
@@ -438,7 +441,7 @@ export function renderReviewableApproval(root, report, { runId, gate, revisionId
     summaryDigest = hash(summaryText);
     summaryMarkdown = summaryText;
     artefactDigest = hash(JSON.stringify({ groups: observation.groups, sources: observation.sources, evidence: allEvidence }));
-    artifactSection = `## ${german ? "Kurzfassung" : "Review summary"} · ${gate}\n\nRun: \`${runId}\` · Gate: \`${gate}\` · Revision: \`${revisionId}\`\n\n${summaryText}\n\n## ${german ? "Vorliegende UAT-Evidenz" : "Available UAT evidence"}\n\n${allEvidence.map((item) => `- ${item.evidence} · Quelle: ${item.source} · Deckt ab: ${item.covers} · Stärke: ${item.strength}`).join("\n")}`;
+    artifactSection = `## ${german ? "Kurzfassung" : "Review summary"} · ${gate}\n\n${summaryText}\n\n## ${german ? "Vorliegende UAT-Evidenz" : "Available UAT evidence"}\n\n${allEvidence.map((item) => `- ${item.evidence} · Quelle: ${item.source} · Deckt ab: ${item.covers} · Stärke: ${item.strength}`).join("\n")}`;
     documentContent = artifactSection;
     if (runState?.qa_acceptance?.accepted) {
       const accepted = qaDeviationPresentation(runState.qa_acceptance, p.presentation_language);
@@ -489,10 +492,11 @@ export function renderReviewableApproval(root, report, { runId, gate, revisionId
     }
     if (!summary) return null;
     documentContent = contentText;
+    documentVersion = documentVersionFields(runState.content, gate, hash(canonicalRunText(contentText))).document_version;
     documentHeading = contentText.match(/^#\s+(.+)$/mu)?.[1];
     summaryDigest = summary.digest;
     summaryMarkdown = summary.markdown;
-    artifactSection = `${summary.markdown}\n\n## ${german ? "Prüfartefakt" : "Review artefact"} · ${gate}\n\nRun: \`${runId}\` · Gate: \`${gate}\` · Revision: \`${revisionId}\`\n\n${german ? "Artefakt" : "Artefact"}: [${basename(path)}](<${path}>)\n\nSHA-256: \`${artefactDigest}\`\n\n${german ? "Bitte öffne die verlinkte Fassung vor deiner Entscheidung." : "Open the linked version before deciding."}`;
+    artifactSection = `${summary.markdown}\n\n## ${german ? "Prüfartefakt" : "Review artefact"} · ${gate}\n\n${german ? "Artefakt" : "Artefact"}: [${basename(path)}](<${path}>)\n\n${german ? "Bitte öffne die verlinkte Fassung vor deiner Entscheidung." : "Open the linked version before deciding."}`;
   }
   const pack = localePack(interactionLocales, resolvePresentationLocale(interactionLocales, p.presentation_language));
   if (gate === 'PRD') {
@@ -512,17 +516,21 @@ export function renderReviewableApproval(root, report, { runId, gate, revisionId
   // available without duplicating the status, transition and approval prompts.
   if (qaAcceptance) { summaryMarkdown = qaAcceptance.summary; summaryDigest = hash(summaryMarkdown); }
   const title = resolveHumanRunTitle({ currentArtefactHeading: documentHeading, runContent: runState?.content, runId });
+  const documentLabel = documentVersion ? pack.companion.events.versioned
+    .replace('{text}', pack.gateTitles[gate]).replace('{version}', String(documentVersion)) : pack.gateTitles[gate];
+  const details = `<details><summary>${pack.mcpChat.technicalDetails}</summary>\n\n`
+    + `${pack.mcpChat.runId}: \`${runId}\`\n\nRevision: \`${revisionId}\`\n\nSHA-256: \`${artefactDigest}\`\n\n</details>`;
   const parts = [`## ${pack.gateActionTitles[gate]}`, title,
     summaryMarkdown, qaAcceptance?.effect || pack.primary.afterApproval[gate],
     german ? 'Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.'
       : 'Reply “Read document” to read this complete version in Chat. Discuss questions and requested changes here. This step remains open until you approve.',
     pack.decisionCard.chatApprovalHint.replace('{gate}', gate),
-    `### ${german ? 'Fassung und Quellen' : 'Version and sources'}\n\nRun: \`${runId}\` · ${pack.gateTitles[gate]} · Revision: \`${revisionId}\`\n\nSHA-256: \`${artefactDigest}\``];
+    documentLabel, details];
   const markdown = parts.join('\n\n');
   return parts.every((part) => typeof part === "string" && part.trim())
     ? { markdown, companion_markdown: german
-          ? `Die Entscheidungsfassung „${title.slice(0, 240)}“ (${gate}, Revision ${revisionId}) wird in der bestätigten AGDF-Ansicht angezeigt.`
-          : `The decision “${title.slice(0, 240)}” (${gate}, revision ${revisionId}) is displayed in the confirmed AGDF view.`, preview_markdown: artifactSection,
+          ? `Der Begleiter zeigt „${title.slice(0, 240)}“ (${documentLabel}) zur Entscheidung.`
+          : `The companion shows “${title.slice(0, 240)}” (${documentLabel}) for review.`, preview_markdown: `${artifactSection}\n\n${details}`,
         artefact_digest: artefactDigest, summary_digest: summaryDigest, summary_markdown: summaryMarkdown,
         document_content: markdown, document_language: p.presentation_language,
         ...(qaAcceptance ? { qa_acceptance: { kind: qaAcceptance.kind, digest: qaAcceptance.digest } } : {}) } : null;

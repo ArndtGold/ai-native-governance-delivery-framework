@@ -1,0 +1,21 @@
+## Qualitätssicherung prüfen und entscheiden
+
+QA Report: Companion gate and refresh recovery
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Ergebnis: Gate und nächster Schritt stehen oben. Fehlende Codex-Aktivität erscheint nur in den Details. Bei einer behebbaren Aktualisierungsstörung gibt es direkt an der Meldung „Neu laden“. Bis zum erfolgreichen Laden bleiben Gate und Schritt als zuletzt bekannt gekennzeichnet.
+- Grenzen: Die Änderung wurde im Workspace geprüft. Der MCP-Build und zwei Chromium-Tests im simulierten Codex-Host waren erfolgreich. Die installierte Codex-App wurde für diese Fassung nicht geprüft.
+- Risiken: Die native Darstellung bleibt offen. Bei erneutem Lesefehler bleibt die Ladeaktion verfügbar. Bei abgelaufener Sitzung verweist die Ansicht auf erneutes Öffnen.
+- Nachweise: 398 UI-Tests, 8 HTTP-Tests, 9 Core-Tests, Typecheck und MCP-Build bestanden.
+
+Die Nutzerabnahme vorbereiten; die Veröffentlichung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: QA.
+
+### Fassung und Quellen
+
+Run: `run-9a581538-5b74-4ae9-80a5-99337390f489` · Qualitätssicherung · Revision: `ef7da3e3-45ce-4d22-a0eb-79ddc7579d5c`
+
+SHA-256: `sha256:7f399ff5b15ae100fb9b5cce64303e02d2e27aa3177ba0d76858125cf6b61d28`

@@ -1,0 +1,20 @@
+## Lösungsdesign prüfen und entscheiden
+
+SD: Companion gate and refresh recovery
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Der Begleiter übernimmt Gate und nächsten Schritt aus dem gelesenen Run-Stand. Ob Codex gerade arbeitet, bleibt eine eigene Information in den Details, wenn das Signal fehlt.
+- Bei einer behebbaren Aktualisierungsstörung steht „Neu laden“ direkt an der Meldung und nutzt den bestehenden Leseweg. Bis ein neuer Stand bestätigt ist, bleiben Gate und Schritt als zuletzt bekannt gekennzeichnet. Bei abgelaufener Sitzung bleibt der Hinweis zum erneuten Öffnen sichtbar.
+- Die Prüfung deckt alle Gate-Bezeichnungen, fehlende Aktivität, fehlgeschlagene und erfolgreiche Wiederholung sowie revisionsgebundene Quellen und Entscheidungen ab.
+
+Den Aufgaben- und Testplan entwerfen; die Implementierung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: SD.
+
+### Fassung und Quellen
+
+Run: `run-9a581538-5b74-4ae9-80a5-99337390f489` · Lösungsdesign · Revision: `ef8bbf89-b5d9-4749-8616-be8934159a65`
+
+SHA-256: `sha256:ca91cc79cb55df3cc902645cb3f35ca48acf11074b660db4cbf088f7e7f4f826`

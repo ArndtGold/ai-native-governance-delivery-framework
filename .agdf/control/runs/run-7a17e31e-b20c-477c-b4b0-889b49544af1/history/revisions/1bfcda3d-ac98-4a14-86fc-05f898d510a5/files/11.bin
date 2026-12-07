@@ -1,0 +1,107 @@
+# Brownfield Review: Codex installation diagnostics and Companion review
+
+Gate: Brownfield Review
+Type: Brownfield Review
+Mode: post_ur_review
+Status: done
+
+## Run
+
+- run_id: run-7a17e31e-b20c-477c-b4b0-889b49544af1
+- related_ur: documents/UR.md
+- current_gate: Brownfield Review
+- reviewer: Codex
+- reviewed_at: 2026-12-01
+
+## Objective
+
+Size the approved correction to host trust reporting and the Companion changes for pending decisions, new draft notices and event readability.
+
+## UI / UX Impact Routing
+
+- delivery_context: brownfield
+- ui_ux_impact: medium
+- ui_ux_impact_reason: Changes when a primary chat action is offered, how a reader switches drafts and how clipped messages are disclosed.
+- ux_intent_definition_required: yes
+- ux_intent_definition_result: blocked (pending the routed UX analysis)
+
+## Existing-System View
+
+| Area | Existing owner and evidence | Impact |
+|---|---|---|
+| Product semantics | The approved UR defines four observable behaviors under one Run. | medium |
+| Source of truth | Native Codex hooks/list, Core presentation delivery, document registration and the existing Companion event stream. | medium |
+| Runtime path | packages/cli/lib/runtime-check-consent/codex-hooks.js filters all AGDF session starts and requires exactly one. The installed Codex CLI reported two such trusted hooks. packages/cli/lib/host-adapters/codex/runtime-check.js already distinguishes disabled, trusted, review-required and unknown. | medium |
+| UI / UX | CompanionCard.tsx owns instructions and events. CompanionContinuationAction.tsx starts a deliberate chat request. useCompanionReader.ts and CompanionWorkspace.tsx already retain the old content and offer a deliberate switch. | medium |
+| Persistence | packages/core/lib/control-state/presentation-delivery.js selects a delivery route per connection; event history currently exposes a gate and request, not the current chat presentation identity. Document working files and historical presentations already exist. | low |
+| Verification | packages/cli/scripts/codex-hook-observation-test.js and packages/control-ui/test/companion-{reading,continuation}.test.tsx cover existing states; native CLI and actual browser layout evidence complement fixtures. | medium |
+| Release | Use the existing Codex plugin and Cockpit build. A change to global installation or host permissions is outside scope. | low |
+
+## Architecture Impact
+
+- architecture_relevance: relevant
+- architecture_impact: medium
+- architecture_reason: Native hook identity feeds public CLI output. The Cockpit and the regular MCP server have distinct instances, so a displayed draft alone cannot attest an exact chat handoff.
+- architecture_evidence: packages/core/lib/control-state/presentation-delivery.js; packages/core/lib/control-inspect/cockpit.js; packages/core/lib/companion/events.js; packages/control-ui/src/companion-source.ts.
+- architecture_missing_evidence: SD must trace the usable delivery evidence for the same Run, chat and material version, including unavailable evidence after reconnect.
+- architecture_next_owner_and_action: Use Core's delivery and Companion read owners for the correlation. Preserve an explicit navigation fallback when evidence is unavailable.
+
+## Reuse And Parallel-Structure Risk
+
+| Finding | Evidence | Risk | Required action |
+|---|---|---|---|
+| problem: valid native pair classified as unavailable | codex-hooks.js and the installed host response | revise | Select the actual runtime check, preserve the native trust and permission projection and older valid single-hook results. |
+| unresolved: decision material alone does not establish delivery in the relevant chat | cockpit.js, presentation-delivery.js and companion/events.js | warn | Derive the UI signal from matching existing ownership. Keep the deliberate chat shortcut on uncertainty. |
+| Reader and event coverage is partial | useCompanionReader.ts, CompanionCard.tsx and mcp/style.css | warn | Extend their renderers and tests. Retain the reader's captured content, scroll and focus. Reuse original event text for disclosure. |
+
+## Mode / Slice Decision
+
+- decision: structured_delivery
+- required_next_gate: PRD
+- scope_reason: external_contract_depth. This scope corrects the verification value returned by the public CLI for real host metadata and defines when Codex offers a chat action across presentation and Cockpit surfaces. A local rendering slice alone cannot validate both.
+- evidence: See Structured Depth Evidence and the approved UR acceptance signals.
+- transparency_note: Compact and verified-change routes do not cover the public CLI and cross-surface behavior. Keep the PRD, SD, TP and validation focused on the affected Codex contracts.
+
+## Structured Depth Evidence
+
+- depth_policy_version: 1
+- depth_facts_status: complete
+- primary_reason_code: external_contract_depth
+- decisive_full_depth_triggers: external or public contract
+- rejected_alternative: structured_slice would omit the native consumer behavior or the chat/Companion correlation contract if treated as a UI-only correction.
+- missing_or_conflicting_facts: none decisive for routing. The source of a safe delivery projection is an SD question.
+- depth_evidence_refs: packages/cli/lib/runtime-check-consent/codex-hooks.js; packages/cli/lib/host-adapters/codex/runtime-check.js; packages/core/lib/control-state/presentation-delivery.js; packages/core/lib/control-inspect/cockpit.js; packages/control-ui/src/useCompanionReader.ts.
+
+| check_id | result | evidence |
+|---|---|---|
+| coherent_outcome | pass | Approved UR has explicit acceptance signals for diagnosing and reviewing a Codex Run. |
+| authority_boundary | pass | Codex owns trust. Only the human gives a gate decision. |
+| owner_consumer_coordination | pass | Bounded to CLI, Core delivery and Codex Companion consumers. |
+| full_depth_impacts_absent | fail | The installed CLI must return the correct observable verification state for a real two-hook host response. |
+| migration_propagation_bounded | pass | Existing Run documents and history are readable; missing optional delivery evidence has a safe fallback. |
+| failure_recovery_local | pass | Ambiguous runtime check remains unverified. An old open draft stays readable during a failed switch. |
+| independently_acceptable | pass | Fixtures, native command and Companion interaction cases give observable acceptance. |
+
+## PRD / SD Open Questions
+
+| Question | Required gate | Impact |
+|---|---|---|
+| What should users see while the current chat's delivery is uncertain? | PRD | warn |
+| How can the read-only UI match delivery and material without a duplicate source of truth? | SD | revise |
+
+## Context Graph Impact
+
+- context_graph_impact: link_only
+- context_graph_refs: CG-QUALITY-CONTRACT, CG-MCP-DISPATCH-ADAPTER
+- context_graph_required_action: link
+- context_graph_gate_effect: none
+- context_graph_evidence: These existing nodes describe evidence boundaries and bound handoffs used here.
+
+## Next Permissible Step
+
+- next_allowed_action: Complete the UX Intent Definition, then prepare the PRD.
+- forbidden_until_then: Implementation awaits the subsequent approved gates.
+
+## Quality Outlook
+
+Check two native hooks in both orders, disabled and untrusted targets, reader revision and focus transitions, same-version refresh, actual overflow under resize, and mouse, keyboard and touch disclosure.

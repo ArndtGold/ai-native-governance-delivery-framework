@@ -1,0 +1,21 @@
+## Nutzeranforderungen prüfen und entscheiden
+
+UR: Preserve concurrent approval requests in the Companion journal
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Ziel: Der Begleiter zeigt unter Windows für zwei gleichzeitige, unabhängige Freigabeanfragen jeweils genau ein Ereignis. Dieselbe Anfrage erscheint auch bei gleichzeitiger Wiederholung nur einmal.
+- Der Fehler ist im Journaltest von PR #89 und lokal bei einem um 650 Millisekunden verzögerten Schreibvorgang sichtbar. Der Windows-Lauf meldet keine genaue Ursache für die Verzögerung.
+- Geprüft werden beide Fälle, eine begrenzte Wartezeit und das bestehende Verhalten bei Schreibfehlern. Die fachliche Freigabe bleibt beim Nutzer.
+- Zum Abschluss wird die Korrektur auf den Branch von PR #89 gepusht. Maßgeblich ist das Ergebnis der gesamten GitHub-Prüfung für den neuen Commit einschließlich des betroffenen Windows-Jobs.
+
+Bestehende Owner prüfen und den angemessenen Lieferweg wählen; die Implementierung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: UR.
+
+### Fassung und Quellen
+
+Run: `run-212da23d-c020-4d89-bbc3-f069f78997e9` · Nutzeranforderungen · Revision: `a57baec2-edf5-478b-bfb3-1c8aea2b3faf`
+
+SHA-256: `sha256:5acd81be49564123b3639b2bf5d5aad5cdc23b2ee2fd29c2dd4dc3982ee2c8eb`

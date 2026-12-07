@@ -1,0 +1,26 @@
+## Produktanforderungen prüfen und entscheiden
+
+PRD: Codex runtime-check status and reviewing a Run in the Companion
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Ziel: In Codex den Freigabestatus des richtigen Startchecks sehen und im Begleiter Entscheidungen, neue Entwürfe und Ereignisse zuverlässig finden.
+- Umfang: Statusabfrage der Codex-CLI und die bestehende Begleiteransicht. Die lokale Codex-CLI und Bedienproben im Browser dienen später als Nachweis.
+- AC-001: Die CLI erkennt den freigegebenen Runtime-Check bei einem oder zwei Start-Hooks in beiden Reihenfolgen. Die tatsächliche Ausführung bleibt eine eigene Aussage.
+- AC-002: Ist der Runtime-Check deaktiviert, ungeprüft, verändert oder mehrdeutig, zeigt die CLI den passenden Status. Die Freigabe des Companions zählt nur für dessen eigenen Hook.
+- AC-003: Sind Entwurf und Antwort-Hinweis sichtbar und liegt dieselbe Entscheidung in diesem Chat vor, entfällt der zusätzliche Button. Wo er gebraucht wird, heißt er „Entscheidung im Chat anzeigen“. Nur der bewusste Klick fordert die Entscheidung an.
+- AC-004: Bei einer neuen UR-, PRD- oder SD-Fassung erscheint einmal kurz ein Hinweis oben. Leseposition und Fokus bleiben erhalten. „Neue Fassung öffnen“ bleibt am Titel erreichbar, bis die neueste Fassung geöffnet ist.
+- AC-005: Jede Ereigniszeile hat eine feste Uhrzeitspalte. Nur tatsächlich abgeschnittener Text läuft rechts weich aus. Beim Verbreitern oder Verengen passt sich der Verlauf an.
+- AC-006: Per Klick, Tastaturfokus oder Antippen lässt sich die vollständige Meldung des gewählten Ereignisses lesen.
+- Entscheidungen: Die Person erteilt Freigaben im Chat und wählt den Zeitpunkt des Fassungswechsels. Das Lösungsdesign klärt die technische Zuordnung der Hook- und Chat-Nachweise sowie die genaue Anzeigedauer.
+
+Das Lösungsdesign entwerfen; die Implementierung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: PRD.
+
+### Fassung und Quellen
+
+Run: `run-7a17e31e-b20c-477c-b4b0-889b49544af1` · Produktanforderungen · Revision: `ec6dea7d-2c7a-4853-9486-e80a13f2e81e`
+
+SHA-256: `sha256:860372a056e92d72a174a98221d61bed450655d314f7d5d88a421975b99f30e7`

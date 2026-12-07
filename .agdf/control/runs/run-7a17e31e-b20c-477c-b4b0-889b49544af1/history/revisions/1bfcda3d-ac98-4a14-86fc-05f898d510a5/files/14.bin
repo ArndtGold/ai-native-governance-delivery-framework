@@ -1,0 +1,49 @@
+# UX Intent Definition: Diagnosing the runtime check and reviewing a Run in Codex
+
+Status: ready
+- decision: ready
+Based on: approved UR and post-UR routing evidence
+Date: 2026-12-01
+Owner: Codex
+
+## 1. Routing Evidence
+
+- delivery_context: brownfield
+- ui_ux_impact: medium
+- ui_ux_impact_reason: Changes the available decision shortcut, version notification and event disclosure in an existing reader.
+- ux_intent_definition_required: yes
+
+## 2. Intent And Success
+
+- primary_user_intent: Understand the runtime check's actual trust and review the current Run during a chat without losing place or asking twice.
+- success_signal: The reviewer can explain the reported hook state, find the relevant decision, return to a newer draft after missing the notice and read an entire clipped event.
+- primary_decision_or_action: Choose when to open a newer draft or navigate to the chat, then explicitly decide there.
+
+## 3. Working Modes And State
+
+- working_modes: CLI installation diagnosis; reading a draft; conversing in chat; scanning recent events.
+- effective_state_by_mode: The native runtime hook may be disabled, trusted, review-required or unverified. A Run may await a specific human decision. The open reader may hold an earlier version of its document. An event may fit or exceed the available width.
+- visible_state_types: CLI verification and next action; decision instructions and a conditional navigation shortcut; a short version notice and persistent title link; a readable timestamp and one line of event text.
+- effective_state_authority_by_mode: Native hook metadata for trust, Core for gate and decision material, reader-captured bytes for what is currently being read, existing event text and actual available width for disclosure.
+- primary_state_presentation_owner_by_mode: CLI status, Companion status card, document reader header, and the event list respectively.
+
+## 4. Activation, Blockers, Recovery And Transitions
+
+- activation_paths: A status query reads host evidence. Opening or refreshing the Companion reads state. The navigation shortcut sends a deliberate request to chat. A new draft is opened by the reader. Click, keyboard focus and tap reveal clipped text.
+- blockers: Multiple indistinguishable runtime checks or insufficient native metadata leave verification unresolved. A stale, missing or different delivery cannot establish that the current decision appeared in this chat.
+- recovery_paths: Retain the useful chat shortcut when presentation is uncertain. After a temporary update notice disappears, keep “Neue Fassung öffnen” available beside the document title until the current version is actually displayed. Preserve the old reading position on a failed switch and offer the existing recovery action.
+- relevant_state_transitions: Same-version refresh is quiet. A genuinely newer UR, PRD or SD announces once at the top. Reading remains on the original bytes until an intentional switch succeeds. Scanning events adapts to resizing and exposes the original text on request.
+
+## 5. Proposed PRD Acceptance Criteria
+
+- proposed_prd_acceptance_criteria: Verify trust for the real two-hook response in either order and all negative cases. Scope the chat shortcut to the same decision and visible instructions. Check notices, persistent access, focus and scroll for each draft type. Exercise actual event overflow at two widths and all three disclosure methods.
+
+## 6. Decision Evidence
+
+- blocking_reason: none
+- open_product_questions: none. Exact reliable correlation across Codex surfaces belongs to SD. If correlation is unavailable, the reviewer can still request the decision in chat.
+- affected_outputs: User-facing runtime-check verification and guidance, Companion card action, draft reader notice and title link, event rows.
+- evidence: The user supplied screenshots of wrapped timestamped events and the persistent update strip, and reviewed the intended alternatives in chat. The agent inspected the current Companion and confirmed an open UR, an explicit chat approval instruction and a redundant “Freigabe prüfen” button. The approved UR binds the desired scenarios. Native CLI 0.163.0 returned six trusted enabled AGDF hooks including two session-start hooks during the installation diagnosis.
+- evidence: The SOT registry identifies .agdf/control/BRAND.md, owned by the AGDF maintainer for AGDF user-facing surfaces, SHA-256 960aeb2f12e3e17fea2fb8309045c76fb7b4c6d037f6cd62d59ecbbcf204d6f9. “Decision clarity” and “Permitted next action” map to explicit human approval and navigation-only copy; verify by observing the pending decision and click effect. “Source visibility” and “Visible uncertainty” map to host verification and the version actually being read; compare native hook metadata, displayed version and offered version. “Calm information hierarchy” maps to single-line events and the transient notice; inspect actual narrow/wide layouts and the missed-notice walkthrough with keyboard focus.
+- missing_evidence: The proposed interactions have not been implemented or exercised on a changed build. Native and browser validation and human acceptance are later work. The approved UR requests no preview.
+- required_next_step: Draft the PRD against the approved UR and these observable review scenarios.

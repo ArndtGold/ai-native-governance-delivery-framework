@@ -1,0 +1,39 @@
+## Nutzerabnahme prüfen und entscheiden
+
+Freigabestatus des Codex-Startchecks bei aktivem Companion korrekt anzeigen
+
+- Ziel: Wer die AGDF-Installation in Codex prüft, sieht die tatsächliche Freigabe des automatischen Startchecks, auch wenn der Companion ebenfalls beim Sitzungsstart läuft. Wer im Begleiter einen Entwurf prüft, erkennt automatisch, welche Entscheidung ansteht.
+- Geliefertes Ergebnis: Die technische QA ist bestanden. Alle neun Aufgaben und zehn Abnahmekriterien sind nachgewiesen. Codeprüfung und formale Strukturprüfung sind bestanden. Im breiten Codex-Panel verschwand „Entscheidung im Chat anzeigen“ bei geöffneter SD-Fassung und bestätigter Anzeige im selben Chat. Beim Schließen des Lesers kam der Button zurück, beim Wiederöffnen verschwand er erneut. Der Freigabehinweis blieb sichtbar.
+- Technische QA: pass
+- Nachweisgrenzen: Geprüft wurde der lokal installierte Stand auf diesem Mac. Die letzte CI-Prüfung auf dem veröffentlichten Branch liegt vor den beiden lokalen Korrekturen. Die SD-Fassung im Testprojekt blieb offen.
+- Risiken und offene Punkte: Die Zuordnung eines geöffneten Panels zum Chat läuft nach 30 Minuten ab. In der alten Ansicht blieb der Button deshalb sichtbar. Ein frisch geöffneter Begleiter erkannte dieselbe Fassung wieder. Der zusätzliche Button öffnet die Entscheidung im Chat.
+- Freigabewirkung: Den Lieferbericht vorbereiten; Versionskontroll- und Veröffentlichungsaktionen benötigen weiterhin eine ausdrückliche Anweisung.
+
+- ur ·  (exact cooperative association)
+- route · UR (exact cooperative association)
+- UX Intent Definition · UR, Brownfield Review (exact cooperative association)
+- Brownfield Analysis · UR, PRD, SD, TP, Brownfield Review, UX Intent Definition (exact cooperative association)
+- CD+Tests · UR, PRD, SD, TP, Brownfield Analysis (exact cooperative association)
+- CR · UR, PRD, SD, TP, CD+Tests (exact cooperative association)
+- TP Review · UR, PRD, SD, TP, CD+Tests (exact cooperative association)
+- Clean Implementation Review · UR, PRD, SD, TP, CD+Tests (exact cooperative association)
+- QA · UR, PRD, SD, TP, CD+Tests, TP Review, Clean Implementation Review, CR (exact cooperative association)
+- Ersetzte oder nicht zugeordnete Nachweise: 17
+
+- QA: .agdf/control/runs/run-7a17e31e-b20c-477c-b4b0-889b49544af1/documents/QA_REPORT.md · sha256:1308c71bb1f31eb86a4e6dd6ee3f7e4a8d989596ae3a2a37defce1a9a34ce86c
+- Review: .agdf/control/runs/run-7a17e31e-b20c-477c-b4b0-889b49544af1/documents/TP_REVIEW.md · sha256:c0774b7f77d572866054ec716837f6c8bbec1e3682e18454304b2dc43c01ad83
+- Review: .agdf/control/runs/run-7a17e31e-b20c-477c-b4b0-889b49544af1/documents/CLEAN_IMPLEMENTATION_REVIEW.md · sha256:947b29816077d66a3277277550882860e9434f2712f4be431c8cd6552f3a948a
+- Review: .agdf/control/runs/run-7a17e31e-b20c-477c-b4b0-889b49544af1/documents/CODE_REVIEW.md · sha256:01d21f5763da98915631e8d899056f9e9041dbcb6ebf861dc7f66b22e2f363aa
+- UR: .agdf/control/runs/run-7a17e31e-b20c-477c-b4b0-889b49544af1/documents/UR.md · sha256:99e591bc1d6fd3c1ea75b05d8f7f53ab864a1c61e52dc94faf0a6bc55d037652
+
+Den Lieferbericht vorbereiten; Versionskontroll- und Veröffentlichungsaktionen benötigen weiterhin eine ausdrückliche Anweisung.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: UAT.
+
+### Fassung und Quellen
+
+Run: `run-7a17e31e-b20c-477c-b4b0-889b49544af1` · Nutzerabnahme · Revision: `d69d69f0-40d2-4c14-816a-31322272e459`
+
+SHA-256: `sha256:928d8044e65c741b3b4042b8eaebfee563f166a8f93ad67158e5f110681e78f4`

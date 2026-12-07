@@ -1,0 +1,22 @@
+## Lösungsdesign prüfen und entscheiden
+
+SD: Direct Codex Companion continuation with one admitted start
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Beim Klick reserviert AGDF den angezeigten Run vor dem Senden. Der Begleiter und die reguläre AGDF-Fortsetzung in Codex prüfen dieselbe Reservierung. Bei gleichzeitigen Klicks kann nur eine Übergabe ausgelöst werden.
+- Der Begleiter übergibt genau einen Auftrag an den Chat. Erst wenn der empfangende Codex-Turn den ursprünglichen Auftrag übernimmt, gilt die Arbeit als gestartet. Bis dahin steht in der Karte „Die Bestätigung von Codex steht noch aus.“
+- Nach einem Timeout oder erneutem Öffnen prüft AGDF denselben Auftrag weiter. Ein neuer Versuch ist erst nach einem nachgewiesenen Nichtstart möglich. Wenn Codex schon arbeitet, zeigt der Begleiter das an und bietet den Wechsel zum laufenden Chat an, wenn dieser erreichbar ist.
+- Ist der Run inzwischen weiter, zeigt der Begleiter den aktuellen Schritt. Braucht es deine Entscheidung, führt „Freigabe prüfen“ zur bestehenden Entscheidungsansicht.
+- Vor der Abnahme wird im installierten Codex geprüft, dass ein Klick tatsächlich den richtigen Run startet und dass konkurrierende Klicks, laufende Arbeit und eine unbestätigte Übergabe keinen zweiten Auftrag auslösen.
+
+Den Aufgaben- und Testplan entwerfen; die Implementierung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: SD.
+
+### Fassung und Quellen
+
+Run: `run-4e2a3b9c-81a9-42e6-8d2f-00cf93c956b3` · Lösungsdesign · Revision: `0fa42cbd-562d-4ae0-b97b-c38429b13fa6`
+
+SHA-256: `sha256:5e6043a15950f2497ccb47951cd4009cf3794c7fc2d7f9d558c1a3b7a70df76f`

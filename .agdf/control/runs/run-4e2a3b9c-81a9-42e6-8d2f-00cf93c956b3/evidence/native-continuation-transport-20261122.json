@@ -1,0 +1,59 @@
+{
+  "scope": "Desktop transport probe for an isolated fixture with no delivery operations",
+  "source_base": "9d967453ad5d9d1aa042604243f07b94b54afe2e",
+  "observed_at": "2026-11-22T16:33:44.422Z",
+  "digest_by_file": {
+    "scripts/native-probes/codex-continuation-transport.mjs": "1e4ada8e02ed8ea23acc9c245c0cef4f92e32163ea1412324eb88c253bfc5a10",
+    "packages/control-ui/test/browser/native-continuation-probe.ts": "7571ba4717982d29ca84eed605d0b153aebc9a9aa979297ba605e0920196e359",
+    "packages/control-ui/src/mcp/companion-continuation.ts": "450cd46d3652ce3fd7519dd7da1ecd72441c684c6cb0a0c7e9f61607df26b374",
+    "packages/control-ui/src/mcp/CompanionContinuationAction.tsx": "60a6d9fa7e1302189daac5d8e32c9f1c826bc1909121d5be3ef02d7045c2c6bb"
+  },
+  "resource_sha256": "6a71a4958d45d67a1aa6bd6654836f3486fa3983eb13a6dad3a3b180f676c009",
+  "native_cli": "codex-cli 0.171.0-alpha.13",
+  "native_discovery": [
+    {
+      "fixture_chat": 1,
+      "servers": [
+        {
+          "name": "agdf-handoff-probe",
+          "tools": [
+            "agdf_cockpit_continue",
+            "agdf_dispatch",
+            "open_fixture"
+          ]
+        }
+      ]
+    },
+    {
+      "fixture_chat": 2,
+      "servers": [
+        {
+          "name": "agdf-handoff-probe",
+          "tools": [
+            "agdf_cockpit_continue",
+            "agdf_dispatch",
+            "open_fixture"
+          ]
+        }
+      ]
+    }
+  ],
+  "browser_validation": {
+    "kind": "headless Chromium, synthetic SDK host and synthetic receiver",
+    "fixture": "run-64c3310b-18e3-4f18-94c8-1e267218a82c",
+    "send_permits": 1,
+    "host_messages": 1,
+    "fixture_grants": 1,
+    "competing_view": "pending",
+    "reopened_view": "pending",
+    "ordinary_competitor": "pending",
+    "bound_receiver": "matched",
+    "duplicate_receiver": "refused",
+    "non_ui_reservation": "refused",
+    "native_click_observed": false
+  },
+  "native_panel_click_observed": false,
+  "receiving_native_turn_observed": false,
+  "desktop_observation": "Native apps unavailable because macOS was locked. The prepared Desktop fixture has no recorded start. App-server tool discovery is a separate observation from a button click.",
+  "production_qualification": "unchanged"
+}

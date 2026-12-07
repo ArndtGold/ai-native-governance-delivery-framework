@@ -1,0 +1,27 @@
+{
+  "version": "0.32.0+codex.local-bca176643bbb",
+  "source_digest": "bca176643bbb2a3a55987b9bdb954faf26c164b96fb66b5a55d42c345218e004",
+  "run": "run-73e55840-df7b-414f-a05e-c076fe3f5b5f",
+  "action_advertised": true,
+  "app_only": true,
+  "unqualified_install_ready": true,
+  "send_permits": 1,
+  "granted_attempts": 1,
+  "second_view_pending": true,
+  "ordinary_dispatch_pending": true,
+  "original_receiver_matched": true,
+  "ordinary_dispatch_running": true,
+  "desktop_click_observed": false,
+  "regression_tests": {
+    "focused_core_and_mcp": 11,
+    "failures": 0,
+    "cockpit_ui_capability_gating": "pass on legacy and modern protocols",
+    "mcp_skill_continuation_contracts": "pass"
+  },
+  "method": "Installed plugin launchers, isolated data and Codex home, two independent UI-capable MCP clients and an ordinary dispatcher connection, disposable canonical Run. The clients acknowledged display to exercise the protocol. No Desktop gesture is claimed.",
+  "fix": "Both serving and receiving routes enable shared continuation admission for a provenance-matched generation. Native qualification remains evidence, separate from route availability.",
+  "files": {
+    "packages/cli/lib/mcp-dispatch-runtime.js": "ce40edb783482c6abc94dbf97d5e307599be3d2d55939df4884b8ee6029854f6",
+    "packages/mcp-server/test/companion-continuation.test.js": "fe5caa73e2865f008f4ae1043e345fda2856ac66324db6745cf0328eae853941"
+  }
+}

@@ -1,0 +1,25 @@
+## Produktanforderungen prüfen und entscheiden
+
+PRD: Resume a Run from the Codex Companion without duplicate work
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Ziel: „Run fortsetzen“ startet Codex direkt für den angezeigten Run. Ein Klick genügt.
+- Umfang: Die Aktion und die Konfliktzustände aus dem bestätigten Mock gelten für denselben Run auch über mehrere unterstützte Codex-Chats hinweg.
+- Entscheidungen: AGDF prüft den aktuellen Run vor dem Start. Bei laufender Arbeit oder offener Übergabe bleibt es beim ursprünglichen Auftrag. Die technische Zuständigkeit und die Nachweise für einen Start werden im Lösungsdesign festgelegt.
+- AC-001: Ein Klick unter dem nächsten Schritt startet genau einen Codex-Turn für den angezeigten Run.
+- AC-002: Bei laufender Arbeit zeigt der Begleiter den Status und bietet „Zum laufenden Chat“ an, wenn er ihn öffnen kann. Es geht kein weiterer Auftrag an Codex.
+- AC-003: Bei offener Bestätigung prüft der Begleiter die ursprüngliche Übergabe. Auch nach erneutem Öffnen wird kein weiterer Auftrag gesendet. Ein erneuter Versuch ist erst möglich, wenn der ausgebliebene Start bestätigt und der Run erneut geprüft wurde.
+- AC-004: Auch bei gleichzeitigen Klicks oder Fortsetzungen aus verschiedenen Chats wird für denselben Run höchstens ein Start zugelassen.
+- AC-005: Hat sich der Run geändert, zeigt der Begleiter die aktuelle Aktion. Wenn du entscheiden musst, öffnet „Freigabe prüfen“ die bestehende Entscheidung zur Prüfung.
+
+Das Lösungsdesign entwerfen; die Implementierung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: PRD.
+
+### Fassung und Quellen
+
+Run: `run-4e2a3b9c-81a9-42e6-8d2f-00cf93c956b3` · Produktanforderungen · Revision: `f4fa3a8c-b794-40e8-a6c2-0631c45fa564`
+
+SHA-256: `sha256:f08f7ca1bf00c0ce2869ffd0ead1d9e73a1803d48143e6c7e3f16bca014473e2`

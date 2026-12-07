@@ -1,0 +1,138 @@
+{
+  "run_id": "run-4e2a3b9c-81a9-42e6-8d2f-00cf93c956b3",
+  "observed_at": "2026-11-22T16:21:09.831Z",
+  "candidate_commit": "9d967453ad5d9d1aa042604243f07b94b54afe2e",
+  "installed": "0.32.0+codex.local-bd4400ce12a4",
+  "generation": "1152439902de8254e81387ea975c6902755000e7066860fc889a022a3725fa5d",
+  "package_digests": {
+    "server_digest": "80b54d6c3655a8c53eb776a56ca8c89bd92cd43bc863b4d3dc7f1626c94aa9a7",
+    "dispatcher_digest": "71df09b4c3113724a1a6d722998d2b01d6ace26710995fc9828c5e1a866be27f",
+    "sdk_digest": "b863c5d6511cbdf1e29eddaf5e95e052b5f5c0d742d186f6665daaa9189994bb"
+  },
+  "companion_html_sha256": "d8f2230a7d770600d9ad558e2c32079df8f4b89eb704ceba359b6aceb3857e2b",
+  "qualification": {
+    "qualified": false,
+    "reason": "qualification_record_missing",
+    "authorizes": false
+  },
+  "native_service_discovery": {
+    "cli": "codex-cli 0.171.0-alpha.13",
+    "method": "Bundled Codex app-server over stdio. Two new ephemeral read-only chats, no model turn requested.",
+    "fixture_chats": [
+      {
+        "fixture_chat": 1,
+        "servers": [
+          "agdf",
+          "agdf-cockpit"
+        ]
+      },
+      {
+        "fixture_chat": 2,
+        "servers": [
+          "agdf",
+          "agdf-cockpit"
+        ]
+      }
+    ]
+  },
+  "app_capable_sdk_probes": [
+    {
+      "route": "agdf-cockpit",
+      "tools": [
+        "agdf_cockpit",
+        "agdf_cockpit_read"
+      ],
+      "runs": [
+        {
+          "run_id": "run-4ee68a1e-2857-4d1d-8f46-87c6db589fe5",
+          "title": "QA fixture A",
+          "next_actor": "agent",
+          "next_step": "Brownfield Review",
+          "continuation_advertised": false
+        },
+        {
+          "run_id": "run-abc68e7a-08b8-4348-870a-eba6125e10c5",
+          "title": "QA fixture B",
+          "next_actor": "agent",
+          "next_step": "Brownfield Review",
+          "continuation_advertised": false
+        }
+      ]
+    },
+    {
+      "route": "agdf-cockpit",
+      "tools": [
+        "agdf_cockpit",
+        "agdf_cockpit_read"
+      ],
+      "runs": [
+        {
+          "run_id": "run-4ee68a1e-2857-4d1d-8f46-87c6db589fe5",
+          "title": "QA fixture A",
+          "next_actor": "agent",
+          "next_step": "Brownfield Review",
+          "continuation_advertised": false
+        },
+        {
+          "run_id": "run-abc68e7a-08b8-4348-870a-eba6125e10c5",
+          "title": "QA fixture B",
+          "next_actor": "agent",
+          "next_step": "Brownfield Review",
+          "continuation_advertised": false
+        }
+      ]
+    }
+  ],
+  "upgrade": {
+    "method": "In a second isolated Codex profile, installed the predecessor with the regular plugin installer, established a synthetic pending handoff through its packaged admission service for an independently evaluated fictional Run, and installed the candidate into the same profile and data directory. Used a fresh process for readback and competing operations. No chat message sent.",
+    "predecessor_commit": "aa73dfbad75d367d42c635dfdd24317ecac9df72",
+    "predecessor": {
+      "version": "0.32.0+codex.local-3b8541b7d7c9",
+      "admission_sha256": "916f04b4c5814584c7d87656ff420fb0da1e6a9afa915c773c9c45d9115cd8d4",
+      "html_sha256": "86149f4f644de5cddb3311aa101398e757527c25bc88691426b306530c79263d",
+      "fixture": "run-4ee68a1e-2857-4d1d-8f46-87c6db589fe5",
+      "revision": "1a01f86a-2134-464f-b29d-52c8abacd5bc",
+      "operation": "analysis.brownfield_review",
+      "attempt_id": "39b61067-3d61-4dfe-9edf-f707b65ff404",
+      "original_send_permits": 1,
+      "state": "pending",
+      "record_sha256": "ae130e1d1b2326ea24488fa4fe523f90570386734dd45566d3c9c2b01a9b7438"
+    },
+    "candidate": {
+      "version": "0.32.0+codex.local-bd4400ce12a4",
+      "admission_sha256": "2b3e5ed418dddc9f0a8fb34e0d669bc1128091eefee9edc50ea242335b4ecef4",
+      "html_sha256": "d8f2230a7d770600d9ad558e2c32079df8f4b89eb704ceba359b6aceb3857e2b",
+      "fixture": "run-4ee68a1e-2857-4d1d-8f46-87c6db589fe5",
+      "revision": "1a01f86a-2134-464f-b29d-52c8abacd5bc",
+      "operation": "analysis.brownfield_review",
+      "attempt_id": "39b61067-3d61-4dfe-9edf-f707b65ff404",
+      "refused_operations": {
+        "second_companion": {
+          "state": "pending"
+        },
+        "ordinary_chat": {
+          "state": "pending"
+        },
+        "publish_replay": {
+          "state": "pending"
+        }
+      },
+      "additional_send_permits": 0,
+      "additional_work_grants": 0,
+      "state": "pending",
+      "record_sha256": "ae130e1d1b2326ea24488fa4fe523f90570386734dd45566d3c9c2b01a9b7438"
+    }
+  },
+  "automated_regression": {
+    "command": "node --test packages/core/test/codex-continuation-admission-test.js",
+    "passed": 8,
+    "failed": 0
+  },
+  "outstanding": [
+    "SCN-002: actual native click and bound recipient turn",
+    "SCN-009: native panel reopen after a real send",
+    "SCN-011: both native chat races",
+    "SCN-012: exclusion of a running predecessor in the native host during upgrade"
+  ],
+  "assessment": "Installed read routes and durable upgrade behavior verified. The app-capable clients received read-only sessions on eligible Runs. The production gate requires a matched native qualification record before offering continuation. The device was locked. No native click, receiving turn, or native qualification is claimed."
+}

@@ -1,0 +1,96 @@
+{
+  "run": "run-4e2a3b9c-81a9-42e6-8d2f-00cf93c956b3",
+  "observed_at": "2026-11-22T16:43:03.239Z",
+  "codex_cli": "0.171.0-alpha.13",
+  "candidate_source_base": "9d967453ad5d9d1aa042604243f07b94b54afe2e",
+  "fixture_receiving_script_sha256": "03da050118b04fda3b4330c07c2240f0e9a4fa43bda701d329348e2a67570764",
+  "fixture_resource_sha256": "6a71a4958d45d67a1aa6bd6654836f3486fa3983eb13a6dad3a3b180f676c009",
+  "scope": "Actual Chromium input and native Codex app-server turn execution using a fixture-only MCP service. The test driver supplied the SDK host, forwarded the widget message and context to turn/start, and answered the exact fixture approval request once. A loopback deterministic Responses provider requested the marker tool. No production credential, production qualification record or native panel interaction was used.",
+  "initial_failure": "With approval_policy=never the model-turn MCP tool call failed before reaching the fixture receiver. With on-request, declining the host request also yielded zero grants. The fresh successful run used the ordinary per-call approval flow.",
+  "original_attempt_id": "b62e98b6-ff57-4418-89fc-645b9df1f0ea",
+  "result": {
+    "kind": "Headless Chromium, synthetic SDK bridge forwarding the clicked message and context to a bundled Codex app-server turn, deterministic loopback Responses provider, fixture MCP receiver",
+    "codex_threads": 2,
+    "originating_thread": "01a20423-a720-7d11-84ec-b2eeebfacef2",
+    "competing_thread": "01a20423-a9f9-7cd0-80bf-fa0762bbaac9",
+    "turn_id": "01a20423-c646-7cd1-b1fa-e157ddb6051b",
+    "completed_native_turns": 1,
+    "successful_native_turn_tool_calls": 1,
+    "native_turn_fixture_marker": "run-5195ced4-fe58-4a7d-9062-abefc45d2d1d",
+    "model_source": "deterministic local test provider",
+    "desktop_panel_tested": false,
+    "tool_consent": "one marker-only acceptance simulated by the test client, no persistent approval",
+    "fixture": "run-5195ced4-fe58-4a7d-9062-abefc45d2d1d",
+    "send_permits": 1,
+    "host_messages": 1,
+    "fixture_grants": 1,
+    "competing_view": "pending",
+    "reopened_view": "pending",
+    "ordinary_competitor": "pending",
+    "bound_receiver": "matched",
+    "duplicate_receiver": "refused",
+    "non_ui_reservation": "refused",
+    "native_click_observed": false
+  },
+  "admission_events": [
+    {
+      "time": "2026-11-22T16:42:57.839Z",
+      "event": "reserve",
+      "run_id": "run-5195ced4-fe58-4a7d-9062-abefc45d2d1d",
+      "state": "stale",
+      "send_permit": false,
+      "fixture_grant": false
+    },
+    {
+      "time": "2026-11-22T16:43:00.045Z",
+      "event": "reserve",
+      "run_id": "run-5195ced4-fe58-4a7d-9062-abefc45d2d1d",
+      "state": "pending",
+      "attempt_id": "b62e98b6-ff57-4418-89fc-645b9df1f0ea",
+      "send_permit": false,
+      "fixture_grant": false
+    },
+    {
+      "time": "2026-11-22T16:43:00.085Z",
+      "event": "publish",
+      "run_id": "run-5195ced4-fe58-4a7d-9062-abefc45d2d1d",
+      "state": "pending",
+      "attempt_id": "b62e98b6-ff57-4418-89fc-645b9df1f0ea",
+      "send_permit": true,
+      "fixture_grant": false
+    },
+    {
+      "time": "2026-11-22T16:43:03.106Z",
+      "event": "ordinary_fixture_receiver",
+      "run_id": "run-5195ced4-fe58-4a7d-9062-abefc45d2d1d",
+      "state": "pending",
+      "send_permit": false,
+      "fixture_grant": false
+    },
+    {
+      "time": "2026-11-22T16:43:03.169Z",
+      "event": "bound_fixture_receiver",
+      "run_id": "run-5195ced4-fe58-4a7d-9062-abefc45d2d1d",
+      "state": "running",
+      "attempt_id": "b62e98b6-ff57-4418-89fc-645b9df1f0ea",
+      "send_permit": false,
+      "fixture_grant": true
+    },
+    {
+      "time": "2026-11-22T16:43:03.229Z",
+      "event": "ordinary_fixture_receiver",
+      "run_id": "run-5195ced4-fe58-4a7d-9062-abefc45d2d1d",
+      "state": "running",
+      "send_permit": false,
+      "fixture_grant": false
+    },
+    {
+      "time": "2026-11-22T16:43:03.239Z",
+      "event": "bound_fixture_receiver",
+      "run_id": "run-5195ced4-fe58-4a7d-9062-abefc45d2d1d",
+      "state": "running",
+      "send_permit": false,
+      "fixture_grant": false
+    }
+  ]
+}

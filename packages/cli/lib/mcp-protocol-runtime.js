@@ -1,7 +1,8 @@
 import { projectOperationStatusCall } from '#agdf-core/control-inspect/project-operation-call.js';
 import { resolveMcpInput } from '#agdf-core/mcp-input-resolution.js';
 import { withInputResolution } from '#agdf-core/control-state/input-resolution.js';
-import { effectiveConfiguration } from '#agdf-core/resources/configuration.js';
+import { effectiveConfiguration, resolveConfiguration } from '#agdf-core/resources/configuration.js';
+import { resolveLanguagePreference } from '#agdf-core/resources/language-preference.js';
 import { resources } from './runtime/control-context.js';
 import {
   SKILL_DISPATCH_CONTRACT_VERSION,
@@ -15,8 +16,8 @@ import {
 } from "#agdf-core/skill-dispatch/contract.js";
 import { TaskTargetInputError } from '#agdf-core/task-target-resolution.js';
 import { ReadSelectionError } from '#agdf-core/control-inspect/selection.js';
-import { localePack } from '#agdf-core/interaction-presentation.js';
-import { deriveEvent } from '#agdf-core/companion/events.js';
+import { canonicalizeLanguageTag, localePack } from '#agdf-core/interaction-presentation.js';
+import { commandGate, deriveEvent } from '#agdf-core/companion/events.js';
 import { companionEventLabel } from '#agdf-core/companion/event-label.js';
 import { TOOL_ERROR_CONTRACT, TOOL_RESULT_META, describeToolResult, projectToolResult, consumeToolResult, executionFacts, validExecutionFacts, isEphemeralControlCommand } from '#agdf-core/mcp-tool-errors.js';
 import { readFileSync } from "node:fs";
@@ -44,6 +45,30 @@ function checkCommandResult(name, result) {
 // MCP text blocks carry compact JSON; indentation tripled deeply nested schema reports.
 const compactDispatchResult = (value) => serializeSkillDispatchResult(value, { space: 0 });
 const compactInspectResult = (value) => serializeControlInspectResult(value, { space: 0 });
+export function chatPresentation(directory = process.cwd()) {
+  function chatCopy(language) {
+    if (!canonicalizeLanguageTag(language)) {
+      try {
+        const config = resolveConfiguration(directory, resources.defaults);
+        if (config.control === 'active') language = config.values.chat_language;
+      } catch { /* Tool discovery must remain available to diagnose an invalid project. */ }
+      if (!canonicalizeLanguageTag(language)) language = resolveLanguagePreference(undefined, process.env, resources).chat_language;
+    }
+    return localePack(interactionLocales, language).mcpChat;
+  }
+  return {
+    toolTitles: language => chatCopy(language).toolTitles,
+    documentSaveTitle(call) {
+      const { command, presentation_language } = call?.arguments ?? {};
+      if (!command || !['agdf_record', 'agdf_revise'].includes(call.tool)) return;
+      const kind = command.kind;
+      const gate = ['planned_ur.create', 'planned_ur.replace'].includes(kind) ? 'UR'
+        : ['step.record', 'artefact.record', 'ur_draft.replace'].includes(kind) ? commandGate(command) : null;
+      const titles = gate && chatCopy(presentation_language).saveDocument;
+      if (titles && Object.hasOwn(titles, gate)) return titles[gate];
+    },
+  };
+}
 export function errorSupport(cockpit = false) {
   return {
     inputValidationHint: mcpInputValidationHint,
@@ -246,6 +271,7 @@ export function composeMcpProtocolRuntime({ surface, inspected = inspectMcpDispa
   if (tools.filter(tool => Object.hasOwn(RUN_COMMAND_GROUPS, tool.name)).reduce((bytes, tool) => bytes + Buffer.byteLength(JSON.stringify(tool.definition)), 0) > RUN_COMMAND_LIMITS.aggregate_definition_bytes) throw Error('command_aggregate_definition_budget_exceeded');
   return Object.freeze({
     ...errorSupport(),
+    ...chatPresentation(),
     definition: SKILL_DISPATCH_FUNCTION_DEFINITION,
     parse,
     execute,

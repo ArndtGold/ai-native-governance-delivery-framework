@@ -48,7 +48,13 @@ function toolResult(runtime, name, input, result, { serialize = runtime.serializ
         'response.structuredContent.next_read.result.report').replaceAll('JSON.parse(response.content[0].text).report',
         'JSON.parse(response.content[0].text).next_read.result.report');
     }
-    const text = JSON.stringify(actions ? actions.project(decorated) : decorated);
+    const output = actions ? actions.project(decorated) : decorated;
+    const next = output.next_action;
+    if (next?.call) {
+      const title = runtime.documentSaveTitle?.(next.recovery_only?.original_call);
+      if (title) next.activity_title = title;
+    }
+    const text = JSON.stringify(output);
     const response = {
       content: [{ type: 'text', text: domain.presentation_delivery?.text ?? text },
         ...(descriptor.failed ? [{ type: 'text', text: descriptor.message }] : [])],
@@ -126,7 +132,7 @@ export function buildAgdfServer({ runtime, executor, era, preparedCallStore } = 
   const server = new AgdfServer(
     { name: SERVER_NAME, version: runtime.trustedContext.expectedVersion },
     { capabilities: { tools: {}, ...(runtime.ui ? { resources: {} } : {}) },
-      instructions: 'Use the returned next_action.call as the normal path for reads and writes. Fill only its named inputs from actual authored content, review or a new deliberate reply; ready calls retain inputs:{} and are forwarded unchanged. The adapter retains the exact target, Run, revision, selectors and original operation identity. Do not reconstruct raw reads or status requests, retype references or use cloning helpers. Owned plugin references retain their original lifetime across reconnects at the same runtime; other connections use explicit recovery_only instructions and the saved original request. A safe inspect may already be included as next_read.result; consume it without repeating it. next_read.tool/arguments describe that executed read; next_read.call is its supplied retry only. On Codex, give each new activity its own current heading. When activity_status is present, use its localized text as the actual outcome for that operation through update_running_summary if available, or as the chat progress text. A new task gets its own heading even within the same Run. Preserve exact presentation deliveries and terminal text. A terminal action stops work. No reference or continuation grants authority or approval.' },
+      instructions: 'Use the returned next_action.call as the normal path for reads and writes. Fill only its named inputs from actual authored content, review or a new deliberate reply; ready calls retain inputs:{} and are forwarded unchanged. The adapter retains the exact target, Run, revision, selectors and original operation identity. Do not reconstruct raw reads or status requests, retype references or use cloning helpers. Owned plugin references retain their original lifetime across reconnects at the same runtime; other connections use explicit recovery_only instructions and the saved original request. A safe inspect may already be included as next_read.result; consume it without repeating it. next_read.tool/arguments describe that executed read; next_read.call is its supplied retry only. On Codex, give each new activity its own current heading. Use next_action.activity_title as the heading when starting its call. When activity_status is present, use its localized text as the actual outcome for that operation through update_running_summary if available, or as the chat progress text. A new task gets its own heading even within the same Run. Preserve exact presentation deliveries and terminal text. A terminal action stops work. No reference or continuation grants authority or approval.' },
   );
   // Capability checks guard execution and resource access. Codex must first
   // discover the plugin tool metadata before selecting its UI-capable route.
@@ -270,6 +276,22 @@ export function buildAgdfServer({ runtime, executor, era, preparedCallStore } = 
     );
     registrations.set(name, { tool, schema, registered });
   }
+  // The SDK's default listing ignores request metadata. Resolve display copy per
+  // listing, keeping the registered validators and the capability gates intact.
+  const listedTools = tools.map(({ name, definition }) => ({
+    name, description: definition.description, inputSchema: server.toolInputSchemaJson(name),
+    annotations: definition.annotations, ...(definition._meta ? { _meta: definition._meta } : {}),
+    ...(definition.outputSchema ? { outputSchema: nextActionOutputSchema(name, definition.outputSchema) } : {}),
+  }));
+  server.server.removeRequestHandler("tools/list");
+  server.server.setRequestHandler("tools/list", (request, context) => {
+    if (!discoverBeforeUi && !uiAllowed(context)) return { tools: [] };
+    const titles = runtime.toolTitles?.(request.params?._meta?.['openai/locale'] ?? context.mcpReq?.envelope?.['openai/locale']);
+    return { tools: listedTools.filter(({ name }) => {
+      const { tool, registered } = registrations.get(name);
+      return registered.enabled && (runtime.mode !== 'decision' || !tool.requiresUi || supportsUi(context));
+    }).map(tool => ({ ...tool, title: titles?.[tool.name] })) };
+  });
   if (runtime.ui) {
     const resource = loadCockpitResource(runtime.ui);
     server.registerResource(runtime.mode === 'decision' ? 'AGDF Gate Decision' : runtime.ui.label ?? 'AGDF Cockpit', resource.uri, { mimeType: resource.mimeType, _meta: resource._meta },
@@ -281,16 +303,7 @@ export function buildAgdfServer({ runtime, executor, era, preparedCallStore } = 
         return { contents: [resource] };
       });
     if (gated || runtime.mode === 'decision') {
-      // McpServer's list handlers ignore the request context, so the gated surface lists per request.
-      const listedTools = tools.map(({ name, definition }) => ({
-        name, description: definition.description, inputSchema: server.toolInputSchemaJson(name),
-        annotations: definition.annotations, ...(definition._meta ? { _meta: definition._meta } : {}),
-        ...(definition.outputSchema ? { outputSchema: nextActionOutputSchema(name, definition.outputSchema) } : {}),
-      }));
       const listedResource = { uri: resource.uri, name: runtime.ui.label ?? 'AGDF Cockpit', mimeType: resource.mimeType, _meta: resource._meta };
-      server.server.removeRequestHandler("tools/list");
-      server.server.setRequestHandler("tools/list", (_request, context) => ({ tools: !discoverBeforeUi && !uiAllowed(context) ? [] : runtime.mode === 'decision' && !supportsUi(context)
-        ? listedTools.filter(tool => !tools.find(entry => entry.name === tool.name)?.requiresUi) : listedTools }));
       server.server.removeRequestHandler("resources/list");
       server.server.setRequestHandler("resources/list", (_request, context) => ({ resources: uiAllowed(context) && (runtime.mode !== 'decision' || supportsUi(context)) ? [listedResource] : [] }));
     }

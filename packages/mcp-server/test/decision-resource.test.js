@@ -36,6 +36,10 @@ try {
       assert.equal('sha256:' + createHash('sha256').update(content.text).digest('hex'), readDecisionUiBuild().manifest.digest);
       const prepared = await client.callTool({ name: 'agdf_prepare', arguments: input });
       assert.equal(prepared.structuredContent.outcome, 'accepted', JSON.stringify(prepared));
+      const [review, details] = prepared.structuredContent.family_result.text.split('<details><summary>Technische Details</summary>');
+      assert.match(review, /Lösungsdesign · Fassung 1/u);
+      assert.ok(!review.includes(input.expected_revision_id));
+      assert.ok(details.includes(input.expected_revision_id) && details.includes(input.run_id) && details.includes('SHA-256'));
       assert.equal(prepared._meta?.agdf_decision, undefined);
       assert.equal(tools.find(t => t.name === 'agdf_prepare')._meta?.ui, undefined, 'prepare opens no automatic card');
       const probed = await client.callTool({ name: 'agdf_decision_view', arguments: { primary_target: root, target_id: input.target_id,

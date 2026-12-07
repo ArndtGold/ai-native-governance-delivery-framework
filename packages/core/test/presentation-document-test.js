@@ -29,6 +29,10 @@ try {
     command: { kind: 'presentation.prepare', payload: { gate: 'SD' } } };
   const prepared = command('agdf_prepare', input); assert.equal(prepared.outcome, 'accepted', JSON.stringify(prepared));
   const exactDocument = prepared.family_result.text;
+  const [review, details] = exactDocument.split('<details><summary>Technical details</summary>');
+  assert.match(review, /Solution design · Version 1/u);
+  assert.ok(!review.includes(f.runId) && !review.includes(input.expected_revision_id));
+  assert.ok(details.includes(f.runId) && details.includes(input.expected_revision_id) && details.includes(prepared.family_result.artefact_digest));
   assert.equal(exactDocument.split(prepared.family_result.summary).length - 1, 1, 'the complete authored summary occurs once');
   assert.ok(!prepared.family_result.companion_text.includes(prepared.family_result.summary));
   const binding = { runId: f.runId, gate: 'SD', revisionId: f.revision(), presentationId: prepared.family_result.presentation_id, targetId: input.target_id };

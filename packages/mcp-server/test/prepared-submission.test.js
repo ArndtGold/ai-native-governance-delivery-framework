@@ -62,6 +62,8 @@ for (const modern of [false, true]) {
     const staged = await h.call(upload.tool, upload.arguments);
     assert.equal(staged.outcome, 'accepted', JSON.stringify(staged));
     const recording = staged.next_action.call;
+    assert.equal(staged.next_action.activity_title, 'Save user requirements');
+    assert.equal(page.next_action.activity_title, undefined, 'Staging material is a separate action.');
     const before = readFileSync(h.state, 'utf8');
     const wrongGroup = await client.callTool({ name: 'agdf_approve', arguments: recording.arguments });
     assert.equal(wrongGroup.isError, true);assert.equal(readFileSync(h.state, 'utf8'), before);

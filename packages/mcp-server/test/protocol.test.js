@@ -133,6 +133,13 @@ for (const modern of [false, true]) {
     assert.equal(client.getNegotiatedProtocolVersion(), protocol);
     assert.equal(client.getProtocolEra(), modern ? "modern" : "legacy");
     const { tools } = await client.listTools();
+    for (const [locale, title] of [['de-AT', 'Nächsten Schritt bearbeiten'], ['en-GB', 'Work on the next step']]) {
+      const listing = await client.listTools({ _meta: { 'openai/locale': locale } }, { cacheMode: 'bypass' });
+      assert.equal(listing.tools.find(tool => tool.name === 'agdf_dispatch').title, title);
+      assert.ok(listing.tools.every(tool => tool.title && !tool.title.includes('agdf_')));
+      const inspect = listing.tools.find(tool => tool.name === 'agdf_inspect');
+      assert.ok(Buffer.byteLength(JSON.stringify(inspect)) <= CONTROL_INSPECT_MAX_DEFINITION_BYTES, `${protocol}: ${locale} discovery budget`);
+    }
     assert.equal(tools.length, 9);
     assert.deepEqual(tools.map((tool) => tool.name), ["agdf_dispatch", "agdf_inspect", "agdf_project", "agdf_run", "agdf_prepare", "agdf_record", "agdf_approve", "agdf_revise", "agdf_closeout"]);
     for (const [label, path] of [

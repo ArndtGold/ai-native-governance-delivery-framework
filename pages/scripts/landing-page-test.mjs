@@ -60,10 +60,35 @@ function validateWordLimit(text) {
   return words;
 }
 
+function validateHeroVideo(body) {
+  const players = [...body.matchAll(/<video\b([^>]*)>([\s\S]*?)<\/video>/gi)];
+  assert.equal(players.length, 2, "Hero must offer automatic and manual playback without client scripts");
+  assert.equal(players.filter(([, attrs]) => /\sautoplay\b/.test(attrs)).length, 1);
+  for (const [, attrs, children] of players) {
+    for (const flag of ["controls", "muted", "playsinline"]) {
+      assert.match(attrs, new RegExp("\\s" + flag + "\\b"), "Hero video requires " + flag);
+    }
+    assert.doesNotMatch(attrs, /\sloop\b/);
+    assert.match(attrs, /poster="\/assets\/agdf-poster\.jpg"/);
+    assert.match(children, /<track\b[^>]*kind="captions"[^>]*src="\/assets\/agdf\.en\.vtt"/);
+    const source = children.match(/<source\b[^>]*>/)?.[0] ?? "";
+    assert.match(source, /src="\/assets\/agdf\.mp4"/);
+    if (/\sautoplay\b/.test(attrs)) {
+      assert.match(attrs, /hidden motion-safe:block/);
+      assert.match(source, /media="\(prefers-reduced-motion: no-preference\)"/);
+    } else {
+      assert.match(attrs, /block motion-safe:hidden/);
+      assert.match(attrs, /preload="none"/);
+      assert.doesNotMatch(source, /\smedia=/);
+    }
+  }
+}
+
 function validateHero(documentSections) {
   const documentById = Object.fromEntries(documentSections.map((section) => [section.id, section]));
   const documentText = visibleText(documentSections.map((section) => section.body).join(" "));
   const documentHeroText = visibleText(documentById.home.body);
+  validateHeroVideo(documentById.home.body);
   for (const [label, copy] of Object.entries(exactHero)) assert.equal(documentHeroText.includes(copy), true, `Hero must preserve exact ${label} copy`);
   assert.match(documentById.home.body, /Agent:<\/strong>\s*&nbsp;speed/);
   assert.match(documentById.home.body, /AGDF:<\/strong>\s*&nbsp;delivery control/);
@@ -198,7 +223,11 @@ for (const token of ["data-reveal", "data-skill", "skill-modal", "lightbox", "sc
 const htmlTagsWithoutClasses = [...html.matchAll(/<[^>]+>/g)].map((match) => match[0].replace(/\sclass="[^"]*"/gi, ""));
 assert.equal(htmlTagsWithoutClasses.some((tag) => /(?:^|\s)hidden(?:\s|=|>)/i.test(tag)), false, "homepage must not use the hidden attribute for script-dependent initial state");
 
-const localImages = [...new Set([...html.matchAll(/<img\b[^>]*\bsrc="(\/[^"?#]+)"/gi)].map((match) => match[1]))];
+for (const file of ["agdf.mp4", "agdf-poster.jpg", "agdf.en.vtt"]) {
+  const asset = resolve(pagesRoot, "dist", "assets", file);
+  assert.ok(statSync(asset).size > 0, "missing or empty built asset " + file);
+}
+const localImages = [...new Set([...html.matchAll(/(?:<img\b[^>]*\bsrc|<video\b[^>]*\bposter)="(\/[^"?#]+)"/gi)].map((match) => match[1]))];
 const imageBytes = validateImageBudget(localImages);
 console.log(`Landing-page local image payload: ${imageBytes} bytes across ${localImages.length} unique assets`);
 assert.ok(imageBytes <= 8_570_997, "referenced local image bytes must not exceed baseline");
@@ -219,6 +248,8 @@ assert.throws(() => validateFragments(html.replace('href="#setup"', 'href="#miss
 assert.throws(() => validateMetadata(html.replace('<link rel="canonical" href="https://agdf.iself.eu/">', "")), /canonical/);
 assert.throws(() => validateMetadata(html.replace('property="og:title"', 'property="malformed-title"')), /og:title/);
 assert.throws(() => validateHero(mutateHomeSection(sections, exactHero.title, "Altered Hero")), /exact title copy/);
+assert.throws(() => validateHeroVideo(byId.home.body.replace(" muted", "")), /requires muted/);
+assert.throws(() => validateHeroVideo(byId.home.body.replace("no-preference", "reduce")), /prefers-reduced-motion/);
 assert.throws(() => validateHero(mutateHomeSection(sections, "People:<\/strong>", "Owners:</strong>")), /People/);
 assert.throws(() => validateHero(mutateHomeSection(sections, "controlled transitions.", "controlled transitions. Formula 1")), /exactly once/);
 assert.throws(() => validateHero(mutateHomeSection(sections, exactHero.formula, `${exactHero.formula} AGDF runtime.`)), /must not imply runtime/);

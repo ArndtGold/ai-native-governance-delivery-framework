@@ -1,0 +1,44 @@
+## Nutzerabnahme prüfen und entscheiden
+
+Restore seeking in the live AGDF homepage video and correct the installation guidance
+
+- Ziel: Besucher können im Video vor- und zurückspulen und den passenden Installationsbefehl auswählen.
+- Geliefertes Ergebnis: Beide Fehler sind lokal behoben. Chrome und WebKit zeigen beim Spulen auf Sekunde 10 das Schlussbild und bei Sekunde 4 den Freigabeknopf. Der Server liefert für zwei angeforderte Bytes genau zwei Bytes. Die Installationshinweise nennen Codex und Claude Code in der richtigen Reihenfolge.
+- Technische QA: pass
+- Nachweisgrenzen: Geprüft wurden breite und schmale Browserfenster, kein echtes Smartphone. Der Stand ist lokal, noch nicht eingecheckt oder veröffentlicht. Die GitHub-Prüfung und vier Prüfungen auf agdf.iself.eu stehen aus.
+- Risiken und offene Punkte: Videoabrufe zählen zum Cloudflare-Kontingent. Ein erzwungener Abbruch eines Teilabrufs führte lokal zu einer Fehlermeldung im Serverprotokoll. Die nächste Anfrage gelang. Beim normalen Spulen trat die Meldung im abschließenden Test nicht auf.
+- Freigabewirkung: Den Lieferbericht vorbereiten; Versionskontroll- und Veröffentlichungsaktionen benötigen weiterhin eine ausdrückliche Anweisung.
+
+- ur ·  (exact cooperative association)
+- route · UR (exact cooperative association)
+- Brownfield Analysis · UR, PRD, SD, TP, Brownfield Review, UX Intent Definition (exact cooperative association)
+- CD+Tests · UR, PRD, SD, TP, Brownfield Analysis (exact cooperative association)
+- CR · UR, PRD, SD, TP, CD+Tests (exact cooperative association)
+- TP Review · UR, PRD, SD, TP, CD+Tests (exact cooperative association)
+- Clean Implementation Review · UR, PRD, SD, TP, CD+Tests (exact cooperative association)
+- QA · UR, PRD, SD, TP, CD+Tests, TP Review, Clean Implementation Review, CR (exact cooperative association)
+- Ersetzte oder nicht zugeordnete Nachweise: 0
+
+- QA: .agdf/control/runs/run-65769a29-4197-4d67-a58f-f0cf0f01fa9c/documents/QA_REPORT.md · sha256:54c70dc66dda8423707c06239d5892d1028588ec39261bb0519ddce6d6eea5cf
+- Review: .agdf/control/runs/run-65769a29-4197-4d67-a58f-f0cf0f01fa9c/documents/TP_REVIEW.md · sha256:90e0352986d7c95af84fea654a4f18d4eb5c1d7e8cf0c2f555225237791d9468
+- Review: .agdf/control/runs/run-65769a29-4197-4d67-a58f-f0cf0f01fa9c/documents/CLEAN_IMPLEMENTATION_REVIEW.md · sha256:5ae271016f2de8c1e8ee7ff24d3bd43e7de3cd8e0c7d47c2fc96679acff11553
+- Review: .agdf/control/runs/run-65769a29-4197-4d67-a58f-f0cf0f01fa9c/documents/CODE_REVIEW.md · sha256:ea77f6885a7d6083d9d114ea8e38421cc26f7987ad0a73ab5b4b62c85bf005f9
+- UR: .agdf/control/runs/run-65769a29-4197-4d67-a58f-f0cf0f01fa9c/documents/UR.md · sha256:b7f39cd5309061ba2896c83a20f5b492cd1b8ed42c9a7219fd0e0a496fbad38a
+
+Den Lieferbericht vorbereiten; Versionskontroll- und Veröffentlichungsaktionen benötigen weiterhin eine ausdrückliche Anweisung.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: UAT.
+
+Nutzerabnahme
+
+<details><summary>Technische Details</summary>
+
+Run-ID: `run-65769a29-4197-4d67-a58f-f0cf0f01fa9c`
+
+Revision: `8a754f9c-2974-4874-a483-0b146e572d5d`
+
+SHA-256: `sha256:d9aa3f9159195dc8c53cbe616589e5307f92fce5eed609dbe1f4756f19367292`
+
+</details>

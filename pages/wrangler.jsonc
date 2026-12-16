@@ -1,7 +1,10 @@
 {
   "name": "agdf",
+  "main": "./worker.mjs",
   "compatibility_date": "2026-07-03",
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/assets/agdf.mp4"]
   }
 }

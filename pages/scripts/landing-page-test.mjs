@@ -60,6 +60,18 @@ function validateWordLimit(text) {
   return words;
 }
 
+function validateInstallation(body) {
+  const intro = visibleText(body.match(/<p class="section-lead">([\s\S]*?)<\/p>/)?.[1] ?? "");
+  assert.match(intro, /^Use the first command for Codex and the second for Claude Code\./,
+    "Installation introduction must identify Codex first and Claude Code second");
+  const commands = body.match(/<pre\b[^>]*><code>([\s\S]*?)<\/code><\/pre>/)?.[1] ?? "";
+  assert.deepEqual(commands.trim().split(/\r?\n/).map(normalize), [
+    "npx --yes @agdf/cli@latest codex",
+    "npx --yes @agdf/cli@latest claude",
+  ], "Installation command order must match the introduction");
+  assert.match(body, /href="https:\/\/github\.com\/arndtgold\/ai-native-governance-delivery-framework\/blob\/main\/INSTALL\.md"[^>]*>\s*See every installation path/);
+}
+
 function validateHeroVideo(body) {
   const players = [...body.matchAll(/<video\b([^>]*)>([\s\S]*?)<\/video>/gi)];
   assert.equal(players.length, 2, "Hero must offer automatic and manual playback without client scripts");
@@ -207,10 +219,8 @@ for (const awkwardPhrase of ["active context", "expected-release source", "it do
 }
 
 assert.equal(homepageText.includes("Install for your coding agent"), true);
-assert.equal(homepageText.includes("npx --yes @agdf/cli@latest codex"), true);
-assert.equal(homepageText.includes("npx --yes @agdf/cli@latest claude"), true);
+validateInstallation(byId.setup.body);
 assert.equal(homepageText.includes("Installable AGDF plugin"), true);
-assert.match(byId.setup.body, /https:\/\/github\.com\/arndtgold\/ai-native-governance-delivery-framework\/blob\/main\/INSTALL\.md/);
 for (const href of ["/privacy", "/terms", "/support"]) assert.equal(html.includes(`href="${href}"`), true, `homepage must link ${href}`);
 assert.match(html, /https:\/\/github\.com\/arndtgold\/ai-native-governance-delivery-framework\/tree\/main\/docs\/handbook/);
 
@@ -237,6 +247,9 @@ for (const removed of ["race-control-track-visual.jpg", "author.png", "claude-ag
 assert.ok(localImages.filter((path) => /(?:proof|plugin-ui)\.(?:png|jpe?g|webp)$/i.test(path)).length <= 1, "homepage may reference at most one proof screenshot");
 
 // Mutation probes prove that the critical validators fail closed.
+assert.throws(() => validateInstallation(byId.setup.body.replace("Claude Code", "GitHub Copilot")), /Installation introduction/);
+assert.throws(() => validateInstallation(byId.setup.body.replace(/(@latest )(codex|claude)\b/g,
+  (_, prefix, agent) => prefix + (agent === "codex" ? "claude" : "codex"))), /Installation command order/);
 assert.throws(() => validateCore(html.replace('id="responsibility" data-home-section', 'id="responsibility"')), /seven approved sections/);
 assert.throws(() => validateCore(html.replace("</main>", '<section id="extra" data-home-section></section></main>')), /seven approved sections|nested or duplicated/);
 assert.throws(() => validateCore(html.replace('id="home"', 'id="temporary"').replace('id="problem"', 'id="home"').replace('id="temporary"', 'id="problem"')), /seven approved sections/);

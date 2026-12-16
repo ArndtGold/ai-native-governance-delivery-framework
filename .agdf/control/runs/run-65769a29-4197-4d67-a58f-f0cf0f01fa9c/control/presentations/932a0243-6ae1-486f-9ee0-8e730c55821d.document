@@ -1,0 +1,28 @@
+## Qualitätssicherung prüfen und entscheiden
+
+QA Report: Homepage seeking and installation guidance
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Ergebnis: Beide Fehler sind lokal behoben. Chrome und WebKit zeigen beim Spulen auf Sekunde 10 das Schlussbild und bei Sekunde 4 den Freigabeknopf. Der Server liefert für zwei angeforderte Bytes genau zwei Bytes. Die Installationshinweise nennen Codex und Claude Code in der richtigen Reihenfolge.
+- Prüfung: Alle 13 lokalen Prüffälle sind bestanden. Auch Pause, Wiedergabe, manueller Start, Untertitel, Tonumschaltung und die Links bei Videoausfall wurden geprüft. Der Film ist unverändert.
+- Grenzen: Geprüft wurden breite und schmale Browserfenster, kein echtes Smartphone. Der Stand ist lokal, noch nicht eingecheckt oder veröffentlicht. Die GitHub-Prüfung und vier Prüfungen auf agdf.iself.eu stehen aus.
+- Risiken: Videoabrufe zählen zum Cloudflare-Kontingent. Ein erzwungener Abbruch eines Teilabrufs führte lokal zu einer Fehlermeldung im Serverprotokoll. Die nächste Anfrage gelang. Beim normalen Spulen trat die Meldung im abschließenden Test nicht auf.
+- Die QA-Freigabe betrifft den lokalen Stand. Sie löst keine Veröffentlichung aus.
+
+Die Nutzerabnahme vorbereiten; die Veröffentlichung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: QA.
+
+Qualitätssicherung
+
+<details><summary>Technische Details</summary>
+
+Run-ID: `run-65769a29-4197-4d67-a58f-f0cf0f01fa9c`
+
+Revision: `d87e8890-ff59-478c-9644-02ffa0c7fba8`
+
+SHA-256: `sha256:54c70dc66dda8423707c06239d5892d1028588ec39261bb0519ddce6d6eea5cf`
+
+</details>

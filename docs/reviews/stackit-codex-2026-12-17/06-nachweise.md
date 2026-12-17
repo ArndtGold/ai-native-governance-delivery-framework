@@ -64,7 +64,7 @@ auch bei identischen Eingaben variieren.
 
 ## Grafiken ansehen und neu erzeugen
 
-Die sechs Abbildungen sind direkt in den Bericht eingebunden. Für Änderungen dient jeweils die DOT-Datei als Quelle. Die SVG-Datei ist die daraus erzeugte Ansicht für GitHub.
+Der Bericht enthält sechs Diagramme und eine Deutschlandkarte. Alle sieben Abbildungen sind als SVG eingebunden.
 
 | Abbildung | Ansicht | Quelle |
 |---|---|---|
@@ -74,8 +74,11 @@ Die sechs Abbildungen sind direkt in den Bericht eingebunden. Für Änderungen d
 | Freigaben | [SVG](diagrams/04-freigaben.svg) | [DOT](diagrams/04-freigaben.dot) |
 | Tarifänderung | [SVG](diagrams/05-tarif.svg) | [DOT](diagrams/05-tarif.dot) |
 | Digitale Souveränität | [SVG](diagrams/06-souveraenitaet.svg) | [DOT](diagrams/06-souveraenitaet.dot) |
+| Modellstandort Deutschland | [SVG](diagrams/07-deutschland.svg) | [Natural Earth](https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/) |
 
-Die Grafiken entstanden mit Graphviz 14.0.0 und der Schrift Arial. Um sie nach einer Änderung neu zu erzeugen, im Hauptverzeichnis des Repositorys ausführen.
+Die Karte hebt Deutschland als Standort der STACKIT-Region EU01 hervor. Die Landesgrenzen stammen aus dem [gemeinfreien Datensatz](https://www.naturalearthdata.com/about/terms-of-use/) „Admin 0 – Countries“ von Natural Earth im Maßstab 1:50.000.000. Die Karte lässt sich direkt in der SVG-Datei bearbeiten.
+
+Die sechs Diagramme entstanden mit Graphviz 14.0.0 und der Schrift Arial. Um sie nach einer Änderung der DOT-Dateien neu zu erzeugen, im Hauptverzeichnis des Repositorys ausführen.
 
 ```bash
 cd docs/reviews/stackit-codex-2026-12-17/diagrams || exit 1

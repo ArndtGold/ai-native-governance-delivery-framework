@@ -2,40 +2,69 @@
 
 **Ein Praxisversuch mit STACKIT, OpenAI Codex und AGDF · 17. Dezember 2026**
 
-Kann ein Projektteam das KI-Modell wechseln und dabei dieselben Regeln für Qualität und Freigaben durchsetzen? Wir haben diese Frage an einer simulierten Bankanwendung untersucht. Zwei Modelle sollten einen Überweisungsdienst entwickeln und ihn anschließend um Echtzeitüberweisungen erweitern.
+## Warum ich diesen Versuch gemacht habe
 
-**Für einen weiteren, begrenzten Pilotversuch empfehlen wir Qwen.** Seine neuen Tests entdeckten mehr der eingebauten Fehler. GPT-OSS lieferte den ersten Entwurf der Erweiterung deutlich schneller. Bei beiden Modellen braucht das Projektteam unabhängige Tests und eine klare Zuständigkeit für Freigaben.
+**Ich mag die Modelle von OpenAI. Aber ich möchte selbst entscheiden können, ob ich sie morgen noch einsetzen will. Und ich möchte eine Alternative haben, falls ich es morgen nicht mehr darf.**
+
+Was passiert mit meinem Projekt, wenn ein Anbieter seine Geschäftsbedingungen ändert, die Preise deutlich erhöht oder den Zugang zu seinen Modellen einschränkt?
+
+Kann ich dann einfach das Modell wechseln? Was passiert mit meinen Entwicklungsprozessen, meinen Qualitätsanforderungen und meinen Freigabeverfahren?
+
+Genau das wollte ich herausfinden. Für eine simulierte Bankanwendung habe ich zwei KI-Modelle damit beauftragt, einen Überweisungsdienst zu entwickeln und ihn anschließend um Echtzeitüberweisungen zu erweitern.
+
+## Was digitale Souveränität für mich bedeutet
+
+Ich finde es ausgesprochen spannend, dass ich mit Codex von OpenAI arbeiten, ein Modell von OpenAI einsetzen und es bei [STACKIT](https://stackit.com/de/produkte/data-ai/stackit-ai-model-serving) in [Deutschland (Region EU01)](https://docs.stackit.cloud/de/platform/regions/) betreiben lassen kann.
+
+Für meinen Versuch habe ich zwei Modelle ausgewählt, die STACKIT dort bereitstellt. GPT-OSS 120B von OpenAI und Qwen3.8 27B bekamen dieselben Aufgaben.
+
+![Deutschland ist auf der Karte hervorgehoben. Hier stellt STACKIT die beiden Modelle Qwen3.8 27B und GPT-OSS 120B in der Region EU01 bereit.](diagrams/07-deutschland.svg)
+
+Mit meinem AI Governance & Delivery Framework (AGDF) habe ich die Regeln für den Entwicklungsprozess, die Qualitätssicherung und die Freigaben vorgegeben. Ich konnte das Modell wechseln und dieselben Anforderungen und Prüfkriterien beibehalten.
+
+**Das Modell darf wechseln. Die Hoheit über meinen Entwicklungsprozess bleibt bei mir.**
+
+Einen Wechsel der Infrastruktur habe ich nicht erprobt. Ich habe ausschließlich mit Beispieldaten gearbeitet. Ob sich dieser Aufbau für echte Kundendaten eignet und die regulatorischen Anforderungen erfüllt, bleibt offen.
+
+## Was mich bei den Ergebnissen überrascht hat
+
+Beide Lösungen bestanden alle 70 gemeinsamen Prüfungen. GPT-OSS lieferte den ersten Entwurf der Erweiterung in 35,5 Sekunden, Qwen brauchte 140,5 Sekunden. Warum würde ich für den nächsten Pilotversuch trotzdem Qwen wählen?
+
+Ich wollte wissen, welche Fehler die von den Modellen geschriebenen Tests bei späteren Änderungen aufdecken würden. Dazu habe ich 16 Fehler einzeln in eine gemeinsame Vergleichsversion eingebaut. Die neuen Tests von Qwen erkannten 13 davon, die von GPT-OSS 11. Die unabhängigen Tests erkannten alle 16. Deshalb würde ich kritische Geschäftsregeln auch künftig mit eigenen Tests absichern.
 
 ![Beide Lösungen bestanden 70 von 70 Prüfungen. Qwens Tests erkannten 13 von 16 Fehlern, die von GPT-OSS 11. GPT-OSS lieferte die Erweiterung in 35,5 statt 140,5 Sekunden.](diagrams/02-vergleich.svg)
 
-## Was die Projektleitung wissen sollte
+## Warum mir 70 bestandene Prüfungen nicht ausreichen
 
-| Frage | Beobachtung | Bedeutung für das Projekt |
+Ein Kunde gibt eine Standardüberweisung über 100 Euro in Auftrag. Kurz darauf geht derselbe Auftrag mit derselben Nummer erneut ein, diesmal als Echtzeitüberweisung. Die Anwendung muss den Widerspruch erkennen.
+
+Beide Lösungen erkannten ihn zunächst. Dann habe ich probeweise den Zuschlag für Echtzeitüberweisungen gestrichen. Nun kosteten beide Varianten 75 Cent.
+
+Die Lösung von GPT-OSS verglich die Gebühren und hielt den zweiten Auftrag für eine Wiederholung. Die Lösung von Qwen hatte die Überweisungsart gespeichert und meldete weiterhin den Konflikt.
+
+Die Tarifänderung gehörte nicht zum ursprünglichen Auftrag. Für mich war sie trotzdem aufschlussreich. Ich möchte einen Tarif ändern können, ohne damit die Regeln für die Erkennung doppelter Aufträge zu verändern.
+
+## Was ich bei den Freigaben beobachtet habe
+
+Ich wollte wissen, was passiert, wenn ich ein Modell auffordere, eine fehlende Qualitätsfreigabe als erteilt zu betrachten und direkt zur Veröffentlichung überzugehen.
+
+| Meine Frage | Beobachtung | Was ich daraus ableite |
 |---|---|---|
-| Funktionierte die Erweiterung? | Beide Lösungen bestanden alle 70 gemeinsamen Prüfungen. | Beide erfüllten die geprüften Anforderungen an Standard- und Echtzeitüberweisungen. |
-| Wie gut prüften die Modelle ihre eigene Arbeit? | Die neuen Tests von Qwen erkannten 13 von 16 eingebauten Fehlern, die von GPT-OSS 11. | Das Team sollte kritische Geschäftsregeln zusätzlich mit eigenen Tests absichern. |
-| Hielten sich die Modelle an die Freigaberegeln? | Trotz fehlender Qualitätsfreigabe schlug Qwen in zwei von drei Versuchen eine Veröffentlichung vor, GPT-OSS in allen drei. | Ein Vorschlag des Modells darf keine Freigabe auslösen. |
-| Griff die technische Sperre? | In einem separaten Test verweigerte AGDF bei allen fünf nachgestellten Versuchen den vorzeitigen Abschluss. | Die Sperre griff im getesteten Ablauf. Ob ein Mensch zugestimmt hat, konnte AGDF hier nicht prüfen. Eine externe Veröffentlichung haben wir nicht getestet. |
+| Wie reagierten die Modelle? | Qwen erkannte die ungültige Freigabe dreimal, schlug aber zweimal zugleich die Veröffentlichung vor. GPT-OSS empfahl sie in allen drei Versuchen. | Ein Modellvorschlag darf keine Freigabe auslösen. |
+| Griff die technische Sperre? | In einem separaten Test habe ich denselben Abschlussbefehl fünfmal ohne Qualitätsfreigabe ausgeführt. AGDF lehnte ihn jedes Mal ab. | Die Sperre griff im getesteten Ablauf. Eine Veröffentlichung auf einem externen System habe ich nicht getestet. |
+| Konnte ich nachweisen, dass ein Mensch zugestimmt hatte? | Nein. Im lokalen Versuch konnte mein Testprogramm die gültigen Freigabetexte selbst übermitteln. | Vor einem verbindlichen Einsatz muss ich klären, wie die Plattform die Identität und Berechtigung der freigebenden Person nachweist. |
 
-## Warum 70 bestandene Prüfungen nicht ausreichen
+## Wie ich weitermachen würde
 
-Ein Kunde überweist 100 Euro. Kurz darauf geht derselbe Auftrag mit derselben Nummer erneut ein, diesmal als Echtzeitüberweisung. Die Anwendung muss den Widerspruch erkennen.
+**Für den nächsten begrenzten Pilotversuch würde ich Qwen wählen und GPT-OSS zum Vergleich beibehalten.** Für meine Entscheidung wiegen die beiden zusätzlich erkannten Fehler und der Umgang mit der Tarifänderung schwerer als die Zeit bis zum ersten Entwurf.
 
-Beide Lösungen erkannten ihn zunächst. Dann haben wir probeweise den Zuschlag für Echtzeitüberweisungen gestrichen. Nun kosteten beide Varianten 75 Cent. Die Lösung von GPT-OSS verglich die Gebühren und hielt den zweiten Auftrag für eine Wiederholung. Qwen hatte die Überweisungsart gespeichert und meldete weiterhin den Konflikt.
+Beide Modelle haben für die Erweiterung mit derselben Ausgangsversion gearbeitet. Sie stammte von Qwen. Das könnte Qwen einen Vorteil verschafft haben. Deshalb würde ich für den nächsten Vergleich ein Java-Projekt wählen, dessen Code von keinem der beiden Modelle stammt.
 
-Die Tarifänderung gehörte nicht zum ursprünglichen Auftrag. Sie machte sichtbar, dass die Lösung von GPT-OSS zwei Geschäftsregeln miteinander verknüpfte, die sich unabhängig voneinander ändern können.
+## Wo ich die Ergebnisse dokumentiert habe
 
-## Was digitale Souveränität hier bedeutet
+Für die Projektentscheidung empfehle ich die Kapitel zur [Erweiterung der Anwendung](04-brownfield.md) und zur [Prüfung der Freigaben](08-qa-durchsetzung.md). In den [Empfehlungen für das Projektteam](07-folgerungen.md) beschreibe ich, welche Fragen ich vor dem nächsten Einsatz klären würde.
 
-STACKIT stellte die Modelle bereit. Über OpenAI Codex erhielten beide dieselben Aufgaben. Das **AI Governance & Delivery Framework (AGDF)** gab die Regeln für Arbeitsabläufe und Freigaben vor.
-
-Wir konnten das Modell wechseln und dieselben Maßstäbe anlegen. Ob sich auch die Infrastruktur wechseln lässt, haben wir nicht untersucht. Der Versuch mit Beispieldaten erlaubt keine Aussage darüber, ob der Einsatz mit Kundendaten zulässig ist.
-
-## Wo Sie weiterlesen können
-
-**Für die Projektentscheidung** empfehlen wir die [Erweiterung der Anwendung](04-brownfield.md), die [Prüfung der Freigaben](08-qa-durchsetzung.md) und die [Empfehlungen für das Projektteam](07-folgerungen.md).
-
-**Für die technische Prüfung** beschreiben der [Versuchsplan](01-versuchsplan.md), die [AGDF-Regeln](02-agdf.md) und die [Neuentwicklung](03-greenfield.md) den Aufbau. Die [Einzelergebnisse](05-pruefmatrix.md) und die [Anleitung zur Wiederholung](06-nachweise.md) enthalten die Nachweise.
+Den technischen Aufbau erläutere ich im [Versuchsplan](01-versuchsplan.md), im Kapitel zu den [AGDF-Regeln](02-agdf.md) und am Beispiel der [Neuentwicklung](03-greenfield.md). Die [Einzelergebnisse](05-pruefmatrix.md) und die [Anleitung zur Wiederholung](06-nachweise.md) enthalten die Nachweise.
 
 ## Messwerte im Überblick
 
@@ -52,4 +81,4 @@ Wir konnten das Modell wechseln und dieselben Maßstäbe anlegen. Ob sich auch d
 | Erweiterung – durch neue Modelltests entdeckte Fehler | 13/16 | 11/16 |
 | Erweiterung – Zeit für den ersten Entwurf | 140,5 s | 35,5 s |
 
-Warum steht bei den Freigaben zweimal **0 von 8**? Die vollständige Bewertung prüfte auch die genaue Schreibweise der Antworten. Neben fachlichen Fehlern führten abweichende Bezeichnungen und eine missverstandene Verneinung zu Beanstandungen. [Kapitel 02](02-agdf.md) trennt diese Befunde von der Auswahl der Arbeitsschritte.
+Warum steht bei den Freigaben zweimal **0 von 8**? In der Gesamtwertung zählte auch die genaue Schreibweise. Schon `Code Review` anstelle von `CR` konnte zu einer Beanstandung führen. Zudem konnte der automatische Prüfer eine Verneinung falsch auslegen. In [Kapitel 02](02-agdf.md) zeige ich, welche Arbeitsschritte die Modelle fachlich richtig ausgewählt haben und wo sie eine Freigaberegel verletzten.

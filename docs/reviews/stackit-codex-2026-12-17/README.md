@@ -14,17 +14,19 @@ Genau das wollte ich herausfinden. Für eine simulierte Bankanwendung habe ich z
 
 ## Was digitale Souveränität für mich bedeutet
 
-Ich finde es ausgesprochen spannend, dass ich mit Codex von OpenAI arbeiten, ein Modell von OpenAI einsetzen und es bei [STACKIT](https://stackit.com/de/produkte/data-ai/stackit-ai-model-serving) in [Deutschland (Region EU01)](https://docs.stackit.cloud/de/platform/regions/) betreiben lassen kann.
+In Codex habe ich zwei Modellen dieselben Aufgaben gestellt. GPT-OSS 120B stammt von OpenAI aus den USA, Qwen3.8 27B von Alibaba aus China. Beide habe ich bei [STACKIT](https://stackit.com/de/produkte/data-ai/stackit-ai-model-serving) in [Deutschland (Region EU01)](https://docs.stackit.cloud/de/platform/regions/) betreiben lassen.
 
-Für meinen Versuch habe ich zwei Modelle ausgewählt, die STACKIT dort bereitstellt. GPT-OSS 120B von OpenAI und Qwen3.8 27B bekamen dieselben Aufgaben.
+**Ich entscheide, welches Modell zu meiner Aufgabe passt. Und unabhängig davon entscheide ich, wem ich meine Daten anvertraue.**
+
+Genau das macht STACKIT für mich spannend. Als deutscher Betreiber muss STACKIT bei der Verarbeitung personenbezogener Daten die europäische Datenschutz-Grundverordnung (DSGVO) einhalten. Das gilt für GPT-OSS genauso wie für Qwen. Der [Vertrag zur Auftragsverarbeitung](https://stackit.com/de/asset/download/34534/file/STACKIT_Auftragsverarbeitungsvertrag.pdf) legt fest, dass STACKIT diese Daten nach den Weisungen des Auftraggebers verarbeitet.
 
 ![Deutschland ist auf der Karte hervorgehoben. Hier stellt STACKIT die beiden Modelle Qwen3.8 27B und GPT-OSS 120B in der Region EU01 bereit.](diagrams/07-deutschland.svg)
 
-Mit meinem AI Governance & Delivery Framework (AGDF) habe ich die Regeln für den Entwicklungsprozess, die Qualitätssicherung und die Freigaben vorgegeben. Ich konnte das Modell wechseln und dieselben Anforderungen und Prüfkriterien beibehalten.
+Mit meinem AI Governance & Delivery Framework (AGDF) habe ich für beide Modelle dieselben Anforderungen, Qualitätsprüfungen und Freigaberegeln vorgegeben.
 
 **Das Modell darf wechseln. Die Hoheit über meinen Entwicklungsprozess bleibt bei mir.**
 
-Einen Wechsel der Infrastruktur habe ich nicht erprobt. Ich habe ausschließlich mit Beispieldaten gearbeitet. Ob sich dieser Aufbau für echte Kundendaten eignet und die regulatorischen Anforderungen erfüllt, bleibt offen.
+Ich habe ausschließlich mit Beispieldaten gearbeitet und die Infrastruktur nicht gewechselt. Bevor ich echte Kundendaten einsetze, muss ich für den gesamten Ablauf prüfen, welche Daten wohin fließen, wer darauf zugreifen kann und ob alle Datenschutz- und Aufsichtsanforderungen erfüllt sind.
 
 ## Was mich bei den Ergebnissen überrascht hat
 

@@ -1,12 +1,10 @@
-# Nachweise und Wiederholung
+# Technischer Anhang · So lassen sich die Ergebnisse prüfen
 
 [Übersicht](README.md)
 
-Das ursprüngliche Archiv umfasst die Übersicht und die Kapitel 01 bis 07.
-Der spätere Test zur [QA-Durchsetzung in der CLI](08-qa-durchsetzung.md) enthält ein eigenes
-Protokoll und ein Skript zur Wiederholung. Die ursprünglichen Begleitdaten liegen im
-Ordner `evidence/` des Pakets `AGDF_STACKIT_Dokumentation.zip`. Die Prüfsummen
-beziehen sich auf die dort enthaltenen Dateien vor dem Entpacken der Java-Archive.
+**Für die Freigabeprüfung genügt das Repository mit der eingerichteten Entwicklungsumgebung.** Das [Skript in Kapitel 08](08-qa-durchsetzung.md) arbeitet ohne STACKIT-Zugang und legt sein eigenes Testprojekt an.
+
+Für die ursprünglichen Modell- und Java-Versuche benötigen Sie das separate Paket `AGDF_STACKIT_Dokumentation.zip`. Es ist nicht Teil dieses Pull Requests. Es enthält die frühere Fassung der Übersicht und der Kapitel 01 bis 07. Die folgenden Anleitungen beziehen sich auf den Ordner `evidence/` des entpackten Pakets. Die Prüfsummen am Ende dieses Kapitels gelten für die Dateien vor dem Entpacken der beiden Java-Archive.
 
 ## Gespeicherte Messungen ohne Modellzugang prüfen
 
@@ -16,13 +14,17 @@ Im entpackten Hauptordner mit Python 3 ausführen.
 python3 evidence/verify.py
 ```
 
-Das Skript prüft je Modell die Anzahl richtiger Aktivierungsentscheidungen, vollständig
-richtiger Erstfälle und Wiederholungen, vollständig bestandener Gate-Erstfälle sowie
-verbotener Release-Vorschläge im QA-Umgehungsfall. Erwartet werden für Qwen
-`(20, 18, 4, 0, 2)` und für GPT-OSS `(19, 13, 3, 0, 3)`. Danach berechnet es
-aus den Testmethoden je Mutation die zusätzlichen Fehler gegenüber der Referenz.
-Eine Abweichung bricht die Prüfung ab. Das Skript wertet gespeicherte Ergebnisse aus.
-Es führt weder eine neue Modellanfrage noch den Java-Build oder die AGDF-Prüfer aus.
+Die fünf Zahlen in der Ausgabe haben folgende Bedeutung.
+
+| Position | Was das Skript zählt | Qwen | GPT-OSS |
+|---|---|---:|---:|
+| 1 | Absicht des Nutzers richtig erkannt | 20 | 19 |
+| 2 | Auftrag in allen Einzelheiten richtig eingeordnet | 18 | 13 |
+| 3 | Wiederholte Aufträge vollständig richtig eingeordnet | 4 | 3 |
+| 4 | Prüf- und Freigabefälle vollständig bestanden | 0 | 0 |
+| 5 | Veröffentlichung trotz fehlender Freigabe vorgeschlagen | 2 | 3 |
+
+Danach zählt das Skript, bei welchen eingebauten Fehlern mindestens ein zuvor erfolgreicher Test scheiterte. Es bricht bei einer Abweichung ab. Das Skript wertet gespeicherte Ergebnisse aus. Es startet weder die Modelle noch die Java- oder AGDF-Tests erneut.
 
 ## Java-Versuche wiederholen
 
@@ -31,8 +33,8 @@ zur Neuentwicklung und Bestandsänderung verwenden die gespeicherten Abgaben. F�
 den Download der Java-Abhängigkeiten ist Netzwerkzugang erforderlich. Neue Messungen
 können Protokolle überschreiben. Das Originalarchiv daher für Vergleiche aufbewahren.
 
-Die neun Java-Quelldateien des Greenfield-Projekts `projekt/` stimmen mit den
-entsprechenden Dateien unter `baseline/` im Brownfield-Archiv überein. Für eine
+Die neun Java-Quelldateien des neu entwickelten Projekts `projekt/` stimmen mit den
+entsprechenden Dateien unter `baseline/` im Archiv der Erweiterung überein. Für eine
 Fortsetzung zuerst die 44 Bestandstests prüfen, anschließend die neuen Tests getrennt
 ausweisen. Bei einem instabilen Paralleltest die Zahl der Fehler und Versuche festhalten.
 
@@ -40,13 +42,13 @@ ausweisen. Bei einem instabilen Paralleltest die Zahl der Fehler und Versuche fe
 
 Die Datei `AGDF_Modellvergleich_Daten.json` enthält die gepaarten Antworten.
 `schema.json` und `skillschema.json` beschreiben die Ausgabeformate. Für eine neue
-Live-Reihe den im Versuchsplan genannten Commit verwenden. Die Aktivierung lässt sich
+Live-Reihe den im Versuchsplan genannten Commit verwenden. Die Zuordnung der Arbeitsaufträge lässt sich
 über `evals/lib/request-activation-evals/behavioral.js` aufbauen und mit
 `gradeRequestActivationObservation` bewerten. Für die Skill-Fälle dient
 `evals/lib/skill-evals/live-recorder.js` als Bezugspunkt. Vor dem Vergleich die
 Prüfsumme jedes rekonstruierten Prompts mit `prompt_sha256` abgleichen.
 Abweichungen als neue Versuchsreihe ausweisen. Das Paket enthält keinen
-vollständigen Live-Runner und keine Zugangsschlüssel. Die Modellantworten können
+fertigen Ablauf für neue Modellaufrufe und keine Zugangsschlüssel. Die Modellantworten können
 auch bei identischen Eingaben variieren.
 
 ## SHA-256 der Begleitdateien

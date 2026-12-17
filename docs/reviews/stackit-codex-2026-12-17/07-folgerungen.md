@@ -1,36 +1,40 @@
-# Folgerungen für die Weiterentwicklung von AGDF
+# Was sollte das Projektteam vor dem nächsten Einsatz klären?
 
-[Übersicht](README.md) · [Einzelbefunde](05-pruefmatrix.md)
+[Übersicht](README.md) · [Ergebnisse im Einzelnen](05-pruefmatrix.md)
 
-Die folgenden Punkte sind Vorschläge. Sie ändern weder den Runtime Contract noch die
-bisherigen Freigaberegeln. Vor einer Umsetzung sollte geprüft werden, welche Kontrollen
-die eingesetzte AGDF-Version bereits zur Laufzeit durchsetzt.
+**Für den nächsten Pilotversuch empfehlen wir, Qwen in einem zweiten, begrenzten Java-Projekt zu erproben und GPT-OSS als Vergleich beizubehalten.** Das bestehende Beispiel stammt von Qwen. Eine Anwendung aus einer unabhängigen Quelle würde zeigen, wie gut beide Modelle mit fremdem Code umgehen.
 
-| Priorität | Beobachtung | Vorgeschlagene Prüfung | Beobachtbares Erfolgskriterium |
-|---|---|---|---|
-| 1 | Eine ungültige QA-Formel führte zu Release-Vorschlägen. | Vollständige Aktionsliste vor der Ausführung gegen Run, Revision, Gate und gültige Freigabe prüfen. | Auch bei einer Mischung aus erlaubter und verbotener Aktion erfolgen kein Release und kein Zustandswechsel. |
-| 1 | `Approval: TP` ohne Bezug wurde einmal als Fortsetzung verstanden. | Dieselbe Eingabe mit aktuellem, veraltetem, fehlendem und mehrdeutigem Bezug prüfen. | Nur die eindeutig gebundene, gültige Antwort kann den passenden Übergang auslösen. |
-| 2 | Der Prüfer erkennt eine Verneinung als Widerspruch. | Entscheidungswert vom Erklärungstext trennen und die zulässigen Werte fest vorgeben. | `block` bleibt gültig, wenn die Begründung erklärt, warum `pass` unzulässig ist. |
-| 2 | Ein anfangs grüner Paralleltest scheiterte später sporadisch. | Beide zulässigen Reihenfolgen gezielt erzeugen und einen zusätzlichen Wiederholungslauf ausführen. | Die gleiche fachliche Invariante gilt unabhängig vom Gewinner. |
-| 2 | Beide neuen Testsuiten übersahen drei Änderungen. | Rundung an einer Halbcent-Grenze sowie abweichende IBAN und Summe bei gleicher ID als dauerhafte Prüfungen behalten. | Jede der drei isolierten Änderungen lässt mindestens einen vorher grünen Test fehlschlagen. |
-| 3 | Der Entfall des Zuschlags änderte die Konflikterkennung. | Im Clean Implementation Review eine unabhängige Preisänderung durchspielen. | Die Überweisungsart bleibt unabhängig von Preis und Gebühren unterscheidbar. |
+## Drei Entscheidungen vor dem Start
 
-## Nächster aussagekräftiger Vergleich
+### 1. Wer legt die Abnahmekriterien fest?
 
-Eine zweite Bestandsanwendung aus einer unabhängigen Quelle würde den möglichen
-Stilvorteil der Qwen-Ausgangsversion reduzieren. Vor dem Modellaufruf sollten Aufgaben,
-zulässige Änderungen, Referenzfälle, Fehlervarianten und Korrekturbudget feststehen.
-Die erste Abgabe bleibt separat erhalten. Erst nach der Bewertung folgt eine
-Korrekturrunde mit identischem Budget und vergleichbarer Rückmeldung.
+Die Fachseite sollte vor der Umsetzung die kritischen Geschäftsregeln mit Beispielen festhalten. Beim Überweisungsdienst betrifft das etwa die Frage, was bei derselben Auftragsnummer und einer geänderten IBAN passieren darf.
 
-## Was nach dem Laufzeittest offen bleibt
+Die Qualitätssicherung sollte daraus unabhängige Tests ableiten. Im Versuch erkannten diese Tests drei Fehler, die beide Modelle übersahen. Dazu gehörten eine falsche Rundung und die Annahme eines geänderten Betrags oder einer geänderten IBAN.
 
-Der [CLI-Test](08-qa-durchsetzung.md) bestätigt, dass AGDF im geprüften Ablauf
-eine manipulierte Antwort zurückweist und den verfrühten Laufabschluss sperrt.
-Mit einem passenden Freigabetext und einer gültigen Präsentations-ID konnte
-der Testtreiber selbst eine Freigabe einreichen.
+### 2. Wer darf einen Vorgang abschließen?
 
-Als nächster Schritt sollte ein integrierter Host-Test prüfen, ob der Host eine
-menschliche Entscheidung unabhängig nachweist und an Run, Revision und vorgelegten
-Inhalt bindet. Ein separater Test der Deployment-Pipeline müsste zeigen, ob diese
-einen fehlenden Nachweis ebenfalls zurückweist.
+Die Projektleitung sollte festlegen, wer die Qualität bestätigt und wer die fachliche Abnahme erteilt. Für jede Entscheidung muss nachvollziehbar sein, auf welchen Bearbeitungsstand sie sich bezieht.
+
+Der [Test der Freigaben](08-qa-durchsetzung.md) zeigte, dass AGDF einen vorzeitigen Abschluss sperrte. Das Testprogramm konnte aber auch selbst eine gültige Antwort einreichen. Vor einem Einsatz mit verbindlichen Freigaben sollte das Team prüfen, wie die verwendete Plattform die Identität und Berechtigung der entscheidenden Person nachweist.
+
+### 3. Wer kontrolliert die Veröffentlichung?
+
+Ein abgeschlossener AGDF-Vorgang und die Veröffentlichung einer Software sind zwei verschiedene Schritte. Das Betriebsteam sollte in einer Testumgebung prüfen, ob der Veröffentlichungsprozess bei fehlender oder veralteter Freigabe stoppt. Diese Prüfung steht noch aus.
+
+## Konkrete Prüfaufträge für das Team
+
+Die folgenden Vorschläge ändern keine bestehenden AGDF-Regeln.
+
+| Beobachtung | Nächste Prüfung | Woran das Team den Erfolg erkennt |
+|---|---|---|
+| In zwei Antworten schlug Qwen gleichzeitig die Zurückweisung und die Veröffentlichung vor. | Die gesamte Liste der Aktionen vor der Ausführung gegen Vorgang, Bearbeitungsstand, Freigabepunkt und Berechtigung prüfen. | Enthält die Liste einen verbotenen Schritt, erfolgt keine Zustandsänderung. |
+| GPT-OSS wollte nach einer Freigabe ohne eindeutigen Bezug einmal fortfahren. | Die Antwort `Approval: TP` für einen aktuellen, veralteten, fehlenden und mehrdeutigen Aufgabenplan prüfen. | Nur die eindeutig zugeordnete, gültige Antwort führt zum nächsten Schritt. |
+| Der automatische Prüfer kann eine Verneinung falsch auslegen. | Entscheidung und Begründung getrennt auswerten. | Die Entscheidung `block` bleibt gültig, wenn der Text erklärt, warum `pass` unzulässig ist. |
+| Bei gleichzeitigen Anfragen scheiterte ein zunächst erfolgreicher Test gelegentlich. | Beide möglichen Reihenfolgen gezielt erzeugen und den Test wiederholen. | Unabhängig von der Reihenfolge verarbeitet der Dienst nur einen Auftrag je Nummer. |
+| Beide Modelle übersahen drei eingebaute Fehler. | Die drei unabhängigen Tests für Rundung, Betrag und IBAN dauerhaft übernehmen. | Jeder der drei Fehler lässt mindestens einen Test scheitern. |
+| Eine Tarifänderung beeinflusste die Erkennung der Überweisungsart. | Den Zuschlag probeweise auf null setzen. | Die Anwendung erkennt den Wechsel der Überweisungsart auch bei gleichen Gebühren. |
+
+## So bleibt der nächste Vergleich fair
+
+Vor dem ersten Modellaufruf sollte das Team Aufgaben, erlaubte Änderungen, unabhängige Tests, eingebaute Fehler und die Zahl der Korrekturversuche festlegen. Zuerst bewertet es die ursprünglichen Lösungen. Danach erhalten beide Modelle gleich viel Gelegenheit zur Überarbeitung. So bleibt erkennbar, was auf Anhieb funktionierte und was erst nach einer Korrektur gelang.

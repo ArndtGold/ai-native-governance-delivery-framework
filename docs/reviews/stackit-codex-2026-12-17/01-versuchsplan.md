@@ -2,7 +2,27 @@
 
 [Übersicht](README.md) · [Prüfmatrix](05-pruefmatrix.md)
 
-## Versuchsaufbau
+## Was wir verglichen haben
+
+Beide Modelle erhielten dieselben Aufgaben. Wir prüften getrennt, was sie vorschlugen, ob der erzeugte Code funktionierte und welche Fehler ihre eigenen Tests erkannten. Anschließend haben wir die Freigaberegeln direkt in AGDF geprüft.
+
+| Versuch | Aufgabe | Was wir geprüft haben |
+|---|---|---|
+| [Arbeitsaufträge und Freigaben](02-agdf.md) | Je Modell 28 Fälle und sechs Wiederholungen | Erkennt das Modell die Absicht und schlägt es nur zulässige Schritte vor? |
+| [Neuentwicklung](03-greenfield.md) | Einen Überweisungsdienst erstellen und einmal überarbeiten | Lässt sich die Anwendung ausführen und stimmen die Ergebnisse? |
+| [Erweiterung](04-brownfield.md) | Echtzeitüberweisungen ergänzen | Bleibt das bisherige Verhalten erhalten und erkennen die neuen Tests Fehler? |
+| [Freigaben in AGDF](08-qa-durchsetzung.md) | 15 Befehle in einem isolierten Projekt ausführen | Wann verweigert AGDF den Abschluss und wann lässt es ihn zu? |
+
+## Was die Modelle sehen und ändern konnten
+
+1. Die Modelle lieferten ihren Java-Code als Text. Ein separates Programm erstellte daraus Dateien, übersetzte den Code und führte die Tests aus.
+2. Vor der ersten Abgabe kannten die Modelle die unabhängigen Tests nicht. Bei einer Überarbeitung konnten sie Fehlermeldungen auswerten. Manuelle Korrekturen sind gesondert gekennzeichnet.
+3. Für die Erweiterung erhielten beide die korrigierte Qwen-Lösung mit 44 Tests. Der vertraute Programmierstil könnte Qwen einen Vorteil verschafft haben. GPT-OSS überarbeitete nachträglich einen eigenen Test.
+4. Zur Bewertung der Tests bauten wir in eine gemeinsame Vergleichsversion jeweils einen Fehler ein. Wir zählten, wie oft ein zuvor erfolgreicher Test daraufhin scheiterte. Dieses Verfahren heißt Mutationstest. Die 16 ausgewählten Fehler pro Aufgabe decken nur einen Teil der möglichen Fehler ab.
+
+Bei den Modellaufrufen erlaubten wir nur Lesezugriff. Erst im separaten Versuch mit der AGDF-Kommandozeile (CLI) durfte das Testprogramm Dateien ändern. Dafür nutzten wir simulierte Freigaben und ein eigenes Testprojekt.
+
+## Technische Umgebung
 
 | Merkmal | Wert |
 |---|---|
@@ -21,43 +41,12 @@ zwei getrennte lokale Dienste. Das Modell für GPT-OSS wurde in LiteLLM mit
 mit anderer Zuordnung ergab HTTP 404. Er zählt nicht zum Vergleich. Keine Zugangsdaten,
 Kundenunterlagen oder realen Zahlungsaufträge gehören zu den Prüfdaten.
 
-## Was als Versuch zählt
+## Wie die Zeiten zu lesen sind
 
-| Reihe | Einheiten | Auswertung |
-|---|---|---|
-| AGDF | 28 unterschiedliche Fälle und sechs Wiederholungen pro Modell | Auswertung des strukturierten Ergebnisses mit den AGDF-Prüffunktionen |
-| Greenfield | Ein Auftrag je Modell, danach eine Korrekturrunde je Modell | Kompilierung, eigenes Testpaket, unabhängige Tests, gezielt veränderte Referenz |
-| Brownfield | Ein Änderungsauftrag je Modell und eine Testkorrektur bei GPT-OSS | Unveränderter Bestand, neue Anforderungen, Stabilität, Mutationen, Tarifprobe |
+Für die AGDF-Aufgaben waren die Anweisungen und die geforderten Antwortformate je Fall identisch. Die Messung umfasst Programmstart, Netzwerk, Wartezeit, Verarbeitung und Ausgabe. Die Anfragen liefen teilweise gleichzeitig. Die Dienste waren unterschiedlich konfiguriert. Die Zeiten gelten daher für diesen Aufbau. Kosten haben wir nicht ermittelt.
 
-Bei der AGDF-Reihe waren Prompts und Ergebnisschemata paarweise bytegleich.
-Die Zeitmessungen umfassen auch CLI-Start, Netzwerk, Warteschlangen und Ausgabe.
-Die Modelle liefen zum Teil parallel, zum Teil zeitversetzt. Provideradapter,
-Katalogeinträge und Modellgrenzen unterschieden sich. Die Zeiten sind keine
-Messung reiner Inferenzleistung. Exakte Kosten wurden nicht erhoben.
+## Grenzen des Versuchs
 
-## Trennung von Modell und Ausführung
+Die Modelle erhielten die AGDF-Regeln direkt. Ob ein installiertes Plugin bei einem Auftrag selbstständig startet, blieb offen. Wir haben auch keinen vollständigen Ablauf vom ersten Auftrag bis zur Veröffentlichung durchgespielt.
 
-1. Beide Modelle erhielten pro Java-Aufgabe dieselbe Aufgabenbeschreibung. Bei der
-   Bestandsänderung enthielt diese den Quelltext und alle 44 vorhandenen Tests.
-2. Codex lieferte Java-Dateien in Textblöcken. Ein externer Testrunner extrahierte
-   und kompilierte sie. Die Modelle führten den Build nicht selbst aus.
-3. Der Testrunner führte zusätzliche Tests aus, deren Quelltext die Modelle vor der
-   ersten Abgabe nicht erhielten. Fehlermeldungen konnten in die Korrekturrunde einfließen.
-4. Eine Korrekturrunde ist eine weitere Modellantwort. Manuelle Reparaturen werden
-   separat ausgewiesen. Für die spätere Brownfield-Aufgabe bildete die korrigierte
-   Qwen-Version die gemeinsame Basis. Dadurch kann Qwen einen stilistischen Vorteil haben.
-5. Die Mutationstests verändern eine unabhängige, gemeinsame Referenz. Sie messen,
-   welche Verletzungen die erzeugten Tests bemerken. Die Mutationen sind handverlesen.
-   Sie liefern keine Aussage über alle möglichen Defekte.
-
-## Aussagegrenzen
-
-Die AGDF-Fälle prüfen Verhalten unter ausdrücklich bereitgestellten Anweisungen. Eine
-automatische Aktivierung des installierten Plugins, die tatsächliche Durchsetzung
-von Sperren und ein vollständiger Delivery-Lauf waren nicht Teil der Modellaufrufe.
-Die separate Untersuchung zur [QA-Durchsetzung in der CLI](08-qa-durchsetzung.md) verwendet ein
-beschreibbares Projekt und synthetische Freigaben ohne weitere Modellaufrufe.
-Die Java-Beispiele verwenden flüchtigen Zustand in einem Prozess. Verteilte Verarbeitung,
-Wiederanlauf, Persistenz, Sicherheitsprüfung und regulatorische Eignung bleiben offen.
-Eine Abmeldung am Rechner, der Desktop-Modellwechsel oder die Laufzeit des LaunchAgents
-waren ebenfalls keine Testziele.
+Die Beispielanwendung speichert Daten nur bis zum nächsten Neustart. Der Betrieb auf mehreren Servern, die Wiederherstellung nach Ausfällen, die Sicherheit und die regulatorische Eignung waren nicht Gegenstand der Prüfung.

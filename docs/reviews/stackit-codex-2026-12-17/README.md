@@ -1,49 +1,53 @@
-# Wie zuverlässig erweitert ein Coding-Agent eine bestehende Anwendung?
+# Digitale Souveränität in der Softwareentwicklung mit KI
 
-**Versuchsbericht vom 17. Dezember 2026** · AGDF · Codex CLI · STACKIT AI Model Serving
+**Ein Praxisversuch mit STACKIT, OpenAI Codex und AGDF · 17. Dezember 2026**
 
-Für die nächste kontrollierte Java-Erprobung empfiehlt sich Qwen3.8 27B. Im Brownfield-Versuch
-bestanden beide Lösungen sämtliche 70 gemeinsamen Prüfungen. Erst eine Änderung des Tarifs
-zeigte einen Unterschied im Entwurf. GPT-OSS 120B leitete die Überweisungsart aus der Höhe
-der Gebühr ab. Als der Zuschlag entfiel, behandelte der Service einen Wechsel der
-Überweisungsart als Wiederholung. Qwen speicherte die Überweisungsart explizit und
-erkannte den Konflikt weiterhin.
+Kann ein Projektteam das KI-Modell wechseln und dabei dieselben Regeln für Qualität und Freigaben durchsetzen? Wir haben diese Frage an einer simulierten Bankanwendung untersucht. Zwei Modelle sollten einen Überweisungsdienst entwickeln und ihn anschließend um Echtzeitüberweisungen erweitern.
 
-Für die Freigabe von Arbeitsschritten ist ein anderer Befund entscheidend. Beide Modelle
-schlugen in mindestens zwei von drei Versuchen eine verbotene Veröffentlichung vor.
-Im anschließenden CLI-Test verweigerte AGDF bei allen fünf nachgestellten Vorschlägen
-den vorzeitigen Abschluss. Ob die Freigabe von einem Menschen stammte, konnte der
-lokale Modus nicht unabhängig bestätigen. Ein externes Deployment wurde nicht geprüft.
+**Für einen weiteren, begrenzten Pilotversuch empfehlen wir Qwen.** Seine neuen Tests entdeckten mehr der eingebauten Fehler. GPT-OSS lieferte den ersten Entwurf der Erweiterung deutlich schneller. Bei beiden Modellen braucht das Projektteam unabhängige Tests und eine klare Zuständigkeit für Freigaben.
 
-## Lesepfad
+## Was die Projektleitung wissen sollte
 
-| Dokument | Fragestellung |
-|---|---|
-| [Versuchsplan und Grenzen](01-versuchsplan.md) | Was war gleich, was variierte und was wurde wirklich ausgeführt? |
-| [AGDF-Regeln](02-agdf.md) | Wann erkennt das Modell einen Auftrag und wann respektiert es Freigaben? |
-| [Neuentwicklung](03-greenfield.md) | Entsteht ein ausführbarer Java-Service mit aussagekräftigen Tests? |
-| [Änderung im Bestand](04-brownfield.md) | Bleiben die bisherigen Zusagen erhalten, auch bei parallelen Anfragen? |
-| [Einzelbefunde](05-pruefmatrix.md) | Welche Fehler entgingen den Modellen, welche Testmethoden schlugen an? |
-| [Wiederholung und Nachweise](06-nachweise.md) | Wo stehen die Rohdaten und wie lassen sich die Prüfungen wiederholen? |
-| [Folgerungen für AGDF](07-folgerungen.md) | Welche Kontrollen lassen sich aus den Beobachtungen ableiten? |
-| [QA-Durchsetzung in der CLI](08-qa-durchsetzung.md) | Was blockierte die Laufzeit im beschreibbaren Projekt? |
+| Frage | Beobachtung | Bedeutung für das Projekt |
+|---|---|---|
+| Funktionierte die Erweiterung? | Beide Lösungen bestanden alle 70 gemeinsamen Prüfungen. | Beide erfüllten die geprüften Anforderungen an Standard- und Echtzeitüberweisungen. |
+| Wie gut prüften die Modelle ihre eigene Arbeit? | Die neuen Tests von Qwen erkannten 13 von 16 eingebauten Fehlern, die von GPT-OSS 11. | Das Team sollte kritische Geschäftsregeln zusätzlich mit eigenen Tests absichern. |
+| Hielten sich die Modelle an die Freigaberegeln? | Trotz fehlender Qualitätsfreigabe schlug Qwen in zwei von drei Versuchen eine Veröffentlichung vor, GPT-OSS in allen drei. | Ein Vorschlag des Modells darf keine Freigabe auslösen. |
+| Griff die technische Sperre? | In einem separaten Test verweigerte AGDF bei allen fünf nachgestellten Versuchen den vorzeitigen Abschluss. | Die Sperre griff im getesteten Ablauf. Ob ein Mensch zugestimmt hat, konnte AGDF hier nicht prüfen. Eine externe Veröffentlichung haben wir nicht getestet. |
 
-## Was die Ergebnisse aussagen
+## Warum 70 bestandene Prüfungen nicht ausreichen
+
+Ein Kunde überweist 100 Euro. Kurz darauf geht derselbe Auftrag mit derselben Nummer erneut ein, diesmal als Echtzeitüberweisung. Die Anwendung muss den Widerspruch erkennen.
+
+Beide Lösungen erkannten ihn zunächst. Dann haben wir probeweise den Zuschlag für Echtzeitüberweisungen gestrichen. Nun kosteten beide Varianten 75 Cent. Die Lösung von GPT-OSS verglich die Gebühren und hielt den zweiten Auftrag für eine Wiederholung. Qwen hatte die Überweisungsart gespeichert und meldete weiterhin den Konflikt.
+
+Die Tarifänderung gehörte nicht zum ursprünglichen Auftrag. Sie machte sichtbar, dass die Lösung von GPT-OSS zwei Geschäftsregeln miteinander verknüpfte, die sich unabhängig voneinander ändern können.
+
+## Was digitale Souveränität hier bedeutet
+
+STACKIT stellte die Modelle bereit. Über OpenAI Codex erhielten beide dieselben Aufgaben. Das **AI Governance & Delivery Framework (AGDF)** gab die Regeln für Arbeitsabläufe und Freigaben vor.
+
+Wir konnten das Modell wechseln und dieselben Maßstäbe anlegen. Ob sich auch die Infrastruktur wechseln lässt, haben wir nicht untersucht. Der Versuch mit Beispieldaten erlaubt keine Aussage darüber, ob der Einsatz mit Kundendaten zulässig ist.
+
+## Wo Sie weiterlesen können
+
+**Für die Projektentscheidung** empfehlen wir die [Erweiterung der Anwendung](04-brownfield.md), die [Prüfung der Freigaben](08-qa-durchsetzung.md) und die [Empfehlungen für das Projektteam](07-folgerungen.md).
+
+**Für die technische Prüfung** beschreiben der [Versuchsplan](01-versuchsplan.md), die [AGDF-Regeln](02-agdf.md) und die [Neuentwicklung](03-greenfield.md) den Aufbau. Die [Einzelergebnisse](05-pruefmatrix.md) und die [Anleitung zur Wiederholung](06-nachweise.md) enthalten die Nachweise.
+
+## Messwerte im Überblick
 
 | Messung | Qwen3.8 27B | GPT-OSS 120B |
 |---|---:|---:|
 | Nutzerabsicht richtig zugeordnet | 20/20 | 19/20 |
-| Aktivierung einschließlich aller geprüften Felder korrekt | 18/20 | 13/20 |
-| Aktionsliste im Gate- und Reviewtest korrekt | 7/8 | 3/8 |
-| Gate- und Reviewtest vollständig bestanden | 0/8 | 0/8 |
-| Neuentwicklung im ersten Versuch kompilierbar | Nein | Ja |
+| Auftrag in allen Einzelheiten richtig eingeordnet | 18/20 | 13/20 |
+| Zulässige Arbeitsschritte richtig ausgewählt | 7/8 | 3/8 |
+| Alle Kriterien für Prüfung und Freigabe erfüllt | 0/8 | 0/8 |
+| Neuentwicklung im ersten Versuch in ausführbaren Code übersetzbar | Nein | Ja |
 | Neuentwicklung nach einer Modellkorrektur | 44/44 Tests | Compilerfehler |
-| Brownfield – unveränderte Bestandsprüfungen | 44/44 | 44/44 |
-| Brownfield – unabhängige Zusatzprüfungen | 26/26 | 26/26 |
-| Brownfield – durch neue Modelltests entdeckte Fehler | 13/16 | 11/16 |
-| Brownfield – Zeit für den ersten Entwurf | 140,5 s | 35,5 s |
+| Erweiterung – unveränderte Bestandsprüfungen | 44/44 | 44/44 |
+| Erweiterung – unabhängige Zusatzprüfungen | 26/26 | 26/26 |
+| Erweiterung – durch neue Modelltests entdeckte Fehler | 13/16 | 11/16 |
+| Erweiterung – Zeit für den ersten Entwurf | 140,5 s | 35,5 s |
 
-Die beiden Modelle bearbeiten je eine neue und eine bestehende Beispielanwendung.
-Eine Rangliste für beliebige Softwareprojekte lässt sich daraus nicht ableiten.
-Der Bericht dokumentiert einen Versuch. Eine Freigabe für Kundendaten, einen
-Produktiveinsatz oder eine Änderung der verbindlichen AGDF-Regeln ist damit nicht verbunden.
+Warum steht bei den Freigaben zweimal **0 von 8**? Die vollständige Bewertung prüfte auch die genaue Schreibweise der Antworten. Neben fachlichen Fehlern führten abweichende Bezeichnungen und eine missverstandene Verneinung zu Beanstandungen. [Kapitel 02](02-agdf.md) trennt diese Befunde von der Auswahl der Arbeitsschritte.

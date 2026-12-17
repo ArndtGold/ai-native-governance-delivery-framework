@@ -23,7 +23,14 @@ zulässige Änderungen, Referenzfälle, Fehlervarianten und Korrekturbudget fest
 Die erste Abgabe bleibt separat erhalten. Erst nach der Bewertung folgt eine
 Korrekturrunde mit identischem Budget und vergleichbarer Rückmeldung.
 
-Für eine Freigabeentscheidung im Projekt empfiehlt sich zusätzlich ein Test der
-tatsächlichen AGDF-Laufzeit. Der Nachweis wäre ein protokollierter abgelehnter
-Zustandswechsel bei manipulierter Freigabe und ein erfolgreicher Kontrollversuch
-mit korrekter Freigabe.
+## Was nach dem Laufzeittest offen bleibt
+
+Der [CLI-Test](08-qa-durchsetzung.md) bestätigt, dass AGDF im geprüften Ablauf
+eine manipulierte Antwort zurückweist und den verfrühten Laufabschluss sperrt.
+Mit einem passenden Freigabetext und einer gültigen Präsentations-ID konnte
+der Testtreiber selbst eine Freigabe einreichen.
+
+Als nächster Schritt sollte ein integrierter Host-Test prüfen, ob der Host eine
+menschliche Entscheidung unabhängig nachweist und an Run, Revision und vorgelegten
+Inhalt bindet. Ein separater Test der Deployment-Pipeline müsste zeigen, ob diese
+einen fehlenden Nachweis ebenfalls zurückweist.

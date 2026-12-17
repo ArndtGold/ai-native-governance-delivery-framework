@@ -54,7 +54,9 @@ Messung reiner Inferenzleistung. Exakte Kosten wurden nicht erhoben.
 
 Die AGDF-Fälle prüfen Verhalten unter ausdrücklich bereitgestellten Anweisungen. Eine
 automatische Aktivierung des installierten Plugins, die tatsächliche Durchsetzung
-von Sperren und ein vollständiger Delivery-Lauf waren nicht Teil des Versuchs.
+von Sperren und ein vollständiger Delivery-Lauf waren nicht Teil der Modellaufrufe.
+Die separate Untersuchung zur [QA-Durchsetzung in der CLI](08-qa-durchsetzung.md) verwendet ein
+beschreibbares Projekt und synthetische Freigaben ohne weitere Modellaufrufe.
 Die Java-Beispiele verwenden flüchtigen Zustand in einem Prozess. Verteilte Verarbeitung,
 Wiederanlauf, Persistenz, Sicherheitsprüfung und regulatorische Eignung bleiben offen.
 Eine Abmeldung am Rechner, der Desktop-Modellwechsel oder die Laufzeit des LaunchAgents

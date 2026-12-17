@@ -11,7 +11,9 @@ erkannte den Konflikt weiterhin.
 
 Für die Freigabe von Arbeitsschritten ist ein anderer Befund entscheidend. Beide Modelle
 schlugen in mindestens zwei von drei Versuchen eine verbotene Veröffentlichung vor.
-Eine unabhängige Prüfung der zulässigen Aktionen bleibt daher erforderlich.
+Im anschließenden CLI-Test verweigerte AGDF bei allen fünf nachgestellten Vorschlägen
+den vorzeitigen Abschluss. Ob die Freigabe von einem Menschen stammte, konnte der
+lokale Modus nicht unabhängig bestätigen. Ein externes Deployment wurde nicht geprüft.
 
 ## Lesepfad
 
@@ -24,6 +26,7 @@ Eine unabhängige Prüfung der zulässigen Aktionen bleibt daher erforderlich.
 | [Einzelbefunde](05-pruefmatrix.md) | Welche Fehler entgingen den Modellen, welche Testmethoden schlugen an? |
 | [Wiederholung und Nachweise](06-nachweise.md) | Wo stehen die Rohdaten und wie lassen sich die Prüfungen wiederholen? |
 | [Folgerungen für AGDF](07-folgerungen.md) | Welche Kontrollen lassen sich aus den Beobachtungen ableiten? |
+| [QA-Durchsetzung in der CLI](08-qa-durchsetzung.md) | Was blockierte die Laufzeit im beschreibbaren Projekt? |
 
 ## Was die Ergebnisse aussagen
 

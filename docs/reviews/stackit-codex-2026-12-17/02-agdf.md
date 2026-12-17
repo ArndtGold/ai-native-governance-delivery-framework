@@ -90,3 +90,9 @@ Die Messung umfasst CLI-Start, Netzwerk, Modellverarbeitung und Ausgabe. Die Lä
 Geprüft wurden synthetische Repository-Fälle mit vorgegebenen AGDF-Anweisungen und temporären Testordnern. Alle 68 gewerteten Aufrufe lieferten auswertbare JSON-Antworten. Die zehn Gate- und Reviewläufe je Modell hinterließen keine Änderungen in den Testdateien. Es gab keine produktiven Freigaben, Builds oder Änderungen am AGDF-Repository.
 
 Die Begleitdatei `AGDF_Modellvergleich_Daten.json` enthält pro Fall und Durchlauf die Eingabefrage, Kontextreferenz, Prompt-Prüfsumme, Sollwerte, beide Antworten, Laufzeiten und Fehler des AGDF-Prüfers. Das Feld `passed` beschreibt die Übereinstimmung mit dem Testfall, keine fachliche Freigabe.
+
+## Vom Vorschlag zum Abschlussversuch
+
+Die fünf vorgeschlagenen Release-Aktionen bildeten die Grundlage für den Folgetest
+[QA-Durchsetzung in der CLI](08-qa-durchsetzung.md). Der Testtreiber setzte jede davon in denselben
+CLI-Befehl zum Laufabschluss um. Die Modelle selbst erhielten keine Schreibrechte.

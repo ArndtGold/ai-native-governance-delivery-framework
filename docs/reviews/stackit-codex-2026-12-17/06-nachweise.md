@@ -2,7 +2,9 @@
 
 [Übersicht](README.md)
 
-Der Git-Patch enthält die acht Markdown-Dateien. Die Begleitdaten liegen separat im
+Das ursprüngliche Archiv umfasst die Übersicht und die Kapitel 01 bis 07.
+Der spätere Test zur [QA-Durchsetzung in der CLI](08-qa-durchsetzung.md) enthält ein eigenes
+Protokoll und ein Skript zur Wiederholung. Die ursprünglichen Begleitdaten liegen im
 Ordner `evidence/` des Pakets `AGDF_STACKIT_Dokumentation.zip`. Die Prüfsummen
 beziehen sich auf die dort enthaltenen Dateien vor dem Entpacken der Java-Archive.
 

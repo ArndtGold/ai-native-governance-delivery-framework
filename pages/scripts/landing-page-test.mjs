@@ -60,10 +60,47 @@ function validateWordLimit(text) {
   return words;
 }
 
+function validateInstallation(body) {
+  const intro = visibleText(body.match(/<p class="section-lead">([\s\S]*?)<\/p>/)?.[1] ?? "");
+  assert.match(intro, /^Use the first command for Codex and the second for Claude Code\./,
+    "Installation introduction must identify Codex first and Claude Code second");
+  const commands = body.match(/<pre\b[^>]*><code>([\s\S]*?)<\/code><\/pre>/)?.[1] ?? "";
+  assert.deepEqual(commands.trim().split(/\r?\n/).map(normalize), [
+    "npx --yes @agdf/cli@latest codex",
+    "npx --yes @agdf/cli@latest claude",
+  ], "Installation command order must match the introduction");
+  assert.match(body, /href="https:\/\/github\.com\/arndtgold\/ai-native-governance-delivery-framework\/blob\/main\/INSTALL\.md"[^>]*>\s*See every installation path/);
+}
+
+function validateHeroVideo(body) {
+  const players = [...body.matchAll(/<video\b([^>]*)>([\s\S]*?)<\/video>/gi)];
+  assert.equal(players.length, 2, "Hero must offer automatic and manual playback without client scripts");
+  assert.equal(players.filter(([, attrs]) => /\sautoplay\b/.test(attrs)).length, 1);
+  for (const [, attrs, children] of players) {
+    for (const flag of ["controls", "muted", "playsinline"]) {
+      assert.match(attrs, new RegExp("\\s" + flag + "\\b"), "Hero video requires " + flag);
+    }
+    assert.doesNotMatch(attrs, /\sloop\b/);
+    assert.match(attrs, /poster="\/assets\/agdf-poster\.jpg"/);
+    assert.match(children, /<track\b[^>]*kind="captions"[^>]*src="\/assets\/agdf\.en\.vtt"/);
+    const source = children.match(/<source\b[^>]*>/)?.[0] ?? "";
+    assert.match(source, /src="\/assets\/agdf\.mp4"/);
+    if (/\sautoplay\b/.test(attrs)) {
+      assert.match(attrs, /hidden motion-safe:block/);
+      assert.match(source, /media="\(prefers-reduced-motion: no-preference\)"/);
+    } else {
+      assert.match(attrs, /block motion-safe:hidden/);
+      assert.match(attrs, /preload="none"/);
+      assert.doesNotMatch(source, /\smedia=/);
+    }
+  }
+}
+
 function validateHero(documentSections) {
   const documentById = Object.fromEntries(documentSections.map((section) => [section.id, section]));
   const documentText = visibleText(documentSections.map((section) => section.body).join(" "));
   const documentHeroText = visibleText(documentById.home.body);
+  validateHeroVideo(documentById.home.body);
   for (const [label, copy] of Object.entries(exactHero)) assert.equal(documentHeroText.includes(copy), true, `Hero must preserve exact ${label} copy`);
   assert.match(documentById.home.body, /Agent:<\/strong>\s*&nbsp;speed/);
   assert.match(documentById.home.body, /AGDF:<\/strong>\s*&nbsp;delivery control/);
@@ -182,10 +219,8 @@ for (const awkwardPhrase of ["active context", "expected-release source", "it do
 }
 
 assert.equal(homepageText.includes("Install for your coding agent"), true);
-assert.equal(homepageText.includes("npx --yes @agdf/cli@latest codex"), true);
-assert.equal(homepageText.includes("npx --yes @agdf/cli@latest claude"), true);
+validateInstallation(byId.setup.body);
 assert.equal(homepageText.includes("Installable AGDF plugin"), true);
-assert.match(byId.setup.body, /https:\/\/github\.com\/arndtgold\/ai-native-governance-delivery-framework\/blob\/main\/INSTALL\.md/);
 for (const href of ["/privacy", "/terms", "/support"]) assert.equal(html.includes(`href="${href}"`), true, `homepage must link ${href}`);
 assert.match(html, /https:\/\/github\.com\/arndtgold\/ai-native-governance-delivery-framework\/tree\/main\/docs\/handbook/);
 
@@ -198,7 +233,11 @@ for (const token of ["data-reveal", "data-skill", "skill-modal", "lightbox", "sc
 const htmlTagsWithoutClasses = [...html.matchAll(/<[^>]+>/g)].map((match) => match[0].replace(/\sclass="[^"]*"/gi, ""));
 assert.equal(htmlTagsWithoutClasses.some((tag) => /(?:^|\s)hidden(?:\s|=|>)/i.test(tag)), false, "homepage must not use the hidden attribute for script-dependent initial state");
 
-const localImages = [...new Set([...html.matchAll(/<img\b[^>]*\bsrc="(\/[^"?#]+)"/gi)].map((match) => match[1]))];
+for (const file of ["agdf.mp4", "agdf-poster.jpg", "agdf.en.vtt"]) {
+  const asset = resolve(pagesRoot, "dist", "assets", file);
+  assert.ok(statSync(asset).size > 0, "missing or empty built asset " + file);
+}
+const localImages = [...new Set([...html.matchAll(/(?:<img\b[^>]*\bsrc|<video\b[^>]*\bposter)="(\/[^"?#]+)"/gi)].map((match) => match[1]))];
 const imageBytes = validateImageBudget(localImages);
 console.log(`Landing-page local image payload: ${imageBytes} bytes across ${localImages.length} unique assets`);
 assert.ok(imageBytes <= 8_570_997, "referenced local image bytes must not exceed baseline");
@@ -208,6 +247,9 @@ for (const removed of ["race-control-track-visual.jpg", "author.png", "claude-ag
 assert.ok(localImages.filter((path) => /(?:proof|plugin-ui)\.(?:png|jpe?g|webp)$/i.test(path)).length <= 1, "homepage may reference at most one proof screenshot");
 
 // Mutation probes prove that the critical validators fail closed.
+assert.throws(() => validateInstallation(byId.setup.body.replace("Claude Code", "GitHub Copilot")), /Installation introduction/);
+assert.throws(() => validateInstallation(byId.setup.body.replace(/(@latest )(codex|claude)\b/g,
+  (_, prefix, agent) => prefix + (agent === "codex" ? "claude" : "codex"))), /Installation command order/);
 assert.throws(() => validateCore(html.replace('id="responsibility" data-home-section', 'id="responsibility"')), /seven approved sections/);
 assert.throws(() => validateCore(html.replace("</main>", '<section id="extra" data-home-section></section></main>')), /seven approved sections|nested or duplicated/);
 assert.throws(() => validateCore(html.replace('id="home"', 'id="temporary"').replace('id="problem"', 'id="home"').replace('id="temporary"', 'id="problem"')), /seven approved sections/);
@@ -219,6 +261,8 @@ assert.throws(() => validateFragments(html.replace('href="#setup"', 'href="#miss
 assert.throws(() => validateMetadata(html.replace('<link rel="canonical" href="https://agdf.iself.eu/">', "")), /canonical/);
 assert.throws(() => validateMetadata(html.replace('property="og:title"', 'property="malformed-title"')), /og:title/);
 assert.throws(() => validateHero(mutateHomeSection(sections, exactHero.title, "Altered Hero")), /exact title copy/);
+assert.throws(() => validateHeroVideo(byId.home.body.replace(" muted", "")), /requires muted/);
+assert.throws(() => validateHeroVideo(byId.home.body.replace("no-preference", "reduce")), /prefers-reduced-motion/);
 assert.throws(() => validateHero(mutateHomeSection(sections, "People:<\/strong>", "Owners:</strong>")), /People/);
 assert.throws(() => validateHero(mutateHomeSection(sections, "controlled transitions.", "controlled transitions. Formula 1")), /exactly once/);
 assert.throws(() => validateHero(mutateHomeSection(sections, exactHero.formula, `${exactHero.formula} AGDF runtime.`)), /must not imply runtime/);

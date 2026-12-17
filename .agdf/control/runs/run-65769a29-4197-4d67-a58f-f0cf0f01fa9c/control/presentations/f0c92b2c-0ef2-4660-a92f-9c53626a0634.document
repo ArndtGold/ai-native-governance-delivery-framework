@@ -1,0 +1,28 @@
+## Lösungsdesign prüfen und entscheiden
+
+SD: Serve requested film segments and match the installer labels
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Der vorhandene Player bleibt erhalten. Cloudflare soll dem Browser beim Spulen genau den angeforderten Teil des Films liefern. Das Video und seine Adresse bleiben gleich.
+- Nur für die MP4 erhält die zusätzliche Verarbeitung Vorrang. Auch vollständige Videoabrufe zählen damit zum Cloudflare-Kontingent. Ist es ausgeschöpft, kann der Film vorübergehend ausfallen. Andere vorhandene Dateien bleiben statisch erreichbar.
+- Der erste Satz zur Installation ordnet den ersten Befehl Codex und den zweiten Claude Code zu. Beide Befehle und der Link zu allen Installationswegen bleiben erhalten.
+- Ich prüfe die gelieferten Bytes und vergleiche beim Sprung auf Sekunde 10 und zurück auf Sekunde 4 jeweils Bild, Zeit und Wiedergabestatus. Dazu kommen die schmale Ansicht, manueller Start, Ton, Untertitel und die Installationshinweise.
+- Die Prüfung erfolgt zuerst lokal mit Cloudflare. Der Veröffentlichungsweg ist noch ungeklärt. Die öffentliche Seite wird nach einer gesonderten Veröffentlichung erneut geprüft.
+
+Den Aufgaben- und Testplan entwerfen; die Implementierung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: SD.
+
+Lösungsdesign · Fassung 1
+
+<details><summary>Technische Details</summary>
+
+Run-ID: `run-65769a29-4197-4d67-a58f-f0cf0f01fa9c`
+
+Revision: `abc03d15-9cf1-4d9f-9e9e-72faab16be1b`
+
+SHA-256: `sha256:6ac35869b482f631a97c3654b688f0a26199f795b61d952a559944b5919f357e`
+
+</details>

@@ -157,7 +157,7 @@ export const landingPage = {
     installation: {
         eyebrow: "Install for your coding agent",
         title: "Install AGDF, then check that your agent can see it.",
-        description: "Codex and GitHub Copilot each have one supported plugin command. Installing the package, loading it in the host and receiving permission to continue delivery are separate steps.",
+        description: "Use the first command for Codex and the second for Claude Code. Installing the package, loading it in the host and receiving permission to continue delivery are separate steps.",
         beforeYouStart: [
             "Run the appropriate command in a terminal with Node.js and npm available. It installs the current published AGDF package. Installing the package does not change a repository.",
             "Restart the coding agent so it can find the plugin. Then check the visible plugin and version instead of assuming that a completed command proves activation.",

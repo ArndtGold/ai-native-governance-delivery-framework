@@ -53,12 +53,14 @@ section[id] { scroll-margin-top: 4.5rem; }
 }
 .hero-grid > div { position: relative; }
 
-.logo-orbit {
-    position: absolute;
-    inset: 8%;
-    border-radius: 9999px;
-    background: radial-gradient(circle, rgba(45, 212, 191, 0.2), rgba(56, 189, 248, 0.05) 48%, transparent 68%);
-    filter: blur(28px);
+.hero-film { container-type: inline-size; }
+
+/* Leave room for native controls below the 16:9 picture and its opening title. */
+@container (max-width: 32rem) {
+    .hero-film video {
+        min-height: calc(56.25cqw + 2.75rem);
+        object-position: center top;
+    }
 }
 
 .signal {

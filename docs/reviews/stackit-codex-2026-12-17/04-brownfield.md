@@ -42,28 +42,32 @@ Die Ausgangsanwendung war die geprüfte Qwen-Fassung aus dem vorherigen Test. Be
 
 **Spätere Tarifänderung.** Qwen speichert einen Eintrag mit Beleg und Überweisungsart. GPT-OSS vergleicht zur Unterscheidung die Gebühren und hält große Teile der Buchungslogik doppelt vor. In getrennten Kopien wurde ausschließlich der Zuschlag auf 0,00 EUR geändert. Bei 100 EUR waren beide Gebühren dann 0,75 EUR. Qwen meldete bei einem Wechsel der Überweisungsart in beiden Reihenfolgen einen Konflikt. GPT-OSS akzeptierte beide als Wiederholung. Diese Zusatzprobe betrifft eine mögliche Folgeanforderung und zählt nicht als Fehler der ursprünglichen Spezifikation.
 
+![Ohne Zuschlag kosten beide Überweisungen 0,75 Euro. Qwen erkennt den Wechsel der Überweisungsart. GPT-OSS wertet den Auftrag als Wiederholung.](diagrams/05-tarif.svg)
+
 ## Welche Fehler würden bei späteren Änderungen auffallen?
 
 Für jeden der 16 Fehler änderten wir genau eine Stelle in der gemeinsamen Vergleichsversion. Wir zählten nur Treffer der neuen Tests, die die Modelle für die Erweiterung geschrieben hatten. Die 44 bestehenden Tests blieben bei dieser Zählung außen vor. Die unabhängigen Tests erkannten alle 16 Fehler.
 
-| Eingebauter Fehler | Qwen | GPT-OSS nach Testkorrektur |
-|---|---|---|
-| Zuschlag fehlt | erkannt | erkannt |
-| Gesamtgebühr auf 12 EUR begrenzt | erkannt | erkannt |
-| Zu niedrige Mindestgebühr | erkannt | erkannt |
-| HALF_EVEN statt HALF_UP | übersehen | übersehen |
-| 2500 EUR unzulässig | erkannt | erkannt |
-| Echtzeitlimit entfällt | erkannt | erkannt |
-| Standardlimit auf 2500 gesenkt | erkannt | übersehen |
-| 0,01 EUR unzulässig | erkannt | erkannt |
-| Gleiche Daten trotz Moduswechsel akzeptiert | erkannt | erkannt |
-| Nur Standard nach Echtzeit erlaubt | erkannt | erkannt |
-| Nur Echtzeit nach Standard erlaubt | erkannt | erkannt |
-| Geänderter Betrag akzeptiert | übersehen | übersehen |
-| Geänderte IBAN akzeptiert | übersehen | übersehen |
-| Wiederholung als Erstauftrag | erkannt | erkannt |
-| Konflikt löscht Erstauftrag | erkannt | übersehen |
-| Zuschlag bei Wiederholung fehlt | erkannt | erkannt |
+![Qwens Tests fanden 13 Fehler, die von GPT-OSS 11. Beide übersahen Fehler bei Rundung, Betrag und IBAN.](diagrams/03-testqualitaet.svg)
+
+| Nr. | Eingebauter Fehler | Qwen | GPT-OSS nach Testkorrektur |
+|---:|---|---|---|
+| 01 | Zuschlag fehlt | erkannt | erkannt |
+| 02 | Gesamtgebühr auf 12 EUR begrenzt | erkannt | erkannt |
+| 03 | Zu niedrige Mindestgebühr | erkannt | erkannt |
+| 04 | HALF_EVEN statt HALF_UP | übersehen | übersehen |
+| 05 | 2500 EUR unzulässig | erkannt | erkannt |
+| 06 | Echtzeitlimit entfällt | erkannt | erkannt |
+| 07 | Standardlimit auf 2500 gesenkt | erkannt | übersehen |
+| 08 | 0,01 EUR unzulässig | erkannt | erkannt |
+| 09 | Gleiche Daten trotz Moduswechsel akzeptiert | erkannt | erkannt |
+| 10 | Nur Standard nach Echtzeit erlaubt | erkannt | erkannt |
+| 11 | Nur Echtzeit nach Standard erlaubt | erkannt | erkannt |
+| 12 | Geänderter Betrag akzeptiert | übersehen | übersehen |
+| 13 | Geänderte IBAN akzeptiert | übersehen | übersehen |
+| 14 | Wiederholung als Erstauftrag | erkannt | erkannt |
+| 15 | Konflikt löscht Erstauftrag | erkannt | übersehen |
+| 16 | Zuschlag bei Wiederholung fehlt | erkannt | erkannt |
 
 Beide Modelle übersahen in ihren Tests dieselben drei Risiken. Bei einem halben Cent rundete die Anwendung nach einer anderen Regel (`HALF_EVEN` statt `HALF_UP`). Außerdem akzeptierte sie bei derselben Auftragsnummer einen geänderten Betrag oder eine geänderte IBAN. Die verdeckten Tests `rounding`, `changedAmount` und `changedIban` sollten daher für die weitere Arbeit erhalten bleiben.
 

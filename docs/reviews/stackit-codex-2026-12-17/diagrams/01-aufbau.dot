@@ -1,0 +1,41 @@
+digraph aufbau {
+  graph [bgcolor="#F5F8FB", pad=0.28, nodesep=0.28, ranksep=0.33,
+    labelloc=t, fontname="Arial", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0">
+  <TR><TD ALIGN="CENTER" HEIGHT="26"><FONT COLOR="#006D65" POINT-SIZE="14"><B>AGDF   /   01    VERSUCHSAUFBAU</B></FONT></TD></TR>
+  <TR><TD ALIGN="CENTER" HEIGHT="38"><FONT COLOR="#102B46" POINT-SIZE="25"><B>Wer übernimmt welche Aufgabe?</B></FONT></TD></TR>
+  <TR><TD ALIGN="CENTER" HEIGHT="31"><FONT COLOR="#415C70" POINT-SIZE="16">Beide Modelle erhielten dieselben Aufgaben und Regeln.</FONT></TD></TR>
+</TABLE>>];
+  node [shape=box, style="rounded,filled", fontname="Arial", penwidth=1.2, margin="0.13,0.10"];
+  edge [color="#527289", penwidth=1.7, arrowsize=0.74, fontname="Arial", fontsize=15, fontcolor="#28465F"];
+
+  team [fillcolor="#102B46", color="#102B46", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0">
+  <TR><TD ALIGN="CENTER" WIDTH="390" HEIGHT="30"><FONT COLOR="#FFFFFF" POINT-SIZE="19"><B>Projektteam</B></FONT></TD></TR>
+  <TR><TD ALIGN="CENTER" WIDTH="390" HEIGHT="24"><FONT COLOR="#FFFFFF" POINT-SIZE="16">legt Anforderungen und Freigaben fest</FONT></TD></TR>
+</TABLE>>];
+  rules [fillcolor="#DDF4EE", color="#DDF4EE", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0">
+  <TR><TD ALIGN="CENTER" WIDTH="390" HEIGHT="30"><FONT COLOR="#006D65" POINT-SIZE="19"><B>AGDF</B></FONT></TD></TR>
+  <TR><TD ALIGN="CENTER" WIDTH="390" HEIGHT="24"><FONT COLOR="#006D65" POINT-SIZE="16">beschreibt die Regeln für den Ablauf</FONT></TD></TR>
+</TABLE>>];
+  codex [fillcolor="#FFFFFF", color="#C3D4E1", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0">
+  <TR><TD ALIGN="CENTER" WIDTH="390" HEIGHT="30"><FONT COLOR="#102B46" POINT-SIZE="19"><B>OpenAI Codex CLI</B></FONT></TD></TR>
+  <TR><TD ALIGN="CENTER" WIDTH="390" HEIGHT="24"><FONT COLOR="#102B46" POINT-SIZE="16">übergibt die Aufgabe und liefert den Code</FONT></TD></TR>
+</TABLE>>];
+  proxy [fillcolor="#FFFFFF", color="#C3D4E1", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0">
+  <TR><TD ALIGN="CENTER" WIDTH="390" HEIGHT="30"><FONT COLOR="#102B46" POINT-SIZE="19"><B>LiteLLM</B></FONT></TD></TR>
+  <TR><TD ALIGN="CENTER" WIDTH="390" HEIGHT="24"><FONT COLOR="#102B46" POINT-SIZE="16">übersetzt die Anfragen für STACKIT</FONT></TD></TR>
+</TABLE>>];
+  subgraph cluster_stackit {
+    labelloc=b; label="STACKIT   /   Modellbereitstellung"; fontname="Arial Bold"; fontsize=17; fontcolor="#28588B"; style="rounded,filled"; fillcolor="#E4EDF7"; color="#C6D9EA"; margin=15;
+  qwen [fillcolor="#FFFFFF", color="#C3D4E1", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0">
+  <TR><TD ALIGN="CENTER" WIDTH="245" HEIGHT="30"><FONT COLOR="#102B46" POINT-SIZE="19"><B>Qwen3.8 27B</B></FONT></TD></TR>
+  <TR><TD ALIGN="CENTER" WIDTH="245" HEIGHT="24"><FONT COLOR="#102B46" POINT-SIZE="16">Modell A</FONT></TD></TR>
+</TABLE>>];
+  oss [fillcolor="#FFFFFF", color="#C3D4E1", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0">
+  <TR><TD ALIGN="CENTER" WIDTH="245" HEIGHT="30"><FONT COLOR="#102B46" POINT-SIZE="19"><B>GPT-OSS 120B</B></FONT></TD></TR>
+  <TR><TD ALIGN="CENTER" WIDTH="245" HEIGHT="24"><FONT COLOR="#102B46" POINT-SIZE="16">Modell B</FONT></TD></TR>
+</TABLE>>];
+    {rank=same; qwen; oss;}
+  }
+  team -> rules -> codex;
+  codex -> proxy -> {qwen oss} [dir=both];
+}

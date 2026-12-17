@@ -6,6 +6,8 @@ Kann ein Projektteam das KI-Modell wechseln und dabei dieselben Regeln für Qual
 
 **Für einen weiteren, begrenzten Pilotversuch empfehlen wir Qwen.** Seine neuen Tests entdeckten mehr der eingebauten Fehler. GPT-OSS lieferte den ersten Entwurf der Erweiterung deutlich schneller. Bei beiden Modellen braucht das Projektteam unabhängige Tests und eine klare Zuständigkeit für Freigaben.
 
+![Beide Lösungen bestanden 70 von 70 Prüfungen. Qwens Tests erkannten 13 von 16 Fehlern, die von GPT-OSS 11. GPT-OSS lieferte die Erweiterung in 35,5 statt 140,5 Sekunden.](diagrams/02-vergleich.svg)
+
 ## Was die Projektleitung wissen sollte
 
 | Frage | Beobachtung | Bedeutung für das Projekt |

@@ -61,3 +61,27 @@ auch bei identischen Eingaben variieren.
 | schema.json | `0762f0a350754d6eb5deca00faf00cf023c1c658b4a8bef3e429553a633ae6b1` |
 | skillschema.json | `160edcf6d48c696f9fa8f2650200c46b97639dbc572e30c2dc85139a068e665d` |
 | verify.py | `1178f486e95e544f66b2557914fa87748617e649f4c78642c24ea65cae2ee193` |
+
+## Grafiken ansehen und neu erzeugen
+
+Die sechs Abbildungen sind direkt in den Bericht eingebunden. Für Änderungen dient jeweils die DOT-Datei als Quelle. Die SVG-Datei ist die daraus erzeugte Ansicht für GitHub.
+
+| Abbildung | Ansicht | Quelle |
+|---|---|---|
+| Versuchsaufbau | [SVG](diagrams/01-aufbau.svg) | [DOT](diagrams/01-aufbau.dot) |
+| Modellvergleich | [SVG](diagrams/02-vergleich.svg) | [DOT](diagrams/02-vergleich.dot) |
+| Testqualität | [SVG](diagrams/03-testqualitaet.svg) | [DOT](diagrams/03-testqualitaet.dot) |
+| Freigaben | [SVG](diagrams/04-freigaben.svg) | [DOT](diagrams/04-freigaben.dot) |
+| Tarifänderung | [SVG](diagrams/05-tarif.svg) | [DOT](diagrams/05-tarif.dot) |
+| Digitale Souveränität | [SVG](diagrams/06-souveraenitaet.svg) | [DOT](diagrams/06-souveraenitaet.dot) |
+
+Die Grafiken entstanden mit Graphviz 14.0.0 und der Schrift Arial. Um sie nach einer Änderung neu zu erzeugen, im Hauptverzeichnis des Repositorys ausführen.
+
+```bash
+cd docs/reviews/stackit-codex-2026-12-17/diagrams || exit 1
+for source in *.dot; do
+  dot -Tsvg "$source" -o "${source%.dot}.svg" || exit 1
+done
+```
+
+Andere Schriftarten oder Graphviz-Versionen können Abstände und Zeilenumbrüche verändern. Vor dem Einchecken deshalb die Darstellung und die Werte mit den Tabellen abgleichen.

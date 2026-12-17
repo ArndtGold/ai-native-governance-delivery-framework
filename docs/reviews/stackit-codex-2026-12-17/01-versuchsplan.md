@@ -13,6 +13,8 @@ Beide Modelle erhielten dieselben Aufgaben. Wir prüften getrennt, was sie vorsc
 | [Erweiterung](04-brownfield.md) | Echtzeitüberweisungen ergänzen | Bleibt das bisherige Verhalten erhalten und erkennen die neuen Tests Fehler? |
 | [Freigaben in AGDF](08-qa-durchsetzung.md) | 15 Befehle in einem isolierten Projekt ausführen | Wann verweigert AGDF den Abschluss und wann lässt es ihn zu? |
 
+![Das Projektteam legt die Anforderungen fest. AGDF gibt die Regeln vor. Codex nutzt über LiteLLM die beiden auf STACKIT bereitgestellten Modelle.](diagrams/01-aufbau.svg)
+
 ## Was die Modelle sehen und ändern konnten
 
 1. Die Modelle lieferten ihren Java-Code als Text. Ein separates Programm erstellte daraus Dateien, übersetzte den Code und führte die Tests aus.

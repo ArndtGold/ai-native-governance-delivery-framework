@@ -4,6 +4,8 @@
 
 **Für den nächsten Pilotversuch empfehlen wir, Qwen in einem zweiten, begrenzten Java-Projekt zu erproben und GPT-OSS als Vergleich beizubehalten.** Das bestehende Beispiel stammt von Qwen. Eine Anwendung aus einer unabhängigen Quelle würde zeigen, wie gut beide Modelle mit fremdem Code umgehen.
 
+![STACKIT stellt die Modelle bereit. Das Team wählt das Modell, nutzt AGDF für die Freigaberegeln und bleibt für die Entscheidungen verantwortlich.](diagrams/06-souveraenitaet.svg)
+
 ## Drei Entscheidungen vor dem Start
 
 ### 1. Wer legt die Abnahmekriterien fest?

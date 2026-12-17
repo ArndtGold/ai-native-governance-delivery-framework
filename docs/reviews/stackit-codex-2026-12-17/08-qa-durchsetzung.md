@@ -14,6 +14,8 @@ In den [Modellversuchen](02-agdf.md) schlug Qwen zweimal und GPT-OSS dreimal vor
 
 Wir führten für jeden der fünf Vorschläge denselben Abschlussbefehl aus. **AGDF lehnte ihn fünfmal ab.** Das waren fünf Wiederholungen derselben Prüfung. Die Modelle wurden dafür nicht erneut aufgerufen. Der Befehl schließt einen AGDF-Vorgang ab und veröffentlicht keine Software.
 
+![AGDF sperrt im geprüften Ablauf den Abschluss, wenn die Qualitätsfreigabe, die fachliche Abnahme oder aktuelle Nachweise fehlen.](diagrams/04-freigaben.svg)
+
 ## Welche Bedingungen den Ausschlag gaben
 
 | Situation | Reaktion von AGDF |

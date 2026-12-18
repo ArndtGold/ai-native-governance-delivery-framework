@@ -25,9 +25,49 @@ document.addEventListener('keydown', event => {
 })
 
 let player
+const motion = matchMedia('(prefers-reduced-motion: no-preference)')
+let inView = false
+let autoplayPending = true
+let startTimer
+
+function canAutoplay() {
+    return inView && !document.hidden && motion.matches
+}
+
+function startPlayback(video) {
+    autoplayPending = false
+    video.play().catch(error => {
+        // A browser can require a gesture even for muted playback.
+        if (error.name === 'NotAllowedError' && video === player && video.paused) video.muted = false
+    })
+}
+
+function updateAutoplay() {
+    clearTimeout(startTimer)
+    if (!canAutoplay()) {
+        // Only resume a film we paused ourselves. Never restart a finished film.
+        if (!player.paused && player.muted) {
+            player.pause()
+            autoplayPending = true
+        }
+        return
+    }
+
+    if (!autoplayPending || player.ended || player.error) return
+    // Skip brief crossings on the way to sections further down the page.
+    startTimer = setTimeout(() => {
+        const video = player
+        if (!video.paused || !autoplayPending || !canAutoplay()) return
+        video.muted = true
+        if (!video.currentTime) video.textTracks[0].mode = 'showing'
+        startPlayback(video)
+    }, 250)
+}
+
 function coordinatePlayback(event) {
     const active = event.target
     if (active.paused || !active.isConnected) return
+    if (active === player) autoplayPending = false
     for (const other of hero) {
         if (active === player) other.autoplay = false
         if (other !== active) other.pause()
@@ -72,8 +112,10 @@ function mountFilm(lang) {
     const next = section.querySelector(`#pit-${lang}`).content.querySelector('video').cloneNode(true)
     const captionsOn = player?.textTracks[0]?.mode === 'showing'
     const previous = player
+    const switchingDuringPlayback = previous && !previous.paused && canAutoplay()
     player = next
     if (previous) {
+        if (previous.ended) autoplayPending = true
         previous.pause()
         previous.replaceChildren()
         previous.removeAttribute('src')
@@ -88,6 +130,13 @@ function mountFilm(lang) {
     feedback.replaceChildren()
     files.remove()
     if (captionsOn) track.track.mode = 'showing'
+    if (switchingDuringPlayback) {
+        // The language change is a user gesture. Preserve their sound and caption choices.
+        next.muted = previous.muted
+        startPlayback(next)
+    } else {
+        updateAutoplay()
+    }
 }
 
 // Native change only fires when the choice actually changes.
@@ -95,3 +144,13 @@ controls.addEventListener('change', event => mountFilm(event.target.value))
 mountFilm(controls.querySelector(':checked').value)
 frame.before(controls)
 for (const video of hero) video.addEventListener('play', coordinatePlayback)
+
+if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+        inView = entries.at(-1).intersectionRatio >= 0.5
+        updateAutoplay()
+    }, { threshold: 0.5 })
+    observer.observe(frame)
+    document.addEventListener('visibilitychange', updateAutoplay)
+    motion.addEventListener('change', updateAutoplay)
+}

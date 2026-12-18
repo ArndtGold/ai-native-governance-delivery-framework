@@ -15,7 +15,8 @@ const html = readFileSync(homepagePath, "utf8");
 const source = readFileSync(sourcePath, "utf8");
 const layout = readFileSync(layoutPath, "utf8");
 const styles = readFileSync(stylePath, "utf8");
-const expectedSectionIds = ["home", "problem", "how-it-works", "outcomes", "proof", "setup", "responsibility"];
+const expectedSectionIds = ["home", "problem", "how-it-works", "meet-pit", "outcomes", "proof", "setup", "responsibility"];
+const pitScript = '<script type="module" src="/assets/meet-pit.js"></script>';
 const exactHero = {
   audience: "For engineering teams using coding agents on real repositories",
   title: "Agent speed needs a control system.",
@@ -46,12 +47,48 @@ function mutateHomeSection(documentSections, from, to) {
 
 function validateCore(document) {
   const sections = sectionEntries(document);
-  assert.deepEqual(sections.map((section) => section.id), expectedSectionIds, "homepage must expose exactly seven approved sections in order");
-  assert.equal((document.match(/<section\b/gi) ?? []).length, 7, "homepage sections must not be nested or duplicated");
+  assert.deepEqual(sections.map((section) => section.id), expectedSectionIds, "homepage must expose exactly eight approved sections in order");
+  assert.equal((document.match(/<section\b/gi) ?? []).length, 8, "homepage sections must not be nested or duplicated");
   assert.equal((document.match(/<h1\b/gi) ?? []).length, 1, "homepage must contain exactly one h1");
-  assert.equal((document.match(/<h2\b/gi) ?? []).length, 6, "every post-Hero section must contain one h2");
-  assert.equal((document.match(/<script\b/gi) ?? []).length, 0, "homepage must contain no client script");
+  assert.equal((document.match(/<h2\b/gi) ?? []).length, 7, "every post-Hero section must contain one h2");
+  assert.equal((document.match(/<script\b/gi) ?? []).length, 1, "only the PIT module may run");
+  assert.ok(document.includes(pitScript), "only the PIT module may run");
+  assert.doesNotMatch(document, /<[^>]+\son[a-z]+\s*=/i, "no inline handlers");
   return sections;
+}
+
+function validatePit(document, body) {
+  const header = document.match(/<header\b[^>]*>([\s\S]*?)<\/header>/i)[1];
+  const menus = [...header.matchAll(/<nav\b[^>]*>([\s\S]*?)<\/nav>/gi)];
+  assert.equal(menus.length, 2);
+  for (const [, menu] of menus) {
+    assert.equal(occurrences(menu, 'href="#meet-pit"'), 1, "each menu needs one PIT link");
+    assert.match(menu, /href="#how-it-works"[^>]*>How it works<\/a>\s*<a href="#meet-pit"[^>]*>Meet PIT<\/a>/);
+  }
+  const copy = visibleText(body.replace(/<template\b[^>]*>[\s\S]*?<\/template>/gi, ""));
+  for (const phrase of ["Meet PIT. Your AI Race Engineer.", "current run", "blockers", "what’s next",
+    "All tests passed. Green light?", "PIT informs. You decide.", "Codex", "Cockpit support",
+    "Open PIT for this project.", "Claude Code", "off by default", "AGDF module", "/agdf-companion",
+    "Run it again to turn PIT off."]) {
+    assert.ok(copy.includes(phrase), "missing static PIT guidance: " + phrase);
+  }
+  assert.match(body, /href="#setup"/);
+  assert.equal((body.match(/<video\b/g) ?? []).length, 2);
+  assert.equal((body.match(/<input\b[^>]*\bchecked\b/g) ?? []).length, 1);
+  assert.match(body, /name="pit-language" value="en" checked/);
+  for (const [lang, label] of [["en", "English"], ["de", "Deutsch"]]) {
+    const base = "/assets/meet-pit/" + lang;
+    const template = body.split(`<template id="pit-${lang}">`)[1]?.split("</template>")[0];
+    assert.ok(template?.includes(`src="${base}.mp4"`) && template.includes(`poster="${base}.jpg"`), "PIT film language mismatch");
+    assert.match(template, /<video\b[^>]*controls playsinline preload="none"/);
+    assert.doesNotMatch(template, /\s(?:autoplay|loop)\b/i);
+    assert.equal(occurrences(template, "<track "), 1);
+    assert.ok(template.includes(`kind="captions" label="${label}" srclang="${lang}" src="${base}.vtt"`), "PIT captions mismatch");
+    for (const ext of ["mp4", "vtt"]) assert.ok(body.includes(`href="${base}.${ext}"`), "missing direct PIT link");
+    for (const ext of ["mp4", "vtt", "jpg"]) assert.ok(statSync(resolve(pagesRoot, "dist", base.slice(1) + "." + ext)).size > 0);
+    const cues = readFileSync(resolve(pagesRoot, "dist", base.slice(1) + ".vtt"), "utf8");
+    assert.ok(cues.startsWith("WEBVTT") && cues.includes(lang === "de" ? "Funkcheck" : "Radio check"));
+  }
 }
 
 function validateWordLimit(text) {
@@ -209,6 +246,9 @@ assert.equal(visibleText(byId["how-it-works"].body).includes("From agent output 
 assert.equal(homepageText.includes("Fast output is not the same as governed delivery."), false, "superseded Problem thesis must not remain");
 
 validateControlLoop(byId["how-it-works"]);
+const pit = byId["meet-pit"].body;
+validatePit(html, pit);
+assert.ok(statSync(resolve(pagesRoot, "dist/assets/meet-pit.js")).size > 0);
 for (const outcome of ["Controlled scope", "Evidence-backed decisions", "Auditable closeout"]) {
   assert.match(byId.outcomes.body, new RegExp(`>${outcome}<\\/h3>`));
 }
@@ -250,10 +290,18 @@ assert.ok(localImages.filter((path) => /(?:proof|plugin-ui)\.(?:png|jpe?g|webp)$
 assert.throws(() => validateInstallation(byId.setup.body.replace("Claude Code", "GitHub Copilot")), /Installation introduction/);
 assert.throws(() => validateInstallation(byId.setup.body.replace(/(@latest )(codex|claude)\b/g,
   (_, prefix, agent) => prefix + (agent === "codex" ? "claude" : "codex"))), /Installation command order/);
-assert.throws(() => validateCore(html.replace('id="responsibility" data-home-section', 'id="responsibility"')), /seven approved sections/);
-assert.throws(() => validateCore(html.replace("</main>", '<section id="extra" data-home-section></section></main>')), /seven approved sections|nested or duplicated/);
-assert.throws(() => validateCore(html.replace('id="home"', 'id="temporary"').replace('id="problem"', 'id="home"').replace('id="temporary"', 'id="problem"')), /seven approved sections/);
-assert.throws(() => validateCore(html.replace("</body>", "<script>void 0</script></body>")), /no client script/);
+assert.throws(() => validateCore(html.replace('id="responsibility" data-home-section', 'id="responsibility"')), /eight approved sections/);
+assert.throws(() => validateCore(html.replace("</main>", '<section id="extra" data-home-section></section></main>')), /eight approved sections|nested or duplicated/);
+assert.throws(() => validateCore(html.replace('id="home"', 'id="temporary"').replace('id="problem"', 'id="home"').replace('id="temporary"', 'id="problem"')), /eight approved sections/);
+for (const replacement of ["", pitScript + pitScript, pitScript + "<script>void 0</script>", pitScript.replace("meet-pit", "other")]) {
+  assert.throws(() => validateCore(html.replace(pitScript, replacement)), /only the PIT module/);
+}
+assert.throws(() => validateCore(html.replace("<body", '<body onload="void 0"')), /no inline handlers/);
+assert.throws(() => validatePit(html.replace('href="#meet-pit"', 'href="#setup"'), pit), /one PIT link/);
+assert.throws(() => validatePit(html, pit.replace("en.vtt", "de.vtt")), /captions mismatch/);
+assert.throws(() => validatePit(html, pit.replace("de.mp4", "en.mp4")), /language mismatch/);
+assert.throws(() => validatePit(html, pit.replace("<video ", "<video autoplay ")), /autoplay/);
+assert.throws(() => validatePit(html, pit.replace("PIT informs.", "PIT decides.")), /static PIT guidance/);
 assert.throws(() => validateWordLimit("word ".repeat(2201)), /exceeds hard maximum/);
 assert.throws(() => validateControlLoop({ body: byId["how-it-works"].body.replace(">Gate</h3>", ">Missing</h3>") }), /all four steps/);
 assert.throws(() => validateProtectedCopy(homepageText.replace(protectedPhrases[0], "removed phrase")), /public-plugin boundary/);
@@ -268,7 +316,7 @@ assert.throws(() => validateHero(mutateHomeSection(sections, "controlled transit
 assert.throws(() => validateHero(mutateHomeSection(sections, exactHero.formula, `${exactHero.formula} AGDF runtime.`)), /must not imply runtime/);
 assert.throws(() => validateImageBudget(["/synthetic-regression.png"], () => 8_570_998), /must not exceed baseline/);
 
-console.log("Landing-page structure, copy, boundary, metadata, No-JS and payload tests passed");
+console.log("Landing-page structure, copy, boundary, metadata, PIT fallback and payload tests passed");
 
 function problemComparisonTitle(kind) {
   return kind === "without" ? "Coding agent without AGDF" : "Coding agent governed by AGDF";

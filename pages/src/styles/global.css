@@ -53,11 +53,11 @@ section[id] { scroll-margin-top: 4.5rem; }
 }
 .hero-grid > div { position: relative; }
 
-.hero-film { container-type: inline-size; }
+.hero-film, .pit-film { container-type: inline-size; }
 
 /* Leave room for native controls below the 16:9 picture and its opening title. */
 @container (max-width: 32rem) {
-    .hero-film video {
+    .hero-film video, .pit-film video {
         min-height: calc(56.25cqw + 2.75rem);
         object-position: center top;
     }

@@ -1,0 +1,30 @@
+## Lösungsdesign prüfen und entscheiden
+
+SD: Meet PIT on the AGDF homepage
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Aufbau: „Meet PIT“ steht direkt nach „How it works“. Auf großen Bildschirmen stehen Funkdialog und Film nebeneinander, auf kleinen untereinander. Darunter folgen die Anleitungen für Codex und Claude Code.
+- Navigation: Unter 1.024 Pixeln Breite bleibt das kompakte Menü aktiv. Ab 1.024 Pixeln erscheint die Linkleiste, ab 1.280 Pixeln zusätzlich der volle Projektname. Beim Sprung zu PIT schließt sich das Menü.
+- Bedienung: Ein einzelnes lokales Skript übernimmt Sprachwechsel, erneutes Laden und das gegenseitige Pausieren der Filme. Das ist eine gezielte Ausnahme von der bisherigen Regel, die jedes Skript ausschließt. Ohne Skript bleiben Texte und direkte Filmverweise nutzbar.
+- Medien: Englisch ist vorausgewählt. Beim Wechsel stoppt der Film und zeigt das neue Vorschaubild bei 0:00. Die Webkopien übernehmen Bild und Ton ohne Neukodierung. Pro Sprache gibt es eine Untertitelspur. Die Originale bleiben unverändert.
+- Auslieferung: Die bestehende Technik zum Spulen wird auf genau drei Filme erweitert. Die Seite lädt beim Einstieg nicht beide PIT-Filme. Neue Dienste oder Zusatzkosten sind nicht vorgesehen.
+- Prüfung: Vorgesehen sind lokale Tests für Bildschirmgrößen, Tastatur, Touchbedienung, Untertitel, Ladefehler, reduzierte Bewegung und das Spulen in allen drei Filmen. Der Abschnitt ist noch nicht umgesetzt. Eine Veröffentlichung gehört nicht zum Auftrag.
+- Nächster Schritt: Die Freigabe erlaubt die Aufgabenplanung.
+
+Den Aufgaben- und Testplan entwerfen; die Implementierung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: SD.
+
+Lösungsdesign · Fassung 1
+
+<details><summary>Technische Details</summary>
+
+Run-ID: `run-5d5f98c3-1135-47f3-881e-943656399ef9`
+
+Revision: `4e225f36-b1c7-49f1-aa77-c09ee9aa926e`
+
+SHA-256: `sha256:5033a096522863cfeaf3c28960e1c4bd20fb8d25ad2a86f6506706effed085d8`
+
+</details>

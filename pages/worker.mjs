@@ -1,4 +1,4 @@
-const filmPath = "/assets/agdf.mp4";
+import { filmPaths } from "./films.mjs";
 
 // Ignore unsupported syntax. A valid range that cannot intersect the file is a 416.
 function byteRange(value, size) {
@@ -50,7 +50,7 @@ function streamRange(body, start, end) {
 
 export default {
   async fetch(request, env) {
-    if (new URL(request.url).pathname !== filmPath || !["GET", "HEAD"].includes(request.method)) {
+    if (!filmPaths.includes(new URL(request.url).pathname) || !["GET", "HEAD"].includes(request.method)) {
       return env.ASSETS.fetch(request);
     }
 

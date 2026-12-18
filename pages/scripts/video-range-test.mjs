@@ -2,16 +2,24 @@ import assert from "node:assert/strict";
 import { readFileSync, statSync } from "node:fs";
 import worker from "../worker.mjs";
 
-const path = "/assets/agdf.mp4";
+const paths = ["/assets/agdf.mp4", "/assets/meet-pit/en.mp4", "/assets/meet-pit/de.mp4"];
+const [path] = paths;
 const site = "https://example.test";
 const build = new URL("../dist/", import.meta.url);
-const size = statSync(new URL("assets/agdf.mp4", build)).size;
 const rules = readFileSync(new URL("_headers", build), "utf8");
-assert.ok(rules.includes(`${path}\n  X-Asset-Size: ${size}\n`), "Build must supply the actual film size");
 const config = JSON.parse(readFileSync(new URL("../wrangler.jsonc", import.meta.url)));
 assert.equal(config.main, "./worker.mjs");
 assert.equal(config.assets.binding, "ASSETS");
-assert.deepEqual(config.assets.run_worker_first, [path]);
+function validateRoutes(routes, headers) {
+  assert.deepEqual(routes, paths, "unexpected film routes");
+  for (const film of paths) {
+    const size = statSync(new URL(film.slice(1), build)).size;
+    assert.ok(headers.includes(`${film}\n  X-Asset-Size: ${size}\n`), "incorrect film size for " + film);
+  }
+}
+validateRoutes(config.assets.run_worker_first, rules);
+assert.throws(() => validateRoutes(paths.slice(1), rules), /unexpected film routes/);
+assert.throws(() => validateRoutes(paths, rules.replace(/Size: \d+/, "Size: 1")), /incorrect film size/);
 
 // Node has no Workers FixedLengthStream. Check the exact byte count here.
 // The real runtime's Content-Length and asset routing are verified under Wrangler.
@@ -31,8 +39,8 @@ globalThis.FixedLengthStream = class extends TransformStream {
 const etag = '"film-v1"';
 const modified = "Wed, 16 Dec 2026 10:00:00 GMT";
 const film = "0123456789";
-function get(range, { headers = {}, response = {}, body = film, status = 200, method = "GET" } = {}) {
-  const request = new Request(site + path + "?v=1", { method, headers: { range, ...headers } });
+function get(range, { url = path, headers = {}, response = {}, body = film, status = 200, method = "GET" } = {}) {
+  const request = new Request(site + url + "?v=1", { method, headers: { range, ...headers } });
   return worker.fetch(request, {
     ASSETS: {
       fetch(input) {
@@ -52,6 +60,20 @@ function get(range, { headers = {}, response = {}, body = film, status = 200, me
       },
     },
   });
+}
+
+// Exercise the actual built files through the Worker with no upstream Content-Length.
+for (const url of paths) {
+  const body = readFileSync(new URL(url.slice(1), build));
+  const options = { url, body, response: { "x-asset-size": String(body.length) } };
+  const start = Math.floor(body.length / 2);
+  const partial = await get(`bytes=${start}-${start + 1023}`, options);
+  assert.equal(partial.status, 206);
+  assert.equal(partial.headers.get("content-range"), `bytes ${start}-${start + 1023}/${body.length}`);
+  assert.deepEqual(Buffer.from(await partial.arrayBuffer()), body.subarray(start, start + 1024));
+  const outside = await get(`bytes=${body.length}-`, options);
+  assert.equal(outside.status, 416);
+  assert.equal(outside.headers.get("content-range"), `bytes */${body.length}`);
 }
 
 for (const [range, span, expected] of [
@@ -110,7 +132,8 @@ assert.equal(head.status, 200);
 assert.equal(head.headers.get("content-length"), "10");
 assert.equal(head.body, null);
 
-for (const [url, method] of [[path + "x", "GET"], ["/", "GET"], [path, "POST"]]) {
+for (const [url, method] of [[path + "x", "GET"], ["/", "GET"], [path, "POST"],
+  ["/assets/meet-pit/en.vtt", "GET"], ["/assets/meet-pit/de.jpg", "GET"], ["/assets/other.mp4", "GET"]]) {
   const input = new Request(site + url, { method, headers: { range: "bytes=0-1" } });
   const result = await worker.fetch(input, { ASSETS: { fetch: request => request } });
   assert.equal(result, input);

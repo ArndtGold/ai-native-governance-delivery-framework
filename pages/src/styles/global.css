@@ -26,6 +26,22 @@ body {
 
 section[id] { scroll-margin-top: 4.5rem; }
 
+/* A smooth fragment jump can end at the old offset after web fonts reflow the page. */
+@media (width < 64rem) {
+    html:has(#meet-pit:target) { scroll-behavior: auto; }
+}
+
+/* In landscape, reserve 12rem for the header, spacing and native controls. */
+@media (30rem <= width < 64rem) and (orientation: landscape) {
+    #meet-pit { padding-top: 1rem; }
+    .pit-intro {
+        grid-template-columns: minmax(0, 1fr) clamp(14rem, (100svh - 12rem) * 16 / 9, 52%);
+        column-gap: 1.5rem;
+    }
+    .pit-player { grid-area: 1 / 2 / span 2; margin-top: 0; }
+    .pit-player label { padding-inline: 0.375rem; }
+}
+
 .nav-bar-bg {
     background: linear-gradient(180deg, rgba(15, 23, 42, 0.94), rgba(2, 6, 23, 0.88));
     backdrop-filter: blur(14px) saturate(135%);

@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
+import MeetPit from '../components/MeetPit.astro'
+import { openingFilm } from '../../films.mjs'
 import { site, landingPage } from '../data/site'
 import { evaluationEvidence } from '../data/evaluationEvidence'
 
@@ -13,17 +15,17 @@ const pageTitle = `${site.name} — ${site.tagline}`
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-3 sm:px-6 lg:px-8">
       <a href="#home" class="inline-flex items-center gap-3 rounded-md" aria-label="AGDF home">
         <img src="/assets/logo.png" alt="" width="84" height="36" class="h-8 w-auto" />
-        <span class="hidden text-sm font-semibold text-dark-100 sm:inline">{site.fullName}</span>
+        <span class="hidden text-sm font-semibold text-dark-100 xl:inline">{site.fullName}</span>
       </a>
 
-      <nav class="hidden items-center gap-6 text-sm text-dark-200 md:flex" aria-label="Primary navigation">
+      <nav class="hidden items-center gap-6 text-sm text-dark-200 lg:flex" aria-label="Primary navigation">
         {landingPage.navigation.map((item) => (
           <a href={item.href} class="transition-colors hover:text-agdf-200">{item.label}</a>
         ))}
         <a href={site.repo} class="btn-nav">GitHub</a>
       </nav>
 
-      <details class="mobile-nav relative md:hidden">
+      <details class="mobile-nav relative lg:hidden">
         <summary class="rounded-md border border-dark-700 px-3 py-2 text-sm font-semibold text-dark-100">Menu</summary>
         <nav class="absolute right-0 top-[calc(100%+0.75rem)] flex min-w-52 flex-col rounded-xl border border-dark-700 bg-dark-950 p-2 shadow-2xl" aria-label="Mobile navigation">
           {landingPage.navigation.map((item) => (
@@ -72,9 +74,9 @@ const pageTitle = `${site.name} — ${site.tagline}`
               autoplay={autoplay}
               preload={autoplay ? 'metadata' : 'none'}
             >
-              <source src="/assets/agdf.mp4" type="video/mp4" media={autoplay ? '(prefers-reduced-motion: no-preference)' : undefined} />
+              <source src={openingFilm} type="video/mp4" media={autoplay ? '(prefers-reduced-motion: no-preference)' : undefined} />
               <track kind="captions" label="English" srclang="en" src="/assets/agdf.en.vtt" />
-              <a href="/assets/agdf.mp4">Watch Speed meets control (MP4)</a>
+              <a href={openingFilm}>Watch Speed meets control (MP4)</a>
             </video>
           ))}
         </div>
@@ -202,6 +204,8 @@ const pageTitle = `${site.name} — ${site.tagline}`
       </div>
     </section>
 
+    <MeetPit />
+
     <section id="outcomes" data-home-section class="section-shell border-y border-dark-800/70 bg-dark-900/30">
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="max-w-3xl">
@@ -277,7 +281,7 @@ const pageTitle = `${site.name} — ${site.tagline}`
     </section>
 
     <section id="setup" data-home-section class="section-shell border-y border-dark-800/70 bg-dark-900/30">
-      <div class="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:px-8">
+      <div class="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:px-8">
         <div>
           <p class="eyebrow">{installation.eyebrow}</p>
           <h2 class="section-title">{installation.title}</h2>

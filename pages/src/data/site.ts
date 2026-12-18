@@ -20,6 +20,7 @@ const repoDocument = (path: string) => `${site.repo}/blob/main/${path}`
 export const landingPage = {
     navigation: [
         { label: "How it works", href: "#how-it-works" },
+        { label: "Meet PIT", href: "#meet-pit" },
         { label: "Evidence", href: "#proof" },
         { label: "Install", href: "#setup" },
         { label: "Handbook", href: `${site.repo}/tree/main/docs/handbook` },
@@ -107,6 +108,20 @@ export const landingPage = {
             { title: "Stops explain what comes next", description: "A safe stop should not end with a vague refusal. The run records the missing evidence or approval and names the next action that is allowed." },
         ],
         detailLink: { label: "Read the workflow handbook", href: `${site.repo}/tree/main/docs/handbook` },
+    },
+    pit: {
+        title: "Meet PIT.",
+        role: "Your AI Race Engineer.",
+        lead: "Every racing driver has a race engineer. Now your AI has one, too.",
+        description: "PIT tracks your AI’s progress on the current run, flags blockers and shows what’s next. You’ll know when it’s your call.",
+        call: "All tests passed. Green light?",
+        reply: "Tests tell you what passed. Only you can give the go-ahead.",
+        message: "PIT informs. You decide.",
+        codex: "With AGDF installed and Cockpit support enabled, ask in your project chat.",
+        prompt: "Open PIT for this project.",
+        claude: "The optional panel is off by default. Once Claude Code loads the AGDF module, type the full command even if it’s missing from the menu.",
+        command: "/agdf-companion",
+        setup: "Check your AGDF setup",
     },
     outcomes: {
         eyebrow: "Practical outcomes",

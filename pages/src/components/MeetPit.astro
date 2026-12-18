@@ -7,8 +7,8 @@ const { pit } = landingPage
 
 <section id="meet-pit" data-home-section aria-labelledby="pit-title" class="border-t border-dark-800/70 py-10 sm:py-16">
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div class="grid items-center gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
-      <div>
+    <div class="pit-intro grid lg:grid-cols-[0.9fr_1.1fr] lg:gap-x-12">
+      <div class="lg:self-end">
         <p class="eyebrow flex items-center gap-3">
           <svg width="32" height="20" viewBox="0 0 32 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <path d="M2 9v2M6 6v8M10 2v16M14 7v6M18 5v10M22 3v14M26 7v6M30 9v2" />
@@ -18,17 +18,9 @@ const { pit } = landingPage
         <h2 id="pit-title" tabindex="-1" class="section-title text-balance lg:text-4xl xl:text-5xl">
           {pit.title} <span class="block text-agdf-200">{pit.role}</span>
         </h2>
-        <p class="section-lead text-balance">{pit.lead}</p>
-        <p class="mt-3 leading-7 text-dark-300">{pit.description}</p>
-
-        <blockquote class="mt-6 border-l-2 border-agdf-400 pl-4">
-          <p class="font-mono text-sm font-semibold text-agdf-200">“{pit.call}”</p>
-          <p class="mt-2 leading-7 text-dark-200">{pit.reply}</p>
-        </blockquote>
-        <p class="mt-5 text-xl font-bold text-white">{pit.message}</p>
       </div>
 
-      <div class="min-w-0">
+      <div class="pit-player mt-5 min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:mt-0 lg:self-center">
         <template id="pit-controls">
           <fieldset class="mb-3 flex flex-wrap items-center gap-1">
             <legend class="sr-only">Film language</legend>
@@ -64,6 +56,17 @@ const { pit } = landingPage
             </div>
           ))}
         </div>
+      </div>
+
+      <div class="lg:self-start">
+        <p class="section-lead text-balance">{pit.lead}</p>
+        <p class="mt-3 leading-7 text-dark-300">{pit.description}</p>
+
+        <blockquote class="mt-6 border-l-2 border-agdf-400 pl-4">
+          <p class="font-mono text-sm font-semibold text-agdf-200">“{pit.call}”</p>
+          <p class="mt-2 leading-7 text-dark-200">{pit.reply}</p>
+        </blockquote>
+        <p class="mt-5 text-xl font-bold text-white">{pit.message}</p>
       </div>
     </div>
 

@@ -10,10 +10,17 @@ const browser = await chromium.launch({ channel: "chrome" });
 const errors = [];
 const selector = "#meet-pit video";
 
-async function open(options = {}, anchor = "") {
+async function open(options = {}, anchor = "", fontDelay = 0) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, ...options });
   page.setDefaultTimeout(7500);
   page.on("pageerror", error => errors.push(error.message));
+  if (fontDelay) {
+    // Reproduce a font swap while the browser is navigating to the fragment.
+    await page.route("**/*.woff2", async route => {
+      await new Promise(resolve => setTimeout(resolve, fontDelay));
+      await route.continue();
+    });
+  }
   const requests = [];
   page.on("request", request => {
     if (request.url().includes("/meet-pit/") && request.url().endsWith(".mp4")) requests.push(request.url());
@@ -28,6 +35,23 @@ async function playing(page, language) {
     const film = document.querySelector(selector);
     return film.currentSrc.endsWith("/" + language + ".mp4") && !film.paused && film.currentTime > 0.2;
   }, [selector, language]);
+}
+
+async function openMobilePit(width, height) {
+  const options = { isMobile: true, hasTouch: true, viewport: { width, height } };
+  const mobile = await open(options, "#meet-pit", 350);
+  await mobile.page.evaluate(() => document.fonts.ready);
+  await playing(mobile.page, "en");
+  // Measure before any interaction. Playwright would scroll a tap target into view.
+  const visible = await mobile.page.evaluate(() => {
+    const header = document.querySelector("header").getBoundingClientRect();
+    return ["#pit-title", "#meet-pit fieldset", "#meet-pit video"].every(selector => {
+      const rect = document.querySelector(selector).getBoundingClientRect();
+      return rect.top >= header.bottom && rect.bottom <= innerHeight && rect.left >= 0 && rect.right <= innerWidth;
+    });
+  });
+  assert.ok(visible, "PIT title, language controls and film must fit on direct entry at " + width + "x" + height);
+  return mobile;
 }
 
 try {
@@ -60,8 +84,7 @@ try {
   assert.ok(await video.evaluate(v => v.paused), "returning must respect a manual pause");
   await page.close();
 
-  const mobile = await open({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } }, "#meet-pit");
-  await playing(mobile.page, "en");
+  const mobile = await openMobilePit(390, 844);
   assert.ok(await mobile.video.evaluate(v => v.muted && v.playsInline));
   await mobile.page.locator('input[value="de"]').tap();
   await playing(mobile.page, "de");
@@ -71,6 +94,20 @@ try {
   await mobile.video.scrollIntoViewIfNeeded();
   await mobile.page.waitForFunction(t => document.querySelector("#meet-pit video").currentTime > t, position);
   await mobile.page.close();
+
+  for (const [width, height] of [[320, 568], [568, 320], [844, 390]]) {
+    const direct = await openMobilePit(width, height);
+    await direct.page.close();
+  }
+
+  const menu = await open({ isMobile: true, hasTouch: true, viewport: { width: 360, height: 640 } });
+  await menu.page.locator(".mobile-nav summary").tap();
+  await menu.page.locator('.mobile-nav a[href="#meet-pit"]').tap();
+  await playing(menu.page, "en");
+  assert.ok(await menu.page.evaluate(() =>
+    location.hash === "#meet-pit" && document.activeElement.id === "pit-title" && !document.querySelector(".mobile-nav").open
+  ), "the mobile menu must close and move focus to PIT");
+  await menu.page.close();
 
   const reduced = await open({ reducedMotion: "reduce" });
   await reduced.video.scrollIntoViewIfNeeded();

@@ -83,7 +83,7 @@ export const test = base.extend({
     let candidate = ui.manifest.digest, viewNumber = 0;
     const add = (kind, data = {}) => events.push({ seq: events.length + 1, candidate, kind, source: sources[kind] ?? 'test fixture', ...data });
     const tally = () => counts(events, observed, candidate);
-    const faults = { rejectContext: false, losePublishReply: false, stale: false, foreign: false };
+    const faults = { rejectContext: false, losePublishReply: false, loseStatusReply: false, stale: false, foreign: false };
     const prompt = { session_id: 'fixture-chat', turn_id: 'fixture-turn' };
     let race, displayAcknowledgement;
     function synchronizeStarts() { race = { views: new Set(), ...Promise.withResolvers() }; }
@@ -157,6 +157,7 @@ export const test = base.extend({
           if (input.name === 'agdf_cockpit_continue') {
             add(r?.send === true ? 'permit' : 'service-' + operation, { view, state: r?.state, attempt: r?.attempt_id,
               candidate: generation });
+            if (operation === 'status' && faults.loseStatusReply) return route.fulfill({ json: { isError: true, content: [] } });
             if (r?.send && faults.losePublishReply) return route.fulfill({ json: { isError: true, content: [] } });
           }
           return route.fulfill({ json: response });
@@ -164,7 +165,7 @@ export const test = base.extend({
         if (path === '/host.js') return route.fulfill({ contentType: 'application/javascript', body: assets.host });
         if (path === '/cockpit.html') return route.fulfill({ contentType: 'text/html', body: ui.files['cockpit.html'] });
         if (path !== '/') return route.fulfill({ status: 404 });
-        return route.fulfill({ contentType: 'text/html', body: '<!doctype html><style>body{margin:0}iframe{width:100%;height:96vh;border:0}</style><header>Test-Run ' + fixture.runId + '</header><iframe title="Begleiter"></iframe><script type="module" src="/host.js"></script>' });
+        return route.fulfill({ contentType: 'text/html', body: '<!doctype html><style>body{margin:0}iframe{width:100%;height:96vh;border:0}</style><header>Test-Run ' + fixture.runId + '</header><iframe title="PIT"></iframe><script type="module" src="/host.js"></script>' });
       });
       await page.goto(origin + '/?companion=inline&continuation=withhold');
       return page.frameLocator('iframe');

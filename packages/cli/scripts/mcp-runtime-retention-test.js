@@ -71,16 +71,39 @@ try {
   assert.equal(readFileSync(publication + '.lock', 'utf8'), '{');
   rmSync(publication + '.lock');
   const barrier = join(root, 'claim-barrier');
-  const coreWriter = new URL('../../core/lib/control-state/run-state-writer.js', import.meta.url).href;
+  // Use the shared publication primitive directly. Release the real holder
+  // only once the claimant has observed contention, even on a busy runner.
+  const coreWriter = new URL('../../core/lib/owned-file-lock.js', import.meta.url).href;
   const holder = spawn(process.execPath, ['--input-type=module', '--eval',
-    `import {withOwnedFileLock} from ${JSON.stringify(coreWriter)}; import {writeFileSync} from 'node:fs';
-     withOwnedFileLock(${JSON.stringify(publication)}, () => { writeFileSync(${JSON.stringify(barrier)}, 'held'); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 450); });`], { stdio: 'ignore' });
+    `import {withOwnedFileLock} from ${JSON.stringify(coreWriter)};
+     import {existsSync, writeFileSync} from 'node:fs';
+     const barrier = ${JSON.stringify(barrier)};
+     withOwnedFileLock(${JSON.stringify(publication)}, () => {
+       writeFileSync(barrier, 'held');
+       const deadline = performance.now() + 5000;
+       while (existsSync(barrier)) {
+         if (performance.now() >= deadline) throw Error('claimant never observed contention');
+         Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10);
+       }
+     });`], { stdio: 'ignore' });
   const holderEnded = once(holder, 'exit');
-  const barrierDeadline = performance.now() + 5000;
-  while (!existsSync(barrier) && performance.now() < barrierDeadline) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10);
-  assert.ok(existsSync(barrier), 'Real directly owned publisher acquired the lock.');
-  const contended = acquireMcpExecutableClaim(runtime); contended.bindOwnedChild(holder);
-  await holderEnded;
+  let observed = false, exit;
+  try {
+    const barrierDeadline = performance.now() + 5000;
+    while (!existsSync(barrier) && performance.now() < barrierDeadline)
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10);
+    assert.ok(existsSync(barrier), 'Real directly owned publisher acquired the lock.');
+    const contended = acquireMcpExecutableClaim(runtime, { wait(ms) {
+      if (!observed) { rmSync(barrier); observed = true; }
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+    } });
+    contended.bindOwnedChild(holder);
+  } finally {
+    if (!observed) rmSync(barrier, { force: true });
+    exit = await holderEnded;
+  }
+  assert.equal(observed, true);
+  assert.deepEqual(exit, [0, null]);
   assert.equal(mcpRuntimeRetirementState(runtime.root), 'eligible');
   const first = acquireMcpExecutableClaim(runtime), second = acquireMcpExecutableClaim(runtime);
   const firstRecord = JSON.parse(readFileSync(join(runtime.root, '.agdf-executable-claims', first.token + '.json'), 'utf8'));

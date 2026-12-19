@@ -1,5 +1,6 @@
 import { readControlLayout } from './control-layout.js';
-import { existsSync, readdirSync, lstatSync, currentControlReadView } from '../control-read/fs.js';
+import { isLockTransient } from '../owned-file-lock.js';
+import { existsSync, readdirSync, lstatSync, readFileSync, currentControlReadView } from '../control-read/fs.js';
 import { captureControlScope, controlPathPresent } from '../control-read/snapshot.js';
 import { join } from 'node:path';
 import { inspectPlannedEntry, inspectPlannedOperation, PLANNED_ROOT } from './planned-entry.js';
@@ -25,7 +26,14 @@ export function projectPlannedInventory(root, { language = 'en' } = {}) {
       const marker = lstatSync(join(root, PLANNED_ROOT, name));
       if (marker.isFile() && !marker.isSymbolicLink() && marker.size === 0) continue;
     }
-    if (/^\.entry-[a-z0-9][a-z0-9._-]{0,127}\.lock(?:\.reclaim)?$/u.test(name)) continue;
+    if (name.startsWith('.entry-') || /^\.agdf-[ic]-[a-f0-9-]{36}$/u.test(name)) {
+      const file = join(root, PLANNED_ROOT, name);
+      try {
+        const stats = lstatSync(file, { bigint: true });
+        if (stats.isFile() && stats.size <= 4096 &&
+            isLockTransient(name, stats, readFileSync(file, 'utf8'), /^\.entry-[a-z0-9][a-z0-9._-]{0,127}\.lock$/u)) continue;
+      } catch { /* Missing or unverified entries follow the normal inventory refusal. */ }
+    }
     const staged = name.match(/^\.stage-(plan-[a-f0-9-]{36})-([a-f0-9-]{36})$/u);
     if (staged) {
       try {

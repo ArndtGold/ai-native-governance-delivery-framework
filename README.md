@@ -10,8 +10,9 @@ in einer tatsächlichen Copilot- oder OpenCode-Sitzung.
 Zugleich ist AGDF ein deutschsprachiger Diskussionsentwurf für kontrollierbare Softwareentwicklung mit KI Agenten.
 
 **Der Quellkandidat 0.32.0** macht Arbeitsstand, nächste Schritte und Nachweise im Cockpit
-leichter zugänglich. Der Claude-Companion zeigt Vorhaben mit Titel und Ziel und benennt die
-aktuelle oder anstehende Tätigkeit. Die [Release Notes](docs/releases/0.32.0.md) beschreiben die
+leichter zugänglich. **PIT**, dein KI-Renningenieur, zeigt dir in Claude Code Titel und Ziel
+deines Vorhabens. Du siehst, woran die KI arbeitet und was als Nächstes ansteht.
+Die [Release Notes](docs/releases/0.32.0.md) beschreiben die
 Änderungen seit 0.31.0.
 
 Native Qualifizierung ist freiwillig und bezieht sich auf den jeweils geprüften Kandidaten.

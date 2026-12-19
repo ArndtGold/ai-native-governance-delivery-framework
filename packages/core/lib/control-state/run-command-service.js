@@ -117,6 +117,24 @@ function proposalInput(root, input, grants) {
     recovery: `A source revision proposal must be staged in slot ${PROPOSAL_MATERIAL_SLOT}, not ${material.slot}. Stage it with the material_call of operation-contract agdf_revise/${input.command.kind}, then retry with the new reference. No command was dispatched.` });
   return { reference: canonical, material: { path: canonical.path, digest: canonical.digest, content: material.content }, candidate, reviews };
 }
+function recoveryHint(input, outcome, reason) {
+  const de = input.presentation_language === 'de';
+  const uncertain = ['effect_unknown', 'recovery_required'].includes(outcome);
+  const verify = de
+    ? 'Prüfe zuerst den ursprünglichen Vorgang mit operation-status und der ursprünglichen UUID. Behalte die Anfrage unverändert. Starte keinen zweiten Schreibvorgang.'
+    : 'Inspect operation-status with the original UUID and preserve the exact original payload. Do not infer absence or create another decision.';
+  if (reason === 'lock_owner_unconfirmed') return (de
+    ? 'Der Besitzer der Sperre ist unklar. Prüfe, wer noch schreibt. Lass die Sperre bestehen. '
+    : 'Lock ownership is uncertain. Verify the writer and leave the lock in place. ') + verify;
+  if (uncertain && input.command.kind === 'project.initialize')
+    return 'Inspect the supplied project.initialize/original-UUID status call without Run/revision. Preserve the exact saved original request; never create another setup or Run to escape uncertainty.';
+  if (uncertain || reason === 'run_step_recovery_required') return verify;
+  if (reason === 'run_write_locked') return de
+    ? 'Der Schreibzugriff ist belegt. Warte, bis die Sperre frei ist. Versuche es dann mit derselben Anfrage erneut.'
+    : 'The writer is busy. Wait for the lock to clear, then retry the same request.';
+  return null;
+}
+
 export function createRunCommandService({ packageVersion = '0.14.5', enabledGroups = Object.keys(RUN_COMMAND_GROUPS), checkpoint = () => {}, runtimeControl, materialGrants = [], gitObservation, initializationProducer, inputDefaults = resources.defaults } = {}) {
   if (!Array.isArray(enabledGroups) || new Set(enabledGroups).size !== enabledGroups.length) throw Error('command_group_unsupported');
   const enabled = new Set(enabledGroups);
@@ -153,9 +171,7 @@ export function createRunCommandService({ packageVersion = '0.14.5', enabledGrou
               : { available: false, reason: 'planning_scoped_command' }
             : scoped ? { available: false, reason: 'target_scoped_command' } : root ? input.command.kind === 'project.initialize' ? { available: true, setup: inspectCanonicalProject(root, { operationId: input.operation_id }) } : observeCurrentRunCommand(root, selectedInput, gitObservation) : { available: false, reason: 'target_unavailable' },
           assurance: COOPERATIVE_ASSURANCE, authorizes: false,
-          recovery: ['effect_unknown', 'recovery_required'].includes(outcome) ? input.command.kind === 'project.initialize'
-            ? 'Inspect the supplied project.initialize/original-UUID status call without Run/revision. Preserve the exact saved original request; never create another setup or Run to escape uncertainty.'
-            : 'Inspect operation-status with the original UUID and preserve the exact original payload. Do not infer absence or create another decision.' : null,
+          recovery: recoveryHint(input, outcome, reason),
           ...(['effect_unknown', 'recovery_required'].includes(outcome) && input.command.kind === 'project.initialize' ? { next_calls: [projectOperationStatusCall(input)] } : {}),
           // The envelope already carries this exact receipt; the family copy only doubled the response.
           family_result: family.receipt && receipt && canonicalJson(family.receipt) === canonicalJson(receipt)

@@ -98,20 +98,15 @@ export function createCockpitSessionService(root, {
         // Codex work on the shown agent step comes from the activity lease, not from the handoff store.
         const working = () => Boolean(session.companionBinding
           && readCodexObservation(companionDataRoot, session.companionBinding, now()).activity);
+        const eligible = () => !signal?.aborted && isCurrentContinuation(session.root, scope);
         if (input.operation === 'status') {
-          const held = continueRun.inspect(scope);
+          const held = continueRun.inspect(scope, eligible);
           return response(held.state === 'ready' && working() ? { state: 'running' } : held);
         }
-        const eligible = () => !signal?.aborted && isCurrentContinuation(session.root, scope);
         if (input.operation === 'reserve') {
-          if (working()) return response({ state: 'running' });
-          if (session.reservation) {
-            // A reservation of this view that the store no longer holds has ended (cancelled or expired).
-            const held = continueRun.inspect(scope);
-            if (held.state !== 'ready') return response(held);
-            session.reservation = null;
-          }
-          const result = continueRun.reserve(scope, session.id, eligible);
+          // A cached attempt can outlive its operation or be superseded in
+          // another session. Admission always rechecks the current record.
+          const result = continueRun.reserve(scope, session.id, eligible, working);
           if (result.reserved) session.reservation = { scope, attempt: result.attempt_id };
           return response(result.reserved ? { ...result, target: session.target, ...scope } : result);
         }
@@ -120,7 +115,7 @@ export function createCockpitSessionService(root, {
           if (result.state === 'ready') session.reservation = null;
           return response(result);
         }
-        const result = continueRun.publish(scope, session.id, input.attempt_id, eligible);
+        const result = continueRun.publish(scope, session.id, input.attempt_id, eligible, working);
         if (result.send || result.state === 'stale' || result.state === 'ready') session.reservation = null;
         return response(result.send ? { ...result, target: session.target, ...scope } : result);
       } catch { return response({ state: 'unavailable' }); }
@@ -186,7 +181,7 @@ export function createCockpitSessionService(root, {
       return { schema_version: '1', authorizes: false, target: viewTarget,
         display: { state: 'pending', run_id: session.initialRunId },
         next_calls: [{ tool: 'agdf_cockpit_read', arguments: { operation: 'display_status', display_id: session.displayId },
-          instruction: 'Check this receipt before saying the Cockpit was shown. If pending, allow a short interval for the UI to load and check once more. Only ui_reported_visible confirms the first visible render. If display.presentation is present, use it to report what the Companion showed on opening.' }],
+          instruction: 'Check this receipt before saying the Cockpit was shown. If pending, allow a short interval for the UI to load and check once more. Only ui_reported_visible confirms the first visible render. If display.presentation is present, use it to report what PIT showed on opening.' }],
         _meta: { agdf_cockpit: { session_id: session.id, target: viewTarget, render_generation: ++renderGeneration,
           display_ack: true,
           ...(session.continuation ? { continuation: true } : {}),

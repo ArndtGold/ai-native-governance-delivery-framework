@@ -870,7 +870,7 @@ export const register = on => {
       return body($, e);
     } catch (error) {
       const { Text } = $.ui.resolve(e);
-      return h(Text, { dimColor: true }, `AGDF Companion: ${String(error?.message ?? error).slice(0, 200)}`);
+      return h(Text, { dimColor: true }, `PIT: ${String(error?.message ?? error).slice(0, 200)}`);
     }
   });
 };

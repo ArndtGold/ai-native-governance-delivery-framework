@@ -28,10 +28,10 @@ function width(initial: number) {
   return (next: number) => { value = next; fireEvent(window, new Event('resize')); };
 }
 function reload() {
-  fireEvent.click(screen.getByRole('button', { name: 'AGDF Companion' }));
+  fireEvent.click(screen.getByRole('button', { name: 'PIT' }));
   fireEvent.click(screen.getByRole('menuitem', { name: 'Neu lesen' }));
 }
-const close = () => fireEvent.click(screen.getByRole('button', { name: /Entwurf schließen|Zurück zum Companion/ }));
+const close = () => fireEvent.click(screen.getByRole('button', { name: /Entwurf schließen|Zurück zu PIT/ }));
 const sourceReads = (read: ReadTransport) => vi.mocked(read).mock.calls.filter(([path]) => path.startsWith('/api/documents/')).length;
 
 it.each([360, 850])('keeps the current UAT presentation in place through approval at %i pixels', async availableWidth => {
@@ -117,7 +117,7 @@ it.each([360, 850])('keeps the current UAT presentation in place through approva
   expect(sourceReads(read)).toBe(2);
   expect(viewport.scrollTop).toBe(0);
   expect(screen.queryByRole('button', reportButton)).toBeNull();
-  await act(async () => { fireEvent.click(screen.getByRole('button', { name: availableWidth === 360 ? 'Zurück zum Companion' : 'Lieferbericht schließen' })); });
+  await act(async () => { fireEvent.click(screen.getByRole('button', { name: availableWidth === 360 ? 'Zurück zu PIT' : 'Lieferbericht schließen' })); });
   expect(screen.getByRole('button', reportButton)).toBeTruthy();
   expect(screen.queryByRole('region', { name: 'Lieferbericht lesen' })).toBeNull();
 });
@@ -127,7 +127,7 @@ it('opens the actual Markdown beside the card at 850 available pixels without ex
   const { run, read } = fixture(), expand = vi.fn();
   render(<App host="codex" compact transport={read} initialRunId={run.run_id} onExpand={expand}/>);
   await screen.findByRole('heading', { name: 'Vollständiger Entwurf' });
-  expect(screen.getByRole('article', { name: 'Companion-Statuskarte' })).toBeTruthy();
+  expect(screen.getByRole('article', { name: 'PIT-Statuskarte' })).toBeTruthy();
   expect(screen.getByText('Letzter Absatz.')).toBeTruthy();
   expect(expand).not.toHaveBeenCalled();
   // The download appears only once the reader has confirmed the shown source. Closing earlier
@@ -189,7 +189,7 @@ it('keeps the Companion on shrinking and restores the Reader and both offsets on
   source.focus(); resize(850);
   await screen.findByText('Letzter Absatz.');
   expect(screen.queryByText(widthHint)).toBeNull();
-  const heading = screen.getByRole('article', { name: 'Companion-Statuskarte' }).querySelector('h2')!;
+  const heading = screen.getByRole('article', { name: 'PIT-Statuskarte' }).querySelector('h2')!;
   expect(document.activeElement).toBe(heading);
   expect(source.isConnected).toBe(false);
   expect(screen.queryByRole('button', { name: 'Zum Entwurf' })).toBeNull();
@@ -205,10 +205,10 @@ it('keeps the Companion on shrinking and restores the Reader and both offsets on
   expect(document.activeElement).toBe(narrowSource);
   fireEvent.click(narrowSource);
   expect(screen.getByRole('heading', { name: 'Produktanforderungen · Entwurf' })).toBe(document.activeElement);
-  expect(screen.queryByRole('article', { name: 'Companion-Statuskarte' })).toBeNull();
+  expect(screen.queryByRole('article', { name: 'PIT-Statuskarte' })).toBeNull();
   resize(800);
-  expect(screen.getByRole('button', { name: 'Zurück zum Companion' })).toBeTruthy();
-  expect(screen.queryByRole('article', { name: 'Companion-Statuskarte' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Zurück zu PIT' })).toBeTruthy();
+  expect(screen.queryByRole('article', { name: 'PIT-Statuskarte' })).toBeNull();
   resize(1360);
   heading.focus(); resize(764);
   expect(screen.getByRole('generic', { name: 'Dokumentinhalt' })).toBe(viewport);
@@ -236,7 +236,7 @@ it('does not steal surviving focus when a pending automatic read removes its for
   await screen.findByText('Entwurf wird geladen …');
   expect(screen.getByRole('heading', { name: 'Produktanforderungen · Entwurf' })).toBeTruthy();
   expect(source.isConnected).toBe(true);
-  const menu = screen.getByRole('button', { name: 'AGDF Companion' });
+  const menu = screen.getByRole('button', { name: 'PIT' });
   menu.focus();
   await act(async () => finish({ ...fixtureMeta, snapshot_id: 'document', data: { kind: 'document', run: base.run, document: base.document } }));
   await screen.findByText('Letzter Absatz.');
@@ -400,7 +400,7 @@ it.each(['missing material', 'finding', 'unregistered', 'mismatch', 'unavailable
   if (kind === 'mismatch') run.persisted!.current_gate = 'SD';
   if (kind === 'unavailable') run.document_states = [];
   render(<App host="codex" compact transport={read} initialRunId={run.run_id}/>);
-  await screen.findByRole('article', { name: 'Companion-Statuskarte' });
+  await screen.findByRole('article', { name: 'PIT-Statuskarte' });
   expect(screen.queryByRole('region', { name: 'Entwurf lesen' })).toBeNull();
   expect(sourceReads(read)).toBe(0);
 });
@@ -486,7 +486,7 @@ it('keeps the workspace freshness loop running while the narrow card is hidden a
   }) as unknown as ReadTransport;
   render(<App host="codex" compact transport={read} initialRunId="run-a"/>);
   await screen.findByText('Du bist dran');
-  fireEvent.click(screen.getByRole('button', { name: 'AGDF Companion' }));
+  fireEvent.click(screen.getByRole('button', { name: 'PIT' }));
   fireEvent.click(screen.getByRole('menuitemcheckbox', { name: 'Hinweiston' }));
   fireEvent.click(screen.getByRole('button', { name: 'PRD-Entwurf öffnen' }));
   await screen.findByText('Letzter Absatz.');
@@ -611,7 +611,7 @@ it('says that activity is unknown while the Codex hooks give no sign of life', a
   fireEvent.click(details.querySelector('summary')!);
   expect(details.open).toBe(true);
   expect(screen.queryByText('Einen Augenblick')).toBeNull();
-  const card = screen.getByRole('article', { name: 'Companion-Statuskarte' });
+  const card = screen.getByRole('article', { name: 'PIT-Statuskarte' });
   expect(card.getAttribute('data-tone')).toBeNull();
   expect(screen.getByText('Codex ist als Nächstes dran')).toBeTruthy();
   observation = undefined;
@@ -674,7 +674,7 @@ it('dates earlier events of the selected Codex Run and hides the history once th
   expect(screen.getByRole('region', { name: 'Ereignisse' }).textContent).toContain('Ereignisse nicht verfügbar');
   expired = true;
   await act(async () => { fireEvent(document, new Event('visibilitychange')); });
-  expect(screen.getByRole('article', { name: 'Companion-Statuskarte' })).toBeTruthy();
+  expect(screen.getByRole('article', { name: 'PIT-Statuskarte' })).toBeTruthy();
   expect(screen.queryByRole('region', { name: 'Ereignisse' })).toBeNull();
   expect(screen.queryByText(/Ereignisse nicht verfügbar/)).toBeNull();
 });
@@ -900,7 +900,7 @@ it.each(['timeout', 'session_invalid'])('identifies both Runs and offers the app
   expect(screen.queryByRole('button', { name: 'Erneut prüfen' })).toBeNull();
   expect(screen.getByRole('article', { name: 'Originaldokument' })).toBe(original);
   if (failure === 'session_invalid') {
-    expect(notice.textContent).toContain('Öffne den Begleiter im Chat erneut.');
+    expect(notice.textContent).toContain('Öffne PIT im Chat erneut.');
     expect(screen.queryByRole('button', { name: 'Wechsel erneut versuchen' })).toBeNull();
     return;
   }
@@ -959,7 +959,7 @@ it('keeps the past Companion observation and offers reload when the scoped retry
   await screen.findByRole('button', { name: 'PRD-Entwurf öffnen' });
   await act(async () => { fireEvent(document, new Event('visibilitychange')); });
   expect(await screen.findByText('Aktueller Stand nicht bestätigt')).toBeTruthy();
-  expect(screen.getByText('Der Begleiter zeigt den zuletzt gelesenen Stand.')).toBeTruthy();
+  expect(screen.getByText('PIT zeigt den zuletzt gelesenen Stand.')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'PRD-Entwurf öffnen' }).getAttribute('aria-disabled')).toBe('true');
   await act(async () => { fireEvent(document, new Event('visibilitychange')); });
   expect(captures).toBe(3);
@@ -1018,7 +1018,7 @@ it.each([
   const body = await screen.findByRole('article', { name: 'Originaldokument' });
   rejectSession = true;
   await act(async () => { fireEvent(document, new Event('visibilitychange')); });
-  const sessionNotice = `Die Sitzung ist ${state}. Öffne den Begleiter im Chat erneut.`;
+  const sessionNotice = `Die Sitzung ist ${state}. Öffne PIT im Chat erneut.`;
   await waitFor(() => expect(screen.getByRole('region', { name: 'Entwurf lesen' })
     .querySelector('.companion-reader-notice')?.textContent).toBe(sessionNotice));
   const reader = screen.getByRole('region', { name: 'Entwurf lesen' });
@@ -1029,7 +1029,7 @@ it.each([
   expect(screen.queryByRole('link', { name: 'Originaldatei herunterladen' })).toBeNull();
   const readsBefore = vi.mocked(base.read).mock.calls.length;
   if (size === 320) await act(async () => { close(); });
-  fireEvent.click(screen.getByRole('button', { name: 'AGDF Companion' }));
+  fireEvent.click(screen.getByRole('button', { name: 'PIT' }));
   const reloadItem = screen.getByRole('menuitem', { name: 'Neu lesen' });
   expect(reloadItem.hasAttribute('disabled')).toBe(true);
   await act(async () => { fireEvent.click(reloadItem); });

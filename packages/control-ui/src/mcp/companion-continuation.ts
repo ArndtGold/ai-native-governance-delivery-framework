@@ -53,7 +53,7 @@ export function createCompanionContinuation(bridge: CockpitBridge, session: stri
         await bridge.request(() => bridge.app.updateModelContext({ structuredContent: { agdf_companion_continuation: {
           authorizes: false, target_id: targetId, revision_id: selection.revision_id, operation_key: reserved.operation_key,
           call: { tool: 'agdf_dispatch', arguments: dispatch },
-          instruction: 'Use this exact dispatch only for the accompanying Companion request. Follow its current governed step. This request never records a human approval.',
+          instruction: 'Use this exact dispatch only for the accompanying request from PIT. Follow its current governed step. This request never records a human approval.',
         } } }, { timeout: 10_000, signal }));
         if (!supported() || signal.aborted) throw Error('view_changed');
         publishing = true;
@@ -61,8 +61,8 @@ export function createCompanionContinuation(bridge: CockpitBridge, session: stri
         if (grant.send !== true) return grant.state;
         if (supported() && !signal.aborted && matches(grant, selection, attempt) && grant.operation_key === reserved.operation_key) {
           const request = reserved.operation_key === 'approval.record'
-            ? `Zeig mir die aktuelle Entscheidung für den Run ${selection.run_id} aus dem AGDF-Begleiter.`
-            : `Setze den Run ${selection.run_id} aus dem AGDF-Begleiter mit dem nächsten zulässigen Schritt fort.`;
+            ? `Zeig mir die aktuelle Entscheidung für den in PIT ausgewählten Run ${selection.run_id}.`
+            : `Setze den in PIT ausgewählten Run ${selection.run_id} mit dem nächsten zulässigen Schritt fort.`;
           // Only the durable status confirms that Codex claimed the Run. Keep
           // reading it while the host message reply is outstanding.
           void bridge.request(() => bridge.app.sendMessage({ role: 'user', content: [{ type: 'text', text: request }] },

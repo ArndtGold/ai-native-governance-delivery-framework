@@ -158,9 +158,9 @@ export function CompanionWorkspace({ reader, children, footer, onWidth, constrai
     void reader.openSource(offered);
   }}>{inTitle ? 'Neue Fassung öffnen' : 'Aktuelle Fassung öffnen'}</button>;
   const sessionMessage = reader.expired ? 'Die Sitzung ist abgelaufen.' : reader.sessionInvalid ? 'Die Sitzung ist ungültig.' : null;
-  const reopen = sessionMessage && `${sessionMessage} Öffne den Begleiter im Chat erneut.`;
+  const reopen = sessionMessage && `${sessionMessage} Öffne PIT im Chat erneut.`;
   const readerLabel = documentType === 'UAT Presentation' || documentType === 'OR' ? typeLabel : 'Entwurf';
-  const closeLabel = wide ? `${readerLabel} schließen` : 'Zurück zum Companion';
+  const closeLabel = wide ? `${readerLabel} schließen` : 'Zurück zu PIT';
   const closeButton = <button key="reader-close" type="button" className="companion-reader-action" aria-label={closeLabel} title={closeLabel} onClick={onClose}>
     <Icon name={wide ? 'close' : 'back'}/>
   </button>;

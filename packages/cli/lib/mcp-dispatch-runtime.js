@@ -16,7 +16,7 @@ import { existsSync, lstatSync, realpathSync } from 'node:fs';
 import { isAbsolute } from 'node:path';
 import { chatPresentation, composeMcpProtocolRuntime, errorSupport, inspectMcpDispatcherRuntime, configuredMcpCommandGroups } from './mcp-protocol-runtime.js';
 export { inspectMcpDispatcherRuntime, configuredMcpCommandGroups, CONTROL_INSPECT_FUNCTION_DEFINITION, SKILL_DISPATCH_FUNCTION_DEFINITION,
-  parseControlInspectFunctionArguments, parseSkillDispatchFunctionArguments, serializeSkillDispatchResult, DECISION_UI_URI, OWNED_LOCK_CHANNEL, releaseAbandonedOwnedLock } from './mcp-protocol-runtime.js';
+  parseControlInspectFunctionArguments, parseSkillDispatchFunctionArguments, serializeSkillDispatchResult, DECISION_UI_URI, OWNED_LOCK_CHANNEL, releaseAbandonedGuard, releaseAbandonedOwnedLock } from './mcp-protocol-runtime.js';
 // Core reasons that the tool-error contract names differently. Core's command service maps
 // RECOVERY_REQUIRED the same way and rejects the others under these existing codes.
 const PREPARATION_REASONS = Object.freeze([
@@ -87,8 +87,8 @@ export async function createMcpCockpitRuntime({ surface, cockpitDir, cockpitMode
 function stopCodexContinuation(result, decision, language) {
   const de = language?.toLowerCase().split('-')[0] === 'de';
   const text = decision.state === 'stale'
-    ? de ? 'Diese Übergabe aus dem Begleiter wurde schon verwendet, ist abgelaufen oder der Run hat sich geändert. Setze den Run im Chat fort, um weiterzumachen.'
-      : 'This Companion handoff was already used, has expired or the Run has changed. Continue the Run in chat to proceed.'
+    ? de ? 'Diese Übergabe von PIT wurde schon verwendet, ist abgelaufen oder der Run hat sich geändert. Setze den Run im Chat fort, um weiterzumachen.'
+      : 'This handoff from PIT was already used, has expired or the Run has changed. Continue the Run in chat to proceed.'
     : de ? 'Die Fortsetzung für diesen Run ist gerade nicht verfügbar.' : 'Continuation is unavailable for this Run.';
   return { ...result, outcome: 'control_result', terminal: true, presentation: { markdown: text, authorizes: false }, continuation: null, recovery: null,
     host_action: { mode: 'transmit_presentation_verbatim_and_stop', source: 'presentation.markdown',

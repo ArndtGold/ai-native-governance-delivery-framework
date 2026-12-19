@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
+import fs, { existsSync, lstatSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -7,6 +8,152 @@ import { subscribe, unsubscribe } from "node:diagnostics_channel";
 import { OWNED_LOCK_CHANNEL, releaseAbandonedOwnedLock, withOwnedFileLock } from "../lib/control-state/run-state-writer.js";
 import * as filePrimitives from "../lib/owned-file-lock.js";
 import * as runWriter from "../lib/control-state/run-state-writer.js";
+import { spawnSync } from "node:child_process";
+import { test } from "node:test";
+
+test('exclusive collision, replacements and post-rename reuse preserve foreign files', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'agdf-swap-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const dst = join(dir, 'out'), temp = join(dir, 'temp');
+  const id = () => lstatSync(temp, { bigint: true }).ino;
+  writeFileSync(dst, 'old');
+  writeFileSync(temp, 'foreign');
+  const original = id();
+  assert.throws(() => filePrimitives.atomicWrite(dst, 'new', { temporaryPath: temp }), { code: 'EEXIST' });
+  assert.equal(id(), original);
+  assert.equal(readFileSync(temp, 'utf8'), 'foreign');
+  unlinkSync(temp);
+  for (const point of ['temp_written', 'before_rename', 'after_rename']) {
+    const failure = Error(point);
+    let foreign;
+    assert.throws(() => filePrimitives.atomicWrite(dst, 'new', { temporaryPath: temp, checkpoint(stage) {
+      if (stage !== point) return;
+      if (stage !== 'after_rename') renameSync(temp, join(dir, stage));
+      writeFileSync(temp, 'new');
+      foreign = id();
+      if (stage !== 'before_rename') throw failure;
+    } }), e => point === 'before_rename' ? /AGDF/.test(e.message) : e === failure);
+    assert.equal(id(), foreign);
+    assert.equal(readFileSync(temp, 'utf8'), 'new');
+    assert.equal(readFileSync(dst, 'utf8'), point === 'after_rename' ? 'new' : 'old');
+    unlinkSync(temp);
+  }
+});
+
+test('write failure stays primary, retry exhaustion and links never publish a foreign entry', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'agdf-failed-swap-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const dst = join(dir, 'out'), temp = join(dir, 'tmp');
+  writeFileSync(dst, 'old');
+  const writeError = Error('write'), cleanup = Error('cleanup');
+  const write = fs.writeFileSync, unlink = fs.unlinkSync;
+  try {
+    fs.writeFileSync = (path, ...args) => {
+      if (typeof path === 'number' && args[0] === 'fixture') throw writeError;
+      return write(path, ...args);
+    };
+    fs.unlinkSync = path => { if (path === temp) throw cleanup; unlink(path); };
+    syncBuiltinESMExports();
+    assert.throws(() => filePrimitives.atomicWrite(dst, 'fixture', { temporaryPath: temp }),
+      error => error === writeError && error.cleanup_error === cleanup);
+  } finally { fs.writeFileSync = write; fs.unlinkSync = unlink; syncBuiltinESMExports(); }
+  assert.equal(readFileSync(temp).length, 0);
+  unlinkSync(temp);
+  let attempts = 0;
+  const sharing = Object.assign(Error('sharing'), { code: 'EPERM' });
+  assert.throws(() => filePrimitives.atomicWrite(dst, 'next', {
+    temporaryPath: temp, renameAdapters: {
+      platform: 'win32', rename() { attempts++; throw sharing; }, sleep() {},
+    },
+  }), error => error === sharing);
+  assert.equal(attempts, 5);
+  assert.equal(existsSync(temp), false);
+  assert.throws(() => filePrimitives.fileIdentity({ dev: 1n, ino: 0n }), /IDENTITY_UNAVAILABLE/);
+  if (process.platform !== 'win32') {
+    assert.throws(() => filePrimitives.atomicWrite(dst, 'next', { temporaryPath: temp, checkpoint(stage) {
+      if (stage !== 'temp_written') return;
+      renameSync(temp, temp + '.pinned');
+      symlinkSync(dst, temp);
+    } }), /AGDF_RUN_PATH_INVALID/);
+    assert.ok(lstatSync(temp).isSymbolicLink());
+    unlinkSync(temp);
+  }
+  assert.equal(readFileSync(dst, 'utf8'), 'old');
+  const order = [];
+  filePrimitives.atomicWrite(dst, 'next', { temporaryPath: temp, checkpoint: stage => order.push(stage) });
+  assert.deepEqual(order, ['temp_opened', 'temp_written', 'after_file_sync', 'before_rename', 'after_rename', 'after_directory_sync']);
+  assert.equal(readFileSync(dst, 'utf8'), 'next');
+});
+
+test('reclaim after a real inspector exits, never infer death of a legacy guard', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'agdf-inspector-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const target = join(dir, 'run'), main = target + '.lock', guard = main + '.reclaim';
+  const source = new URL('../lib/owned-file-lock.js', import.meta.url).href;
+  const interrupt = stage => spawnSync(process.execPath, ['--input-type=module', '-e',
+    'import {withOwnedFileLock} from ' + JSON.stringify(source) + ';' +
+    'withOwnedFileLock(process.argv[1], () => {}, {checkpoint(s){if(s===process.argv[2])process.exit(71)}})',
+    target, stage], { encoding: 'utf8' });
+  for (const stage of ['guard_intent', 'guard_staged']) {
+    assert.equal(interrupt('lock_acquired').status, 71);
+    assert.equal(interrupt(stage).status, 71);
+    assert.equal(existsSync(guard), false, stage);
+    assert.equal(withOwnedFileLock(target, () => 'ok'), 'ok');
+  }
+  assert.equal(interrupt('lock_acquired').status, 71);
+  const stopped = interrupt('guard_published');
+  assert.equal(stopped.status, 71, 'inspector must be interruptible after publication: ' + stopped.stderr);
+  const bytes = readFileSync(guard), owner = readFileSync(main);
+  for (const altered of ['', JSON.stringify({ ...JSON.parse(bytes), host: 'different-host.invalid' })]) {
+    writeFileSync(guard, altered);
+    assert.throws(() => withOwnedFileLock(target, () => assert.fail()), /AGDF_RUN_WRITE_LOCKED/);
+    assert.equal(readFileSync(guard, 'utf8'), altered);
+    assert.deepEqual(readFileSync(main), owner);
+  }
+  writeFileSync(guard, bytes);
+  renameSync(guard, guard + '.saved');
+  writeFileSync(guard, bytes);
+  assert.throws(() => withOwnedFileLock(target, () => assert.fail()), /AGDF_RUN_WRITE_LOCKED/);
+  unlinkSync(guard);
+  renameSync(guard + '.saved', guard);
+  // Crash while arbitrating the first generation, then arbitrate its dead
+  // claim. A simultaneous inspector can neither take the claim nor enter work.
+  assert.equal(interrupt('claim_published').status, 71);
+  let count = 0, competing = false;
+  withOwnedFileLock(target, () => count++, { checkpoint(stage) {
+    if (stage !== 'claim_published' || competing) return;
+    competing = true;
+    const contender = interrupt('lock_acquired');
+    assert.match(contender.stderr, /AGDF_RUN_WRITE_LOCKED/);
+  } });
+  assert.equal(competing, true);
+  assert.equal(count, 1);
+  assert(!existsSync(main) && !existsSync(guard));
+  assert.equal(interrupt('lock_acquired').status, 71);
+  assert.equal(interrupt('guard_victim_removed').status, 71);
+  assert.equal(existsSync(main), false);
+  withOwnedFileLock(target, () => count++);
+  assert.equal(count, 2);
+  assert.equal(existsSync(guard), false, 'a dead inspector cannot poison the next generation');
+});
+
+test('Windows rename retry revalidates the open file before a second publication', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'agdf-retry-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const dst = join(dir, 'out'), temp = join(dir, 'temp');
+  writeFileSync(dst, 'old');
+  let tries = 0;
+  assert.throws(() => filePrimitives.atomicWrite(dst, 'new', {
+    temporaryPath: temp, renameAdapters: {
+      platform: 'win32',
+      rename() { tries++; throw Object.assign(Error('sharing'), { code: 'EPERM' }); },
+      sleep() { renameSync(temp, temp + '.pinned'); writeFileSync(temp, 'new'); },
+    },
+  }), /AGDF_RUN_PATH_INVALID/);
+  assert.equal(tries, 1);
+  assert.equal(readFileSync(dst, 'utf8'), 'old');
+  assert.equal(readFileSync(temp, 'utf8'), 'new');
+});
 
 // Compatibility exports use one actual lock/channel owner, including when a
 // launcher imports the primitives without loading Run evaluation dependencies.

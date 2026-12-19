@@ -50,6 +50,7 @@ try {
   };
   const hostA = { surface: randomUUID() }, hostB = { surface: randomUUID() };
   const ordinary = createDecisionSessionService(), ordinaryPrepared = prepare();
+  assert.match(ordinaryPrepared.result.family_result.companion_text, /^PIT zeigt „.+“ \(.+\) zur Entscheidung\.$/u);
   ordinary.remember(ordinaryPrepared.input, ordinaryPrepared.result);
   const plain = await ordinary.deliver(ordinaryPrepared.deliver('markdown'));
   assert.equal(plain.presentation_delivery.mode, 'full_markdown');

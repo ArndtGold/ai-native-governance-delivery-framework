@@ -8,7 +8,7 @@ function send(message) {
 }
 
 // Forward lock ownership synchronously. If this thread is terminated while it holds
-// a run lock, the executor releases exactly that lock after the thread has exited.
+// a lock or inspection guard, the executor reconciles that token only after exit.
 subscribe(OWNED_LOCK_CHANNEL, ownedLockForwarder(send));
 
 let runtime, phase = 'setup';

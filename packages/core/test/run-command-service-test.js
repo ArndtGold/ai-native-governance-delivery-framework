@@ -43,6 +43,18 @@ try {
   assert.equal(createRunCommandService({ enabledGroups: [] })('agdf_record', input).reason, 'command_group_disabled');
   assert.equal(service('agdf_record', { ...input, target_id: 'sha256:'+'a'.repeat(64) }).reason, 'target_binding_mismatch');
   assert.equal(readFileSync(f.state, 'utf8'), initial);
+  const lock = f.state + '.lock';
+  for (const [body, hint] of [
+    [JSON.stringify({ schema_version: 1, pid: process.pid, token: randomUUID(), started_at: new Date().toISOString() }), /Wait for the lock/],
+    ['unknown owner', /leave the lock in place/],
+  ]) {
+    writeFileSync(lock, body);
+    const refused = service('agdf_record', input);
+    assert.match(refused.recovery ?? '', hint, JSON.stringify(refused).slice(0, 900));
+    assert.equal(readFileSync(f.state, 'utf8'), initial);
+    assert.equal(readFileSync(lock, 'utf8'), body);
+    rmSync(lock);
+  }
   const result = service('agdf_record', input);
   assert.equal(result.outcome, 'accepted', JSON.stringify(result));
   assert.equal(result.receipt.operation_id, input.operation_id);

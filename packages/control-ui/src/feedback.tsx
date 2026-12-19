@@ -56,7 +56,7 @@ export function ReadingFeedback({ state, backlogHintsInView = false, onReload, c
     && (state.problem || state.removed || state.scope?.code);
   return <div aria-live="polite" className="reading-feedback">
     {state.problem && !changed ? <ReadState state="error" heading={companionUnavailable ? 'Aktueller Stand nicht bestätigt' : status.title}
-      message={companionUnavailable ? 'Der Begleiter zeigt den zuletzt gelesenen Stand.' : undefined} code={state.problem}
+      message={companionUnavailable ? 'PIT zeigt den zuletzt gelesenen Stand.' : undefined} code={state.problem}
       previous={status.previous && !companionUnavailable} onReload={onReload}/>
       : changed && onReload ? <ReadState state="stale" code="source_changed" onReload={onReload}/>
       : state.removed ? <ReadState state="missing" code="run_removed"/>

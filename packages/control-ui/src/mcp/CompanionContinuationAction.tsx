@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import type { CompanionContinuation, ContinuationSelection, ContinuationState } from './companion-continuation';
 
 const checkMessage = {
-  checking: 'Der Begleiter prüft die bestehende Übergabe.',
-  pending: 'Der Begleiter hat den Status geprüft. Du musst gerade nichts tun.',
-  unavailable: 'Der Status ließ sich gerade nicht prüfen. Der Begleiter versucht es weiter.',
+  checking: 'PIT prüft die bestehende Übergabe.',
+  pending: 'PIT hat den Status geprüft. Du musst gerade nichts tun.',
+  unavailable: 'Der Status ließ sich gerade nicht prüfen. PIT versucht es weiter.',
 };
 
 export function CompanionContinuationAction({ port, selection, approval, stepId, onReload }: {
@@ -14,6 +14,7 @@ export function CompanionContinuationAction({ port, selection, approval, stepId,
   const [state, setState] = useState<ContinuationState | 'starting' | null>(null);
   const [check, setCheck] = useState<'checking' | 'pending' | 'unavailable' | null>(null);
   const [retry, setRetry] = useState(false);
+  const [unconfirmed, setUnconfirmed] = useState(false);
   const lifetime = useRef<AbortController | null>(null);
   const checkStatus = useRef<(() => void) | null>(null);
   const inFlight = useRef(false);
@@ -22,6 +23,12 @@ export function CompanionContinuationAction({ port, selection, approval, stepId,
   useEffect(() => {
     const controller = new AbortController();
     lifetime.current = controller;
+    inFlight.current = false;
+    setState(null);
+    setCheck(null);
+    setRetry(false);
+    setUnconfirmed(false);
+    let missed = 0;
     let timer: ReturnType<typeof setTimeout>;
     let reading = false;
     let checkRequested = false;
@@ -39,13 +46,17 @@ export function CompanionContinuationAction({ port, selection, approval, stepId,
         const status = await port.status({ snapshot_id, run_id, revision_id }, controller.signal);
         reading = false;
         if (!controller.signal.aborted && !inFlight.current && count === startCount.current) {
-          setState(previous => previous === 'stale'
-            || (status === 'unavailable' && (previous === 'pending' || previous === 'running')) ? previous : status);
+          missed = status === 'unavailable' ? missed + 1 : 0;
+          setUnconfirmed(missed > 0);
+          const firstMiss = missed === 1;
+          setState(previous => previous === 'stale' || (firstMiss && (previous === 'pending' || previous === 'running'))
+            ? previous : status);
           if (checkRequested) {
             setCheck(status === 'pending' || status === 'unavailable' ? status : null);
             checkRequested = false;
-          } else if (status === 'pending') {
-            setCheck(previous => previous === 'unavailable' ? null : previous);
+          } else {
+            // A successful manual check is evidence only while subsequent reads agree.
+            setCheck(previous => status === 'pending' && previous === 'pending' ? previous : null);
           }
           if (status === 'pending' || status === 'running') setRetry(false);
         }
@@ -72,17 +83,20 @@ export function CompanionContinuationAction({ port, selection, approval, stepId,
         setRetry(failed);
         setState(failed ? 'unavailable' : status);
       }
-    } finally { inFlight.current = false; }
+    } finally { if (!signal.aborted) inFlight.current = false; }
   };
 
   if (state === 'ready') return <button type="button" className="companion-source" aria-describedby={stepId} onClick={() => void start()}>
     {retry ? 'Erneut versuchen' : approval ? 'Entscheidung im Chat anzeigen' : 'Run fortsetzen'}
   </button>;
-  if (state === 'starting') return <p role="status">Der Begleiter bereitet die Übergabe an Codex vor.</p>;
-  if (state === 'running') return <p role="status">Codex arbeitet bereits an diesem Run.</p>;
+  if (state === 'starting') return <p role="status">PIT bereitet die Übergabe an Codex vor.</p>;
+  if (state === 'running') return <p role="status">
+    {unconfirmed && <>Letzter bestätigter Stand. Die aktuelle Prüfung ist fehlgeschlagen. </>}
+    <span>Codex arbeitet bereits an diesem Run.</span>
+  </p>;
   if (state === 'pending') return <>
     <p role="status"><span>Die Bestätigung von Codex steht noch aus.</span>{' '}
-      {check ? checkMessage[check] : 'Der Begleiter prüft die Übergabe automatisch. Du musst gerade nichts tun.'}</p>
+      {check ? checkMessage[check] : unconfirmed ? checkMessage.unavailable : 'PIT prüft die Übergabe automatisch. Du musst gerade nichts tun.'}</p>
     <button type="button" className="companion-source" aria-disabled={check === 'checking' || undefined}
       onClick={() => { if (check !== 'checking') checkStatus.current?.(); }}>Übergabe prüfen</button>
   </>;

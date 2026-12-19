@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import fs, { mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative as relativePath } from "node:path";
 import { resolveTaskTarget } from "../lib/task-target-resolution.js";
+import { resolveRepositoryContextByMarker } from "../lib/repository-context-reader.js";
 import { resolveRepositoryContext } from "../../cli/lib/repository-context.js";
 import { runValidatorCli } from "../../cli/lib/runtime/validator-application.js";
 
@@ -17,6 +19,71 @@ writeFileSync(file, "export const feature = true;\n");
 execFileSync("git", ["init", "-q", repo]);
 
 try {
+  const nested = join(repo, "inner"), child = join(nested, "child");
+  mkdirSync(child, { recursive: true });
+  const git = (...args) => execFileSync("git", ["-C", nested, ...args], { encoding: "utf8" }).trim();
+  git("init", "-q");
+  const parentHead = readFileSync(join(repo, ".git", "HEAD"));
+  const head = join(nested, ".git", "HEAD");
+  function checkBoundary(dir) {
+    const expected = realpathSync(execFileSync("git", ["-C", dir, "rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim());
+    assert.equal(resolveRepositoryContextByMarker(dir).repository_root, expected);
+    assert.equal(resolveRepositoryContext(dir).repository_root, expected);
+    for (const targetSource of ["explicit_target", "continued_target"])
+      assert.equal(resolveTaskTarget({ workingDirectory: dir, primaryTarget: dir, targetSource }).governance_target, expected);
+  }
+  for (const branch of ["feature/prüfung", "release/v1+build", "main"]) {
+    git("symbolic-ref", "HEAD", "refs/heads/" + branch);
+    checkBoundary(child);
+  }
+  git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "root", "--allow-empty", "--no-gpg-sign");
+  git("checkout", "-q", "--detach");
+  checkBoundary(child);
+  const linked = join(repo, "linked");
+  git("worktree", "add", "-q", "--detach", linked);
+  checkBoundary(linked);
+  const pointer = readFileSync(join(linked, ".git"), "utf8").slice(8).trim();
+  writeFileSync(join(linked, ".git"), "gitdir: " + relativePath(realpathSync(linked), realpathSync(pointer)) + "\n");
+  checkBoundary(linked);
+  assert.equal(resolveRepositoryContext(child, { runGit: () => ({ status: 0, stdout: repo }) }).repository_root, "");
+  // A denied or changing inner marker must never fall back to the outer
+  // project. Inject a single read fault so this case works even as root.
+  const realHead = realpathSync(head);
+  for (const fault of ["denied", "changed"]) {
+    const read = fs.readFileSync;
+    let hits = 0;
+    try {
+      fs.readFileSync = (path, ...args) => {
+        if (path !== realHead) return read(path, ...args);
+        hits++;
+        if (fault === "denied") throw Object.assign(Error("denied"), { code: "EACCES" });
+        const bytes = read(path, ...args);
+        writeFileSync(path + ".new", bytes);
+        renameSync(path + ".new", path);
+        return bytes;
+      };
+      syncBuiltinESMExports();
+      for (const inspect of [resolveRepositoryContextByMarker, resolveRepositoryContext])
+        assert.equal(inspect(child).repository_root, "", fault);
+      assert.equal(hits, 2);
+    } finally { fs.readFileSync = read; syncBuiltinESMExports(); }
+  }
+  for (const invalid of ["x..y", "x.lock", ".hidden", "a//b", "a\tb", "x@{y", "a\nb", "bad.", "a~1", "x "]) {
+    assert.throws(() => git("check-ref-format", "refs/heads/" + invalid));
+    writeFileSync(head, "ref: refs/heads/" + invalid + "\n");
+    for (const inspect of [resolveRepositoryContextByMarker, resolveRepositoryContext])
+      assert.equal(inspect(child).repository_root, "", invalid);
+  }
+  rmSync(head);
+  assert.equal(resolveRepositoryContextByMarker(child).repository_root, "");
+  if (process.platform !== "win32") {
+    symlinkSync(join(repo, ".git", "HEAD"), head);
+    assert.equal(resolveRepositoryContextByMarker(child).repository_root, "");
+    assert.equal(resolveRepositoryContext(child).repository_root, "");
+  }
+  writeFileSync(join(linked, ".git"), "gitdir: missing\n");
+  assert.equal(resolveRepositoryContextByMarker(linked).repository_root, "");
+  assert.deepEqual(readFileSync(join(repo, ".git", "HEAD")), parentHead);
   assert.equal(resolveRepositoryContext("relative").context_state, "repo_less");
   assert.equal(resolveRepositoryContext(chat).reason_code, "not_in_git_worktree");
   const repositoryContext = resolveRepositoryContext(join(repo, "src"));

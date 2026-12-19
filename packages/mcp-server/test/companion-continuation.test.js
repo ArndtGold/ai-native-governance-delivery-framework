@@ -11,7 +11,7 @@ import { createCodexContinuationAdmission } from '../../core/lib/companion/codex
 import { CODEX_CONTINUATION_OBSERVATIONS, inspectCodexContinuationQualification } from '../../core/lib/runtime/plugin-provenance.js';
 
 const runId = 'fixture-a';
-const refusal = /This Companion handoff was already used, has expired or the Run has changed\./;
+const refusal = /This handoff from PIT was already used, has expired or the Run has changed\./;
 
 function dataRoot(t) {
   const path = realpathSync(mkdtempSync(join(tmpdir(), 'agdf-continuation-mcp-')));
@@ -20,8 +20,7 @@ function dataRoot(t) {
 }
 
 // The real dispatch and Cockpit runtimes of one qualified Codex server over a shared Companion data root.
-async function companion(t, f) {
-  const root = dataRoot(t);
+async function companion(t, f, root = dataRoot(t)) {
   const options = { surface: 'codex', companionDataRoot: root, continuationQualified: true };
   const dispatch = createMcpDispatchRuntime(options);
   const cockpit = await createMcpCockpitRuntime({ ...options, cockpitMode: 'plugin' });
@@ -55,6 +54,28 @@ function withoutOwner(result) {
   assert.equal(result.continuation?.work_admission, undefined);
   assert.equal(result.continuation?.resume_call?.arguments.continuation_owner, undefined);
 }
+
+test('a fresh view can continue B while A is pending, and delayed A cannot claim B', async t => {
+  const f = await approvalFixture();
+  const a = await companion(t, f);
+  await a.display();
+  const old = a.start(a.act);
+  assert.equal(f.approve().outcome, 'accepted');
+  const current = f.revision();
+  const b = await companion(t, f, a.root);
+  await b.display();
+  assert.equal(b.act('status').state, 'ready');
+  assert.equal(a.act('status').state, 'stale');
+  const fresh = b.start(b.act);
+  assert.notEqual(fresh.attempt_id, old.attempt_id);
+  assert.equal(a.act('reserve').state, 'stale');
+  assert.equal(a.dispatch({ continuation_attempt_id: old.attempt_id }).terminal, true);
+  assert.equal(b.act('status').state, 'pending');
+  assert.equal(b.dispatch({ continuation_attempt_id: fresh.attempt_id }).terminal, false);
+  assert.equal(b.act('status').state, 'running');
+  assert.equal(b.dispatch({ continuation_attempt_id: fresh.attempt_id }).terminal, true);
+  assert.equal(f.revision(), current);
+});
 
 // SCN-013
 test('qualification matches candidate bytes and requires the native ordinary-continuation evidence', t => {

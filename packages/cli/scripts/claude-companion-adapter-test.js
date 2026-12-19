@@ -277,11 +277,11 @@ try {
 
   // SCN-001: off by default; the command switches on and off, persists and a new session keeps it.
   await first.fire("session.start", { start: 1 });
-  assert.deepEqual([first.log.commands[0].name, first.log.commands[0].description, first.log.commands[0].immediate], [COMMAND, "Switch the AGDF Companion on or off", true]);
+  assert.deepEqual([first.log.commands[0].name, first.log.commands[0].description, first.log.commands[0].immediate], [COMMAND, "Switch PIT on or off", true]);
   assert.deepEqual([first.log.opened.length, first.log.writes.length, first.log.timers.length], [0, 0, 0]);
   const on = await first.fire("command.run", { command: COMMAND });
-  assert.equal(on.text, "AGDF Companion switched on.");
-  assert.deepEqual(first.log.opened.at(-1), { id: PANE, title: "AGDF Companion" });
+  assert.equal(on.text, "PIT switched on.");
+  assert.deepEqual(first.log.opened.at(-1), { id: PANE, title: "PIT" });
   assert.equal(JSON.parse(readFileSync(statePath, "utf8")).enabled, true);
   assert.equal(first.log.timers.length, 0, "no polling timers");
   assert.equal(first.liveStreams(), 1);
@@ -358,7 +358,7 @@ try {
   };
   checkStepping(tree, ["Previous run", "Next run"]);
   for (const surface of ["desktop", "terminal", "mobile"]) {
-    await checkFooter(first, surface, ["AGDF Companion", "Stop motion", "Read again", "Notices off", "Sound on", "About"]);
+    await checkFooter(first, surface, ["PIT", "Stop motion", "Read again", "Notices off", "Sound on", "About"]);
   }
   const configText = readFileSync(configPath, "utf8");
   writeFileSync(configPath, `${JSON.stringify({ ...JSON.parse(configText), chat_language: "de" }, null, 2)}\n`);
@@ -366,7 +366,7 @@ try {
   await german.fire("session.start");
   writeFileSync(configPath, configText);
   checkStepping(await render(german), ["Vorheriger Run", "Nächster Run"]);
-  await checkFooter(german, "desktop", ["AGDF Companion", "Bewegung aus", "Neu lesen", "Meldung aus", "Ton an", "About"]);
+  await checkFooter(german, "desktop", ["PIT", "Bewegung aus", "Neu lesen", "Meldung aus", "Ton an", "About"]);
 
   // On the desktop the body is as tall as the pane's body rows less the probed reserve (0 rows, T-001 of
   // run agdf-companion-chat-run-navigation-20261028-01) and the content grows, so the footer sits at the
@@ -388,7 +388,7 @@ try {
   for (const surface of ["desktop", "terminal"]) {
     const aboutTree = await render(first, surface);
     assert.deepEqual(find(aboutTree, node => node.tag === "Link").map(node => node.props), [{ href: "https://agdf.iself.eu", label: "agdf.iself.eu" }]);
-    assert.ok(texts(aboutTree).includes("Shows the state of your AGDF runs beside the chat. Read-only: approvals stay in the chat."));
+    assert.ok(texts(aboutTree).includes("Your AI Race Engineer shows the status of your AGDF runs. You give approvals in chat."));
     assert.ok(texts(aboutTree).includes(`AGDF plugin ${pluginVersion}`));
     assert.equal(menu(aboutTree).props.value, "menu", "the menu shows its neutral entry again after a pick");
   }
@@ -675,9 +675,9 @@ try {
 
   // CR-F05: switching off during a turn and on again leaves no stale "working" overlay.
   await first.fire("turn.start", {});
-  assert.equal((await first.fire("command.run", { command: COMMAND })).text, "AGDF Companion switched off.");
+  assert.equal((await first.fire("command.run", { command: COMMAND })).text, "PIT switched off.");
   await first.fire("turn.complete", {});
-  assert.equal((await first.fire("command.run", { command: COMMAND })).text, "AGDF Companion switched on.");
+  assert.equal((await first.fire("command.run", { command: COMMAND })).text, "PIT switched on.");
   assert.ok(!texts(await render(first)).includes("Claude is working on this turn"));
   assert.equal(first.liveStreams(), 1, "exactly one observer stream after switching off and on");
 
@@ -751,9 +751,9 @@ try {
   await first.fire("turn.start", {});
   assert.ok(texts(await render(first)).includes("blocked"));
   assert.ok(!texts(await render(first, "terminal")).some(text => text.includes("Claude is working on this turn")));
-  assert.equal((await first.fire("command.run", { command: COMMAND })).text, "AGDF Companion switched off.");
+  assert.equal((await first.fire("command.run", { command: COMMAND })).text, "PIT switched off.");
   await first.fire("turn.complete", {});
-  assert.equal((await first.fire("command.run", { command: COMMAND })).text, "AGDF Companion switched on.");
+  assert.equal((await first.fire("command.run", { command: COMMAND })).text, "PIT switched on.");
   assert.ok(!texts(await render(first)).includes("Claude is working on this turn"), "no stale overlay after switching off and on");
   // With the sound switched on, the next transition also plays the generated chime once.
   await (await entry(first, "sound"))();
@@ -792,7 +792,7 @@ try {
   assert.equal(first.log.toasts.length, 3);
   // CR-F06: the command brings a hidden pane back without changing the stored choice.
   const opensBefore = first.log.opened.length;
-  assert.equal((await first.fire("command.run", { command: COMMAND })).text, "AGDF Companion switched on.");
+  assert.equal((await first.fire("command.run", { command: COMMAND })).text, "PIT switched on.");
   assert.equal(JSON.parse(readFileSync(statePath, "utf8")).enabled, true, "showing a hidden pane keeps the stored choice");
   assert.equal(first.log.opened.length, opensBefore + 1);
   assert.equal(first.liveStreams(), 1);
@@ -810,7 +810,7 @@ try {
   await Promise.all([reopenA, reopenB]);
   assert.equal(first.liveStreams(), 1, "overlapping starts leave one observer stream");
   const off = await first.fire("command.run", { command: COMMAND });
-  assert.equal(off.text, "AGDF Companion switched off.");
+  assert.equal(off.text, "PIT switched off.");
   assert.equal(JSON.parse(readFileSync(statePath, "utf8")).enabled, false);
   assert.deepEqual(first.log.closed.at(-1), { id: PANE });
   assert.equal(first.log.status.at(-1), undefined, "switching off clears the status line");
@@ -921,7 +921,7 @@ try {
   assert.equal(broken.log.commands.length, 0);
   const renderFailure = await render(broken);
   assert.equal(renderFailure.tag, "Text");
-  assert.match(texts(renderFailure)[0], /^AGDF Companion: /u);
+  assert.match(texts(renderFailure)[0], /^PIT: /u);
   broken.$.ui.open = async () => { throw new Error("no surface"); };
   assert.match((await broken.fire("command.run", { command: COMMAND })).text, /^agdf-companion: /u);
   assert.deepEqual(await broken.hooks.find(item => item.event === "command.run").catch(), { text: "agdf-companion: unavailable" });
@@ -944,8 +944,8 @@ try {
   await reread(silent);
   assert.ok(texts(await render(silent)).includes("fixture-a"), "the pane still draws the run");
   assert.deepEqual(await silent.fire("turn.complete", { marker: 3 }), { passed: { marker: 3 } });
-  assert.equal((await silent.fire("command.run", { command: COMMAND })).text, "AGDF Companion switched off.");
-  assert.equal((await silent.fire("command.run", { command: COMMAND })).text, "AGDF Companion switched on.");
+  assert.equal((await silent.fire("command.run", { command: COMMAND })).text, "PIT switched off.");
+  assert.equal((await silent.fire("command.run", { command: COMMAND })).text, "PIT switched on.");
   await (await entry(silent, "sound"))();
 
   // Follow-up SCN-021 (adapter part): without AGDF control the companion speaks the language of
@@ -1105,13 +1105,13 @@ try {
     const oldRead = reread(raceHost);
     await waitFor(() => held.length === 1, "the held read");
     raceReview("block");
-    assert.equal((await raceHost.fire("command.run", { command: COMMAND })).text, "AGDF Companion switched off.");
+    assert.equal((await raceHost.fire("command.run", { command: COMMAND })).text, "PIT switched off.");
     const switchOn = raceHost.fire("command.run", { command: COMMAND });
     await waitFor(() => held.length === 2, "the switch-on read");
     held[0]();
     await oldRead;
     held[1]();
-    assert.equal((await switchOn).text, "AGDF Companion switched on.");
+    assert.equal((await switchOn).text, "PIT switched on.");
     raceHost.$.process.run = realRaceRun;
     await reread(raceHost);
     assert.deepEqual(raceHost.log.toasts, [], "switching on stays a fresh baseline although an older read finished later");
@@ -1398,7 +1398,7 @@ try {
   const sessionOnly = fakeHost({ projectRoot: target.root, configDir: noData });
   sessionOnly.attach(await freshModule());
   await sessionOnly.fire("session.start");
-  assert.equal((await sessionOnly.fire("command.run", { command: COMMAND })).text, "AGDF Companion switched on.");
+  assert.equal((await sessionOnly.fire("command.run", { command: COMMAND })).text, "PIT switched on.");
   assert.deepEqual([sessionOnly.log.writes.length, existsSync(join(noData, "plugins"))], [0, false]);
   rmSync(noData, { recursive: true, force: true });
 

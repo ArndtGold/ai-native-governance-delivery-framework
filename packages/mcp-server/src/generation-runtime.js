@@ -3,7 +3,7 @@ import { createAgdfWorkerExecutor } from './worker.js';
 import { loadCockpitResource } from './cockpit-resource.js';
 import { generationMessage, validGenerationMessage, generationManifest, generationFailureReason } from './generation-protocol.js';
 import { createMcpDispatchRuntime, createMcpDecisionRuntime, createMcpCockpitRuntime, DECISION_UI_URI,
-  inspectMcpDispatcherRuntime, releaseAbandonedOwnedLock } from 'create-agdf/mcp-worker-runtime';
+  inspectMcpDispatcherRuntime, releaseAbandonedGuard, releaseAbandonedOwnedLock } from 'create-agdf/mcp-worker-runtime';
 export function startGenerationRuntime({ epoch, generation, channel }) {
   let runtime, executor, starting = false, closing = false, inflight = 0, serverDigest, sdkDigest, uiDigest;
   const observed = new Set(), unknown = new Set();
@@ -44,7 +44,7 @@ export function startGenerationRuntime({ epoch, generation, channel }) {
         if (runtime.mode === 'cockpit' && uiDigest) runtime.bindResourceIdentity({ digest: uiDigest, version: inspected.expectedVersion });
         // Inspect reports package-owned immutable identities, not caller evidence.
         sdkDigest = inspected.generationIdentity.sdk_digest; serverDigest = inspected.generationIdentity.server_digest;
-        executor = runtime.mode === 'cockpit' ? null : createAgdfWorkerExecutor(runtime, { releaseOwnedLock: releaseAbandonedOwnedLock });
+        executor = runtime.mode === 'cockpit' ? null : createAgdfWorkerExecutor(runtime, { releaseOwnedLock: releaseAbandonedOwnedLock, releaseGuard: releaseAbandonedGuard });
         const support = { ui: Boolean(runtime.ui), app_mediation: runtime.mode === 'decision'
           && runtime.trustedContext.decisionQualification(input.context.client, uiDigest) === true };
         starting = false;

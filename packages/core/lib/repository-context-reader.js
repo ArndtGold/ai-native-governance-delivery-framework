@@ -6,30 +6,57 @@ function isInside(root, candidate) {
   return path === "" || (path !== ".." && !path.startsWith(`..${sep}`) && !isAbsolute(path));
 }
 
+// An existing but invalid marker is a boundary too. Only the initial ENOENT
+// permits a parent walk. Read a single bounded record without trimming refs.
+function record(path, before) {
+  if (!before.isFile() || before.size > 65536n) throw Error("invalid Git record");
+  const bytes = readFileSync(path);
+  const after = lstatSync(path, { bigint: true });
+  if (!after.isFile() || before.dev !== after.dev || before.ino !== after.ino ||
+      before.mtimeNs !== after.mtimeNs || BigInt(bytes.length) !== before.size) throw Error("changed Git record");
+  const value = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes).replace(/\r?\n$/u, "");
+  if (!value || /[\0\r\n]/u.test(value)) throw Error("invalid Git record");
+  return value;
+}
+
+function validHead(value) {
+  if (/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/iu.test(value)) return true;
+  if (!value.startsWith("ref: refs/")) return false;
+  const ref = value.slice(5);
+  return !/[\x00-\x20\x7f~^:?*[\x5c]/u.test(ref) && !ref.includes("..") &&
+    !ref.includes("@{") && !ref.endsWith(".") &&
+    ref.split("/").every(part => part && !part.startsWith(".") && !part.endsWith(".lock"));
+}
+
 function repositoryMarker(directory) {
-  const marker = `${directory}${sep}.git`;
-  if (!existsSync(marker)) return false;
+  const marker = resolve(directory, ".git");
+  const stat = path => lstatSync(path, { bigint: true });
+  let before;
+  try { before = stat(marker); }
+  catch (error) { return error.code === "ENOENT" ? "absent" : "indeterminate"; }
   try {
-    const stats = lstatSync(marker);
-    if (stats.isSymbolicLink()) return false;
-    let gitDirectory;
-    if (stats.isDirectory()) gitDirectory = marker;
-    else if (stats.isFile()) {
-      const match = /^gitdir:\s*(.+)\s*$/u.exec(readFileSync(marker, "utf8"));
-      if (!match) return false;
-      gitDirectory = realpathSync(resolve(directory, match[1]));
-      const gitStats = lstatSync(gitDirectory);
-      if (!gitStats.isDirectory() || gitStats.isSymbolicLink()) return false;
-    } else return false;
-    const head = `${gitDirectory}${sep}HEAD`;
-    if (!existsSync(head)) return false;
-    const headStats = lstatSync(head);
-    if (!headStats.isFile() || headStats.isSymbolicLink()) return false;
-    const value = readFileSync(head, "utf8").trim();
-    return /^ref:\s+refs\/[A-Za-z0-9._\/-]+$/u.test(value) || /^[a-f0-9]{40}(?:[a-f0-9]{24})?$/u.test(value);
-  } catch {
-    return false;
-  }
+    let admin = marker;
+    if (before.isFile()) {
+      const match = /^gitdir: (.+)$/u.exec(record(marker, before));
+      if (!match) return "indeterminate";
+      admin = resolve(directory, match[1]);
+    }
+    const original = stat(admin);
+    if (!original.isDirectory()) return "indeterminate";
+    const common = resolve(admin, "commondir");
+    const commonFile = lstatSync(common, { bigint: true, throwIfNoEntry: false });
+    if (commonFile) {
+      const shared = resolve(admin, record(common, commonFile));
+      if (!stat(shared).isDirectory() || !stat(resolve(shared, "objects")).isDirectory() ||
+          !stat(resolve(shared, "refs")).isDirectory()) return "indeterminate";
+    }
+    const head = resolve(admin, "HEAD");
+    if (!validHead(record(head, stat(head)))) return "indeterminate";
+    const after = stat(marker), current = stat(admin);
+    if (after.dev !== before.dev || after.ino !== before.ino || original.dev !== current.dev ||
+        original.ino !== current.ino) return "indeterminate";
+    return "verified";
+  } catch { return "indeterminate"; }
 }
 
 export function resolveRepositoryContextByMarker(workingDirectory) {
@@ -60,7 +87,9 @@ export function resolveRepositoryContextByMarker(workingDirectory) {
   const filesystemRoot = parse(canonicalWorkingDirectory).root;
   let candidate = canonicalWorkingDirectory;
   while (true) {
-    if (repositoryMarker(candidate)) {
+    const marker = repositoryMarker(candidate);
+    if (marker === "indeterminate") break;
+    if (marker === "verified") {
       const repositoryRoot = realpathSync(candidate);
       if (isInside(repositoryRoot, canonicalWorkingDirectory)) {
         return Object.freeze({
@@ -71,6 +100,7 @@ export function resolveRepositoryContextByMarker(workingDirectory) {
           authorizes: false,
         });
       }
+      break;
     }
     if (candidate === filesystemRoot) break;
     const parent = dirname(candidate);

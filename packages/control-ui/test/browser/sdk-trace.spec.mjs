@@ -158,7 +158,7 @@ for (const surface of ['inline', 'panel', ...(referenceDirectory ? ['reference']
     });
     await page.goto(`http://127.0.0.1:${server.address().port}/?companion=${surface}`);
     const frame = page.frameLocator('iframe');
-    const card = frame.getByRole('article', { name: 'Companion-Statuskarte' });
+    const card = frame.getByRole('article', { name: 'PIT-Statuskarte' });
     const source = card.getByRole('button', { name: 'PRD-Entwurf öffnen' });
     if (surface === 'reference') {
       const reference = await page.context().newPage();
@@ -184,7 +184,7 @@ for (const surface of ['inline', 'panel', ...(referenceDirectory ? ['reference']
           await expect(layout).toHaveAttribute('data-wide', String(width >= 850));
           await expect.poll(() => layout.evaluate(el => el.getBoundingClientRect().height)).toBe(704);
           if (width < 850) {
-            if (await frame.getByRole('button', { name: 'Zurück zum Companion' }).count()) await frame.getByRole('button', { name: 'Zurück zum Companion' }).click();
+            if (await frame.getByRole('button', { name: 'Zurück zu PIT' }).count()) await frame.getByRole('button', { name: 'Zurück zu PIT' }).click();
             if (await reference.locator('[data-close]').isVisible()) await reference.locator('[data-close]').click();
             await expect(source).toBeVisible();
             await expect(source).toBeEnabled();
@@ -274,8 +274,9 @@ for (const surface of ['inline', 'panel', ...(referenceDirectory ? ['reference']
     await expect(frame.getByRole('dialog')).toBeVisible();
     await frame.getByRole('dialog').press('Escape');
     await expect(about).toBeFocused();
-    const menu = frame.getByRole('button', { name: 'AGDF Companion', exact: true });
-    const options = frame.getByRole('menu', { name: 'AGDF Companion' });
+    const menu = frame.getByRole('button', { name: 'PIT', exact: true });
+    await expect(menu.locator('.companion-menu-label')).toHaveText('PIT');
+    const options = frame.getByRole('menu', { name: 'PIT' });
     const motion = options.getByRole('menuitemcheckbox', { name: 'Bewegung' });
     const sound = options.getByRole('menuitemcheckbox', { name: 'Hinweiston' });
     const starts = () => frame.locator('body').evaluate(() => window.companionAudioStarts);
@@ -295,7 +296,7 @@ for (const surface of ['inline', 'panel', ...(referenceDirectory ? ['reference']
     await expect(menu).toBeFocused();
     await menu.press('ArrowUp');
     await expect(motion).toHaveAttribute('aria-checked', 'false');
-    const info = options.getByRole('menuitem', { name: 'Über den Companion' });
+    const info = options.getByRole('menuitem', { name: 'Über PIT' });
     await expect(info).toBeFocused();
     await info.press('ArrowUp');
     const reload = options.getByRole('menuitem', { name: 'Neu lesen' });
@@ -305,11 +306,14 @@ for (const surface of ['inline', 'panel', ...(referenceDirectory ? ['reference']
     await expect(options).toBeHidden();
     await menu.press('ArrowUp');
     await info.press('Enter');
-    await expect(frame.getByRole('heading', { name: 'Über den AGDF Companion' })).toBeFocused();
-    await frame.getByRole('button', { name: 'Companion-Information schließen' }).click();
+    await expect(frame.getByRole('heading', { name: 'Über PIT' })).toBeFocused();
+    const pitInfo = frame.getByRole('region', { name: 'Informationen zu PIT' });
+    await expect(pitInfo).toContainText('Dein KI-Renningenieur');
+    await expect(pitInfo).toContainText('Freigaben erteilst du im Chat.');
+    await frame.getByRole('button', { name: 'Informationen zu PIT schließen' }).click();
     await expect(menu).toBeFocused();
     await source.click();
-    await expect(frame.getByRole('button', { name: 'Zurück zum Companion' })).toBeVisible();
+    await expect(frame.getByRole('button', { name: 'Zurück zu PIT' })).toBeVisible();
     await expect(frame.locator('.companion-reader')).toBeVisible();
     const openedDraft = frame.getByRole('article', { name: 'Originaldokument' });
     const openedTitle = openedDraft.getByRole('heading', { name: 'PRD: Synthetic saved filter', exact: true });
@@ -328,7 +332,7 @@ for (const surface of ['inline', 'panel', ...(referenceDirectory ? ['reference']
     await expect(openedTitle).not.toHaveCSS('color', bodyColor);
     await expect(openedTitle).toHaveCSS('border-bottom-width', '1px');
     await page.screenshot({ path: evidencePath(`companion-reader-${surface}-360.png`), fullPage: true });
-    await frame.getByRole('button', { name: 'Zurück zum Companion' }).click();
+    await frame.getByRole('button', { name: 'Zurück zu PIT' }).click();
     await expect(source).toBeFocused();
     await menu.press('Enter');
     await expect(motion).toHaveAttribute('aria-checked', 'false');
@@ -350,7 +354,7 @@ for (const surface of ['inline', 'panel', ...(referenceDirectory ? ['reference']
       const afterUpdate = treeBytes(fixture.root);
       await source.click();
       await expect(frame.getByRole('article', { name: 'Originaldokument' }).getByText(`PRD: Synthetic saved filter ${marker}`, { exact: true })).toBeVisible();
-      await frame.getByRole('button', { name: 'Zurück zum Companion' }).click();
+      await frame.getByRole('button', { name: 'Zurück zu PIT' }).click();
       await expect(source).toBeFocused();
       await menu.press('Enter');
       await expect(sound).toHaveAttribute('aria-checked', 'true');
@@ -442,7 +446,7 @@ for (const surface of ['inline', 'panel', ...(referenceDirectory ? ['reference']
       const intermediateFont = await draft.evaluate(el => parseFloat(getComputedStyle(el).fontSize));
       expect(intermediateFont).toBeGreaterThan(15);
       expect(intermediateFont).toBeLessThan(16);
-      await frame.getByRole('button', { name: 'Zurück zum Companion' }).click();
+      await frame.getByRole('button', { name: 'Zurück zu PIT' }).click();
       await expect(source).toBeFocused();
       await expect.poll(async () => (await column.boundingBox()).width).toBe(750 - inset);
       // The manual open/close above dismisses this decision. A new synthetic
@@ -842,7 +846,7 @@ for (const surface of ['inline', 'panel', ...(referenceDirectory ? ['reference']
         await expect.poll(measure).toEqual({ width: beforeZoom.width / 2, dpr: beforeZoom.dpr * 2, visualScale: 1 });
         const wideZoom = await measure();
         const header = reader.getByRole('heading', { name: 'Produktanforderungen · Entwurf' });
-        const footerMenu = frame.locator('.companion-footer').getByRole('button', { name: 'AGDF Companion' });
+        const footerMenu = frame.locator('.companion-footer').getByRole('button', { name: 'PIT' });
         await expect(header).toBeInViewport();
         await expect(footerMenu).toBeInViewport();
         await close.press('Tab');
@@ -863,7 +867,7 @@ for (const surface of ['inline', 'panel', ...(referenceDirectory ? ['reference']
         await expect(header).toBeFocused();
         await expect.poll(() => layout.evaluate(el => el.ownerDocument.documentElement.scrollWidth <= innerWidth)).toBe(true);
         await page.screenshot({ path: evidencePath('companion-reader-zoom-200-narrow.png') });
-        await reader.getByRole('button', { name: 'Zurück zum Companion' }).press('Enter');
+        await reader.getByRole('button', { name: 'Zurück zu PIT' }).press('Enter');
         await expect(source).toBeFocused();
         await expect(footerMenu).toBeInViewport();
         writeFileSync(evidencePath('companion-reader-zoom-200.json'), JSON.stringify({ zoomFactor, beforeZoom, wideZoom, narrowZoom }, null, 2));

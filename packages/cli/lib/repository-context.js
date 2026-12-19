@@ -1,3 +1,4 @@
+import { resolveRepositoryContextByMarker } from "#agdf-core/repository-context-reader.js";
 import { spawnSync } from "node:child_process";
 import { existsSync, realpathSync, statSync } from "node:fs";
 import { dirname, isAbsolute, relative, sep } from "node:path";
@@ -51,6 +52,8 @@ export function resolveRepositoryContext(workingDirectory, dependencies = {}) {
       authorizes: false,
     });
   }
+  const boundary = resolveRepositoryContextByMarker(canonicalWorkingDirectory);
+  if (!boundary.repository_root) return boundary;
   const child = runGit("git", ["-C", canonicalWorkingDirectory, "rev-parse", "--show-toplevel"], {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
@@ -67,7 +70,7 @@ export function resolveRepositoryContext(workingDirectory, dependencies = {}) {
   }
   try {
     const repositoryRoot = rootInWorkingDirectorySpelling(realpathSync(String(child.stdout ?? "").trim()), canonicalWorkingDirectory);
-    if (!repositoryRoot) throw new Error("root_mismatch");
+    if (!repositoryRoot || nativeRealpath(repositoryRoot) !== nativeRealpath(boundary.repository_root)) throw new Error("root_mismatch");
     return Object.freeze({
       context_state: "repository_bound",
       working_directory: canonicalWorkingDirectory,

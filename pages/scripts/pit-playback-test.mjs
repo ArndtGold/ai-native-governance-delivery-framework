@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 
 const require = createRequire(new URL("../../packages/control-ui/package.json", import.meta.url));
-const { chromium } = require("@playwright/test");
+const { chromium, expect } = require("@playwright/test");
 const site = process.argv[2] ?? "http://localhost:4321/";
 const browser = await chromium.launch({ channel: "chrome" });
 const errors = [];
@@ -22,12 +22,14 @@ async function open(options = {}, anchor = "", fontDelay = 0) {
     });
   }
   const requests = [];
+  const openingRequests = [];
   page.on("request", request => {
     if (request.url().includes("/meet-pit/") && request.url().endsWith(".mp4")) requests.push(request.url());
+    if (request.url().endsWith("/assets/agdf.mp4")) openingRequests.push(request.url());
   });
   await page.goto(site + anchor);
-  await page.waitForSelector(selector, { state: "attached" });
-  return { page, video: page.locator(selector), requests };
+  if (options.javaScriptEnabled !== false) await page.waitForSelector(selector, { state: "attached" });
+  return { page, video: page.locator(selector), opening: page.locator("#home video:visible"), requests, openingRequests };
 }
 
 async function playing(page, language) {
@@ -37,27 +39,40 @@ async function playing(page, language) {
   }, [selector, language]);
 }
 
-async function openMobilePit(width, height) {
-  const options = { isMobile: true, hasTouch: true, viewport: { width, height } };
-  const mobile = await open(options, "#meet-pit", 350);
+async function checkOpening({ opening, requests }) {
+  assert.equal(await opening.count(), 1);
+  // Poll from the test process so this also works with JavaScript disabled.
+  await expect.poll(() => opening.evaluate(v => v.muted && v.playsInline && !v.paused && v.currentTime > 0.2),
+    { timeout: 7500 }).toBe(true);
+  assert.equal(requests.length, 0, "PIT must not load at the top of the page");
+}
+
+async function openMobile(width, height, anchor = "") {
+  const mobile = await open({ isMobile: true, hasTouch: true, viewport: { width, height } }, anchor, 350);
   await mobile.page.evaluate(() => document.fonts.ready);
-  await playing(mobile.page, "en");
+  if (anchor) {
+    await playing(mobile.page, "en");
+    assert.equal(mobile.openingRequests.length, 0, "a direct PIT visit must not download the opening film");
+  } else {
+    await checkOpening(mobile);
+  }
   // Measure before any interaction. Playwright would scroll a tap target into view.
-  const visible = await mobile.page.evaluate(() => {
+  const visible = await mobile.page.evaluate(pit => {
     const header = document.querySelector("header").getBoundingClientRect();
-    return ["#pit-title", "#meet-pit fieldset", "#meet-pit video"].every(selector => {
-      const rect = document.querySelector(selector).getBoundingClientRect();
+    const targets = pit ? ["#pit-title", "#meet-pit fieldset", "#meet-pit video"] : ["#home h1", "#home video:not([autoplay])"];
+    return targets.every(target => {
+      const rect = document.querySelector(target).getBoundingClientRect();
       return rect.top >= header.bottom && rect.bottom <= innerHeight && rect.left >= 0 && rect.right <= innerWidth;
     });
-  });
-  assert.ok(visible, "PIT title, language controls and film must fit on direct entry at " + width + "x" + height);
+  }, !!anchor);
+  assert.ok(visible, (anchor || "#home") + " must fit on direct entry at " + width + "x" + height);
   return mobile;
 }
 
 try {
-  const { page, video, requests } = await open();
-  await page.waitForFunction(() => [...document.querySelectorAll("#home video")].some(v => !v.paused));
-  assert.equal(requests.length, 0, "PIT must not load at the top of the page");
+  const desktop = await open();
+  const { page, video, requests } = desktop;
+  await checkOpening(desktop);
   await page.locator('header a[href="#setup"]:visible').click();
   await page.waitForFunction(() => document.getElementById("setup").getBoundingClientRect().top < 100);
   assert.equal(requests.length, 0, "skipping past PIT must not download the film");
@@ -84,7 +99,7 @@ try {
   assert.ok(await video.evaluate(v => v.paused), "returning must respect a manual pause");
   await page.close();
 
-  const mobile = await openMobilePit(390, 844);
+  const mobile = await openMobile(390, 844, "#meet-pit");
   assert.ok(await mobile.video.evaluate(v => v.muted && v.playsInline));
   await mobile.page.locator('input[value="de"]').tap();
   await playing(mobile.page, "de");
@@ -96,23 +111,34 @@ try {
   await mobile.page.close();
 
   for (const [width, height] of [[320, 568], [568, 320], [844, 390]]) {
-    const direct = await openMobilePit(width, height);
+    const home = await openMobile(width, height);
+    await home.page.close();
+    const direct = await openMobile(width, height, "#meet-pit");
     await direct.page.close();
   }
 
-  const menu = await open({ isMobile: true, hasTouch: true, viewport: { width: 360, height: 640 } });
+  const menu = await openMobile(390, 844);
+  await menu.opening.evaluate(v => v.pause());
   await menu.page.locator(".mobile-nav summary").tap();
   await menu.page.locator('.mobile-nav a[href="#meet-pit"]').tap();
   await playing(menu.page, "en");
   assert.ok(await menu.page.evaluate(() =>
     location.hash === "#meet-pit" && document.activeElement.id === "pit-title" && !document.querySelector(".mobile-nav").open
   ), "the mobile menu must close and move focus to PIT");
+  await menu.page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await menu.page.waitForTimeout(600);
+  assert.ok(await menu.opening.evaluate(v => v.paused), "returning must respect a paused opening film");
   await menu.page.close();
+
+  const fallback = await open({ javaScriptEnabled: false });
+  await checkOpening(fallback);
+  await fallback.page.close();
 
   const reduced = await open({ reducedMotion: "reduce" });
   await reduced.video.scrollIntoViewIfNeeded();
   await reduced.page.waitForTimeout(600);
   assert.equal(reduced.requests.length, 0);
+  assert.equal(reduced.openingRequests.length, 0, "reduced motion must keep both players idle");
   await reduced.video.focus();
   await reduced.page.keyboard.press("Space");
   await playing(reduced.page, "en");
@@ -133,7 +159,7 @@ try {
   await playing(blocked.page, "en");
   await blocked.page.close();
   assert.deepEqual(errors, []);
-  console.log("PIT desktop, mobile, language, pause, reduced motion and blocked autoplay checks passed");
+  console.log("Opening and PIT playback, navigation, language, pause, no-script and motion checks passed");
 } finally {
   await browser.close();
 }

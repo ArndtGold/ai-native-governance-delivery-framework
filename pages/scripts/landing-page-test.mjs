@@ -118,16 +118,14 @@ function validateHeroVideo(body) {
       assert.match(attrs, new RegExp("\\s" + flag + "\\b"), "Hero video requires " + flag);
     }
     assert.doesNotMatch(attrs, /\sloop\b/);
+    assert.match(attrs, /preload="none"/);
     assert.match(attrs, /poster="\/assets\/agdf-poster\.jpg"/);
     assert.match(children, /<track\b[^>]*kind="captions"[^>]*src="\/assets\/agdf\.en\.vtt"/);
     const source = children.match(/<source\b[^>]*>/)?.[0] ?? "";
     assert.match(source, /src="\/assets\/agdf\.mp4"/);
     if (/\sautoplay\b/.test(attrs)) {
-      assert.match(attrs, /hidden motion-safe:block/);
-      assert.match(source, /media="\(prefers-reduced-motion: no-preference\)"/);
+      assert.match(source, /media="\(scripting: none\) and \(prefers-reduced-motion: no-preference\)"/);
     } else {
-      assert.match(attrs, /block motion-safe:hidden/);
-      assert.match(attrs, /preload="none"/);
       assert.doesNotMatch(source, /\smedia=/);
     }
   }
@@ -311,6 +309,7 @@ assert.throws(() => validateMetadata(html.replace('property="og:title"', 'proper
 assert.throws(() => validateHero(mutateHomeSection(sections, exactHero.title, "Altered Hero")), /exact title copy/);
 assert.throws(() => validateHeroVideo(byId.home.body.replace(" muted", "")), /requires muted/);
 assert.throws(() => validateHeroVideo(byId.home.body.replace("no-preference", "reduce")), /prefers-reduced-motion/);
+assert.throws(() => validateHeroVideo(byId.home.body.replace("(scripting: none) and ", "")), /scripting/);
 assert.throws(() => validateHero(mutateHomeSection(sections, "People:<\/strong>", "Owners:</strong>")), /People/);
 assert.throws(() => validateHero(mutateHomeSection(sections, "controlled transitions.", "controlled transitions. Formula 1")), /exactly once/);
 assert.throws(() => validateHero(mutateHomeSection(sections, exactHero.formula, `${exactHero.formula} AGDF runtime.`)), /must not imply runtime/);

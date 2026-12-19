@@ -26,19 +26,23 @@ body {
 
 section[id] { scroll-margin-top: 4.5rem; }
 
-/* A smooth fragment jump can end at the old offset after web fonts reflow the page. */
-@media (width < 64rem) {
-    html:has(#meet-pit:target) { scroll-behavior: auto; }
-}
+/* Reach PIT before the opening film can start during a smooth fragment jump. */
+html:has(#meet-pit:target) { scroll-behavior: auto; }
 
-/* In landscape, reserve 12rem for the header, spacing and native controls. */
+/* Keep the 16:9 picture and native controls below the fixed header in landscape. */
 @media (30rem <= width < 64rem) and (orientation: landscape) {
+    #home { padding-top: 5.5rem; }
+    .hero-intro {
+        grid-template-columns: minmax(0, 1fr) min(52%, (100svh - 9rem) * 16 / 9);
+        column-gap: 1.5rem;
+    }
+    .hero-intro h1 { font-size: clamp(2rem, 5.5vw, 3.5rem); }
+    .hero-film, .pit-player { grid-area: 1 / 2 / span 2; align-self: start; margin-top: 0; }
     #meet-pit { padding-top: 1rem; }
     .pit-intro {
         grid-template-columns: minmax(0, 1fr) clamp(14rem, (100svh - 12rem) * 16 / 9, 52%);
         column-gap: 1.5rem;
     }
-    .pit-player { grid-area: 1 / 2 / span 2; margin-top: 0; }
     .pit-player label { padding-inline: 0.375rem; }
 }
 
@@ -70,6 +74,12 @@ section[id] { scroll-margin-top: 4.5rem; }
 .hero-grid > div { position: relative; }
 
 .hero-film, .pit-film { container-type: inline-size; }
+
+.hero-film video[autoplay] { display: none; }
+@media (scripting: none) and (prefers-reduced-motion: no-preference) {
+    .hero-film video[autoplay] { display: block; }
+    .hero-film video:not([autoplay]) { display: none; }
+}
 
 /* Leave room for native controls below the 16:9 picture and its opening title. */
 @container (max-width: 32rem) {

@@ -4,7 +4,7 @@ const frame = section.querySelector('.pit-film')
 const files = section.querySelector('#pit-files')
 const feedback = section.querySelector('[role="status"]')
 const controls = section.querySelector('#pit-controls').content.firstElementChild.cloneNode(true)
-const hero = document.querySelectorAll('#home video')
+const opening = document.querySelector('#home video:not([autoplay])')
 const menu = document.querySelector('.mobile-nav')
 
 document.querySelector('header').addEventListener('click', event => {
@@ -24,59 +24,57 @@ document.addEventListener('keydown', event => {
     }
 })
 
-let player
 const motion = matchMedia('(prefers-reduced-motion: no-preference)')
-let inView = false
-let autoplayPending = true
-let startTimer
+const home = { frame: opening, video: opening, pending: true }
+const pit = { frame, video: null, pending: true }
+const films = [home, pit]
 
-function canAutoplay() {
-    return inView && !document.hidden && motion.matches
+function canAutoplay(film) {
+    return film.inView && !document.hidden && motion.matches
 }
 
-function startPlayback(video) {
-    autoplayPending = false
+function startPlayback(film) {
+    const video = film.video
+    film.pending = false
     video.play().catch(error => {
         // A browser can require a gesture even for muted playback.
-        if (error.name === 'NotAllowedError' && video === player && video.paused) video.muted = false
+        if (error.name === 'NotAllowedError' && video === film.video && video.paused) video.muted = false
     })
 }
 
-function updateAutoplay() {
-    clearTimeout(startTimer)
-    if (!canAutoplay()) {
+function updateAutoplay(film) {
+    const video = film.video
+    clearTimeout(film.timer)
+    if (!canAutoplay(film)) {
         // Only resume a film we paused ourselves. Never restart a finished film.
-        if (!player.paused && player.muted) {
-            player.pause()
-            autoplayPending = true
+        if (!video.paused && video.muted) {
+            video.pause()
+            film.pending = true
         }
         return
     }
 
-    if (!autoplayPending || player.ended || player.error) return
+    if (!film.pending || video.ended || video.error) return
     // Skip brief crossings on the way to sections further down the page.
-    startTimer = setTimeout(() => {
-        const video = player
-        if (!video.paused || !autoplayPending || !canAutoplay()) return
+    film.timer = setTimeout(() => {
+        if (video !== film.video || !video.paused || !film.pending || !canAutoplay(film)) return
         video.muted = true
-        if (!video.currentTime) video.textTracks[0].mode = 'showing'
-        startPlayback(video)
+        if (film === pit && !video.currentTime) video.textTracks[0].mode = 'showing'
+        startPlayback(film)
     }, 250)
 }
 
 function coordinatePlayback(event) {
     const active = event.target
     if (active.paused || !active.isConnected) return
-    if (active === player) autoplayPending = false
-    for (const other of hero) {
-        if (active === player) other.autoplay = false
-        if (other !== active) other.pause()
+    for (const film of films) {
+        if (film.video === active) film.pending = false
+        else film.video.pause()
     }
-    if (active !== player) player.pause()
 }
 
 function showFailure(video, track, isCaption) {
-    if (video !== player || !video.contains(track)) return
+    if (video !== pit.video || !video.contains(track)) return
     if (isCaption && video.error) return
 
     const message = document.createElement('p')
@@ -96,9 +94,9 @@ function showFailure(video, track, isCaption) {
             replacement.track.mode = 'showing'
         } else {
             mountFilm(track.srclang)
-            player.load()
+            pit.video.load()
         }
-        player.focus({ preventScroll: true })
+        pit.video.focus({ preventScroll: true })
     })
     feedback.replaceChildren(message, retry)
     feedback.after(files)
@@ -110,12 +108,12 @@ function watchCaptions(video, track) {
 
 function mountFilm(lang) {
     const next = section.querySelector(`#pit-${lang}`).content.querySelector('video').cloneNode(true)
-    const captionsOn = player?.textTracks[0]?.mode === 'showing'
-    const previous = player
-    const switchingDuringPlayback = previous && !previous.paused && canAutoplay()
-    player = next
+    const previous = pit.video
+    const captionsOn = previous?.textTracks[0]?.mode === 'showing'
+    const switchingDuringPlayback = previous && !previous.paused && canAutoplay(pit)
+    pit.video = next
     if (previous) {
-        if (previous.ended) autoplayPending = true
+        if (previous.ended) pit.pending = true
         previous.pause()
         previous.replaceChildren()
         previous.removeAttribute('src')
@@ -133,9 +131,9 @@ function mountFilm(lang) {
     if (switchingDuringPlayback) {
         // The language change is a user gesture. Preserve their sound and caption choices.
         next.muted = previous.muted
-        startPlayback(next)
+        startPlayback(pit)
     } else {
-        updateAutoplay()
+        updateAutoplay(pit)
     }
 }
 
@@ -143,14 +141,17 @@ function mountFilm(lang) {
 controls.addEventListener('change', event => mountFilm(event.target.value))
 mountFilm(controls.querySelector(':checked').value)
 frame.before(controls)
-for (const video of hero) video.addEventListener('play', coordinatePlayback)
+opening.addEventListener('play', coordinatePlayback)
 
 if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(entries => {
-        inView = entries.at(-1).intersectionRatio >= 0.5
-        updateAutoplay()
-    }, { threshold: 0.5 })
-    observer.observe(frame)
-    document.addEventListener('visibilitychange', updateAutoplay)
-    motion.addEventListener('change', updateAutoplay)
+    for (const film of films) {
+        const observer = new IntersectionObserver(entries => {
+            film.inView = entries.at(-1).intersectionRatio >= 0.5
+            updateAutoplay(film)
+        }, { threshold: 0.5, rootMargin: '-64px 0px 0px' }) // Exclude the fixed header.
+        observer.observe(film.frame)
+    }
+    const refresh = () => films.forEach(updateAutoplay)
+    document.addEventListener('visibilitychange', refresh)
+    motion.addEventListener('change', refresh)
 }

@@ -33,7 +33,18 @@ try {
       assert.equal(readFileSync(f.state,'utf8'),before,'Both adapters keep preview read-only');
       const applied={...input,command:{kind:'source_revision.apply',payload:{...input.command.payload,
         preview_digest:preview.family_result.preview_digest,confirmation:preview.family_result.confirmation_selector}}};
-      const result=await call(applied);assert.equal(result.outcome,'accepted',JSON.stringify({gate,phase,result}));
+      const started=performance.now();
+      const result=await call(applied);
+      console.log(`SCN-069/074: ${gate}/${phase} apply ${Math.round(performance.now()-started)}ms (${result.outcome})`);
+      if(result.outcome==='effect_unknown'){
+        // Inspect the original request before the disposable Run is removed.
+        // This is diagnostic only. A timeout still fails the acceptance check.
+        const {inspectRunOperation}=await import('../../core/lib/control-state/run-operation-status.js');
+        const status=inspectRunOperation(root,{runId:applied.run_id,operationId:applied.operation_id,targetId:applied.target_id});
+        console.log('Original revision status',JSON.stringify({status:status.status,reason:status.reason,
+          pending:status.pending?.matches_operation,receipt:status.receipt?.operation_id===applied.operation_id}));
+      }
+      assert.equal(result.outcome,'accepted',JSON.stringify({gate,phase,result}));
       const receipt=readSourceRevisions(state().content).receipts.at(-1);
       assert.equal(receipt.schema_version,'resolved/1');
       assert.equal(receipt.input_resolution.record_version,'4');

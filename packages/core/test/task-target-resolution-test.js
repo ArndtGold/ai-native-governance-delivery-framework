@@ -3,11 +3,27 @@ import { execFileSync } from "node:child_process";
 import fs, { mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
-import { join, relative as relativePath } from "node:path";
+import { join, relative as relativePath, sep } from "node:path";
 import { resolveTaskTarget } from "../lib/task-target-resolution.js";
 import { resolveRepositoryContextByMarker } from "../lib/repository-context-reader.js";
 import { resolveRepositoryContext } from "../../cli/lib/repository-context.js";
 import { runValidatorCli } from "../../cli/lib/runtime/validator-application.js";
+
+function checkBoundary(dir, expectedRoot) {
+  const reported = execFileSync("git", ["-C", dir, "rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
+  // Git may expand a Windows 8.3 alias. Verify identity against the fixture,
+  // then require every adapter to retain the working directory's spelling.
+  assert.equal(realpathSync.native(reported), realpathSync.native(expectedRoot));
+  const expected = realpathSync(expectedRoot);
+  for (const inspect of [resolveRepositoryContextByMarker, resolveRepositoryContext]) {
+    const context = inspect(dir);
+    assert.equal(context.context_state, "repository_bound");
+    assert.equal(context.repository_root, expected);
+  }
+  for (const targetSource of ["explicit_target", "continued_target"])
+    assert.equal(resolveTaskTarget({ workingDirectory: dir, primaryTarget: dir, targetSource }).governance_target, expected);
+  assert.equal(resolveTaskTarget({ workingDirectory: dir, primaryTarget: expectedRoot, targetSource: "current_repository" }).governance_target, expected);
+}
 
 const root = mkdtempSync(join(tmpdir(), "agdf-target-check-"));
 const repo = join(root, "repo");
@@ -25,26 +41,20 @@ try {
   git("init", "-q");
   const parentHead = readFileSync(join(repo, ".git", "HEAD"));
   const head = join(nested, ".git", "HEAD");
-  function checkBoundary(dir) {
-    const expected = realpathSync(execFileSync("git", ["-C", dir, "rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim());
-    assert.equal(resolveRepositoryContextByMarker(dir).repository_root, expected);
-    assert.equal(resolveRepositoryContext(dir).repository_root, expected);
-    for (const targetSource of ["explicit_target", "continued_target"])
-      assert.equal(resolveTaskTarget({ workingDirectory: dir, primaryTarget: dir, targetSource }).governance_target, expected);
-  }
   for (const branch of ["feature/prüfung", "release/v1+build", "main"]) {
     git("symbolic-ref", "HEAD", "refs/heads/" + branch);
-    checkBoundary(child);
+    checkBoundary(child, nested);
   }
   git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "root", "--allow-empty", "--no-gpg-sign");
   git("checkout", "-q", "--detach");
-  checkBoundary(child);
+  checkBoundary(child, nested);
   const linked = join(repo, "linked");
   git("worktree", "add", "-q", "--detach", linked);
-  checkBoundary(linked);
+  checkBoundary(linked, linked);
   const pointer = readFileSync(join(linked, ".git"), "utf8").slice(8).trim();
-  writeFileSync(join(linked, ".git"), "gitdir: " + relativePath(realpathSync(linked), realpathSync(pointer)) + "\n");
-  checkBoundary(linked);
+  const relativeGitDir = relativePath(realpathSync.native(linked), realpathSync.native(pointer)).split(sep).join("/");
+  writeFileSync(join(linked, ".git"), "gitdir: " + relativeGitDir + "\n");
+  checkBoundary(linked, linked);
   assert.equal(resolveRepositoryContext(child, { runGit: () => ({ status: 0, stdout: repo }) }).repository_root, "");
   // A denied or changing inner marker must never fall back to the outer
   // project. Inject a single read fault so this case works even as root.
@@ -221,9 +231,9 @@ if (process.platform === "win32") {
     if (shortRepo.toLowerCase() === longRepo.toLowerCase()) {
       console.log("[task-target-resolution-test] SKIPPED short-name assertions: 8.3 names are disabled on this volume");
     } else {
-      const shortContext = resolveRepositoryContext(join(shortRepo, "src"));
-      assert.equal(shortContext.context_state, "repository_bound", "an 8.3 short working directory stays repository-bound");
-      assert.equal(shortContext.repository_root, realpathSync(shortRepo), "the root keeps the working directory's spelling");
+      assert.equal(realpathSync.native(shortRepo), realpathSync.native(longRepo));
+      checkBoundary(join(shortRepo, "src"), shortRepo);
+      checkBoundary(join(longRepo, "src"), longRepo);
     }
   } finally {
     rmSync(longRoot, { recursive: true, force: true });

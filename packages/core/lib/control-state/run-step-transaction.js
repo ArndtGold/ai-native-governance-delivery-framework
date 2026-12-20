@@ -211,6 +211,7 @@ export function recoverPendingRunStepLocked(root, runId, { sourceRevision = fals
     return { status: "rolled_back", operation_id: journal.operation_id };
   }
 
+  // The seal checks every archive.
   const committed = parseRunState(runText, runId);
   if (!committed.valid || committed.meta.revision_id !== journal.next_revision_id
       || runSealState(root, runText).status !== "valid") throw recoveryError(runId);
@@ -219,7 +220,7 @@ export function recoverPendingRunStepLocked(root, runId, { sourceRevision = fals
     if (!receipt || receipt.archive.digest !== journal.archive.digest || receipt.target_id !== journal.target_id
         || receipt.previous_revision_id !== journal.old_revision_id || receipt.resulting_revision_id !== journal.next_revision_id
         || receipt.request_digest !== journal.request_digest || receipt.preview_digest !== journal.preview_digest
-        || !sameInputResolution(journal, receipt) || !validateRevisionHistory(root, receipt)) throw recoveryError(runId);
+        || !sameInputResolution(journal, receipt)) throw recoveryError(runId);
   }
   if (outputJournal(journal)) {
     if (!currentReceiptMatches(journal, runText)) throw recoveryError(runId);

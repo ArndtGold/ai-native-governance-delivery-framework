@@ -274,6 +274,9 @@ Empfohlene Reihenfolge:
 9. [Glossar](docs/glossar.md)
 
 Der [Architektur-Einstieg](docs/architecture/README.md) erklärt Ablauf und Grundbegriffe.
+Das Kapitel [AGDF-Fähigkeiten und ihre Zusammenhänge](docs/architecture/10-agdf-faehigkeiten.md)
+zeigt am Beispiel „Run fortsetzen“, wie eine fachliche Regel mit Code und Tests zusammenhängt
+und welche Zuordnungen heute noch von Hand erfolgen.
 Der [Entwicklereinstieg](docs/architecture/entwickler-einstieg.md) führt von einem Auftrag zu
 Komponenten, Code und Prüfungen. Die [Nachweis-Lesehilfe](docs/architecture/lesestand-und-nachweise.md)
 verbindet Architekturentscheidungen mit ihren Quellen und dokumentierten Grenzen.
@@ -304,6 +307,7 @@ verbindet Architekturentscheidungen mit ihren Quellen und dokumentierten Grenzen
 │  │  ├─ 07-ui-konzept.md  (Nutzerweg und UI-Zielbild)
 │  │  ├─ 08-ui-richtlinien.md  (Gestaltungs- und Prüfkriterien)
 │  │  ├─ 09-mcp-integrationsrichtlinien.md  (MCP entwickeln und prüfen)
+│  │  ├─ 10-agdf-faehigkeiten.md  (von der Anforderung zum Nachweis)
 │  │  ├─ entwickler-einstieg.md  (vom Auftrag zum Code)
 │  │  ├─ lesestand-und-nachweise.md  (Aussagen und Belege einordnen)
 │  │  ├─ core-mcp-command-flow.md  (Speicherung und Entscheidungen)

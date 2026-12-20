@@ -81,6 +81,7 @@ steht in den [Gate-Regeln](../02-gates.md) und [Runtime-Verträgen](../../plugin
 | Deine Frage | Passender Einstieg |
 |---|---|
 | Wie funktioniert AGDF grundsätzlich? | Diese Seite, danach [Systemkontext und Bausteine](01-systemarchitektur.md#1-systemkontext) |
+| Welche Anforderung könnte eine Codeänderung betreffen und was belegt der Test? | [AGDF-Fähigkeiten und ihre Zusammenhänge](10-agdf-faehigkeiten.md) am Beispiel „Run fortsetzen“ |
 | Wo beginne ich als Entwickler? | [Entwicklereinstieg: Auftrag, Code und Prüfungen](entwickler-einstieg.md) |
 | Welcher Code gehört zu meiner Änderung? | [Paketstruktur](05-paketstruktur.md) und [Code-Einstiege nach Aufgabe](entwickler-einstieg.md#code-einstiege-nach-aufgabe) |
 | Wie findet der Agent den nächsten Schritt? | [Dispatcher und Use Cases](02-dispatcher.md) |

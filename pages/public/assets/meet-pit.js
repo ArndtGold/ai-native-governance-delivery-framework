@@ -73,6 +73,34 @@ function coordinatePlayback(event) {
     }
 }
 
+const openingStatus = document.querySelector('#opening-status')
+const recovery = document.querySelector('#opening-recovery').content.firstElementChild
+
+function showOpeningFailure() {
+    // WebKit can leave the failed player at 0:00 with paused === false.
+    // Restore the native Play control and wait for a deliberate retry.
+    clearTimeout(home.timer)
+    home.pending = false
+    opening.pause()
+    openingStatus.replaceChildren(recovery)
+}
+
+function retryOpening() {
+    recovery.remove()
+    // Keep load and play together in the gesture, including with reduced motion.
+    opening.load()
+    startPlayback(home)
+    opening.focus({ preventScroll: true })
+}
+
+// A failed <source> need not set video.error. Ignore the separate no-script player.
+opening.querySelector('source').addEventListener('error', showOpeningFailure)
+opening.addEventListener('error', showOpeningFailure)
+recovery.querySelector('button').addEventListener('click', retryOpening)
+opening.addEventListener('play', () => {
+    if (recovery.isConnected && !opening.paused) retryOpening()
+})
+
 function showFailure(video, track, isCaption) {
     if (video !== pit.video || !video.contains(track)) return
     if (isCaption && video.error) return

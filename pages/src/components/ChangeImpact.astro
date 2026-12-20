@@ -13,6 +13,21 @@ const { eyebrow, title, scenario, rule, paths, review, impact, linkTitle, chapte
     </div>
 
     <figure class="mt-10" aria-labelledby="change-title">
+      <div class="surface controlled-card p-5 sm:p-7">
+        <div class="md:text-center">
+          <p class="eyebrow">{impact.label}</p>
+          <h3>{impact.question}</h3>
+        </div>
+        <dl class="mt-5 grid gap-5 md:grid-cols-3">
+          {impact.results.map(result => (
+            <div class="border-l-2 border-agdf-700 pl-4">
+              <dt class="font-bold text-agdf-200">{result.label}</dt>
+              <dd class="answer">{result.detail}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <div class="mx-auto h-8 w-px bg-agdf-700" aria-hidden="true"></div>
       <div class="mx-auto max-w-2xl rounded-2xl border border-agdf-700 bg-agdf-950/60 p-5 md:text-center">
         <p class="eyebrow">{rule.label}</p>
         <h3>{rule.question}</h3>
@@ -39,21 +54,6 @@ const { eyebrow, title, scenario, rule, paths, review, impact, linkTitle, chapte
           <path d="M2 21v-2a7 7 0 0 1 11-5.7M14 18l2.5 2.5L22 15" />
         </svg>
         <p class="leading-6 text-dark-100">{review}</p>
-      </div>
-      <div class="mx-auto h-6 w-px bg-agdf-700" aria-hidden="true"></div>
-      <div class="surface p-5 sm:p-7">
-        <div class="md:text-center">
-          <p class="eyebrow">{impact.label}</p>
-          <h3>{impact.question}</h3>
-        </div>
-        <dl class="mt-5 grid gap-5 md:grid-cols-3">
-          {impact.results.map(result => (
-            <div class="border-l-2 border-agdf-700 pl-4">
-              <dt class="font-bold text-agdf-200">{result.label}</dt>
-              <dd class="answer">{result.detail}</dd>
-            </div>
-          ))}
-        </dl>
       </div>
     </figure>
 

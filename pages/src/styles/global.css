@@ -89,25 +89,17 @@ html:has(#meet-pit:target) { scroll-behavior: auto; }
     }
 }
 
-.signal {
-    @apply rounded-lg border border-dark-700 bg-dark-950/70 px-3 py-2 text-center font-mono uppercase tracking-wide text-agdf-200;
-}
-
 .eyebrow {
     @apply font-mono text-xs font-bold uppercase tracking-[0.16em] text-agdf-300;
 }
 
-.section-shell { @apply py-20 sm:py-24; }
+.section-shell { @apply py-12 sm:py-20; }
 .section-title { @apply mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl; }
 .section-lead { @apply mt-5 text-lg leading-8 text-dark-200; }
 
 .role-chip {
     @apply rounded-full border border-agdf-700/70 bg-agdf-950/55 px-4 py-2 text-sm text-agdf-100;
 }
-
-.state-pill { @apply rounded-full border px-3 py-1 text-xs font-semibold; }
-.state-risk { @apply border-red-500/30 bg-red-500/10 text-red-200; }
-.state-control { @apply border-agdf-500/35 bg-agdf-500/10 text-agdf-200; }
 
 .check-row { @apply flex gap-3 leading-7; }
 .check-row > span { @apply mt-0.5 shrink-0 font-mono font-bold text-agdf-300; }

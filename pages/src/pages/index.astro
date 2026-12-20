@@ -6,7 +6,7 @@ import { openingFilm } from '../../films.mjs'
 import { site, landingPage } from '../data/site'
 import { evaluationEvidence } from '../data/evaluationEvidence'
 
-const { hero, problem, controlLoop, proof, installation, responsibility } = landingPage
+const { hero, problem, controlLoop, installation, pitSetup, proof, responsibility } = landingPage
 const pageTitle = `${site.name} — ${site.tagline}`
 ---
 
@@ -19,7 +19,7 @@ const pageTitle = `${site.name} — ${site.tagline}`
         <span class="hidden text-sm font-semibold text-dark-100 xl:inline">{site.fullName}</span>
       </a>
 
-      <nav class="hidden items-center gap-6 text-sm text-dark-200 lg:flex" aria-label="Primary navigation">
+      <nav class="hidden items-center gap-5 whitespace-nowrap text-sm text-dark-200 lg:flex" aria-label="Primary navigation">
         {landingPage.navigation.map((item) => (
           <a href={item.href} class="transition-colors hover:text-agdf-200">{item.label}</a>
         ))}
@@ -28,7 +28,7 @@ const pageTitle = `${site.name} — ${site.tagline}`
 
       <details class="mobile-nav relative lg:hidden">
         <summary class="rounded-md border border-dark-700 px-3 py-2 text-sm font-semibold text-dark-100">Menu</summary>
-        <nav class="absolute right-0 top-[calc(100%+0.75rem)] flex min-w-52 flex-col rounded-xl border border-dark-700 bg-dark-950 p-2 shadow-2xl" aria-label="Mobile navigation">
+        <nav class="absolute right-0 top-[calc(100%+0.75rem)] flex max-h-[calc(100dvh-5rem)] min-w-52 flex-col overflow-y-auto rounded-xl border border-dark-700 bg-dark-950 p-2 shadow-2xl" aria-label="Mobile navigation">
           {landingPage.navigation.map((item) => (
             <a href={item.href} class="rounded-lg px-3 py-2 text-sm text-dark-200 hover:bg-dark-900 hover:text-agdf-200">{item.label}</a>
           ))}
@@ -87,96 +87,30 @@ const pageTitle = `${site.name} — ${site.tagline}`
     </section>
 
     <section id="problem" data-home-section class="section-shell border-y border-dark-800/70 bg-dark-900/30">
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="max-w-3xl">
+      <div class="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:items-center lg:gap-12 lg:px-8">
+        <div>
           <p class="eyebrow">{problem.eyebrow}</p>
-          <h2 class="section-title">{problem.title}</h2>
+          <h2 class="section-title text-balance">{problem.title}</h2>
           <p class="section-lead">{problem.description}</p>
-          {problem.context.map((paragraph) => <p class="mt-4 leading-7 text-dark-200">{paragraph}</p>)}
         </div>
 
-        <figure class="mt-12" data-governed-transition aria-labelledby="governed-transition-title" aria-describedby="governed-transition-description">
-          <figcaption>
-            <h3 id="governed-transition-title" class="text-2xl font-bold text-white sm:text-3xl">{problem.transition.title}</h3>
-            <p id="governed-transition-description" class="mt-3 max-w-3xl leading-7 text-dark-200">{problem.transition.description}</p>
-          </figcaption>
-
-          <div class="mt-7 grid gap-4 xl:grid-cols-[0.82fr_auto_1.35fr_auto_1fr] xl:items-stretch">
-            <article class="surface flex flex-col justify-center p-6 sm:p-7">
-              <p class="eyebrow">{problem.transition.output.eyebrow}</p>
-              <h4 class="mt-3 text-xl font-bold text-white">{problem.transition.output.title}</h4>
-              <ul class="mt-6 flex flex-wrap gap-2" aria-label="Agent outputs">
-                {problem.transition.output.items.map((item) => <li class="signal">{item}</li>)}
-              </ul>
-            </article>
-
-            <div class="flex items-center justify-center font-mono text-xl font-bold text-agdf-500" aria-hidden="true">
-              <span class="xl:hidden">↓</span><span class="hidden xl:inline">→</span>
-            </div>
-
-            <article class="surface controlled-card p-6 sm:p-7">
-              <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-5">
-                <p class="eyebrow">{problem.transition.control.eyebrow}</p>
-                <p class="max-w-xs font-semibold text-agdf-100 sm:text-right">{problem.transition.control.question}</p>
+        <figure class="surface controlled-card p-5 sm:p-7" data-governed-transition aria-labelledby="governed-transition-title">
+          <figcaption class="eyebrow" id="governed-transition-title">{problem.transition.title}</figcaption>
+          <dl class="mt-4 divide-y divide-dark-700">
+            {problem.transition.checks.map((check) => (
+              <div class="grid gap-1 py-4 first:pt-0 last:pb-0 sm:grid-cols-[9rem_1fr] sm:gap-4">
+                <dt class="font-semibold text-white">{check.label}</dt>
+                <dd class="leading-6 text-dark-200">{check.detail}</dd>
               </div>
-
-              <ul class="mt-6 grid gap-3 text-dark-100">
-                {problem.transition.control.checks.map((item) => (
-                  <li class="check-row"><span aria-hidden="true">✓</span>{item}</li>
-                ))}
-              </ul>
-
-              <dl class="mt-7 grid gap-3 border-t border-agdf-700/50 pt-5 sm:grid-cols-2">
-                {problem.transition.control.visibility.map((item, index) => (
-                  <div class="rounded-xl bg-dark-950/45 p-4">
-                    <dt class="flex items-start gap-2 font-semibold text-white">
-                      <span class="mt-0.5 font-mono text-agdf-300" aria-hidden="true">{index === 0 ? "◉" : "▤"}</span>
-                      {item.title}
-                    </dt>
-                    <dd class="mt-2 leading-6 text-dark-200">{item.detail}</dd>
-                  </div>
-                ))}
-              </dl>
-            </article>
-
-            <div class="flex items-center justify-center font-mono text-xl font-bold text-agdf-500" aria-hidden="true">
-              <span class="xl:hidden">↓</span><span class="hidden xl:inline">→</span>
-            </div>
-
-            <div class="grid gap-4" aria-label="Governed transition outcomes">
-              {problem.transition.outcomes.map((outcome) => (
-                <article class:list={[
-                  "flex flex-col justify-center rounded-2xl border p-6",
-                  outcome.tone === "risk"
-                    ? "border-red-500/30 bg-red-500/10"
-                    : "border-agdf-500/40 bg-agdf-950/40",
-                ]}>
-                  <h4 class:list={[
-                    "font-bold",
-                    outcome.tone === "risk" ? "text-red-200" : "text-agdf-200",
-                  ]}>{outcome.state}</h4>
-                  <p class="mt-2 leading-6 text-dark-200">{outcome.result}</p>
-                </article>
-              ))}
-            </div>
-          </div>
+            ))}
+          </dl>
         </figure>
-
-        <div class="mt-10 grid gap-5 lg:grid-cols-2">
-          {[problem.without, problem.with].map((comparison, index) => (
-            <article class:list={["surface p-6 sm:p-8", index === 1 && "controlled-card"]}>
-              <div class="flex flex-wrap items-center justify-between gap-3">
-                <h3 class="text-xl font-bold text-white">{comparison.title}</h3>
-                <span class:list={["state-pill", index === 0 ? "state-risk" : "state-control"]}>{comparison.state}</span>
-              </div>
-              <ul class="mt-6 space-y-4 text-dark-200">
-                {comparison.points.map((point) => <li class="check-row"><span aria-hidden="true">{index === 0 ? "×" : "✓"}</span>{point}</li>)}
-              </ul>
-            </article>
-          ))}
-        </div>
       </div>
     </section>
+
+    <MeetPit />
+
+    <ChangeImpact />
 
     <section id="how-it-works" data-home-section class="section-shell">
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -207,9 +141,40 @@ const pageTitle = `${site.name} — ${site.tagline}`
       </div>
     </section>
 
-    <MeetPit />
+    <section id="setup" data-home-section class="section-shell border-y border-dark-800/70 bg-dark-900/30">
+      <div class="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-start lg:px-8">
+        <div>
+          <p class="eyebrow">{installation.eyebrow}</p>
+          <h2 class="section-title">{installation.title}</h2>
+          <p class="section-lead">{installation.description}</p>
+        </div>
+        <div class="surface min-w-0 p-3 min-[360px]:p-5 sm:p-8">
+          <p class="font-mono text-xs font-bold uppercase tracking-wide text-agdf-300">Terminal</p>
+          <pre class="mt-4 overflow-x-auto rounded-xl border border-dark-800 bg-dark-950 p-2 text-xs text-agdf-100 min-[360px]:p-3 sm:p-5 sm:text-sm"><code>{installation.command}</code></pre>
+          <ol class="mt-6 space-y-4 text-dark-200">
+            {installation.beforeYouStart.map((item, index) => <li class="check-row"><span aria-hidden="true">0{index + 1}</span>{item}</li>)}
+          </ol>
+          <p class="mt-5 leading-7 text-dark-200">{installation.nextStep}</p>
+          <a href={installation.alternatives.href} class="text-link mt-5 inline-flex">{installation.alternatives.label} <span aria-hidden="true">→</span></a>
+        </div>
 
-    <ChangeImpact />
+        <div class="border-t border-dark-700 pt-7 lg:col-span-2">
+          <h3 class="text-xl font-bold text-white">{pitSetup.title}</h3>
+          <div class="mt-5 grid gap-6 md:grid-cols-2 lg:gap-12">
+            <div>
+              <h4 class="text-lg font-bold text-white">Codex</h4>
+              <p class="mt-2 leading-7 text-dark-300">{pitSetup.codex}</p>
+              <p class="mt-3 font-medium text-agdf-200">“{pitSetup.prompt}”</p>
+            </div>
+            <div>
+              <h4 class="text-lg font-bold text-white">Claude Code</h4>
+              <p class="mt-2 leading-7 text-dark-300">{pitSetup.claude}</p>
+              <p class="mt-3 leading-7 text-dark-200"><code class="break-words font-mono text-agdf-200">{pitSetup.command}</code> · Run it again to turn PIT off.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <section id="proof" data-home-section class="section-shell">
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -218,7 +183,6 @@ const pageTitle = `${site.name} — ${site.tagline}`
             <p class="eyebrow">{proof.eyebrow}</p>
             <h2 class="section-title">{proof.title}</h2>
             <p class="section-lead">{proof.description}</p>
-            <p class="mt-5 leading-7 text-dark-200">{proof.selfHosting}</p>
 
             <div class="mt-8 space-y-5">
               {proof.evidenceMeaning.map((item) => (
@@ -229,10 +193,10 @@ const pageTitle = `${site.name} — ${site.tagline}`
               ))}
             </div>
 
-            <dl class="mt-8 grid grid-cols-3 gap-3">
+            <dl class="mt-8 grid grid-cols-2 gap-3 min-[420px]:grid-cols-3">
               <div class="metric"><dt>Version</dt><dd>{site.version}</dd></div>
               <div class="metric"><dt>Skills</dt><dd>{evaluationEvidence.canonicalSkills}</dd></div>
-              <div class="metric"><dt>Curated replay cases</dt><dd>{evaluationEvidence.behavioralCases}</dd></div>
+              <div class="metric col-span-2 min-[420px]:col-span-1"><dt>Curated replay cases</dt><dd>{evaluationEvidence.behavioralCases}</dd></div>
             </dl>
 
             <div class="mt-8 space-y-4">
@@ -267,51 +231,24 @@ const pageTitle = `${site.name} — ${site.tagline}`
       </div>
     </section>
 
-    <section id="setup" data-home-section class="section-shell border-y border-dark-800/70 bg-dark-900/30">
-      <div class="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:px-8">
-        <div>
-          <p class="eyebrow">{installation.eyebrow}</p>
-          <h2 class="section-title">{installation.title}</h2>
-          <p class="section-lead">{installation.description}</p>
-        </div>
-        <div class="surface p-6 sm:p-8">
-          <p class="font-mono text-xs font-bold uppercase tracking-wide text-agdf-300">Terminal</p>
-          <pre class="mt-4 overflow-x-auto rounded-xl border border-dark-800 bg-dark-950 p-5 text-sm text-agdf-100"><code>{installation.command}</code></pre>
-          <ol class="mt-6 space-y-4 text-dark-200">
-            {installation.beforeYouStart.map((item, index) => <li class="check-row"><span aria-hidden="true">0{index + 1}</span>{item}</li>)}
-          </ol>
-          <p class="mt-5 leading-7 text-dark-200">{installation.nextStep}</p>
-          <a href={installation.alternatives.href} class="text-link mt-5 inline-flex">{installation.alternatives.label} <span aria-hidden="true">→</span></a>
-        </div>
-      </div>
-    </section>
-
-    <section id="responsibility" data-home-section class="section-shell">
+    <section id="responsibility" data-home-section class="section-shell border-t border-dark-800/70 bg-dark-900/30">
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="grid gap-10 lg:grid-cols-[1.05fr_0.95fr]">
-          <div>
-            <p class="eyebrow">{responsibility.eyebrow}</p>
-            <h2 class="section-title">{responsibility.title}</h2>
-            <p class="section-lead">{responsibility.description}</p>
-            <p class="mt-6 leading-7 text-dark-200">{responsibility.project}</p>
-            <div class="mt-8 space-y-5">
-              {responsibility.decisionOwners.map((item) => (
-                <article>
-                  <h3 class="font-bold text-white">{item.title}</h3>
-                  <p class="mt-2 leading-7 text-dark-200">{item.description}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-          <div class="surface p-6 sm:p-8">
-            <h3 class="text-lg font-bold text-white">What AGDF does not claim</h3>
-            <ul class="mt-5 space-y-3 text-dark-200">
-              {responsibility.limits.map((limit) => <li class="check-row"><span aria-hidden="true">—</span>{limit}</li>)}
-            </ul>
-          </div>
+        <div class="max-w-3xl">
+          <p class="eyebrow">{responsibility.eyebrow}</p>
+          <h2 class="section-title text-balance">{responsibility.title}</h2>
+          <p class="section-lead">{responsibility.description}</p>
         </div>
 
-        <div class="mt-10 flex flex-wrap gap-x-6 gap-y-3">
+        <div class="mt-8 grid gap-6 md:grid-cols-3">
+          {responsibility.decisionOwners.map((item) => (
+            <article class="border-l-2 border-agdf-700 pl-5">
+              <h3 class="font-bold text-white">{item.title}</h3>
+              <p class="mt-2 leading-7 text-dark-200">{item.description}</p>
+            </article>
+          ))}
+        </div>
+        <p class="mt-10 leading-7 text-dark-200">{responsibility.project}</p>
+        <div class="mt-4 flex flex-wrap gap-x-6 gap-y-3">
           {responsibility.links.map((link) => <a href={link.href} class="text-link">{link.label}</a>)}
         </div>
       </div>

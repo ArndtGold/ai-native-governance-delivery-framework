@@ -69,20 +69,6 @@ const { pit } = landingPage
         <p class="mt-5 text-xl font-bold text-white">{pit.message}</p>
       </div>
     </div>
-
-    <div class="mt-10 grid gap-8 border-t border-dark-800 pt-8 md:grid-cols-2 lg:gap-12">
-      <div>
-        <h3 class="text-lg font-bold text-white">Codex</h3>
-        <p class="mt-2 leading-7 text-dark-300">{pit.codex}</p>
-        <p class="mt-3 font-medium text-agdf-200">“{pit.prompt}”</p>
-      </div>
-      <div>
-        <h3 class="text-lg font-bold text-white">Claude Code</h3>
-        <p class="mt-2 leading-7 text-dark-300">{pit.claude}</p>
-        <p class="mt-3 leading-7 text-dark-200"><code class="break-words font-mono text-agdf-200">{pit.command}</code> · Run it again to turn PIT off.</p>
-      </div>
-    </div>
-    <a class="text-link mt-6" href="#setup">{pit.setup} <span aria-hidden="true">→</span></a>
   </div>
 </section>
 

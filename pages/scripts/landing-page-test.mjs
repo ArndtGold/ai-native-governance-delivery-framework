@@ -15,13 +15,13 @@ const html = readFileSync(homepagePath, "utf8");
 const source = readFileSync(sourcePath, "utf8");
 const layout = readFileSync(layoutPath, "utf8");
 const styles = readFileSync(stylePath, "utf8");
-const expectedSectionIds = ["home", "problem", "how-it-works", "meet-pit", "outcomes", "proof", "setup", "responsibility"];
+const expectedSectionIds = ["home", "problem", "meet-pit", "outcomes", "how-it-works", "setup", "proof", "responsibility"];
 const pitScript = '<script type="module" src="/assets/meet-pit.js"></script>';
 const exactHero = {
   audience: "For engineering teams using coding agents on real repositories",
   title: "Agent speed needs a control system.",
-  lead: "AGDF controls when agent output may count as delivery progress.",
-  formula: "In Formula 1, the engine creates speed. Rules, evidence, strategy and human decisions determine what happens next. AI-assisted delivery has the same challenge: agent output is fast, but teams still need approved scope, visible evidence and controlled transitions.",
+  lead: "AGDF is an open-source framework for coding agents. It records what your team approved, what the tests showed and what the agent may do next, right in your repository.",
+  formula: "In Formula 1, a fast pit stop still needs a signal to release the car. When your agent finishes a change, who gives that signal?",
 };
 
 const normalize = (value) => value.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
@@ -63,16 +63,18 @@ function validatePit(document, body) {
   assert.equal(menus.length, 2);
   for (const [, menu] of menus) {
     assert.equal(occurrences(menu, 'href="#meet-pit"'), 1, "each menu needs one PIT link");
-    assert.match(menu, /href="#how-it-works"[^>]*>How it works<\/a>\s*<a href="#meet-pit"[^>]*>Meet PIT<\/a>/);
+    const links = [...menu.matchAll(/<a href="#([^"]+)"[^>]*>([^<]+)<\/a>/g)].map(([, id, label]) => [id, label]);
+    assert.deepEqual(links, [
+      ["meet-pit", "Meet PIT"], ["outcomes", "Capabilities"], ["how-it-works", "How it works"],
+      ["setup", "Install"], ["proof", "Evidence"],
+    ], "both menus must link to the example and follow the reading order");
   }
   const copy = visibleText(body.replace(/<template\b[^>]*>[\s\S]*?<\/template>/gi, ""));
   for (const phrase of ["Meet PIT. Your AI Race Engineer.", "current run", "blockers", "what’s next",
-    "All tests passed. Green light?", "PIT informs. You decide.", "Codex", "Cockpit support",
-    "Open PIT for this project.", "Claude Code", "off by default", "AGDF module", "/agdf-companion",
-    "Run it again to turn PIT off."]) {
+    "What’s holding us up?", "PIT informs. You decide."]) {
     assert.ok(copy.includes(phrase), "missing static PIT guidance: " + phrase);
   }
-  assert.match(body, /href="#setup"/);
+  assert.doesNotMatch(copy, /Open PIT for this project|agdf-companion/, "activation belongs with installation");
   assert.equal((body.match(/<video\b/g) ?? []).length, 2);
   assert.equal((body.match(/<input\b[^>]*\bchecked\b/g) ?? []).length, 1);
   assert.match(body, /name="pit-language" value="en" checked/);
@@ -101,6 +103,13 @@ function validateInstallation(body) {
   const intro = visibleText(body.match(/<p class="section-lead">([\s\S]*?)<\/p>/)?.[1] ?? "");
   assert.match(intro, /^Use the first command for Codex and the second for Claude Code\./,
     "Installation introduction must identify Codex first and Claude Code second");
+  const copy = visibleText(body);
+  for (const phrase of ["Restart your coding agent", "Installing the plugin grants no approval", "Open PIT (optional)",
+    "Cockpit support", "Open PIT for this project.", "Claude Code", "off by default", "AGDF module",
+    "/agdf-companion", "Run it again to turn PIT off."]) {
+    assert.ok(copy.includes(phrase), "missing setup guidance: " + phrase);
+  }
+  assert.ok(copy.indexOf("Open PIT (optional)") > copy.indexOf("Restart your coding agent"));
   const commands = body.match(/<pre\b[^>]*><code>([\s\S]*?)<\/code><\/pre>/)?.[1] ?? "";
   assert.deepEqual(commands.trim().split(/\r?\n/).map(normalize), [
     "npx --yes @agdf/cli@latest codex",
@@ -156,6 +165,38 @@ function validateControlLoop(loopSection) {
   assert.equal(loopIndexes.every((index, position) => position === 0 || index > loopIndexes[position - 1]), true, "control loop steps must preserve approved order");
 }
 
+function validateOutcomes(body) {
+  const diagram = body.match(/<figure\b[^>]*aria-labelledby="change-title"[^>]*>([\s\S]*?)<\/figure>/)?.[1];
+  assert.ok(diagram, "the change example needs a named figure");
+  const text = visibleText(diagram);
+  for (const label of ["Governance", "Project knowledge", "Traceability", "Code analysis", "Evidence validity", "Change impact"]) {
+    assert.ok(text.includes(label), "missing capability: " + label);
+  }
+  assert.equal((diagram.match(/<h3\b/g) ?? []).length, 6);
+  assert.match(visibleText(body), /Opening a decision must never grant approval/);
+  assert.match(text, /In AGDF’s own repository/);
+  assert.match(text, /Reviewers match the scenario to the test by hand/);
+  assert.match(text, /Keep .*stay approved.* Renew .*fresh approval.* Recheck .*evidence/);
+  assert.ok(text.indexOf("Recheck") < text.indexOf("Governance"), "show outcomes before the supporting detail");
+  assert.match(visibleText(body), /Explore the architecture/);
+
+  const buildCommit = process.env.CF_PAGES_COMMIT_SHA || process.env.WORKERS_CI_COMMIT_SHA;
+  const revision = /^[a-f0-9]{40}$/.test(buildCommit) ? buildCommit : "05136ff598f980e9e84bb5e301cadc6905422427";
+  const links = [...body.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
+  for (const [lang, label, file] of [
+    ["en", "English", "10-agdf-capabilities.md"],
+    ["de", "Deutsch", "10-agdf-faehigkeiten.md"],
+  ]) {
+    const matches = links.filter(([, attrs]) => attrs.includes(`hreflang="${lang}"`));
+    assert.equal(matches.length, 1, "expected one chapter link for " + lang);
+    const [, attrs, content] = matches[0];
+    assert.ok(visibleText(content).startsWith(label), "wrong chapter label for " + lang);
+    const path = "docs/architecture/" + file;
+    assert.ok(attrs.includes(`href="https://github.com/arndtgold/ai-native-governance-delivery-framework/blob/${revision}/${path}"`), "wrong chapter target for " + lang);
+    assert.ok(existsSync(resolve(pagesRoot, "..", path)), "missing chapter " + path);
+  }
+}
+
 const protectedPhrases = [
   "Skills-only public candidate",
   "without adding an AGDF-operated MCP server",
@@ -203,20 +244,13 @@ function validateImageBudget(paths, sizeOf = (path) => {
 const sections = validateCore(html);
 const { documentById: byId, documentText: homepageText, documentHeroText: heroText } = validateHero(sections);
 const wordCount = validateWordLimit(homepageText);
-console.log(`Landing-page visible word count: ${wordCount} (editorial target 1500–1800; hard maximum 2200)`);
-assert.equal(visibleText(byId.problem.body).includes(problemComparisonTitle("without")), true);
-assert.equal(heroText.includes(problemComparisonTitle("without")), false, "before/after comparison must live outside Hero");
-assert.equal(visibleText(byId.problem.body).includes("Agent activity is not delivery progress."), true, "Problem must state the activity-to-delivery distinction");
-assert.equal(heroText.includes("AGDF controls when agent output may count as delivery progress."), true, "Hero must state AGDF's delivery-control role concretely");
+console.log(`Landing-page word count: ${wordCount} (editorial target about 1450, hard maximum 2200)`);
 const problemText = visibleText(byId.problem.body);
-for (const positioningClaim of [
-  "Specification methods, coding workflows and orchestration frameworks help agents plan, build and collaborate.",
-  "AGDF controls whether that agent output may count as governed delivery progress.",
-  "That transition requires approved scope, explicit human authority and evidence that supports the claim.",
-  "Because the control state is recorded in the repository, later agents and reviewers can see what was approved, what was proven and what may happen next.",
-]) {
-  assert.equal(problemText.includes(positioningClaim), true, `Problem must preserve defensible positioning: ${positioningClaim}`);
-}
+assert.match(problemText, /All tests passed. Green light\?/);
+assert.doesNotMatch(heroText, /All tests passed/);
+assert.match(problemText, /Tests passed .*original design.*Review pending .*human approval.*Next step .*AGDF pauses .*authorized reviewer/);
+assert.match(visibleText(byId["how-it-works"].body), /scope, approvals, evidence references and current step in \.agdf\/control\//);
+assert.match(visibleText(byId.responsibility.body), /Who gives the green light\?.*agent cannot grant itself permission to release/);
 for (const unsupportedComparison of ["superior", "better than", "the only framework"]) {
   assert.equal(problemText.toLowerCase().includes(unsupportedComparison), false, `Problem must not claim ${unsupportedComparison}`);
 }
@@ -224,32 +258,14 @@ for (const competitor of ["OpenSpec", "Spec Kit", "BMAD", "Superpowers", "Compou
   assert.equal(homepageText.includes(competitor), false, `homepage must not name competitor: ${competitor}`);
 }
 assert.equal((byId.problem.body.match(/data-governed-transition/g) ?? []).length, 1, "Problem must contain exactly one governed-transition visual");
-for (const transitionClaim of [
-  "From agent output to governed delivery",
-  "Plans",
-  "Code",
-  "Tests",
-  "May this count as delivery progress?",
-  "Shown in the AGDF interaction",
-  "Current gate, blocker and next allowed action",
-  "Recorded in .agdf/control/",
-  "Scope, approvals, evidence references and run state",
-  "AGDF reports the blocker and stops the governed workflow",
-  "The transition may count as governed delivery progress",
-]) {
-  assert.equal(problemText.includes(transitionClaim), true, `Problem visual must preserve truthful transition copy: ${transitionClaim}`);
-}
-assert.match(byId.problem.body, /<figure[^>]*data-governed-transition[^>]*aria-labelledby="governed-transition-title"[^>]*aria-describedby="governed-transition-description"/);
-assert.equal(visibleText(byId["how-it-works"].body).includes("From agent output to governed delivery"), false, "Transition visual must stay inside Problem");
-assert.equal(homepageText.includes("Fast output is not the same as governed delivery."), false, "superseded Problem thesis must not remain");
+assert.match(byId.problem.body, /<figure[^>]*data-governed-transition[^>]*aria-labelledby="governed-transition-title"/);
+assert.match(byId.problem.body, /<figcaption[^>]*id="governed-transition-title"[^>]*>What the team knows/);
 
 validateControlLoop(byId["how-it-works"]);
 const pit = byId["meet-pit"].body;
 validatePit(html, pit);
 assert.ok(statSync(resolve(pagesRoot, "dist/assets/meet-pit.js")).size > 0);
-for (const outcome of ["Controlled scope", "Evidence-backed decisions", "Auditable closeout"]) {
-  assert.match(byId.outcomes.body, new RegExp(`>${outcome}<\\/h3>`));
-}
+validateOutcomes(byId.outcomes.body);
 
 validateProtectedCopy(homepageText);
 for (const awkwardPhrase of ["active context", "expected-release source", "it does not impersonate either", "merely because", "recorded at the level they actually prove"]) {
@@ -285,6 +301,11 @@ for (const removed of ["race-control-track-visual.jpg", "author.png", "claude-ag
 assert.ok(localImages.filter((path) => /(?:proof|plugin-ui)\.(?:png|jpe?g|webp)$/i.test(path)).length <= 1, "homepage may reference at most one proof screenshot");
 
 // Mutation probes prove that the critical validators fail closed.
+assert.throws(() => validateOutcomes(byId.outcomes.body.replace("10-agdf-capabilities.md", "10-agdf-faehigkeiten.md")), /wrong chapter target for en/);
+assert.throws(() => validateOutcomes(byId.outcomes.body.replace("by hand", "automatically")), /by hand/);
+assert.throws(() => validateOutcomes(byId.outcomes.body.replace(/(<dl\b[\s\S]*?<\/dl>)([\s\S]*?)(<\/figure>)/, "$2$1$3")), /show outcomes before/);
+assert.throws(() => validatePit(html.replace('href="#outcomes"', 'href="#setup"'), pit), /both menus/);
+assert.throws(() => validateInstallation(byId.setup.body.replace("/agdf-companion", "")), /missing setup guidance/);
 assert.throws(() => validateInstallation(byId.setup.body.replace("Claude Code", "GitHub Copilot")), /Installation introduction/);
 assert.throws(() => validateInstallation(byId.setup.body.replace(/(@latest )(codex|claude)\b/g,
   (_, prefix, agent) => prefix + (agent === "codex" ? "claude" : "codex"))), /Installation command order/);
@@ -311,12 +332,8 @@ assert.throws(() => validateHeroVideo(byId.home.body.replace(" muted", "")), /re
 assert.throws(() => validateHeroVideo(byId.home.body.replace("no-preference", "reduce")), /prefers-reduced-motion/);
 assert.throws(() => validateHeroVideo(byId.home.body.replace("(scripting: none) and ", "")), /scripting/);
 assert.throws(() => validateHero(mutateHomeSection(sections, "People:<\/strong>", "Owners:</strong>")), /People/);
-assert.throws(() => validateHero(mutateHomeSection(sections, "controlled transitions.", "controlled transitions. Formula 1")), /exactly once/);
+assert.throws(() => validateHero(mutateHomeSection(sections, exactHero.formula, `${exactHero.formula} Formula 1`)), /exactly once/);
 assert.throws(() => validateHero(mutateHomeSection(sections, exactHero.formula, `${exactHero.formula} AGDF runtime.`)), /must not imply runtime/);
 assert.throws(() => validateImageBudget(["/synthetic-regression.png"], () => 8_570_998), /must not exceed baseline/);
 
 console.log("Landing-page structure, copy, boundary, metadata, PIT fallback and payload tests passed");
-
-function problemComparisonTitle(kind) {
-  return kind === "without" ? "Coding agent without AGDF" : "Coding agent governed by AGDF";
-}

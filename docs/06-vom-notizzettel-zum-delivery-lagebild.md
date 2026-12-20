@@ -181,6 +181,11 @@ Der Kontextgraph ist damit kein Selbstzweck.
 
 Er ist das Mittel, mit dem aus verstreutem Projektwissen ein Delivery-Lagebild entsteht.
 
+Wie weit diese Zuordnung heute reicht, zeigt das
+[Beispiel „Run fortsetzen“](architecture/10-agdf-faehigkeiten.md).
+AGDF prüft Beziehungen zwischen Dokumenten und Testszenarien. Welche einzelne Funktion
+ein Kriterium umsetzt, ermitteln Entwickler und Reviewer bisher selbst.
+
 ## Wenn eine reine Übersicht nicht mehr reicht
 
 Am Anfang reicht oft ein einfacher Kontextgraph.

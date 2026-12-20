@@ -1,0 +1,54 @@
+// Im Repository-Stamm mit Graphviz erzeugen.
+// dot -Tsvg docs/architecture/diagrams/11-agdf-faehigkeiten.dot -o docs/architecture/diagrams/11-agdf-faehigkeiten.svg
+digraph agdf_faehigkeiten {
+  graph [rankdir=TB, bgcolor="#FCFCFC", pad=0.28, nodesep=0.28, ranksep=0.42,
+         splines=line, outputorder=edgesfirst, fontname="Helvetica", fontcolor="#334155",
+         labelloc=t, fontsize=14, label=<<B>11   /   AGDF-FÄHIGKEITEN     ·     BEISPIEL PIT</B><BR/><FONT POINT-SIZE="7"> </FONT>>];
+  node [shape=box, style="rounded,filled", color="#6BA798", fillcolor="#E5F5EF",
+        fontname="Helvetica", fontsize=15, fontcolor="#17324D", penwidth=1.3,
+        margin="0.16,0.12", width=3.98, height=1.12];
+  edge [fontname="Helvetica", fontsize=13, fontcolor="#475569",
+        color="#587184", penwidth=1.4, arrowsize=0.72];
+
+  regel [fillcolor="#17324D", color="#17324D", fontcolor="white", width=7.15, height=0.9,
+    label=<<FONT COLOR="#99F6E4" POINT-SIZE="13"><B>GOVERNANCE</B></FONT><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="19"><B>„Run fortsetzen“ darf keine Freigabe erteilen.</B></FONT>>];
+
+  // Fachliche Zuordnung im Run.
+  wissen [group="fachlich", fillcolor="#FFF4D8", color="#CA9F50",
+    label=<<B>Projektwissen</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="14">Context Graph und Quellenregister<BR/>zeigen, wo die Regel steht.</FONT>>];
+  plan [group="fachlich",
+    label=<<B>Rückverfolgbarkeit</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="14">Das Testszenario greift die Regel auf.<BR/>Beim Öffnen der Entscheidung<BR/>muss der Run unverändert bleiben.</FONT>>];
+  revision [group="fachlich",
+    label=<<B>Änderungsfolgen</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="14">Welche Freigaben bleiben gültig?<BR/>Was muss erneut vorgelegt werden?</FONT>>];
+
+  // Implementierung und Nachweise im konkreten Beispiel.
+  code [group="technisch", fillcolor="#EFF2F4", color="#94A3B8",
+    label=<<B>Codeanalyse</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="14">Die Importanalyse verbindet den<BR/>Dispatcher mit dem Sitzungsmodul.</FONT>>];
+  test [group="technisch", fillcolor="#E5F0FC", color="#5284AD",
+    label=<<B>MCP-Test im Repository</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="14">Der Test fordert die Vorlage an<BR/>und vergleicht die Dateien des Runs<BR/>vor und nach der Anfrage.</FONT>>];
+  beleg [group="technisch", fillcolor="#E5F0FC", color="#5284AD",
+    label=<<B>Nachweisgültigkeit</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="14">Gilt der Bericht noch für die<BR/>aktuelle Fassung der Quellen?</FONT>>];
+
+  // Die gestrichelte Verbindung wird heute von Menschen hergestellt.
+  zuordnung [shape=plaintext, width=0, height=0, margin="0.08,0", style="", fontcolor="#92400E",
+    label=<<FONT POINT-SIZE="13"><B>Zuordnung<BR/>von Hand</B></FONT>>];
+  ziel [style="rounded,dashed,filled", color="#BA7B21", fillcolor="#FFFBEB",
+    width=9.00, height=0.85,
+    label=<<FONT COLOR="#92400E" POINT-SIZE="13"><B>ZIELBILD</B></FONT><BR/><FONT POINT-SIZE="5"> </FONT><BR/><B>Vom geänderten Code automatisch zum betroffenen Kriterium und zum Test</B>>];
+
+  { rank=same; wissen; code; }
+  { rank=same; plan; zuordnung; test; }
+  { rank=same; revision; beleg; }
+
+  regel -> wissen [label="  Anforderung"];
+  regel -> code [label="     Umsetzung"];
+  wissen -> plan;
+  code -> test;
+  plan -> zuordnung -> test [dir=none, style=dashed, color="#B46912", penwidth=2];
+  plan -> revision [label="  Bei einer Revision"];
+  test -> beleg [label="  Nach dem Testlauf"];
+
+  // Der Ausblick ist kein Schritt im aktuellen Ablauf.
+  revision -> ziel [style=invis];
+  beleg -> ziel [style=invis];
+}

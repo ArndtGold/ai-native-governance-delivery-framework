@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import fs, { mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import fs, { closeSync, ftruncateSync, mkdirSync, mkdtempSync, openSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { join, relative as relativePath, sep } from "node:path";
@@ -51,9 +51,19 @@ try {
   const linked = join(repo, "linked");
   git("worktree", "add", "-q", "--detach", linked);
   checkBoundary(linked, linked);
-  const pointer = readFileSync(join(linked, ".git"), "utf8").slice(8).trim();
+  const marker = join(linked, ".git");
+  const pointer = readFileSync(marker, "utf8").slice(8).trim();
+  function setWorktreePointer(path) {
+    // Git hides this file on Windows. Open the existing marker without
+    // CREATE_ALWAYS, which cannot overwrite a hidden file.
+    const fd = openSync(marker, "r+");
+    try {
+      ftruncateSync(fd, 0);
+      writeFileSync(fd, "gitdir: " + path + "\n");
+    } finally { closeSync(fd); }
+  }
   const relativeGitDir = relativePath(realpathSync.native(linked), realpathSync.native(pointer)).split(sep).join("/");
-  writeFileSync(join(linked, ".git"), "gitdir: " + relativeGitDir + "\n");
+  setWorktreePointer(relativeGitDir);
   checkBoundary(linked, linked);
   assert.equal(resolveRepositoryContext(child, { runGit: () => ({ status: 0, stdout: repo }) }).repository_root, "");
   // A denied or changing inner marker must never fall back to the outer
@@ -91,7 +101,7 @@ try {
     assert.equal(resolveRepositoryContextByMarker(child).repository_root, "");
     assert.equal(resolveRepositoryContext(child).repository_root, "");
   }
-  writeFileSync(join(linked, ".git"), "gitdir: missing\n");
+  setWorktreePointer("missing");
   assert.equal(resolveRepositoryContextByMarker(linked).repository_root, "");
   assert.deepEqual(readFileSync(join(repo, ".git", "HEAD")), parentHead);
   assert.equal(resolveRepositoryContext("relative").context_state, "repo_less");

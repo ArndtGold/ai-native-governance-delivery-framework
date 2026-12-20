@@ -1,0 +1,103 @@
+---
+import { landingPage } from '../data/site'
+
+const { eyebrow, title, scenario, rule, paths, review, impact, linkTitle, chapters } = landingPage.outcomes
+---
+
+<section id="outcomes" data-home-section class="section-shell border-y border-dark-800/70 bg-dark-900/30">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-3xl md:text-center">
+      <p class="eyebrow">{eyebrow}</p>
+      <h2 class="section-title text-balance" id="change-title">{title}</h2>
+      <p class="section-lead text-pretty">{scenario}</p>
+    </div>
+
+    <figure class="mt-10" aria-labelledby="change-title">
+      <div class="mx-auto max-w-2xl rounded-2xl border border-agdf-700 bg-agdf-950/60 p-5 md:text-center">
+        <p class="eyebrow">{rule.label}</p>
+        <h3>{rule.question}</h3>
+        <p class="answer">{rule.answer}</p>
+      </div>
+      <div class="junction" aria-hidden="true"></div>
+      <div class="grid md:grid-cols-2 md:gap-x-8">
+        {paths.map(path => (
+          <div class="path">
+            {path.map(item => (
+              <div class="node">
+                <p class="eyebrow">{item.label}</p>
+                <h3>{item.question}</h3>
+                <p class="answer">{item.answer}</p>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+      <div class="junction rotate-180" aria-hidden="true"></div>
+      <div class="mx-auto flex max-w-3xl items-start gap-4 rounded-xl border border-dashed border-risk-200/50 bg-risk-950/20 px-5 py-4">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6 shrink-0 text-risk-200">
+          <circle cx="9" cy="7" r="4" />
+          <path d="M2 21v-2a7 7 0 0 1 11-5.7M14 18l2.5 2.5L22 15" />
+        </svg>
+        <p class="leading-6 text-dark-100">{review}</p>
+      </div>
+      <div class="mx-auto h-6 w-px bg-agdf-700" aria-hidden="true"></div>
+      <div class="surface p-5 sm:p-7">
+        <div class="md:text-center">
+          <p class="eyebrow">{impact.label}</p>
+          <h3>{impact.question}</h3>
+        </div>
+        <dl class="mt-5 grid gap-5 md:grid-cols-3">
+          {impact.results.map(result => (
+            <div class="border-l-2 border-agdf-700 pl-4">
+              <dt class="font-bold text-agdf-200">{result.label}</dt>
+              <dd class="answer">{result.detail}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </figure>
+
+    <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 md:justify-center">
+      <p id="chapter-title" class="font-semibold text-white">{linkTitle}</p>
+      <div role="group" aria-labelledby="chapter-title" class="flex flex-wrap gap-3">
+        {chapters.map(({ href, label, lang }) => (
+          <a class="btn-ghost min-h-11 gap-2 px-4" href={href} lang={lang} hreflang={lang}>
+            {label}<span aria-hidden="true">↗</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  h3 { @apply mt-1 text-xl font-bold text-white; }
+  .answer { @apply mt-1 leading-6 text-dark-200; }
+  .junction { @apply relative ml-4 h-3 w-px bg-agdf-700; }
+  .path { @apply ml-4 border-l border-agdf-700 pl-6; }
+  .node { @apply relative py-4; }
+  .node::before {
+    content: "";
+    @apply absolute -left-[1.9375rem] top-[1.125rem] h-3 w-3 rounded-full border-2 border-agdf-400 bg-dark-950;
+  }
+  @media (min-width: 48rem) {
+    /* Connect the centre of the rule to the centres of the two paths. */
+    .junction { @apply mx-auto h-10 w-full bg-transparent; }
+    .junction::before {
+      content: "";
+      @apply absolute left-1/2 top-0 h-1/2 w-px bg-agdf-700;
+    }
+    .junction::after {
+      content: "";
+      @apply absolute inset-x-0 bottom-0 mx-auto h-1/2 rounded-t-xl border-x border-t border-agdf-700;
+      width: calc(50% + 1rem);
+    }
+    .path {
+      @apply row-span-2 ml-0 grid rounded-2xl border border-dark-700 bg-dark-900/80 px-6;
+      grid-template-rows: subgrid;
+    }
+    .node { @apply py-5 pl-6; }
+    .node::before { @apply left-0 top-[1.375rem]; }
+    .node + .node { @apply border-t border-dark-700; }
+  }
+</style>

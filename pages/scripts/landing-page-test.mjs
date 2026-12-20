@@ -156,6 +156,35 @@ function validateControlLoop(loopSection) {
   assert.equal(loopIndexes.every((index, position) => position === 0 || index > loopIndexes[position - 1]), true, "control loop steps must preserve approved order");
 }
 
+function validateOutcomes(body) {
+  const diagram = body.match(/<figure\b[^>]*aria-labelledby="change-title"[^>]*>([\s\S]*?)<\/figure>/)?.[1];
+  assert.ok(diagram, "the change example needs a named figure");
+  const text = visibleText(diagram);
+  for (const label of ["Governance", "Project knowledge", "Traceability", "Code analysis", "Evidence validity", "Change impact"]) {
+    assert.ok(text.includes(label), "missing capability: " + label);
+  }
+  assert.equal((diagram.match(/<h3\b/g) ?? []).length, 6);
+  assert.match(visibleText(body), /Opening a decision must never grant approval/);
+  assert.match(text, /In AGDF’s own repository/);
+  assert.match(text, /Reviewers match the scenario to the test by hand/);
+  assert.match(text, /Keep .*stay approved.* Renew .*fresh approval.* Recheck .*evidence/);
+  assert.match(visibleText(body), /Explore the architecture/);
+
+  const links = [...body.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
+  for (const [lang, label, file] of [
+    ["en", "English", "10-agdf-capabilities.md"],
+    ["de", "Deutsch", "10-agdf-faehigkeiten.md"],
+  ]) {
+    const matches = links.filter(([, attrs]) => attrs.includes(`hreflang="${lang}"`));
+    assert.equal(matches.length, 1, "expected one chapter link for " + lang);
+    const [, attrs, content] = matches[0];
+    assert.ok(visibleText(content).startsWith(label), "wrong chapter label for " + lang);
+    const path = "docs/architecture/" + file;
+    assert.ok(attrs.includes(`href="https://github.com/arndtgold/ai-native-governance-delivery-framework/blob/main/${path}"`), "wrong chapter target for " + lang);
+    assert.ok(existsSync(resolve(pagesRoot, "..", path)), "missing chapter " + path);
+  }
+}
+
 const protectedPhrases = [
   "Skills-only public candidate",
   "without adding an AGDF-operated MCP server",
@@ -247,9 +276,7 @@ validateControlLoop(byId["how-it-works"]);
 const pit = byId["meet-pit"].body;
 validatePit(html, pit);
 assert.ok(statSync(resolve(pagesRoot, "dist/assets/meet-pit.js")).size > 0);
-for (const outcome of ["Controlled scope", "Evidence-backed decisions", "Auditable closeout"]) {
-  assert.match(byId.outcomes.body, new RegExp(`>${outcome}<\\/h3>`));
-}
+validateOutcomes(byId.outcomes.body);
 
 validateProtectedCopy(homepageText);
 for (const awkwardPhrase of ["active context", "expected-release source", "it does not impersonate either", "merely because", "recorded at the level they actually prove"]) {
@@ -285,6 +312,8 @@ for (const removed of ["race-control-track-visual.jpg", "author.png", "claude-ag
 assert.ok(localImages.filter((path) => /(?:proof|plugin-ui)\.(?:png|jpe?g|webp)$/i.test(path)).length <= 1, "homepage may reference at most one proof screenshot");
 
 // Mutation probes prove that the critical validators fail closed.
+assert.throws(() => validateOutcomes(byId.outcomes.body.replace("10-agdf-capabilities.md", "10-agdf-faehigkeiten.md")), /wrong chapter target for en/);
+assert.throws(() => validateOutcomes(byId.outcomes.body.replace("by hand", "automatically")), /by hand/);
 assert.throws(() => validateInstallation(byId.setup.body.replace("Claude Code", "GitHub Copilot")), /Installation introduction/);
 assert.throws(() => validateInstallation(byId.setup.body.replace(/(@latest )(codex|claude)\b/g,
   (_, prefix, agent) => prefix + (agent === "codex" ? "claude" : "codex"))), /Installation command order/);

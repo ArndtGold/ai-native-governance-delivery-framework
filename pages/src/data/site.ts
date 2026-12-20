@@ -124,12 +124,54 @@ export const landingPage = {
         setup: "Check your AGDF setup",
     },
     outcomes: {
-        eyebrow: "Practical outcomes",
-        title: "Keep agent work fast without losing delivery control.",
-        items: [
-            { title: "Controlled scope", description: "Teams can see which outcome is approved, which source is authoritative and when the agent must stop. Requirements and boundaries stay connected to design, implementation and acceptance. This reduces the risk that a plausible local improvement becomes an unauthorized product change." },
-            { title: "Evidence-backed decisions", description: "Tests, fit with the existing system, completion of the approved plan and visible proof replace assumption-driven confidence. AGDF shows what each result proves and what it does not. A passing repository test is useful, but it is not automatically proof of host behavior or user acceptance." },
-            { title: "Auditable closeout", description: "Delivered work, remaining gaps, risks and the next allowed action stay recorded after the chat ends. A reviewer can understand how the work progressed without relying on chat history. A later agent can continue from explicit state instead of inventing a new interpretation." },
+        eyebrow: "AGDF capabilities",
+        title: "What still holds when the design changes?",
+        scenario: "Suppose the team changes how PIT opens a decision in chat. Opening a decision must never grant approval.",
+        rule: {
+            label: "Governance",
+            question: "Who can approve the work?",
+            answer: "Only an authorized person can approve the version shown in chat.",
+        },
+        paths: [
+            [
+                {
+                    label: "Project knowledge",
+                    question: "Where is the rule recorded?",
+                    answer: "The Context Graph explains why the rule exists. The source register points to its definition.",
+                },
+                {
+                    label: "Traceability",
+                    question: "What must we test?",
+                    answer: "The test plan links the rule to a scenario where opening the decision leaves the saved run unchanged.",
+                },
+            ],
+            [
+                {
+                    label: "Code analysis",
+                    question: "Which files are involved?",
+                    answer: "In AGDF’s own repository, an import check links the request handler to the session module.",
+                },
+                {
+                    label: "Evidence validity",
+                    question: "Does the review still count?",
+                    answer: "When the report on implementation and tests changes, AGDF flags the linked code review as outdated.",
+                },
+            ],
+        ],
+        review: "The test compares run files before and after the request. Reviewers match the scenario to the test by hand and check what users see in a live session.",
+        impact: {
+            label: "Change impact",
+            question: "What needs fresh approval?",
+            results: [
+                { label: "Keep", detail: "The requirements and product specification stay approved once reviewers confirm they are unaffected." },
+                { label: "Renew", detail: "Get fresh approval for the design and task plan, then repeat QA and user acceptance." },
+                { label: "Recheck", detail: "Keep the code and tests. Assess the evidence against the revised plan and record any gaps." },
+            ],
+        },
+        linkTitle: "Explore the architecture",
+        chapters: [
+            { lang: "en", label: "English", href: repoDocument("docs/architecture/10-agdf-capabilities.md") },
+            { lang: "de", label: "Deutsch", href: repoDocument("docs/architecture/10-agdf-faehigkeiten.md") },
         ],
     },
     proof: {

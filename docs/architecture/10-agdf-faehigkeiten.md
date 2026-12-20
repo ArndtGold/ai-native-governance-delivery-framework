@@ -1,5 +1,7 @@
 # AGDF-Fähigkeiten und ihre Zusammenhänge
 
+**Deutsch** · [English](10-agdf-capabilities.md)
+
 **Welche fachliche Zusage könnte eine Codeänderung verletzen und woran würden wir das merken?**
 
 AGDF verknüpft Anforderungen, Entscheidungen, geplante Prüfungen und die dazu erfassten

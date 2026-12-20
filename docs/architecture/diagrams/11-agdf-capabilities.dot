@@ -1,0 +1,49 @@
+// From the repository root, run
+// dot -Tsvg docs/architecture/diagrams/11-agdf-capabilities.dot -o docs/architecture/diagrams/11-agdf-capabilities.svg
+digraph agdf_capabilities {
+  graph [rankdir=TB, bgcolor="#FCFCFC", pad=0.28, nodesep=0.28, ranksep=0.42,
+         splines=line, outputorder=edgesfirst, fontname="Helvetica", fontcolor="#334155",
+         labelloc=t, fontsize=14, label=<<B>PIT     ·     FROM RULE TO EVIDENCE</B><BR/><FONT POINT-SIZE="7"> </FONT>>];
+  node [shape=box, style="rounded,filled", color="#6BA798", fillcolor="#E5F5EF",
+        fontname="Helvetica", fontsize=15, fontcolor="#17324D", penwidth=1.3,
+        margin="0.16,0.12", width=3.98, height=1.12];
+  edge [fontname="Helvetica", fontsize=13, fontcolor="#475569",
+        color="#587184", penwidth=1.4, arrowsize=0.72];
+
+  rule [fillcolor="#17324D", color="#17324D", fontcolor="white", width=7.15, height=0.9,
+    label=<<FONT COLOR="#99F6E4" POINT-SIZE="13"><B>GOVERNANCE</B></FONT><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="19"><B>Continuing a run must never grant approval.</B></FONT>>];
+
+  knowledge [group="plan", fillcolor="#FFF4D8", color="#CA9F50",
+    label=<<B>Project knowledge</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="14">The Context Graph and source<BR/>register point to the rule.</FONT>>];
+  plan [group="plan",
+    label=<<B>Traceability</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="14">The planned scenario requires<BR/>the stored run to stay unchanged<BR/>when the decision opens.</FONT>>];
+  revision [group="plan",
+    label=<<B>Change impact</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="14">Which approvals still apply?<BR/>Which ones need renewal?</FONT>>];
+
+  code [group="implementation", fillcolor="#EFF2F4", color="#94A3B8",
+    label=<<B>Code analysis</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="14">The import check connects<BR/>the dispatcher to the session module.</FONT>>];
+  test [group="implementation", fillcolor="#E5F0FC", color="#5284AD",
+    label=<<B>MCP test in the repository</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="14">The test compares the run files<BR/>before and after the request<BR/>to display the proposal.</FONT>>];
+  evidence [group="implementation", fillcolor="#E5F0FC", color="#5284AD",
+    label=<<B>Evidence validity</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="14">Does the report still apply<BR/>to the current sources?</FONT>>];
+
+  mapping [shape=plaintext, width=0, height=0, margin="0.08,0", style="", fontcolor="#92400E",
+    label=<<FONT POINT-SIZE="13"><B>Manual<BR/>mapping</B></FONT>>];
+  proposal [style="rounded,dashed,filled", color="#BA7B21", fillcolor="#FFFBEB",
+    width=9.00, height=0.85,
+    label=<<FONT COLOR="#92400E" POINT-SIZE="13"><B>PROPOSAL</B></FONT><BR/><FONT POINT-SIZE="5"> </FONT><BR/><B>Automatically link changed code to the affected criterion and test.</B>>];
+
+  { rank=same; knowledge; code; }
+  { rank=same; plan; mapping; test; }
+  { rank=same; revision; evidence; }
+
+  rule -> knowledge [label="  Requirement"];
+  rule -> code [label="     Implementation"];
+  knowledge -> plan;
+  code -> test;
+  plan -> mapping -> test [dir=none, style=dashed, color="#B46912", penwidth=2];
+  plan -> revision [label="  On revision"];
+  test -> evidence [label="  After testing"];
+  revision -> proposal [style=invis];
+  evidence -> proposal [style=invis];
+}

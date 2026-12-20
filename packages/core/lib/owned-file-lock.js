@@ -1,4 +1,5 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
+import { hostname } from "node:os";
 import { channel } from "node:diagnostics_channel";
 import { closeSync, fchmodSync, fstatSync, fsyncSync, existsSync, lstatSync, linkSync, openSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
@@ -15,50 +16,78 @@ export function fsyncDirectory(path) {
   }
 }
 
-export function atomicWrite(path, content, { checkpoint = () => {}, temporaryPath } = {}) {
-  let previousMode;
-  if (existsSync(path)) {
-    const destination = lstatSync(path);
-    if (destination.isSymbolicLink() || !destination.isFile()) {
-      throw new Error("AGDF_RUN_PATH_INVALID");
-    }
-    previousMode = destination.mode & 0o777;
+// Keep identities lossless on filesystems where file IDs exceed Number.MAX_SAFE_INTEGER.
+export function fileIdentity(stat) {
+  if (typeof stat.ino !== "bigint" || stat.ino <= 0n || typeof stat.dev !== "bigint")
+    throw Error("AGDF_FILE_IDENTITY_UNAVAILABLE");
+  return String(stat.dev) + ":" + String(stat.ino);
+}
+
+const statPath = path => lstatSync(path, { bigint: true, throwIfNoEntry: false });
+const regularId = stat => stat?.isFile() ? fileIdentity(stat) : null;
+
+export function atomicWrite(path, content, { checkpoint = () => {}, temporaryPath, witness, renameAdapters } = {}) {
+  const parent = dirname(path);
+  const folder = statPath(parent), destination = statPath(path);
+  const temp = temporaryPath ?? path + ".tmp-" + process.pid + "-" + randomUUID();
+  if (!folder?.isDirectory() || (destination && !destination.isFile()) ||
+      typeof temp !== "string" || temp === path || dirname(temp) !== parent)
+    throw Error("AGDF_RUN_PATH_INVALID");
+
+  const parentId = fileIdentity(folder), oldId = regularId(destination);
+  let descriptor, created, witnessed = false, published = false, failure;
+  const stillOwned = () => {
+    const current = statPath(parent);
+    return created && current?.isDirectory() && fileIdentity(current) === parentId &&
+      regularId(statPath(temp)) === created;
+  };
+  function verify() {
+    const current = statPath(path);
+    if (!stillOwned() || Boolean(current) !== Boolean(destination) || regularId(current) !== oldId)
+      throw Error("AGDF_RUN_PATH_INVALID");
   }
-
-  const parent = lstatSync(dirname(path));
-  if (parent.isSymbolicLink() || !parent.isDirectory()) {
-    throw new Error("AGDF_RUN_PATH_INVALID");
-  }
-
-  const temp = temporaryPath ?? `${path}.tmp-${process.pid}-${randomUUID()}`;
-  if (typeof temp !== 'string' || temp === path || dirname(temp) !== dirname(path)) throw new Error('AGDF_RUN_PATH_INVALID');
-  let descriptor;
-
   try {
     descriptor = openSync(temp, "wx", 0o600);
+    created = regularId(fstatSync(descriptor, { bigint: true }));
+    verify();
+    if (witness) {
+      // A stage-local link follows the exact inode across rename and process exit.
+      linkSync(temp, witness.path);
+      if (regularId(statPath(witness.path)) !== created) throw Error("AGDF_RUN_PATH_INVALID");
+      fsyncDirectory(dirname(witness.path));
+      witness.record(created);
+      witnessed = true;
+    }
     checkpoint("temp_opened");
+    verify();
     writeFileSync(descriptor, content, "utf8");
     checkpoint("temp_written");
-    if (previousMode !== undefined && process.platform !== "win32") fchmodSync(descriptor, previousMode);
+    verify();
+    if (destination && process.platform !== "win32") fchmodSync(descriptor, Number(destination.mode & 0o777n));
     fsyncSync(descriptor);
     checkpoint("after_file_sync");
-    closeSync(descriptor);
-    descriptor = undefined;
-
-    // Windows scanners briefly lock fresh files; the same bounded retry as the marketplace swap.
     checkpoint("before_rename");
-    renameSyncWithRetry(temp, path);
+    // Node's shared-delete handle pins the file through the last retry.
+    renameSyncWithRetry(temp, path, { ...renameAdapters, beforeAttempt: verify });
+    published = true;
     checkpoint("after_rename");
-    fsyncDirectory(dirname(path));
+    fsyncDirectory(parent);
     checkpoint("after_directory_sync");
   } catch (error) {
-    if (descriptor !== undefined) closeSync(descriptor);
-    try {
-      unlinkSync(temp);
-    } catch (cleanupError) {
-      if (cleanupError.code !== "ENOENT") throw cleanupError;
+    failure = error;
+    if (!published && !witnessed && created) {
+      try { if (stillOwned()) unlinkSync(temp); }
+      catch (cleanup) { if (cleanup.code !== "ENOENT" && error instanceof Error && Object.isExtensible(error)) error.cleanup_error = cleanup; }
     }
     throw error;
+  } finally {
+    if (descriptor !== undefined) {
+      try { closeSync(descriptor); }
+      catch (cleanup) {
+        if (!failure) throw cleanup;
+        if (failure instanceof Error && Object.isExtensible(failure)) failure.close_error = cleanup;
+      }
+    }
   }
 }
 
@@ -100,75 +129,224 @@ function ownerState(owner) {
   }
 }
 
-function reclaimAbandonedLock(path) {
-  const guard = `${path}.reclaim`;
-  let descriptor;
+// A reclaim guard and each contender for a dead generation are immutable
+// records. No counter, mtime or timeout is evidence of owner death.
+const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+const ownerRecord = () => ({ schema_version: 1, pid: process.pid, token: randomUUID(), started_at: new Date().toISOString() });
+const claimPath = (main, token) => join(dirname(main), '.agdf-c-' + token);
+const guardStage = (main, token) => join(dirname(main), '.agdf-i-' + token);
+const guardPath = (main, guard) => guard.role === 'primary' ? main + '.reclaim' : claimPath(main, guard.victim.token);
+const sameVictim = (a, b) => a.token === b.token && a.identity === b.identity && a.digest === b.digest;
+const unknown = main => Object.assign(lockError(main), { lock_owner_status: 'unknown' });
+function readLock(path) {
+  const stat = statPath(path);
+  if (!stat) return null;
+  if (!stat.isFile() || stat.size > 4096n) throw unknown(path);
+  const bytes = readFileSync(path, 'utf8');
+  const identity = fileIdentity(stat);
+  if (regularId(statPath(path)) !== identity || readFileSync(path, 'utf8') !== bytes) throw unknown(path);
+  let value;
+  try { value = JSON.parse(bytes); } catch { throw unknown(path); }
+  return { path, bytes, identity, value };
+}
+function victimOf(entry) {
+  return { token: entry.owner.token, identity: entry.identity, digest: hash(entry.bytes) };
+}
+function mainLock(path) {
+  const entry = readLock(path);
+  if (!entry) return null;
+  if (!validOwnerRecord(entry.value)) throw unknown(path);
+  return { ...entry, owner: entry.value };
+}
+function validVictim(victim) {
+  return typeof victim?.token === 'string' && LOCK_TOKEN.test(victim.token) &&
+    /^[0-9]+:[1-9][0-9]*$/u.test(victim.identity) && /^[a-f0-9]{64}$/u.test(victim.digest);
+}
+function parseInspector(entry, main, path, staged) {
+  const g = entry.value;
+  if (!validOwnerRecord(g?.owner) || !validVictim(g.victim) || !['primary', 'claim'].includes(g.role) ||
+      g.version !== 1 || g.owner.token === g.victim.token || g.host !== hostname() ||
+      g.resource !== basename(main) || g.identity !== entry.identity ||
+      path !== (staged ? guardStage(main, g.owner.token) : guardPath(main, g))) return null;
+  return { ...entry, owner: g.owner };
+}
+
+// Inventory callers supply their own captured read view. Only the exact
+// resource, directory and validated transient generation may be omitted.
+export function isLockTransient(name, stats, text, resourcePattern) {
+  if (!stats.isFile() || stats.isSymbolicLink() || stats.size > 4096 || typeof text !== 'string') return false;
   try {
-    descriptor = openSync(guard, "wx");
-  } catch {
-    throw lockError(path);
-  }
+    const value = JSON.parse(text);
+    if (validOwnerRecord(value)) {
+      const suffix = '.' + value.token + '.pending';
+      return resourcePattern.test(name) || name.endsWith(suffix) && resourcePattern.test(name.slice(0, -suffix.length));
+    }
+    if (typeof value?.resource !== 'string' || !resourcePattern.test(value.resource)) return false;
+    const entry = { value, identity: String(stats.dev) + ':' + String(stats.ino) };
+    return Boolean(parseInspector(entry, value.resource, name, name.startsWith('.agdf-i-')));
+  } catch { return false; }
+}
+
+function inspector(main, path, staged = false) {
+  const entry = readLock(path);
+  if (!entry) return null;
+  const result = parseInspector(entry, main, path, staged);
+  if (!result) throw unknown(main);
+  return result;
+}
+function unchanged(entry) {
+  const current = readLock(entry.path);
+  return current?.identity === entry.identity && current.bytes === entry.bytes;
+}
+
+function announceGuard(phase, main, owner, guard) {
+  if (ownedLockChannel.hasSubscribers)
+    ownedLockChannel.publish({ phase, lock_path: main, token: owner.token, guard });
+}
+
+// linkSync is the exclusive acquisition. The descriptor pins the identity
+// until the entire protected action, including release, is complete.
+function tryGuard(main, role, victim, checkpoint, action) {
+  const owner = ownerRecord(), intent = { role, victim: victimOf(victim) };
+  const path = guardPath(main, intent), stage = guardStage(main, owner.token);
+  let fd, identity, held, published = false;
+  announceGuard('intent', main, owner, intent);
   try {
-    let original;
-    try {
-      const file = lstatSync(path);
-      // A lock path that is no small regular file cannot name its owner: never wait for it.
-      if (!file.isFile() || file.size > 4096) throw Object.assign(lockError(path), { lock_owner_status: "unknown" });
-      original = readFileSync(path, "utf8");
-    } catch (error) {
-      if (error?.code === "ENOENT") return;
-      throw error;
-    }
-    let owner;
-    try { owner = JSON.parse(original); } catch { owner = null; }
-    const status = ownerState(owner);
-    if (status !== "gone") {
-      const error = lockError(path);
-      error.lock_owner_status = status;
-      throw error;
-    }
-    if (!lstatSync(path).isFile() || readFileSync(path, "utf8") !== original) throw lockError(path);
-    unlinkSync(path);
-    fsyncDirectory(dirname(path));
+    checkpoint('guard_intent');
+    fd = openSync(stage, 'wx', 0o600);
+    identity = fileIdentity(fstatSync(fd, { bigint: true }));
+    const bytes = JSON.stringify({ version: 1, host: hostname(), resource: basename(main), identity, owner, ...intent }) + '\n';
+    writeFileSync(fd, bytes);
+    fsyncSync(fd);
+    checkpoint('guard_staged');
+    const staged = inspector(main, stage, true);
+    if (staged?.bytes !== bytes) throw unknown(main);
+    try { linkSync(stage, path); }
+    catch (error) { if (error.code === 'EEXIST') return false; throw error; }
+    published = true;
+    held = { ...staged, path };
+    if (!unchanged(staged) || !unchanged(held)) throw unknown(main);
+    unlinkSync(stage);
+    fsyncDirectory(dirname(main));
+    checkpoint(role === 'primary' ? 'guard_published' : 'claim_published');
+    if (!unchanged(held)) throw unknown(main);
+    action(held);
+    return true;
   } finally {
-    closeSync(descriptor);
-    unlinkSync(guard);
+    try {
+      if (identity && regularId(statPath(stage)) === identity) unlinkSync(stage);
+      if (published) {
+        if (!held || !unchanged(held)) throw unknown(main);
+        unlinkSync(path);
+        fsyncDirectory(dirname(main));
+      }
+      announceGuard('released', main, owner, intent);
+    } finally { if (fd !== undefined) closeSync(fd); }
   }
+}
+
+function abandoned(entry, exited) {
+  return entry.owner.pid === process.pid && entry.owner.token === exited || ownerState(entry.owner) === 'gone';
+}
+
+// A claim belongs to one dead generation. Contenders that encounter their
+// own abandoned claim must inspect that claim in turn, with a finite budget.
+// Restart at the original generation after removing a child. Never carry
+// permission across a generation change.
+function retireInspector(main, original, checkpoint, exited) {
+  const visited = new Set();
+  let dead = original;
+  for (let budget = 32; budget > 0; budget--) {
+    if (!dead || visited.has(dead.owner.token) || !abandoned(dead, exited)) throw unknown(main);
+    visited.add(dead.owner.token);
+    const acquired = tryGuard(main, 'claim', dead, checkpoint, claim => {
+      if (!unchanged(claim) || !unchanged(dead) || !abandoned(dead, exited)) throw unknown(main);
+      unlinkSync(dead.path);
+      fsyncDirectory(dirname(main));
+    });
+    if (acquired) {
+      if (dead === original) return;
+      visited.clear();
+      dead = original;
+    } else {
+      const child = inspector(main, claimPath(main, dead.owner.token));
+      if (!child || !sameVictim(child.value.victim, victimOf(dead))) throw unknown(main);
+      dead = child;
+    }
+  }
+  throw unknown(main);
+}
+
+function reclaimAbandonedLock(path, checkpoint, exited) {
+  const original = mainLock(path);
+  if (!original) return 'absent';
+  if (exited && (original.owner.pid !== process.pid || original.owner.token !== exited)) return 'foreign';
+  if (!abandoned(original, exited)) throw Object.assign(lockError(path), { lock_owner_status: ownerState(original.owner) });
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const acquired = tryGuard(path, 'primary', original, checkpoint, guard => {
+      const observed = mainLock(path);
+      if (!observed) return;
+      if (!sameVictim(victimOf(observed), victimOf(original)) || !abandoned(observed, exited)
+          || !unchanged(guard) || !unchanged(observed)) throw lockError(path);
+      unlinkSync(path);
+      fsyncDirectory(dirname(path));
+      checkpoint('guard_victim_removed');
+    });
+    if (acquired) return 'released';
+    const old = inspector(path, path + '.reclaim');
+    if (!old) continue;
+    if (!sameVictim(old.value.victim, victimOf(original))) throw unknown(path);
+    retireInspector(path, old, checkpoint);
+  }
+  throw lockError(path);
+}
+
+// Only the executor can attest that this exact thread has exited. Guard
+// names are derived from validated tokens, never supplied as removal paths.
+export function releaseAbandonedGuard(main, token, intent) {
+  if (typeof main !== 'string' || !main.endsWith('.lock') || !LOCK_TOKEN.test(token) ||
+      !['primary', 'claim'].includes(intent?.role) || !validVictim(intent.victim)) return 'unknown';
+  const ours = entry => entry.owner.pid === process.pid && entry.owner.token === token &&
+    entry.value.role === intent.role && sameVictim(entry.value.victim, intent.victim);
+  try {
+    const staged = inspector(main, guardStage(main, token), true);
+    if (staged) {
+      if (!ours(staged) || !unchanged(staged)) return 'unknown';
+      unlinkSync(staged.path);
+    }
+    const guard = inspector(main, guardPath(main, intent));
+    if (!guard) return 'absent';
+    if (!ours(guard)) return 'foreign';
+    retireInspector(main, guard, () => {}, token);
+    return 'released';
+  } catch { return 'guarded'; }
 }
 
 function publishOwnedLock(lockPath, owner, checkpoint) {
   const stagedPath = `${lockPath}.${owner.token}.pending`;
   const descriptor = openSync(stagedPath, 'wx', 0o600);
-  const created = fstatSync(descriptor);
-  let published = false;
+  let identity, published = false;
+  const bytes = JSON.stringify(owner) + '\n';
+  const ours = path => identity && regularId(statPath(path)) === identity && readFileSync(path, 'utf8') === bytes;
   try {
-    writeFileSync(descriptor, `${JSON.stringify(owner)}\n`, 'utf8'); fsyncSync(descriptor);
+    identity = fileIdentity(fstatSync(descriptor, { bigint: true }));
+    writeFileSync(descriptor, bytes, 'utf8');
+    fsyncSync(descriptor);
     checkpoint('owner_staged');
-    // Exclusive hard-link publication exposes one complete record or EEXIST,
-    // never the previous visible-but-empty owner window. Both names are local
-    // to this directory and inode; a changed staging path cannot be adopted.
-    const staged = lstatSync(stagedPath);
-    if (staged.isSymbolicLink() || staged.dev !== created.dev || staged.ino !== created.ino) throw lockError(lockPath);
+    if (!ours(stagedPath)) throw lockError(lockPath);
     linkSync(stagedPath, lockPath);
     published = true;
     checkpoint('owner_published');
+    if (!ours(stagedPath) || !ours(lockPath)) throw lockError(lockPath);
     unlinkSync(stagedPath);
     return descriptor;
   } catch (error) {
-    // Failure before handing off the descriptor must not strand our live lock.
-    // Never unlink a replaced or modified owner record.
     try {
-      if (published) {
-        const current = lstatSync(lockPath);
-        if (!current.isSymbolicLink() && current.dev === created.dev && current.ino === created.ino
-          && readFileSync(lockPath, 'utf8') === `${JSON.stringify(owner)}\n`) unlinkSync(lockPath);
-      }
-    } catch (cleanupError) { if (cleanupError.code !== 'ENOENT') throw cleanupError; }
-    finally { closeSync(descriptor); }
-    try {
-      const staged = lstatSync(stagedPath);
-      if (!staged.isSymbolicLink() && staged.dev === created.dev && staged.ino === created.ino) unlinkSync(stagedPath);
-    } catch (cleanupError) { if (cleanupError.code !== 'ENOENT') throw cleanupError; }
+      if (published && ours(lockPath)) unlinkSync(lockPath);
+      if (ours(stagedPath)) unlinkSync(stagedPath);
+    } catch (cleanup) {
+      if (error instanceof Error && Object.isExtensible(error)) error.cleanup_error = cleanup;
+    } finally { closeSync(descriptor); }
     throw error;
   }
 }
@@ -189,37 +367,16 @@ function announceOwnedLock(phase, lockPath, token) {
 export function releaseAbandonedOwnedLock(lockPath, token) {
   if (typeof lockPath !== "string" || !lockPath.endsWith(".lock") || typeof token !== "string" || !LOCK_TOKEN.test(token)) return "unknown";
   try {
-    const staged = `${lockPath}.${token}.pending`, file = lstatSync(staged);
-    if (file.isFile() && !file.isSymbolicLink()) unlinkSync(staged);
-  } catch (error) { if (error?.code !== "ENOENT") return "unknown"; }
-  const guard = `${lockPath}.reclaim`;
-  let descriptor;
-  try { descriptor = openSync(guard, "wx"); } catch (error) { return error?.code === "EEXIST" ? "guarded" : "unknown"; }
-  try {
-    let original;
-    try {
-      const file = lstatSync(lockPath);
-      if (!file.isFile() || file.size > 4096) return "unknown";
-      original = readFileSync(lockPath, "utf8");
-    } catch (error) { return error?.code === "ENOENT" ? "absent" : "unknown"; }
-    let owner;
-    try { owner = JSON.parse(original); } catch { return "unknown"; }
-    if (!validOwnerRecord(owner)) return "unknown";
-    if (owner.token !== token || owner.pid !== process.pid) return "foreign";
-    if (!lstatSync(lockPath).isFile() || readFileSync(lockPath, "utf8") !== original) return "foreign";
-    unlinkSync(lockPath);
-    fsyncDirectory(dirname(lockPath));
-    return "released";
-  } catch { return "unknown"; }
-  finally {
-    closeSync(descriptor);
-    try { unlinkSync(guard); } catch {}
-  }
+    const staged = mainLock(lockPath + '.' + token + '.pending');
+    if (staged && staged.owner.pid === process.pid && staged.owner.token === token && unchanged(staged)) unlinkSync(staged.path);
+    try { return reclaimAbandonedLock(lockPath, () => {}, token); }
+    catch (error) { return statPath(lockPath + '.reclaim') ? 'guarded' : 'unknown'; }
+  } catch { return 'unknown'; }
 }
 
 export function withOwnedFileLock(path, work, { checkpoint = () => {} } = {}) {
   const lockPath = `${path}.lock`;
-  const owner = { schema_version: 1, pid: process.pid, token: randomUUID(), started_at: new Date().toISOString() };
+  const owner = ownerRecord();
   let lockDescriptor;
   // Announce before staging: a thread stopped right after publication is still known.
   announceOwnedLock("intent", lockPath, owner.token);
@@ -229,7 +386,7 @@ export function withOwnedFileLock(path, work, { checkpoint = () => {} } = {}) {
         lockDescriptor = publishOwnedLock(lockPath, owner, checkpoint); break;
       } catch (error) {
         if (error.code !== 'EEXIST') throw error;
-        try { reclaimAbandonedLock(lockPath); }
+        try { reclaimAbandonedLock(lockPath, checkpoint); }
         catch (locked) {
           if (attempt < 2 && !existsSync(lockPath)) continue; // Fresh proven absence; no wait/reclaim of an unknown owner.
           throw locked;
@@ -244,24 +401,27 @@ export function withOwnedFileLock(path, work, { checkpoint = () => {} } = {}) {
     if (error && typeof error === "object") error.lock_phase = "acquire";
     throw error;
   }
-  const created = fstatSync(lockDescriptor);
+  const identity = fileIdentity(fstatSync(lockDescriptor, { bigint: true }));
+  const ours = () => regularId(statPath(lockPath)) === identity &&
+    readFileSync(lockPath, 'utf8') === JSON.stringify(owner) + '\n';
   try {
+    // Successful exclusive publication proves the previous victim was absent.
+    // If its inspector died after unlink, retire only that inspector's record.
+    const orphanPath = lockPath + '.reclaim';
+    if (statPath(orphanPath)) {
+      const orphan = inspector(lockPath, orphanPath);
+      if (orphan && abandoned(orphan) && orphan.value.victim.token !== owner.token)
+        retireInspector(lockPath, orphan, checkpoint);
+    }
     checkpoint("lock_acquired");
+    if (!ours()) throw lockError(lockPath);
     const result = work(owner);
     checkpoint("before_lock_release");
     return result;
   } finally {
-    closeSync(lockDescriptor);
-    // A changed lock does not belong to this invocation and must never be removed by it.
     try {
-      const currentFile = lstatSync(lockPath);
-      if (currentFile.dev === created.dev && currentFile.ino === created.ino) {
-        const current = JSON.parse(readFileSync(lockPath, "utf8"));
-        if (current.token === owner.token) unlinkSync(lockPath);
-      }
-    } catch (error) {
-      if (error?.code !== "ENOENT" && error instanceof SyntaxError === false) throw error;
-    }
+      if (ours()) unlinkSync(lockPath);
+    } finally { closeSync(lockDescriptor); }
     announceOwnedLock("released", lockPath, owner.token);
     checkpoint("after_lock_release");
   }

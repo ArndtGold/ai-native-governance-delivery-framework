@@ -66,6 +66,9 @@ it('binds the click to the selected Run and never sends it twice', async () => {
       arguments: { run_id: selection.run_id, primary_target: '/disposable', continuation_attempt_id: identity.attempt_id } },
   } } });
   expect(app.sendMessage).toHaveBeenCalledTimes(1);
+  expect(app.sendMessage.mock.calls[0][0]).toMatchObject({ role: 'user', content: [
+    { type: 'text', text: `Setze den in PIT ausgewählten Run ${selection.run_id} mit dem nächsten zulässigen Schritt fort.` },
+  ] });
   expect(app.sendMessage.mock.invocationCallOrder[0]).toBeGreaterThan(app.callServerTool.mock.invocationCallOrder[2]);
   await act(async () => { received(); });
   expect(screen.queryByRole('button', { name: 'Run fortsetzen' })).toBeNull();
@@ -130,7 +133,7 @@ it('checks the existing handoff without publishing another request', async () =>
   const check = await screen.findByRole('button', { name: 'Übergabe prüfen' });
 
   fireEvent.click(check);
-  expect(await screen.findByText(/Der Begleiter hat den Status geprüft/)).toBeTruthy();
+  expect(await screen.findByText(/PIT hat den Status geprüft/)).toBeTruthy();
   setState('unavailable');
   fireEvent.click(check);
   expect(await screen.findByText(/Der Status ließ sich gerade nicht prüfen/)).toBeTruthy();
@@ -171,6 +174,47 @@ it('shows a claimed Run on the next read while the host response is still open',
   }
 });
 
+it('marks a missed automatic check after a successful manual check without resending', async () => {
+  const { port, app, setState } = fixture();
+  setState('pending');
+  vi.useFakeTimers();
+  try {
+    render(<CompanionContinuationAction port={port} selection={selection} approval={false}/>);
+    await act(async () => {});
+    fireEvent.click(screen.getByRole('button', { name: 'Übergabe prüfen' }));
+    await act(async () => {});
+    expect(screen.getByText(/PIT hat den Status geprüft/)).toBeTruthy();
+    setState('unavailable');
+    await act(async () => { await vi.advanceTimersByTimeAsync(2500); });
+    expect(screen.queryByText(/PIT hat den Status geprüft/)).toBeNull();
+    expect(screen.getByText(/Der Status ließ sich gerade nicht prüfen/)).toBeTruthy();
+    expect(app.sendMessage).not.toHaveBeenCalled();
+  } finally { cleanup(); vi.useRealTimers(); }
+});
+
+it('retires unconfirmed activity and ignores delayed replies from the previous selection', async () => {
+  const { port, app, setState } = fixture();
+  let resolve!: (state: 'running') => void;
+  vi.spyOn(port, 'status').mockImplementationOnce(() => new Promise(done => { resolve = done; }));
+  vi.useFakeTimers();
+  try {
+    const view = render(<CompanionContinuationAction port={port} selection={selection} approval={false}/>);
+    const next = { ...selection, revision_id: crypto.randomUUID(), snapshot_id: crypto.randomUUID() };
+    view.rerender(<CompanionContinuationAction port={port} selection={next} approval/>);
+    await act(async () => { resolve('running'); });
+    expect(screen.getByRole('button', { name: 'Entscheidung im Chat anzeigen' })).toBeTruthy();
+    setState('running');
+    await act(async () => { await vi.advanceTimersByTimeAsync(2500); });
+    setState('unavailable');
+    await act(async () => { await vi.advanceTimersByTimeAsync(2500); });
+    expect(screen.getByText(/Letzter bestätigter Stand/)).toBeTruthy();
+    await act(async () => { await vi.advanceTimersByTimeAsync(2500); });
+    expect(screen.queryByText(/Codex arbeitet/)).toBeNull();
+    expect(screen.getByText(/Lade den Run neu/)).toBeTruthy();
+    expect(app.sendMessage).not.toHaveBeenCalled();
+  } finally { cleanup(); vi.useRealTimers(); }
+});
+
 it('requests the existing decision without supplying an approval', async () => {
   const { app, port } = fixture('approval.record');
   render(<CompanionContinuationAction port={port} selection={selection} approval/>);
@@ -178,7 +222,9 @@ it('requests the existing decision without supplying an approval', async () => {
   await act(async () => {});
   expect(app.sendMessage).toHaveBeenCalledTimes(1);
   const request = app.sendMessage.mock.calls[0][0];
-  expect(request).toMatchObject({ role: 'user', content: [{ type: 'text', text: expect.stringContaining('aktuelle Entscheidung') }] });
+  expect(request).toMatchObject({ role: 'user', content: [
+    { type: 'text', text: `Zeig mir die aktuelle Entscheidung für den in PIT ausgewählten Run ${selection.run_id}.` },
+  ] });
   expect(JSON.stringify(request)).not.toContain('Approval:');
 });
 

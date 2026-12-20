@@ -88,6 +88,18 @@ try {
         const recovery = { ...input, expected_revision_id: f.revision(), command: { kind: 'source_revision.recover', payload: {
           ...payload, recovery_revision_id: f.revision(), pending_digest: digest(canonicalJson(pending)),
         } } };
+        if (stage === 'run_after_rename') {
+          // A committed Run still needs its entire sealed history before retirement.
+          const manifest = JSON.parse(readFileSync(join(root, pending.archive.path), 'utf8'));
+          const snapshot = join(root, manifest.files[0].snapshot);
+          const original = readFileSync(snapshot), committed = readFileSync(f.state);
+          writeFileSync(snapshot, 'corrupted after the Run rename');
+          assert.notEqual(service('agdf_revise', recovery).outcome, 'accepted');
+          assert.deepEqual(readFileSync(f.state), committed);
+          assert.deepEqual(readPendingSourceRevisionJournal(root, f.runId), pending);
+          assert.equal(readFileSync(snapshot, 'utf8'), 'corrupted after the Run rename');
+          writeFileSync(snapshot, original);
+        }
         assert.equal(service('agdf_revise', recovery).outcome, 'accepted', stage);
 
       }

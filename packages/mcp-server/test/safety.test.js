@@ -98,7 +98,8 @@ const continuationWriteOwners = new Map([
   ["runtime/core/lib/owner-placement.js", ["openSync"]],
   ["runtime/core/lib/control-state/run-presentation.js", ["writeFileSync", "mkdirSync", "openSync", "fsyncSync"]],
   ["runtime/core/lib/control-state/preview-snapshot.js", ["writeFileSync", "openSync", "fsyncSync"]],
-  ["runtime/core/lib/control-state/run-step-transaction.js", ["renameSync", "unlinkSync", "rmSync", "mkdirSync"]],
+  ["runtime/core/lib/control-state/run-step-transaction.js", ["renameSync", "unlinkSync", "mkdirSync"]],
+  ["runtime/core/lib/control-state/run-archive-ownership.js", ["unlinkSync", "rmdirSync", "mkdirSync"]],
   ["runtime/core/lib/control-state/run-owned-outputs.js", ["unlinkSync", "mkdirSync"]],
   // Run creation reaches the existing atomic staged repository owner. Neither
   // the adapter nor material staging gains an arbitrary filesystem writer.

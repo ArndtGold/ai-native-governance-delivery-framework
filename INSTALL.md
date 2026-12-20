@@ -1107,18 +1107,18 @@ Then start with:
 
 *UI example: Claude Code shows the installed AGDF plugin and its provided surface. It does not replace `claude plugin list` as installation/version evidence or establish repository-local control state.*
 
-### Optional AGDF Companion panel
+### PIT in Claude Code
 
-The Claude Code projection of the AGDF runtime plugin includes the opt-in AGDF Companion: a panel beside the chat
-with a small figure and a compact status of the run you work on in the session, a short entry in Claude's status
-line and a short notice when that run starts waiting for an approval or becomes blocked. The panel shows:
+Meet **PIT**, your AI race engineer. In Claude Code, PIT shows the current AGDF run beside the chat,
+adds a short entry to the status line and alerts you when a decision is due or a run is blocked.
+You make the decisions in chat. The optional panel gives you four details about the run.
 
-- the state: working, building, waiting for approval, blocked or done;
-- a one-line reason and a single-line gate bar along the run's path (`✓UR ✓PRD ✓SD ✓TP ●CD+Tests ○QA ○UAT ○OR`);
-- the run id, its objective (one line, expandable) and the next step;
-- why this run is shown and when it was last read.
+- Whether the run is working, building, waiting for approval, blocked or done
+- A one-line reason and a gate bar showing progress (`✓UR ✓PRD ✓SD ✓TP ●CD+Tests ○QA ○UAT ○OR`)
+- The run ID, its expandable objective and the next step
+- Why PIT is showing this run and when it last read the status
 
-The companion only reads `.agdf/control/config.json`, `.agdf/control/runs/*/RUN_STATE.md` and Claude's `language`
+PIT only reads `.agdf/control/config.json`, `.agdf/control/runs/*/RUN_STATE.md` and Claude's `language`
 setting. It never writes control state, never asks for or records an approval and selects no delivery run. Its
 notices and status line carry text only. Approvals stay in chat with the AGDF status and approval cards.
 
@@ -1137,18 +1137,18 @@ CD+Tests and Code Review and done from QA on. In these phases the figure builds 
 the state reads "building", also while Claude works on a turn. "Waiting for approval" and "blocked" take precedence.
 In a narrow panel the bar condenses to its marks and the name of the current one.
 
-**Switching it on and off.** The companion is off after installation. Run this to switch it on and open the panel:
+**Switching it on and off.** PIT is off after installation. Enter the following command to open the panel.
 
 ```text
 /agdf-companion
 ```
 
-Run it again to switch the companion off: the panel closes, the status line entry disappears and no notices come.
+Run it again to switch PIT off. This closes the panel and removes the status line entry and notices.
 The choice applies to new sessions too. Closing the panel with its own close mark hides only the panel for the
-current session; the status line and notices continue until you switch the companion off. The desktop app's
+current session; the status line and notices continue until you switch PIT off. The desktop app's
 slash-command menu does not list `/agdf-companion`: type it in full and send it.
 
-**Notices and status line.** While the companion is on:
+**Notices and status line.** When PIT is on, you can follow the run in two places.
 
 - A notice such as "… wartet auf Freigabe: Qualitätssicherung" appears when the run the panel shows without
   browsing (see below) starts waiting for an approval or a decision, becomes blocked, or moves to another pending gate or decision. The first read after
@@ -1159,11 +1159,11 @@ slash-command menu does not list `/agdf-companion`: type it in full and send it.
 - Claude's status line shows the run's gate and short state, for example `AGDF · QA · wartet`, `AGDF · CR · baut`
   or `AGDF · fertig`. Claude puts the plugin name `agdf` in front of it. Turns do not change it.
 
-**Menu.** The panel's last row holds the AGDF icon, the menu "AGDF Companion" and, at the right edge, the time of
+**Menu.** The panel's last row holds the AGDF icon, the menu "PIT" and, at the right edge, the time of
 the last read. On the desktop a dim frame sets it off and it sits at the panel's bottom edge; on the terminal a dim
 line stands above it. The menu opens Claude's own list above the row: "Stop motion", "Read again", "Notices off",
-"Sound on" and "About". Picking an entry runs it, and the menu shows "AGDF Companion" again. "About" shows what the
-companion does, the AGDF plugin version and a link to [agdf.iself.eu](https://agdf.iself.eu); "Close" hides it
+"Sound on" and "About". Picking an entry runs it, and the menu shows "PIT" again. "About" shows what PIT
+does, the AGDF plugin version and a link to [agdf.iself.eu](https://agdf.iself.eu); "Close" hides it
 again. The mobile app draws no such list, so there the name is a button that opens the entries above the row.
 
 **What it keeps and where.** It keeps five things together in `companion-state.json`:
@@ -1179,7 +1179,7 @@ configuration directory (`CLAUDE_CONFIG_DIR`, otherwise `.claude` in your home f
 exist yet (the AGDF MCP server creates it on its first start), the choices last for the session only and nothing
 is created.
 
-`claude plugin uninstall agdf@agdf` removes the directory and with it the companion's choices. The companion does
+`claude plugin uninstall agdf@agdf` removes the directory and with it PIT's choices. PIT does
 not use Claude Code's plugin store, because Claude Code keeps that store after uninstalling a plugin.
 
 **Which run it shows.** It picks the first that applies:
@@ -1206,7 +1206,7 @@ selected run once that run is superseded or abandoned. It never guesses the newe
 Claude is working on this turn, except that a run in its build phase keeps "building" and a run waiting for an
 approval or a decision keeps "waiting", since Claude usually asks for it in that turn; panel and status line then
 name the same state. Without an observed turn, the reason
-names what comes next ("Next: …"), because the run state alone does not show that work is running. The companion
+names what comes next ("Next: …"), because the run state alone does not show that work is running. PIT
 reads the run states again after each turn, every 30 seconds and on "Read again", also while the panel is hidden. A
 failed read keeps the last state visible with a marker. A run objective that is still the template text ("Describe
 the trustworthy outcome.") is not shown. In a project folder without `.agdf/control`, the panel names the folder it
@@ -1216,24 +1216,25 @@ checked, so you can see when the session runs in another folder.
 that file they follow Claude's own `language` setting when it names a supported language (a tag such as `de`, or a
 name such as `German` or `Deutsch`), otherwise English:
 
-- Labels exist in English and German. The name "AGDF Companion" is the same in every language.
+- Labels exist in English and German. The name "PIT" is the same in every language.
 - Gate titles and the next step use the AGDF locale packs where a localized value exists, otherwise the source text.
 - The objective stays in the artefact language.
 
 **Surfaces.**
 
-| Surface | Companion |
+| Surface | PIT in the Claude Code plugin |
 |---|---|
 | Claude Code desktop app (Code tab) | Panel with an animated SVG figure; "Stop motion" switches to a still pose that persists; notices at the bottom right; status line entry in the footer beside the model |
 | Claude Code in the terminal | The same panel as text, without the figure and the icon; status line under the prompt |
 | Other Claude Code surfaces (IDE extensions, mobile) | Not tested |
-| Codex, GitHub Copilot, OpenCode | No companion. Codex sees the files in the shared runtime folder but never loads them; the Copilot payload does not contain them |
+| Codex | PIT appears in the AGDF Cockpit integration. Codex does not load the Claude Code panel. |
+| GitHub Copilot, OpenCode | The Claude Code panel is unavailable. |
 
-**Early-access API.** The companion is a Claude Code hooks module (a "mod"). This plugin API is early access and
-may change between Claude Code releases. The companion was checked with these versions:
+**Early-access API.** The PIT panel is a Claude Code hooks module (a "mod"). This plugin API is early access and
+may change between Claude Code releases. The panel was checked with these versions.
 
 - Claude Code 2.1.302: `claude plugin validate`, `claude plugin test`, loading from an installed plugin, failure
-  isolation, and the desktop app (Code tab) on Windows. Its test engine has no `$.settings`, so there the companion
+  isolation, and the desktop app (Code tab) on Windows. Its test engine has no `$.settings`, so there the panel
   keeps its English fallback without AGDF control.
 - Claude Code 2.1.308 (desktop app engine on Windows, 2026-10-27): notices, the status line without an open panel and
   reading the `language` setting were observed with a probe; an audio clip resolved without being audible.
@@ -1241,7 +1242,7 @@ may change between Claude Code releases. The companion was checked with these ve
 Claude Code loads hooks modules of installed plugins only where it has enabled that feature.
 
 **Behaviour on an incompatible host.** If Claude Code does not load the module, refuses it, or the module fails,
-the companion is absent or shows a neutral message. The AGDF SessionStart hook, the AGDF MCP server,
+the panel is absent or shows a neutral message. The AGDF SessionStart hook, the AGDF MCP server,
 `agdf_dispatch` and the skills keep working. This was checked with deliberately failing modules on Claude Code
 2.1.302. `/agdf-companion` exists only when the module has loaded.
 
@@ -1254,12 +1255,12 @@ the companion is absent or shows a neutral message. The AGDF SessionStart hook, 
   last for the session only.
 - The panel shows no approval controls and no artefact content; notices and the status line carry text only.
 - Several sessions each announce their own shown run, so the same change can raise a notice in more than one session.
-- A companion of an earlier version that writes the state file drops the notice and sound choices; they return to
+- An older version of the panel that writes the state file drops the notice and sound choices; they return to
   their defaults.
 
 **Evidence status.**
 
-- Automated: the companion's logic, host adapter and integrity checks run as Node tests in `npm run verify:ci`.
+- Automated: the panel's logic, host adapter and integrity checks run as Node tests in `npm run verify:ci`.
 - Native: `claude plugin validate`, `claude plugin test` and the load and isolation probes ran with Claude Code
   2.1.302 on Windows.
 - Live: on 2026-10-26 the panel was checked in the Claude desktop app (Code tab) on Windows with Claude Code 2.1.302.

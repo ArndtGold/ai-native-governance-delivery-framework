@@ -26,7 +26,7 @@ it.each([
       control_assessment: { state: assessment, authorizes: false } } };
   const read = vi.fn(async () => runScope(run)) as unknown as ReadTransport;
   render(<App compact host="codex" transport={read} initialRunId={run.run_id}/>);
-  const card = await screen.findByRole('article', { name: 'Companion-Statuskarte' });
+  const card = await screen.findByRole('article', { name: 'PIT-Statuskarte' });
   if (showGate) {
     expect(card.querySelector('.companion-signal')?.textContent).toBe('Das Vorhaben ist in der Phase „Qualitätsprüfung“.');
     expect(card.textContent).toContain('Fehlende Prüfnachweise ergänzen.');
@@ -103,7 +103,7 @@ describe('Codex Companion status card', () => {
     await screen.findByRole('heading', { name: 'Run run-a' });
     expect(screen.queryByRole('navigation', { name: 'Aktive Runs' })).toBeNull();
     const choose = (name: string, role = 'menuitem') => {
-      fireEvent.click(screen.getByRole('button', { name: 'AGDF Companion' }));
+      fireEvent.click(screen.getByRole('button', { name: 'PIT' }));
       fireEvent.click(screen.getByRole(role, { name }));
     };
     choose('Hinweiston', 'menuitemcheckbox');
@@ -140,11 +140,11 @@ describe('Codex Companion status card', () => {
     const read = vi.fn(async () => runScope(run)) as unknown as ReadTransport;
     render(<App host="codex" compact transport={read} initialRunId={run.run_id}/>);
     await screen.findByText('Das Vorhaben ist abgeschlossen.', { selector: '.companion-signal' });
-    const card = screen.getByRole('article', { name: 'Companion-Statuskarte' });
+    const card = screen.getByRole('article', { name: 'PIT-Statuskarte' });
     expect(card.getAttribute('data-display-gate')).toBe('OR');
     expect(card.getAttribute('data-display-gate-state')).toBe('done');
     expect(screen.queryByRole('navigation', { name: 'Aktive Runs' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'AGDF Companion' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'PIT' })).toBeTruthy();
   });
 
   it('shows an idle Companion when a general opening finds only completed Runs', async () => {
@@ -153,7 +153,7 @@ describe('Codex Companion status card', () => {
     render(<App host="codex" transport={read} companionEmpty/>);
     await screen.findByRole('heading', { name: 'Kein aktiver Run' });
     expect(document.querySelector('.companion-card .run-figure')).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'AGDF Companion für Codex', level: 1 })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'AGDF · PIT für Codex', level: 1 })).toBeTruthy();
     expect(screen.queryByText('Boxenfunk')).toBeNull();
     expect(screen.queryByRole('navigation', { name: 'Aktive Runs' })).toBeNull();
   });
@@ -185,7 +185,7 @@ describe('Codex Companion status card', () => {
     const show = () => render(<App host="codex" compact transport={read} initialRunId="run-a"/>);
     const view = show();
     await screen.findByText('Du bist dran');
-    const menu = () => screen.getByRole('button', { name: 'AGDF Companion' });
+    const menu = () => screen.getByRole('button', { name: 'PIT' });
     const checkbox = (name: string) => screen.getByRole('menuitemcheckbox', { name });
     const toggle = (name: string) => { fireEvent.click(menu()); fireEvent.click(checkbox(name)); };
     const reread = async () => {
@@ -272,7 +272,7 @@ describe('Codex Companion status card', () => {
     render(<App host="codex" compact transport={read} initialRunId="run-a"/>);
     await screen.findByText('Du bist dran');
     const choose = async (name: string) => {
-      fireEvent.click(screen.getByRole('button', { name: 'AGDF Companion' }));
+      fireEvent.click(screen.getByRole('button', { name: 'PIT' }));
       const item = screen.getByRole(name === 'Hinweiston' ? 'menuitemcheckbox' : 'menuitem', { name });
       await act(async () => { fireEvent.click(item); });
     };
@@ -280,7 +280,7 @@ describe('Codex Companion status card', () => {
     material = 'b';
     await choose('Neu lesen');
     fireEvent.click(primary());
-    const back = await screen.findByRole('button', { name: 'Zurück zum Companion' });
+    const back = await screen.findByRole('button', { name: 'Zurück zu PIT' });
     await act(async () => { finishDecode(buffer); });
     fireEvent.click(back);
     await screen.findByText('Du bist dran');
@@ -290,7 +290,7 @@ describe('Codex Companion status card', () => {
     expect(start).toHaveBeenCalledTimes(1);
     fireEvent.click(primary());
     await screen.findByText('Registrierte PRD-Fassung');
-    fireEvent.click(screen.getByRole('button', { name: 'Zurück zum Companion' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Zurück zu PIT' }));
     await screen.findByText('Du bist dran');
     expect(start).toHaveBeenCalledTimes(1);
     material = 'd';
@@ -308,10 +308,10 @@ describe('Codex Companion status card', () => {
       ? runScope(reply.data.run, 'returned-snapshot') : runScope(run)) as unknown as ReadTransport;
     render(<App host="codex" compact transport={read} initialRunId={run.run_id}/>);
     await screen.findByText('Du bist dran');
-    expect(screen.getByRole('heading', { name: 'AGDF Companion für Codex', level: 1 })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'AGDF · PIT für Codex', level: 1 })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Alle Vorhaben' })).toBeNull();
     expect(screen.queryByText(run.objective)).toBeNull();
-    const card = screen.getByRole('article', { name: 'Companion-Statuskarte' });
+    const card = screen.getByRole('article', { name: 'PIT-Statuskarte' });
     expect(card.querySelectorAll('[role="status"]')).toHaveLength(1);
     expect(card.querySelector('[role="status"]')?.textContent).toBe('Du bist dran');
     const caption = screen.getByText('Das Vorhaben ist in der Phase „Produktanforderungen“.', { selector: '.companion-signal' });
@@ -329,12 +329,12 @@ describe('Codex Companion status card', () => {
     expect(gatePath.closest('details')?.open).toBe(false);
     expect(Array.from(gatePath.children, item => item.textContent)).toEqual(['UR Abgeschlossen', 'PRD Aktuell', 'CD+Tests Offen', 'QA Offen']);
     fireEvent.click(primary());
-    await screen.findByRole('button', { name: 'Zurück zum Companion' });
-    expect(screen.getByRole('heading', { name: 'AGDF Companion für Codex', level: 1 })).toBeTruthy();
+    await screen.findByRole('button', { name: 'Zurück zu PIT' });
+    expect(screen.getByRole('heading', { name: 'AGDF · PIT für Codex', level: 1 })).toBeTruthy();
     expect(vi.mocked(read).mock.calls.map(([path]) => path)).toContain('/api/documents/PRD?snapshot=run-snapshot');
-    fireEvent.click(screen.getByRole('button', { name: 'Zurück zum Companion' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Zurück zu PIT' }));
     await waitFor(() => expect(document.activeElement).toBe(primary()));
-    expect(screen.getByRole('heading', { name: 'AGDF Companion für Codex', level: 1 })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'AGDF · PIT für Codex', level: 1 })).toBeTruthy();
     expect(primary().getAttribute('data-focus-id')).toBe('companion:reissued-prd');
   });
 
@@ -351,7 +351,7 @@ describe('Codex Companion status card', () => {
     render(<App host="codex" compact transport={read} initialRunId={run.run_id}/>);
     await screen.findByText('Du bist dran');
     fireEvent.click(primary());
-    const back = await screen.findByRole('button', { name: 'Zurück zum Companion' });
+    const back = await screen.findByRole('button', { name: 'Zurück zu PIT' });
     changedSinceOpen = true;
     fireEvent.click(back);
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { name: run.title })));
@@ -375,11 +375,11 @@ describe('Codex Companion status card', () => {
       await screen.findByText('Du bist dran');
       fireEvent.click(primary());
       await act(async () => { resolveRead(response); });
-      expect(screen.getByRole('button', { name: 'Zurück zum Companion' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Zurück zu PIT' })).toBeTruthy();
       expect(screen.queryByText('Registrierte PRD-Fassung')).toBeNull();
       expect(screen.getByText(/Die gewählte Fassung konnte nicht bestätigt werden/)).toBeTruthy();
       expect(expand).not.toHaveBeenCalled();
-      fireEvent.click(screen.getByRole('button', { name: 'Zurück zum Companion' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Zurück zu PIT' }));
       await screen.findByText('Du bist dran');
       expect(vi.mocked(read).mock.calls.at(-1)?.[0]).toBe('/api/snapshot?run_id=run-a');
       expect(vi.mocked(read).mock.calls.filter(([path]) => path.startsWith('/api/documents/'))).toHaveLength(1);
@@ -465,7 +465,7 @@ describe('Codex Companion status card', () => {
     expect(pose).not.toContain('data-tool="torque-wrench"');
     expect(screen.queryByText('Du bist dran')).toBeNull();
     value = blocker;
-    fireEvent.click(screen.getByRole('button', { name: 'AGDF Companion' }));
+    fireEvent.click(screen.getByRole('button', { name: 'PIT' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Neu lesen' }));
     await screen.findByText('Kontrollquelle muss geprüft werden.');
     expect(document.querySelector('.companion-signal')?.textContent).toBe('Das Vorhaben ist in der Phase „Produktanforderungen“.');
@@ -481,7 +481,7 @@ describe('Codex Companion status card', () => {
     }) as unknown as ReadTransport;
     render(<App host="codex" compact transport={read} initialRunId={run.run_id}/>);
     await screen.findByText('Du bist dran');
-    const menu = screen.getByRole('button', { name: 'AGDF Companion' });
+    const menu = screen.getByRole('button', { name: 'PIT' });
     fireEvent.click(menu);
     expired = true;
     fireEvent.click(screen.getByRole('menuitem', { name: 'Neu lesen' }));
@@ -592,7 +592,7 @@ describe('compact MCP entry using the shared scoped reading state',()=>{
   expect(screen.queryByRole('heading',{name:'Dokumente'})).toBeNull();
   fireEvent.click(screen.getByRole('button',{name:'Über das Cockpit'}));
   expect(screen.getByRole('dialog',{name:'Dein Projekt im Blick'})).toBeTruthy();
-  expect(screen.getByRole('heading',{name:'Dein Begleiter'})).toBeTruthy();
+  expect(screen.getByRole('heading',{name:'PIT – Dein KI-Renningenieur'})).toBeTruthy();
   fireEvent.click(screen.getByRole('button',{name:'Info schließen'}));
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(screen.getByRole('region',{name:'So geht dein Vorhaben weiter'})).toBeTruthy();

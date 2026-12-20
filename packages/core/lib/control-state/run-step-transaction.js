@@ -6,7 +6,8 @@ import { readRunOperations } from "./run-operations.js";
 import { readApprovalOperations } from "./approval-operations.js";
 import { readArtefactBindings } from "./artefact-bindings.js";
 import { createHash, randomUUID } from "node:crypto";
-import { existsSync, lstatSync, readFileSync, unlinkSync, mkdirSync, readdirSync, rmSync } from "node:fs";
+import { stageArchiveFiles, reconcileArchive } from './run-archive-ownership.js';
+import { existsSync, lstatSync, readFileSync, unlinkSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { parseRunState } from "./run-state-parser.js";
 import { artefactFileDigest, listedArtefactPaths, runSealState, computeRunSeals, canonicalRunText } from "./run-seal.js";
@@ -148,36 +149,9 @@ function archiveDirectories(root, journal) {
 
 function discardOwnedArchive(root, journal) {
   const dirs = archiveDirectories(root, journal);
-  const tempSuffix = `.tmp-${journal.operation_id}`;
   const expected = collectRevisionHistory(root, journal.run_id, journal.proposal_id ?? journal.operation_id, journal.archive.sources.map(row => row.path), { proposalMaterial: journal.proposal_material });
   if (expected.digest !== journal.archive.digest) throw recoveryError(journal.run_id);
-  const partialMatches = (path, bytes) => {
-    const stats = lstatSync(path);
-    if (stats.isSymbolicLink() || !stats.isFile() || stats.size > bytes.length) return false;
-    const observed = readFileSync(path);
-    return observed.length <= bytes.length && bytes.subarray(0, observed.length).equals(observed);
-  };
-  for (const dir of [dirs.stage, dirs.final]) {
-    if (!existsSync(dir)) continue;
-    if (!lstatSync(dir).isDirectory() || lstatSync(dir).isSymbolicLink()) throw recoveryError(journal.run_id);
-    const marker = checkedFile(join(dir, "OWNER.json"));
-    if (marker !== JSON.stringify({ operation_id: journal.operation_id, manifest_digest: journal.archive.digest }) + "\n") throw recoveryError(journal.run_id);
-    // Only the exact owned paths in the journal may be removed, never foreign additions.
-    const allowed = new Set(["OWNER.json", "manifest.json", 'manifest.json' + tempSuffix, "files"]);
-    if (readdirSync(dir).some(name => !allowed.has(name))) throw recoveryError(journal.run_id);
-    if (existsSync(join(dir, "manifest.json")) && byteDigest(Buffer.from(checkedFile(join(dir, "manifest.json")))) !== journal.archive.digest) throw recoveryError(journal.run_id);
-    if (existsSync(join(dir, 'manifest.json' + tempSuffix)) && !partialMatches(join(dir, 'manifest.json' + tempSuffix), Buffer.from(expected.text))) throw recoveryError(journal.run_id);
-    const filesDir = join(dir, "files");
-    if (existsSync(filesDir) && (!lstatSync(filesDir).isDirectory() || lstatSync(filesDir).isSymbolicLink()
-        || readdirSync(filesDir).some(name => {
-          const temporary = name.endsWith(tempSuffix), base = temporary ? name.slice(0, -tempSuffix.length) : name;
-          const index = journal.archive.files.indexOf(base), path = join(filesDir, name);
-          if (index < 0 || !lstatSync(path).isFile() || lstatSync(path).isSymbolicLink()) return true;
-          return temporary ? !partialMatches(path, expected.files[index].bytes)
-            : byteDigest(readFileSync(path)) !== journal.archive.sources[index].digest;
-        }))) throw recoveryError(journal.run_id);
-    rmSync(dir, { recursive: true }); fsyncDirectory(dirname(dir));
-  }
+  reconcileArchive(dirs, journal, expected);
 }
 
 function publishArchive(root, journal, history, afterWrite) {
@@ -185,18 +159,14 @@ function publishArchive(root, journal, history, afterWrite) {
   if (existsSync(dirs.final) || existsSync(dirs.stage)) throw recoveryError(journal.run_id);
   mkdirSync(dirname(dirs.final), { recursive: true });
   mkdirSync(dirs.stage);
-  // Marker is the first owned file. An interruption before it exists remains unknown, not deleted.
-  atomicWrite(join(dirs.stage, "OWNER.json"), JSON.stringify({ operation_id: journal.operation_id, manifest_digest: journal.archive.digest }) + "\n");
+  const write = stageArchiveFiles(dirs.stage, journal);
   mkdirSync(join(dirs.stage, "files")); afterWrite("archive_intent");
   for (const file of history.files) {
     if (byteDigest(journal.proposal_material?.path === file.path ? Buffer.from(journal.proposal_material.content) : readHistoryBytes(root, file.path)) !== file.digest) throw Error("AGDF_STALE_RUN_REVISION");
-    atomicWrite(join(dirs.stage, "files", file.snapshot.split("/").at(-1)), file.bytes,
-      { temporaryPath: join(dirs.stage, 'files', file.snapshot.split('/').at(-1) + `.tmp-${journal.operation_id}`),
-        checkpoint: stage => afterWrite(`archive_${stage}`) });
+    write(file.snapshot.split("/").at(-1), file.bytes, stage => afterWrite(`archive_${stage}`));
     afterWrite("archive_file");
   }
-  atomicWrite(join(dirs.stage, "manifest.json"), history.text,
-    { temporaryPath: join(dirs.stage, 'manifest.json' + `.tmp-${journal.operation_id}`), checkpoint: stage => afterWrite(`manifest_${stage}`) });
+  write("manifest.json", history.text, stage => afterWrite(`manifest_${stage}`));
   fsyncDirectory(join(dirs.stage, "files")); fsyncDirectory(dirs.stage);
   afterWrite("archive_synced"); renameSyncWithRetry(dirs.stage, dirs.final);
   fsyncDirectory(dirname(dirs.final)); afterWrite("archive_published");
@@ -241,6 +211,7 @@ export function recoverPendingRunStepLocked(root, runId, { sourceRevision = fals
     return { status: "rolled_back", operation_id: journal.operation_id };
   }
 
+  // The seal checks every archive.
   const committed = parseRunState(runText, runId);
   if (!committed.valid || committed.meta.revision_id !== journal.next_revision_id
       || runSealState(root, runText).status !== "valid") throw recoveryError(runId);
@@ -249,7 +220,7 @@ export function recoverPendingRunStepLocked(root, runId, { sourceRevision = fals
     if (!receipt || receipt.archive.digest !== journal.archive.digest || receipt.target_id !== journal.target_id
         || receipt.previous_revision_id !== journal.old_revision_id || receipt.resulting_revision_id !== journal.next_revision_id
         || receipt.request_digest !== journal.request_digest || receipt.preview_digest !== journal.preview_digest
-        || !sameInputResolution(journal, receipt) || !validateRevisionHistory(root, receipt)) throw recoveryError(runId);
+        || !sameInputResolution(journal, receipt)) throw recoveryError(runId);
   }
   if (outputJournal(journal)) {
     if (!currentReceiptMatches(journal, runText)) throw recoveryError(runId);
@@ -264,6 +235,7 @@ export function recoverPendingRunStepLocked(root, runId, { sourceRevision = fals
       if (!receipt || receipt.effect.record.archive.digest !== journal.archive.digest || !validateEarlyPrdHistory(root, receipt)) throw recoveryError(runId);
     }
   }
+  if (journal.archive) reconcileArchive(archiveDirectories(root, journal), journal);
   unlinkSync(path);
   fsyncDirectory(dirname(path));
   return { status: "completed", operation_id: journal.operation_id, revision_id: journal.next_revision_id };

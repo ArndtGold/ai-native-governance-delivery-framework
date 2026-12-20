@@ -87,8 +87,12 @@ test('SCN-002 identifies the current fixture and restores the focused action aft
   const reload = frame.getByRole('button', { name: 'Run neu laden' });
   await expect(reload).toBeVisible();
   lab.faults.stale = false;
-  await reload.click();
+  await reload.press('Enter');
   await expect(button).toBeVisible();
+  // Check real keyboard reachability after the refresh without forcing focus.
+  for (let i = 0; i < 12 && !(await button.evaluate(el => el.matches(':focus'))); i++)
+    await page.keyboard.press('Tab');
+  await expect(button).toBeFocused();
   await expect(page.getByRole('banner')).toContainText(lab.fixture.runId);
   expect(lab.tally().message).toBe(0);
 });
@@ -163,7 +167,7 @@ test('SCN-007 reopening and checking pending cannot resend the original request'
   await page.reload(); await expect(pending(frame)).toBeVisible();
   await expect(start(frame)).toHaveCount(0);
   await pending(frame).click();
-  await expect(frame.getByText('Der Begleiter hat den Status geprüft.', { exact: false })).toBeVisible();
+  await expect(frame.getByText('PIT hat den Status geprüft.', { exact: false })).toBeVisible();
   expect(lab.tally()).toMatchObject({ permit: 1, message: 1, grant: 0 });
   // The reopened card's original attempt is the one Codex picks up; the card then shows the work.
   expect(lab.receive().terminal).toBe(false);
@@ -171,6 +175,26 @@ test('SCN-007 reopening and checking pending cannot resend the original request'
   expect(lab.tally()).toMatchObject({ permit: 1, message: 1, grant: 1 });
   expect(lab.messages).toHaveLength(1);
   expect(lab.messages[0].call.arguments.continuation_attempt_id).toBe(original);
+});
+
+test('PIT retires a manual confirmation after a failed poll without sending again', async ({ page, lab }, info) => {
+  await page.setViewportSize({ width: 360, height: 900 });
+  const frame = await lab.open(page);
+  await publish(lab, frame, true);
+  await pending(frame).press('Enter');
+  await expect(frame.getByText(/PIT hat den Status geprüft/)).toBeVisible();
+  lab.faults.loseStatusReply = true;
+  await expect(frame.getByText(/Der Status ließ sich gerade nicht prüfen/)).toBeVisible();
+  await expect(frame.getByText(/PIT hat den Status geprüft/)).toHaveCount(0);
+  await page.screenshot({ path: info.outputPath('pit-pending-unconfirmed-360.png') });
+  await expect(frame.getByRole('button', { name: 'Run neu laden' })).toBeVisible({ timeout: 10000 });
+  await page.setViewportSize({ width: 720, height: 900 });
+  await page.screenshot({ path: info.outputPath('pit-unavailable-720.png') });
+  lab.faults.loseStatusReply = false;
+  await expect(pending(frame)).toBeVisible({ timeout: 10000 });
+  await pending(frame).press('Enter');
+  await expect(frame.getByText(/PIT hat den Status geprüft/)).toBeVisible();
+  expect(lab.tally()).toMatchObject({ permit: 1, message: 1, grant: 0 });
 });
 
 for (const variant of ['cancel', 'lost-publication', 'stale']) test('SCN-008 recovery after ' + variant, async ({ page, lab }) => {
@@ -190,7 +214,7 @@ for (const variant of ['cancel', 'lost-publication', 'stale']) test('SCN-008 rec
     lab.faults.losePublishReply = true;
     await start(frame).click(); await expect(pending(frame)).toBeVisible();
     await page.reload(); await pending(frame).click();
-    await expect(frame.getByText('Der Begleiter hat den Status geprüft.', { exact: false })).toBeVisible();
+    await expect(frame.getByText('PIT hat den Status geprüft.', { exact: false })).toBeVisible();
     await expect(frame.getByRole('button', { name: /Erneut versuchen|Run fortsetzen/ })).toHaveCount(0);
     expect(lab.tally()).toMatchObject({ permit: 1, message: 0, grant: 0 });
   } else {

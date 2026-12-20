@@ -154,7 +154,7 @@ export function CompanionCard({ state, data, observation, current, confirmedGate
   const action = current && visible && snapshotId && data.revision_id && data.lifecycle === 'active'
     && ((offerApproval && !chatShowsDecision) || (pending && evaluation?.next_operation?.actor === 'agent'));
 
-  return <article className="compact-run companion-card" data-tone={tone} aria-label="Companion-Statuskarte"
+  return <article className="compact-run companion-card" data-tone={tone} aria-label="PIT-Statuskarte"
     data-display-gate={displayGate?.gate} data-display-gate-state={displayGate?.mark}>
     <div className="companion-figure-block">
       <RunFigure state={state} enabled={enabled} visible={visible} motion={motion} companion/>
@@ -260,15 +260,15 @@ export function CompanionMenu({ state, enabled, motion, onToggleMotion, sound, o
     }
   };
   return <div className="companion-footer-controls">
-    {info && !openAt && <section className="companion-info" aria-label="Information zum Companion">
-      <h3 ref={infoHeading} tabIndex={-1}>Über den AGDF Companion</h3>
-      <p>Die Figur aus AGDF 0.32.0 begleitet den ausgewählten Run. Die Karte zeigt seinen beobachteten Stand und öffnet die passende registrierte Quelle. Freigaben erfolgen im Chat.</p>
-      <button type="button" className="text-link" onClick={() => { setInfo(false); close(); }}>Companion-Information schließen</button>
+    {info && !openAt && <section className="companion-info" aria-label="Informationen zu PIT">
+      <h3 ref={infoHeading} tabIndex={-1}>Über PIT</h3>
+      <p>Dein KI-Renningenieur zeigt dir den Stand des ausgewählten AGDF-Runs. Über die Karte öffnest du die passende Quelle. Freigaben erteilst du im Chat.</p>
+      <button type="button" className="text-link" onClick={() => { setInfo(false); close(); }}>Informationen zu PIT schließen</button>
     </section>}
     <div ref={control} className="companion-menu" onBlur={event => {
       if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpenAt(null);
     }}>
-      <button ref={trigger} className="companion-menu-trigger" type="button" aria-label="AGDF Companion" title="Companion-Menü" aria-haspopup="menu" aria-expanded={!!openAt}
+      <button ref={trigger} className="companion-menu-trigger" type="button" aria-label="PIT" title="PIT-Menü" aria-haspopup="menu" aria-expanded={!!openAt}
         aria-controls={openAt ? menuId : undefined} onClick={() => openAt ? close() : setOpenAt('first')}
         onKeyDown={event => {
           if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -278,10 +278,10 @@ export function CompanionMenu({ state, enabled, motion, onToggleMotion, sound, o
             else setOpenAt(edge);
           }
         }}>
-        <span className="companion-menu-label">AGDF Companion <span className="companion-menu-chevron" aria-hidden="true"/></span>
+        <span className="companion-menu-label">PIT <span className="companion-menu-chevron" aria-hidden="true"/></span>
         <Icon name="more"/>
       </button>
-      {openAt && <div ref={menu} id={menuId} className="companion-menu-options" role="menu" aria-label="AGDF Companion" onKeyDown={navigateMenu}>
+      {openAt && <div ref={menu} id={menuId} className="companion-menu-options" role="menu" aria-label="PIT" onKeyDown={navigateMenu}>
         {onReturnToChatRun && <button type="button" role="menuitem" tabIndex={-1} onClick={() => { close(); onReturnToChatRun(); }}>Zurück zum Chat-Run</button>}
         <button type="button" role="menuitemcheckbox" tabIndex={-1} aria-checked={motion} aria-describedby={reduced ? hintId : undefined}
           onClick={() => { onToggleMotion(); close(); }}><span className="companion-menu-mark" aria-hidden="true">{motion ? '✓' : ''}</span>Bewegung</button>
@@ -292,7 +292,7 @@ export function CompanionMenu({ state, enabled, motion, onToggleMotion, sound, o
           disabled={refreshUnavailable(state, enabled)} title={readingStatus(state).action}>Neu lesen</button>
         <div className="companion-menu-divider" role="separator"/>
         <button type="button" role="menuitem" tabIndex={-1}
-          onClick={() => { close(); setInfo(true); requestAnimationFrame(() => infoHeading.current?.focus()); }}>Über den Companion</button>
+          onClick={() => { close(); setInfo(true); requestAnimationFrame(() => infoHeading.current?.focus()); }}>Über PIT</button>
       </div>}
     </div>
   </div>;

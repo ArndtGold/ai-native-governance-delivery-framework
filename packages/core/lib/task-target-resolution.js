@@ -163,7 +163,7 @@ export function resolveTaskTarget(input = {}, dependencies = {}) {
       workingDirectory,
       evidenceSources,
       targetSource: normalizedTargetSource,
-      nextAction: "Choose a target inside the Git repository whose governance should be evaluated.",
+      nextAction: "The project could not be verified. Check the target path and its Git repository, then retry target-check.",
     });
   }
   if (targetSource === "current_repository" && primaryTarget !== governanceTarget) {

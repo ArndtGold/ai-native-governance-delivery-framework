@@ -6,6 +6,7 @@ import { randomUUID } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { releaseAbandonedGuard } from "../../core/lib/owned-file-lock.js";
 import { Worker } from "node:worker_threads";
 import { createWorkerDispatchExecutor } from "../src/worker.js";
 import { releaseAbandonedOwnedLock, withOwnedFileLock } from "../../core/lib/control-state/run-state-writer.js";
@@ -93,6 +94,28 @@ try {
   assert.equal(executor.active, false, "The terminated thread actually exited.");
   assert.equal(existsSync(lock), false, "The abandoned worker's lock was released.");
   assert.equal(withOwnedFileLock(path, () => readFileSync(path, "utf8")), "fixture\n", "The next write is not refused with run_write_locked.");
+
+  // This worker is an inspector, not the writer. Its executor can retire its
+  // own guard after actual exit but must leave the observed victim for a new check.
+  const dead = JSON.stringify({ schema_version: 1, pid: 2147483647, token: randomUUID(), started_at: "2026-10-17T00:00:00.000Z" });
+  writeFileSync(lock, dead);
+  let interrupted = false;
+  const controller = new AbortController();
+  const inspector = createWorkerDispatchExecutor({ timeoutMs: 4000, WorkerClass: LockHolder,
+    releaseOwnedLock: releaseAbandonedOwnedLock, releaseGuard: releaseAbandonedGuard,
+    onEvent(event) {
+      if (event.phase === 'operation') {
+        interrupted = existsSync(lock + '.reclaim');
+        controller.abort();
+      }
+    },
+  });
+  await assert.rejects(inspector.execute({ path, stopAt: 'guard_published' }, { signal: controller.signal }));
+  for (let i = 0; inspector.active && i < 200; i++) await new Promise(resolve => setTimeout(resolve, 25));
+  assert.equal(interrupted, true);
+  assert.equal(existsSync(lock + '.reclaim'), false);
+  assert.equal(readFileSync(lock, 'utf8'), dead);
+  assert.equal(withOwnedFileLock(path, () => 'recovered'), 'recovered');
 
   // A lock of the same process with a token the worker never announced stays untouched.
   const foreign = { schema_version: 1, pid: process.pid, token: randomUUID(), started_at: "2026-10-17T00:00:00.000Z" };

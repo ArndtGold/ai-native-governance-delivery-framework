@@ -5,7 +5,10 @@ import { OWNED_LOCK_CHANNEL, withOwnedFileLock } from "../../core/lib/control-st
 import { ownedLockForwarder } from "../src/worker.js";
 
 subscribe(OWNED_LOCK_CHANNEL, ownedLockForwarder(message => parentPort.postMessage(message)));
-withOwnedFileLock(workerData.argumentsValue.path, () => {
+function hold() {
   parentPort.postMessage({ type: "phase", phase: "operation" });
-  for (;;) { /* A writer that never returns; only termination ends it. */ }
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0);
+}
+withOwnedFileLock(workerData.argumentsValue.path, hold, {
+  checkpoint(stage) { if (workerData.argumentsValue.stopAt === stage) hold(); },
 });

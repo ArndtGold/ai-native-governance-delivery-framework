@@ -73,7 +73,8 @@ export function guardedWrite(runId, write) {
   try {
     return { state: write() };
   } catch (error) {
-    const reason = WRITE_REJECTIONS.get(error?.message);
+    const reason = error?.message === 'AGDF_RUN_WRITE_LOCKED' && error.lock_owner_status === 'unknown'
+      ? 'lock_owner_unconfirmed' : WRITE_REJECTIONS.get(error?.message);
     if (!reason) throw error;
     return { rejection: rejected(runId, reason, {
       ...(error.lock_path ? { lock_path: error.lock_path } : {}),

@@ -318,7 +318,7 @@ assert.equal(label(labels, "de", "missing.key"), "missing.key");
     ["AGDF ist in diesem Projekt noch nicht eingerichtet.", "Sag mir im Chat, wenn du AGDF hier nutzen möchtest – ich richte es mit dir ein.", true, true, false]);
   assert.deepEqual(noControl.info, [{ label: "Geprüfter Projektordner", text: "C:\\Workspace\\voice-projekt" }, { label: "Befund", text: "Kein AGDF-Kontrollordner in „voice-projekt“." }]);
   const invited = terminalText(noControl, { labels, locale: "de" }).split("\n");
-  assert.deepEqual(invited.slice(0, 4), ["AGDF Companion", "(^_^)/ bereit", "AGDF ist in diesem Projekt noch nicht eingerichtet.", "Sag mir im Chat, wenn du AGDF hier nutzen möchtest – ich richte es mit dir ein."]);
+  assert.deepEqual(invited.slice(0, 4), ["PIT", "(^_^)/ bereit", "AGDF ist in diesem Projekt noch nicht eingerichtet.", "Sag mir im Chat, wenn du AGDF hier nutzen möchtest – ich richte es mit dir ein."]);
   assert.ok(!invited.some(line => line.includes("voice-projekt")), "the path stays behind the (i)");
   const invitedOpen = terminalText(view({ snapshot: { status: "no_control", root: "C:\\Workspace\\voice-projekt", runs: [], unreadable: [], readAt: 1 }, isInfoExpanded: true }), { labels, locale: "de" });
   assert.ok(invitedOpen.includes("Geprüfter Projektordner: C:\\Workspace\\voice-projekt\nBefund: Kein AGDF-Kontrollordner in „voice-projekt“."));
@@ -630,10 +630,12 @@ assert.deepEqual([status(seen("a", waitingQa), "en"), status({ kind: "idle" }, "
 
 // Follow-up SCN-018: one brand name in every locale; the command name is unchanged.
 for (const [locale, pack] of Object.entries(labels.locales)) {
-  assert.equal(pack.title, "AGDF Companion", `${locale} title`);
-  for (const key of ["description", "enabled", "disabled", "waiting"]) assert.ok(pack.command[key].includes("AGDF Companion"), `${locale} command.${key} names the brand`);
+  assert.equal(pack.title, "PIT", `${locale} title`);
+  assert.ok(pack.about.text.includes(locale === "de" ? "Dein KI-Renningenieur" : "Your AI Race Engineer"), `${locale} role`);
+  assert.ok(pack.about.text.includes(locale === "de" ? "Freigaben erteilst du im Chat" : "You give approvals in chat"), `${locale} approval owner`);
+  for (const key of ["description", "enabled", "disabled", "waiting"]) assert.ok(pack.command[key].includes("PIT"), `${locale} command.${key} names the brand`);
 }
-assert.ok(!/Begleiter|companion\b/u.test(JSON.stringify(labels)), "no other brand spelling in the companion's texts");
+assert.ok(!/Begleiter|companion\b/iu.test(JSON.stringify(labels)), "no other brand spelling in the companion's texts");
 
 // Follow-up SCN-011 (logic part): the generated chime is a short 8 kHz, 8-bit mono WAV.
 const clip = chimeClip();

@@ -1,11 +1,29 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import fs, { closeSync, ftruncateSync, mkdirSync, mkdtempSync, openSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative as relativePath, sep } from "node:path";
 import { resolveTaskTarget } from "../lib/task-target-resolution.js";
+import { resolveRepositoryContextByMarker } from "../lib/repository-context-reader.js";
 import { resolveRepositoryContext } from "../../cli/lib/repository-context.js";
 import { runValidatorCli } from "../../cli/lib/runtime/validator-application.js";
+
+function checkBoundary(dir, expectedRoot) {
+  const reported = execFileSync("git", ["-C", dir, "rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
+  // Git may expand a Windows 8.3 alias. Verify identity against the fixture,
+  // then require every adapter to retain the working directory's spelling.
+  assert.equal(realpathSync.native(reported), realpathSync.native(expectedRoot));
+  const expected = realpathSync(expectedRoot);
+  for (const inspect of [resolveRepositoryContextByMarker, resolveRepositoryContext]) {
+    const context = inspect(dir);
+    assert.equal(context.context_state, "repository_bound");
+    assert.equal(context.repository_root, expected);
+  }
+  for (const targetSource of ["explicit_target", "continued_target"])
+    assert.equal(resolveTaskTarget({ workingDirectory: dir, primaryTarget: dir, targetSource }).governance_target, expected);
+  assert.equal(resolveTaskTarget({ workingDirectory: dir, primaryTarget: expectedRoot, targetSource: "current_repository" }).governance_target, expected);
+}
 
 const root = mkdtempSync(join(tmpdir(), "agdf-target-check-"));
 const repo = join(root, "repo");
@@ -17,6 +35,75 @@ writeFileSync(file, "export const feature = true;\n");
 execFileSync("git", ["init", "-q", repo]);
 
 try {
+  const nested = join(repo, "inner"), child = join(nested, "child");
+  mkdirSync(child, { recursive: true });
+  const git = (...args) => execFileSync("git", ["-C", nested, ...args], { encoding: "utf8" }).trim();
+  git("init", "-q");
+  const parentHead = readFileSync(join(repo, ".git", "HEAD"));
+  const head = join(nested, ".git", "HEAD");
+  for (const branch of ["feature/prüfung", "release/v1+build", "main"]) {
+    git("symbolic-ref", "HEAD", "refs/heads/" + branch);
+    checkBoundary(child, nested);
+  }
+  git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "root", "--allow-empty", "--no-gpg-sign");
+  git("checkout", "-q", "--detach");
+  checkBoundary(child, nested);
+  const linked = join(repo, "linked");
+  git("worktree", "add", "-q", "--detach", linked);
+  checkBoundary(linked, linked);
+  const marker = join(linked, ".git");
+  const pointer = readFileSync(marker, "utf8").slice(8).trim();
+  function setWorktreePointer(path) {
+    // Git hides this file on Windows. Open the existing marker without
+    // CREATE_ALWAYS, which cannot overwrite a hidden file.
+    const fd = openSync(marker, "r+");
+    try {
+      ftruncateSync(fd, 0);
+      writeFileSync(fd, "gitdir: " + path + "\n");
+    } finally { closeSync(fd); }
+  }
+  const relativeGitDir = relativePath(realpathSync.native(linked), realpathSync.native(pointer)).split(sep).join("/");
+  setWorktreePointer(relativeGitDir);
+  checkBoundary(linked, linked);
+  assert.equal(resolveRepositoryContext(child, { runGit: () => ({ status: 0, stdout: repo }) }).repository_root, "");
+  // A denied or changing inner marker must never fall back to the outer
+  // project. Inject a single read fault so this case works even as root.
+  const realHead = realpathSync(head);
+  for (const fault of ["denied", "changed"]) {
+    const read = fs.readFileSync;
+    let hits = 0;
+    try {
+      fs.readFileSync = (path, ...args) => {
+        if (path !== realHead) return read(path, ...args);
+        hits++;
+        if (fault === "denied") throw Object.assign(Error("denied"), { code: "EACCES" });
+        const bytes = read(path, ...args);
+        writeFileSync(path + ".new", bytes);
+        renameSync(path + ".new", path);
+        return bytes;
+      };
+      syncBuiltinESMExports();
+      for (const inspect of [resolveRepositoryContextByMarker, resolveRepositoryContext])
+        assert.equal(inspect(child).repository_root, "", fault);
+      assert.equal(hits, 2);
+    } finally { fs.readFileSync = read; syncBuiltinESMExports(); }
+  }
+  for (const invalid of ["x..y", "x.lock", ".hidden", "a//b", "a\tb", "x@{y", "a\nb", "bad.", "a~1", "x "]) {
+    assert.throws(() => git("check-ref-format", "refs/heads/" + invalid));
+    writeFileSync(head, "ref: refs/heads/" + invalid + "\n");
+    for (const inspect of [resolveRepositoryContextByMarker, resolveRepositoryContext])
+      assert.equal(inspect(child).repository_root, "", invalid);
+  }
+  rmSync(head);
+  assert.equal(resolveRepositoryContextByMarker(child).repository_root, "");
+  if (process.platform !== "win32") {
+    symlinkSync(join(repo, ".git", "HEAD"), head);
+    assert.equal(resolveRepositoryContextByMarker(child).repository_root, "");
+    assert.equal(resolveRepositoryContext(child).repository_root, "");
+  }
+  setWorktreePointer("missing");
+  assert.equal(resolveRepositoryContextByMarker(linked).repository_root, "");
+  assert.deepEqual(readFileSync(join(repo, ".git", "HEAD")), parentHead);
   assert.equal(resolveRepositoryContext("relative").context_state, "repo_less");
   assert.equal(resolveRepositoryContext(chat).reason_code, "not_in_git_worktree");
   const repositoryContext = resolveRepositoryContext(join(repo, "src"));
@@ -154,9 +241,9 @@ if (process.platform === "win32") {
     if (shortRepo.toLowerCase() === longRepo.toLowerCase()) {
       console.log("[task-target-resolution-test] SKIPPED short-name assertions: 8.3 names are disabled on this volume");
     } else {
-      const shortContext = resolveRepositoryContext(join(shortRepo, "src"));
-      assert.equal(shortContext.context_state, "repository_bound", "an 8.3 short working directory stays repository-bound");
-      assert.equal(shortContext.repository_root, realpathSync(shortRepo), "the root keeps the working directory's spelling");
+      assert.equal(realpathSync.native(shortRepo), realpathSync.native(longRepo));
+      checkBoundary(join(shortRepo, "src"), shortRepo);
+      checkBoundary(join(longRepo, "src"), longRepo);
     }
   } finally {
     rmSync(longRoot, { recursive: true, force: true });

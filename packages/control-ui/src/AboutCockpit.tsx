@@ -21,7 +21,7 @@ export function AboutCockpit({ onClose, provenance, host = 'unknown' }: { onClos
       </div>
       <div className="about-body"><div className="about-intro"><div><h3>Über das Cockpit</h3><p>Das Cockpit zeigt den beobachteten Arbeitsstand, offene Entscheidungen und den nächsten Schritt. Es liest die vorhandenen Projektdaten und verändert keine Kontrolldateien.</p></div>
         <img alt="" width="160" height="112" src={`data:image/svg+xml,${encodeURIComponent(figureSvg('laeuft', { workGate: 'TP', still, showcase: true }))}`}/></div>
-        <h3>Dein Begleiter</h3><p>Wie eine Boxencrew macht er den Arbeitsstand sichtbar: Er arbeitet mit, weist auf eine ausstehende Freigabe oder Klärung hin und feiert einen bestätigten Abschluss. Mimik und Gesten ergänzen die Statusanzeige.</p>
+        <h3>PIT – Dein KI-Renningenieur</h3><p>PIT zeigt dir, woran die KI arbeitet und wann du gefragt bist. Die Zielflagge siehst du erst, wenn der Abschluss bestätigt ist.</p>
         <p className="about-read-only"><strong>Nur Lesen</strong> · Entscheidungen triffst du im vorgesehenen Arbeitsablauf.</p>
         <div className="about-version">AGDF Cockpit {provenance?.version ?? 'Version nicht verfügbar'} · {provenance
           ? <details><summary>Build {provenance.resource_digest.slice(7, 15)}…</summary><p>Server-Ressource (SHA-256): <code>{provenance.resource_digest}</code></p><p>Die Anzeige durch den Host ist nicht unabhängig bestätigt.</p></details>

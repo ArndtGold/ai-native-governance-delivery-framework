@@ -13,6 +13,7 @@ export function renameSyncWithRetry(source, destination, adapters = {}) {
   const sleep = adapters.sleep ?? sleepSync;
   const platform = adapters.platform ?? process.platform;
   for (let attempt = 1; ; attempt += 1) {
+    adapters.beforeAttempt?.();
     try {
       rename(source, destination);
       return;

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
+import fs, { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -65,6 +66,46 @@ function competitor(root, scope) {
   });
   return { started, result, start: () => processResult.stdin.end('start\n') };
 }
+
+for (const key of ['revision_id', 'operation_key']) test('fresh ' + key + ' supersedes a live handoff only on request', t => {
+  const clock = { time: 1000 };
+  const { admission, scope, file, view } = fixture(t, clock);
+  const a = handoff(admission, scope, view);
+  const fresh = { ...scope, [key]: key === 'revision_id' ? randomUUID() : 'approval.record' };
+  const before = readFileSync(file());
+  for (const elapsed of [0, HANDOFF_BOUNDS.pending - 1]) {
+    clock.time = 1000 + elapsed;
+    assert.deepEqual(admission.inspect(fresh, eligible), { state: 'ready' });
+    assert.deepEqual(admission.inspect(fresh, () => false), { state: 'stale' });
+    assert.deepEqual(admission.reserve(fresh, randomUUID(), () => false), { state: 'stale' });
+    assert.deepEqual(readFileSync(file()), before);
+  }
+  assert.deepEqual(admission.reserve(fresh, randomUUID(), eligible, () => true), { state: 'running' });
+  assert.deepEqual(readFileSync(file()), before);
+  const rename = fs.renameSync;
+  let attempts = 0;
+  try {
+    fs.renameSync = (src, dst) => {
+      if (dst !== file()) return rename(src, dst);
+      attempts++;
+      throw Object.assign(Error('interrupted handoff'), { code: 'EIO' });
+    };
+    syncBuiltinESMExports();
+    assert.deepEqual(admission.reserve(fresh, randomUUID(), eligible), { state: 'unavailable' });
+  } finally { fs.renameSync = rename; syncBuiltinESMExports(); }
+  assert.equal(attempts, 1);
+  assert.deepEqual(readFileSync(file()), before, 'failed replacement preserves the existing permit');
+  const b = handoff(admission, fresh);
+  const after = readFileSync(file());
+  assert.equal(admission.claim(scope, a, eligible).state, 'stale');
+  admission.cancelReservation(scope, view, a);
+  admission.release(scope, a);
+  assert.equal(admission.publish(scope, view, a, eligible).send, undefined);
+  assert.equal(admission.reserve(scope, view, () => false).state, 'stale');
+  assert.deepEqual(readFileSync(file()), after);
+  assert.equal(admission.claim(fresh, b, eligible).admitted, true);
+  assert.equal(admission.claim(fresh, b, eligible).state, 'stale');
+});
 
 // SCN-001
 test('a Run has one send permit across two processes and an unrelated Run remains free', { timeout: 10_000 }, async t => {

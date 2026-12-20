@@ -25,8 +25,8 @@
           "agdf_approve": "Record approval",
           "agdf_revise": "Review changes",
           "agdf_closeout": "Finish work",
-          "agdf_cockpit": "Open companion",
-          "agdf_cockpit_read": "Read companion",
+          "agdf_cockpit": "Open PIT",
+          "agdf_cockpit_read": "Read PIT status",
           "agdf_cockpit_continue": "Continue in chat",
           "agdf_decision_view": "Show decision",
           "agdf_decision_action": "Submit decision"
@@ -841,7 +841,7 @@
           "working_directory_invalid": "Provide an accessible absolute working directory.",
           "continued_target_changed": "Classify the replacement as explicit_target.",
           "target_path_relative": "Provide the absolute path of the requested target.",
-          "target_not_in_repository": "Provide a target inside the Git repository to inspect.",
+          "target_not_in_repository": "Check the requested path and its Git repository, then select the project again.",
           "current_repository_root_required": "Provide the verified repository root for current_repository.",
           "current_repository_context_mismatch": "Use current_repository only with a working directory inside that repository."
         }
@@ -1381,7 +1381,7 @@
         "policyDescription": "No active Runs. Status follows allow_no_active_runs={policy}; zero findings. This is delivery policy, not a project-health verdict."
       },
       "companion": {
-        "title": "AGDF Companion",
+        "title": "PIT",
         "notices": {
           "waitingApproval": "Waiting for approval: {gate}",
           "waitingDecision": "Waiting for a decision: {gate}",
@@ -1432,14 +1432,14 @@
           "backToChat": "Back to chat run"
         },
         "about": {
-          "text": "Shows the state of your AGDF runs beside the chat. Read-only: approvals stay in the chat.",
+          "text": "Your AI Race Engineer shows the status of your AGDF runs. You give approvals in chat.",
           "version": "AGDF plugin {version}"
         },
         "command": {
-          "description": "Switch the AGDF Companion on or off",
-          "enabled": "AGDF Companion switched on.",
-          "disabled": "AGDF Companion switched off.",
-          "waiting": "AGDF Companion is switched on and waits for space: {reason}"
+          "description": "Switch PIT on or off",
+          "enabled": "PIT switched on.",
+          "disabled": "PIT switched off.",
+          "waiting": "PIT is switched on and waits for space: {reason}"
         },
         "languageNames": {
           "en": "English",
@@ -1636,8 +1636,8 @@
           "agdf_approve": "Freigabe erfassen",
           "agdf_revise": "Änderungen prüfen",
           "agdf_closeout": "Arbeit abschließen",
-          "agdf_cockpit": "Begleiter öffnen",
-          "agdf_cockpit_read": "Begleiter lesen",
+          "agdf_cockpit": "PIT öffnen",
+          "agdf_cockpit_read": "PIT-Status lesen",
           "agdf_cockpit_continue": "Im Chat fortfahren",
           "agdf_decision_view": "Entscheidung anzeigen",
           "agdf_decision_action": "Entscheidung übermitteln"
@@ -2452,7 +2452,7 @@
           "working_directory_invalid": "Nenne einen zugänglichen Arbeitsordner mit absolutem Pfad.",
           "continued_target_changed": "Ordne das neue Ziel als explicit_target ein.",
           "target_path_relative": "Nenne den absoluten Pfad des gewünschten Ziels.",
-          "target_not_in_repository": "Nenne ein Ziel innerhalb des zu prüfenden Git-Repositorys.",
+          "target_not_in_repository": "Prüfe den angegebenen Pfad und sein Git-Repository. Wähle das Projekt anschließend erneut aus.",
           "current_repository_root_required": "Nenne für current_repository die verifizierte Repository-Wurzel.",
           "current_repository_context_mismatch": "Verwende current_repository nur mit einem Arbeitsordner innerhalb dieses Repositorys."
         }
@@ -2992,7 +2992,7 @@
         "policyDescription": "Keine aktiven Runs. Status folgt allow_no_active_runs={policy}; null Befunde. Dies ist Lieferrichtlinie, kein Urteil über den Projektzustand."
       },
       "companion": {
-        "title": "AGDF Companion",
+        "title": "PIT",
         "notices": {
           "waitingApproval": "Wartet auf Freigabe: {gate}",
           "waitingDecision": "Wartet auf Entscheidung: {gate}",
@@ -3043,14 +3043,14 @@
           "backToChat": "Zurück zum Chat-Run"
         },
         "about": {
-          "text": "Zeigt den Zustand deiner AGDF-Runs neben dem Chat. Nur lesend: Freigaben bleiben im Chat.",
+          "text": "Dein KI-Renningenieur zeigt dir den Stand deiner AGDF-Runs. Freigaben erteilst du im Chat.",
           "version": "AGDF-Plugin {version}"
         },
         "command": {
-          "description": "AGDF Companion ein- oder ausschalten",
-          "enabled": "AGDF Companion eingeschaltet.",
-          "disabled": "AGDF Companion ausgeschaltet.",
-          "waiting": "AGDF Companion ist eingeschaltet und wartet auf Platz: {reason}"
+          "description": "PIT ein- oder ausschalten",
+          "enabled": "PIT eingeschaltet.",
+          "disabled": "PIT ausgeschaltet.",
+          "waiting": "PIT ist eingeschaltet und wartet auf Platz: {reason}"
         },
         "languageNames": {
           "en": "German",

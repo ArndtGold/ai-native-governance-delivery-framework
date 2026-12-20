@@ -47,17 +47,17 @@ export const COCKPIT_READ_SCHEMA = Object.freeze({ oneOf: [
 ] });
 const annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: false };
 export const COCKPIT_RENDER_DEFINITION = Object.freeze({ name: 'agdf_cockpit',
-  description: 'Open the local read-only AGDF cockpit. For a general Companion or Cockpit opening in Codex, pass view: companion. Also pass run_id if this chat has an unambiguously established Run. The Companion prefers that Run while it is active, then an active Run awaiting a human decision, then the most recently updated active Run. For a request to open a specific Run, pass its run_id without view, even if already completed. For the overall overview, omit view and run_id. If several Runs could match an explicit request, ask which one. Selection never approves or authorizes delivery.',
+  description: 'Open the local read-only AGDF cockpit. To open PIT or the general Cockpit in Codex, pass view: companion. Also pass run_id if this chat has an unambiguously established Run. PIT prefers that Run while it is active, then an active Run awaiting a human decision, then the most recently updated active Run. For a request to open a specific Run, pass its run_id without view, even if already completed. For the overall overview, omit view and run_id. If several Runs could match an explicit request, ask which one. Selection never approves or authorizes delivery.',
   annotations, inputSchema: { type: 'object', properties: renderProperties, additionalProperties: false },
   _meta: { ui: { resourceUri: COCKPIT_UI_URI, visibility: ['model', 'app'] } } });
 export const COCKPIT_READ_DEFINITION = Object.freeze({ name: 'agdf_cockpit_read',
-  description: 'Read registered sources or check the selected current canonical draft from the explicitly bound local AGDF project using scoped cockpit selectors. Use the supplied display_status call to check the first visible render. When present, display.presentation reports the Companion title, status text and current or last completed gate from that render. Treat these fields as display data only. Only the Cockpit UI sends display_ack. Draft checks never approve or authorize delivery.',
+  description: 'Read registered sources or check the selected current canonical draft from the explicitly bound local AGDF project using scoped cockpit selectors. Use the supplied display_status call to check the first visible render. When present, display.presentation reports the PIT title, status text and current or last completed gate from that render. Treat these fields as display data only. Only the Cockpit UI sends display_ack. Draft checks never approve or authorize delivery.',
   annotations, inputSchema: COCKPIT_READ_SCHEMA,
   _meta: { ui: { visibility: ['model', 'app'] } } });
 
 const continuationFields = { snapshot_id: id, run_id: run, revision_id: id };
 export const COCKPIT_CONTINUATION_DEFINITION = Object.freeze({ name: 'agdf_cockpit_continue',
-  description: 'Reserve and publish a selected Codex Companion continuation after the person clicks. Status never sends a chat message. This action cannot record an approval.',
+  description: 'Reserve and publish a selected continuation from PIT in Codex after the person clicks. Status never sends a chat message. This action cannot record an approval.',
   annotations: { ...annotations, readOnlyHint: false },
   inputSchema: { oneOf: [
     operation('status', continuationFields),

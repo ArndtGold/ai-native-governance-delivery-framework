@@ -147,29 +147,36 @@ export function createCodexContinuationAdmission(dataRoot, { now = Date.now } = 
   }
 
   return Object.freeze({
-    inspect(scope) {
+    inspect(scope, eligible) {
       try {
         readyRoot(dataRoot, false);
         const seen = current(readRecord(dataRoot, runFile(scope)), now());
-        return seen.blocked ? unavailable : status(seen.record);
+        if (seen.blocked) return unavailable;
+        if (eligible && eligible() !== true) return stale;
+        if (seen.record && !matches(seen.record, scope)) return eligible ? ready : unavailable;
+        return status(seen.record);
       } catch { return unavailable; }
     },
-    reserve(scope, viewId, eligible) {
+    reserve(scope, viewId, eligible, working = () => false) {
       if (!uuid(viewId)) return unavailable;
       const result = change(scope, (old, at) => {
-        if (old) return { projection: status(old) };
+        // Compare with a fresh canonical reading under the same lock as
+        // replacement. An obsolete view never gains write access to this slot.
         if (eligible() !== true) return { projection: stale };
+        if (working()) return { projection: { state: 'running' } };
+        if (old && matches(old, scope)) return { projection: status(old) };
         const record = { schema_version: 2, ...binding(scope), attempt_id: randomUUID(), view_id: viewId, phase: 'reserved', since: at };
         return { record, projection: { state: 'pending', attempt_id: record.attempt_id, reserved: true } };
       });
       if (result.reserved) prune(runFile(scope));
       return result;
     },
-    publish(scope, viewId, attemptId, eligible) {
+    publish(scope, viewId, attemptId, eligible, working = () => false) {
       return change(scope, (old, at) => {
         if (old?.phase !== 'reserved' || old.view_id !== viewId || old.attempt_id !== attemptId || !matches(old, scope))
           return { projection: status(old) };
         if (eligible() !== true) return { remove: true, projection: stale };
+        if (working()) return { remove: true, projection: { state: 'running' } };
         // Persist pending before issuing the sole permission to send. The same
         // response cannot be produced again, including after a lost reply.
         return { record: { ...old, phase: 'pending', since: at }, projection: { state: 'pending', attempt_id: attemptId, send: true } };
@@ -191,7 +198,8 @@ export function createCodexContinuationAdmission(dataRoot, { now = Date.now } = 
       if (!uuid(attemptId)) return unavailable;
       return change(scope, (old, at) => {
         if (old?.attempt_id !== attemptId) return { projection: stale };
-        if (old.phase !== 'pending' || !matches(old, scope)) return { remove: old.phase === 'pending', projection: stale };
+        if (old.phase !== 'pending') return { projection: stale };
+        if (!matches(old, scope)) return { remove: eligible() === true, projection: stale };
         if (eligible() !== true) return { remove: true, projection: stale };
         return { record: { ...old, phase: 'claimed', since: at }, projection: { state: 'running', attempt_id: attemptId, admitted: true } };
       });

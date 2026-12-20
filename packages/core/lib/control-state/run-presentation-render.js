@@ -529,8 +529,8 @@ export function renderReviewableApproval(root, report, { runId, gate, revisionId
   const markdown = parts.join('\n\n');
   return parts.every((part) => typeof part === "string" && part.trim())
     ? { markdown, companion_markdown: german
-          ? `Der Begleiter zeigt „${title.slice(0, 240)}“ (${documentLabel}) zur Entscheidung.`
-          : `The companion shows “${title.slice(0, 240)}” (${documentLabel}) for review.`, preview_markdown: `${artifactSection}\n\n${details}`,
+          ? `PIT zeigt „${title.slice(0, 240)}“ (${documentLabel}) zur Entscheidung.`
+          : `PIT shows “${title.slice(0, 240)}” (${documentLabel}) for review.`, preview_markdown: `${artifactSection}\n\n${details}`,
         artefact_digest: artefactDigest, summary_digest: summaryDigest, summary_markdown: summaryMarkdown,
         document_content: markdown, document_language: p.presentation_language,
         ...(qaAcceptance ? { qa_acceptance: { kind: qaAcceptance.kind, digest: qaAcceptance.digest } } : {}) } : null;

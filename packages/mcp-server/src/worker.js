@@ -18,12 +18,13 @@ export class DispatchExecutionError extends Error {
 // Used by worker-entry.js; posting is synchronous, and Node drains posted messages
 // before it emits the worker's exit event.
 export function ownedLockForwarder(send) {
-  return ({ phase, lock_path: lockPath, token }) => send({ type: 'lock', phase, lock_path: lockPath, token });
+  return ({ phase, lock_path: lockPath, token, guard }) =>
+    send({ type: 'lock', phase, lock_path: lockPath, token, ...(guard && { guard }) });
 }
 
 export function createWorkerDispatchExecutor({
   surface, expectedVersion, commandGroups, timeoutMs = 10_000, WorkerClass = Worker,
-  onEvent = () => {}, releaseOwnedLock = null,
+  onEvent = () => {}, releaseOwnedLock = null, releaseGuard = null,
 } = {}) {
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 10_000) throw Error('dispatch_deadline_invalid');
   // The request budget includes both execution and confirmed worker shutdown.
@@ -60,13 +61,33 @@ export function createWorkerDispatchExecutor({
         active = current;
         // Locks this worker announced and has not reported released. Its thread shares the
         // server PID, so stale-lock recovery would treat them as live forever.
-        const held = new Map();
+        const held = new Map(), guards = new Map();
         const releaseHeldLocks = () => {
-          if (!held.size) return;
+          if (!held.size && !guards.size) return;
           let released = 0;
-          for (const [token, lockPath] of held) {
-            try { if (releaseOwnedLock?.(lockPath, token) === 'released') released++; } catch {}
+          // Inner claims were announced last. Keep the exact exit evidence
+          // while reconciling transient contention, never grant it to a successor.
+          for (let pass = 0; guards.size && pass < 3; pass++) {
+            for (const [token, message] of [...guards].reverse()) {
+              try {
+                const state = releaseGuard?.(message.lock_path, token, message.guard);
+                if (state === 'released' || state === 'absent' || state === 'foreign') guards.delete(token);
+              } catch { /* No transfer of authority on an inconclusive release. */ }
+            }
           }
+          const unresolved = new Set([...guards.values()].map(item => item.lock_path));
+          for (const [token, lockPath] of held) {
+            if (unresolved.has(lockPath)) continue;
+            try {
+              const state = releaseOwnedLock?.(lockPath, token);
+              if (state === 'released') released++;
+              if (state === 'guarded' || state === 'unknown') unresolved.add(lockPath);
+            } catch { unresolved.add(lockPath); }
+          }
+          if (unresolved.size) {
+            try { onEvent({ phase: 'lock_recovery_required', count: unresolved.size, elapsed_ms: performance.now() - started }); } catch {}
+          }
+          guards.clear();
           held.clear();
           try { onEvent({ phase: 'locks_released', elapsed_ms: performance.now() - started, count: released }); } catch {}
         };
@@ -117,7 +138,10 @@ export function createWorkerDispatchExecutor({
           // Lock messages also arrive after settlement while the worker drains.
           if (message?.type === 'lock') {
             if (typeof message.token === 'string' && typeof message.lock_path === 'string') {
-              if (message.phase === 'intent') held.set(message.token, message.lock_path);
+              if (Object.hasOwn(message, 'guard')) {
+                if (message.phase === 'intent') guards.set(message.token, message);
+                else if (message.phase === 'released') guards.delete(message.token);
+              } else if (message.phase === 'intent') held.set(message.token, message.lock_path);
               else if (message.phase === 'released') held.delete(message.token);
             }
             return;

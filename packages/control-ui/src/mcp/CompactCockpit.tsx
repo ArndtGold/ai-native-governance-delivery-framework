@@ -97,7 +97,7 @@ export function CompactCockpit({ observationNotice, state, headingRef, enabled, 
       {state.scope?.observed_as_of && <time dateTime={state.scope.observed_as_of}>{status.previous && companionRun ? 'Zuletzt gelesen' : 'Stand'} {new Date(state.scope.observed_as_of).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</time>}
     </footer>;
   return <section className={`compact-cockpit agdf-surface${companionView ? ' compact-cockpit--companion' : ''}`} aria-label="AGDF Cockpit" aria-busy={busy || state.refreshing}>
-    <BrandHeader host={host} variant="card" projectPath={target} title={companionView ? 'AGDF Companion für Codex' : undefined}
+    <BrandHeader host={host} variant="card" projectPath={target} title={companionView ? 'AGDF · PIT für Codex' : undefined}
       contextTitle={state.route.view === 'document' ? selected?.title : undefined} headingRef={headingRef}>
       <button type="button" className="run-technical-toggle" aria-label="Über das Cockpit" aria-haspopup="dialog" title="Über das Cockpit" onClick={onAbout}><Icon name="info"/></button>
       {!companionView && <RefreshControl state={state} enabled={enabled} onReload={onReload}/>}

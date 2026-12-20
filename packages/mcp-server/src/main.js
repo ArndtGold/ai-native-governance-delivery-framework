@@ -72,7 +72,8 @@ export async function runMcpServer({ surface, cockpitDir, cockpitMode, runtime, 
   } else transport = await import('./server.js');
   const { createAgdfWorkerExecutor, serveAgdfStdio } = transport;
   const dispatchExecutor = executor ?? (runtime.mode === 'cockpit' ? undefined
-    : createAgdfWorkerExecutor(runtime, { releaseOwnedLock: dispatcherRuntime?.releaseAbandonedOwnedLock ?? null }));
+    : createAgdfWorkerExecutor(runtime, { releaseOwnedLock: dispatcherRuntime?.releaseAbandonedOwnedLock ?? null,
+      releaseGuard: dispatcherRuntime?.releaseAbandonedGuard ?? null }));
   const handle = serveAgdfStdio({
     runtime,
     executor: dispatchExecutor,

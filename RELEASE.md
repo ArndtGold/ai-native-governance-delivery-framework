@@ -3,7 +3,8 @@
 AGDF releases are coupled across the repository packages and public surfaces.
 Use one version and one release tag for the whole release.
 
-The [0.32.0 release notes](docs/releases/0.32.0.md) describe the prepared source candidate.
+The [0.33.0 release notes](docs/releases/0.33.0.md) describe the Meet PIT source candidate.
+The [0.32.0 notes](docs/releases/0.32.0.md) cover work views and evidence in Cockpit and Companion.
 The [0.31.0 notes](docs/releases/0.31.0.md) cover Companion Core and MCP continuation. The
 [0.30.0 notes](docs/releases/0.30.0.md) document the project-model change. Registry publication
 and native qualification retain their separate checks below.

@@ -1,9 +1,10 @@
-# AGDF 0.32.0 — Skills-only Candidate
+# AGDF 0.33.0 — Skills-only Candidate
 
-The [full 0.32.0 release notes](https://github.com/ArndtGold/ai-native-governance-delivery-framework/blob/main/docs/releases/0.32.0.md)
-cover clearer work views in Cockpit and the Claude Companion, access to registered evidence, and
-UI checks in Guardrails. Cockpit and Companion are features of the runtime-bearing distributions.
-Publication and exact-candidate native qualification have separate checks.
+The [full 0.33.0 release notes](https://github.com/ArndtGold/ai-native-governance-delivery-framework/blob/main/docs/releases/0.33.0.md)
+describe PIT in Codex and Claude Code, resuming a run and reviewing a revised document.
+PIT and its interactive controls belong to the runtime-bearing distributions. This Skills-only
+candidate contains the workflow guidance. Publication and native host qualification have
+separate checks.
 
 This candidate packages the canonical AGDF workflow skills for public discovery in ChatGPT and
 Codex. It helps users assess delivery fit, preserve explicit human approvals, inspect existing-system

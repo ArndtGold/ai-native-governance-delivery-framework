@@ -1,0 +1,29 @@
+## Nutzeranforderungen prüfen und entscheiden
+
+UR: Fix the four review findings on PR #101
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Ziel: Unterbrochene Archivvorgänge sicher fortsetzen und Neufassungen mit der richtigen Nummer und einer lesbaren Freigabezusammenfassung anzeigen.
+- Betroffene: Personen, die Runs wiederherstellen oder Dokumente im Chat prüfen.
+- Umfang: Die vier Befunde aus MR #101 im separaten Worktree beheben und mit lokalen Regressionstests absichern. Kein Push, Merge oder Release. Die Ablehnung bei Inode 0 bleibt bestehen.
+- Erfolg: Nach einmaligem Löschfehler gelingt der nächste Versuch. Bei widersprüchlichen Nachweisen bleibt alles erhalten. Auf SD-Fassung 3 folgt im Fehlerfall 4. Nach dem Seitenumbruch bleiben die Überschriften außerhalb des Codeblocks.
+- Quellen und Grenzen: Maßgeblich sind die vier Reviewfälle, der Core und die Markdown-Tests der Control UI. Lokale Tests belegen kein natives Windows- oder Chatverhalten.
+- Nächster Schritt: Den Umfang der lokalen Korrektur freigeben.
+
+Als Nächstes klären wir, wer für die betroffenen Teile zuständig ist und welche Änderungen nötig sind. Die Umsetzung folgt später.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: UR.
+
+Nutzeranforderungen · Fassung 1
+
+<details><summary>Technische Details</summary>
+
+Run-ID: `run-7e61e932-2149-45a7-af71-bb392d66472e`
+
+Revision: `e58347c6-cbba-447b-9f26-ac75b75185c1`
+
+SHA-256: `sha256:64463e8c9c867e1892d7705860dfd4bb9a8bf84307dc63a3a9ee8699fb1f7a73`
+
+</details>

@@ -223,6 +223,27 @@ test('damaged presentation records block neither a new version nor its approval'
   delivery.close();
 });
 
+test('returning to older content after a damaged record keeps the higher number reserved', async () => {
+  run.restore(PHASE);
+  const first = prepared('SD', edited('SD'));
+  (await deliver(first)).delivery.close();
+  const later = prepared('SD', edited('SD') + '\nLater version.\n');
+  (await deliver(later)).delivery.close();
+  fs.writeFileSync(join(presentations(), later.id + '.json'), '');
+  const restored = prepared('SD', edited('SD'));
+  const { delivery, pages } = await deliver(restored);
+  delivery.close();
+  assert.deepEqual([first, later, restored].map(item => item.record.document_version), [2, 3, 4]);
+  assert.match(pages[0].text, /^# SD · Version 4\n/u);
+  const repeated = prepared('SD', edited('SD'));
+  assert.equal(repeated.record.document_version, 4);
+  (await deliver(repeated)).delivery.close();
+  const result = approve(approval(repeated));
+  assert.equal(result.outcome, 'accepted', JSON.stringify(result));
+  assert.equal(result.family_result.document_version, 4);
+  assert.equal(runSealState(root, runText()).status, 'valid');
+});
+
 test('two readable versions with the same place are still refused', () => {
   run.restore(PHASE);
   const first = prepared('SD', edited('SD'));

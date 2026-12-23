@@ -56,7 +56,7 @@ function advance(state, raw) {
       // Only a first numbered item with content may interrupt a paragraph.
       if (paragraph && (empty || marker.length > 1 && Number(marker.slice(0, -1)) !== 1)) break;
       const width = indent.length + marker.length + (empty || spaces.length > 4 ? 1 : spaces.length);
-      containers.push({ width, empty });
+      containers.push({ width, empty, prefix: rest.slice(0, width).padEnd(width) });
       rest = rest.slice(width);
     } else break;
     nested = true;
@@ -80,9 +80,8 @@ function advance(state, raw) {
 
 const scan = rows => rows.reduce(advance, START);
 
-// A new page has no surrounding list. Its lines keep their indentation, and from
-// four columns on Markdown shows them as code anyway.
-function repeatedPrefix(containers, indent) {
+// A continued table keeps its existing indentation and quote prefixes.
+function tablePrefix(containers) {
   let prefix = '', column = 0;
   for (const container of containers) {
     if (!container.quote) { column += container.width; continue; }
@@ -90,7 +89,7 @@ function repeatedPrefix(containers, indent) {
     prefix += ' '.repeat(column) + '> ';
     column = 0;
   }
-  return column + indent > 3 ? null : prefix + ' '.repeat(column + indent);
+  return column > 3 ? null : prefix + ' '.repeat(column);
 }
 
 function repeatedOpening(state, next) {
@@ -100,12 +99,17 @@ function repeatedOpening(state, next) {
     // The block may have ended with its list item or quote exactly at the page break.
     if (after.fence !== state.fence && !after.closed) return '';
     const { indent, marker, info } = state.fence;
-    prefix = repeatedPrefix(state.containers, indent);
+    // Fence indents are relative to the list item and can differ at either
+    // end. Restore the list on the opening line so the original close matches.
+    prefix = state.containers.map(item => item.quote ? '> ' : item.prefix).join('');
+    // Extra spaces after a list marker would increase the required indent
+    // of every subsequent line, including the closing fence.
+    if (!state.containers.at(-1)?.width) prefix += ' '.repeat(indent);
     rows = [marker + (Buffer.byteLength(info) > REPEATED_BYTES ? '' : info)];
   } else {
     const { table } = after;
     if (!table) return '';
-    prefix = repeatedPrefix(state.containers, 0);
+    prefix = tablePrefix(state.containers);
     rows = state.table ? [table.header, table.rule] : [table.header];
     if (Buffer.byteLength(rows.join('')) > REPEATED_BYTES) return '';
   }

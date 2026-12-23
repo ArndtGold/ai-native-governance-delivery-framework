@@ -51,6 +51,23 @@ it.each(Object.entries(documents))('shows the question behind every page as text
   expect(readable(closeOpenFence(text))).toBe(true);
 });
 
+it('keeps the approval summary outside continued list code with different fence indents', () => {
+  for (const [opening, closing] of [[4, 3], [3, 4], [4, 4]]) {
+    const text = ['1. Example with code', '', ' '.repeat(opening) + '```js',
+      '   const a = 1;', '   const b = 2;', ' '.repeat(closing) + '```', '',
+      '## Follow-up checks', 'Check this.', '', '## AGDF Approval Summary', 'Decision'].join('\n');
+    const { bytes, starts } = breaks(text);
+    for (const start of [starts[4], starts[5]]) {
+      const page = renderDocumentPage(bytes, start, bytes.length);
+      expect(page).toContain(part(bytes, start));
+      const html = render(page);
+      expect(html).toContain('<h2>Follow-up checks</h2>');
+      expect(html).toContain('<h2>AGDF Approval Summary</h2>');
+      if (start === starts[4]) expect(html).toContain('<code class="language-js">const b = 2;\n</code>');
+    }
+  }
+});
+
 it('shows code and tables of a later page like on the first', () => {
   const later = (name: string, first: string) => {
     const { bytes, starts } = breaks(documents[name]), start = starts.find(value => part(bytes, value).startsWith(first))!;

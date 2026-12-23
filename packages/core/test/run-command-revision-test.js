@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { mkdtempSync, readFileSync, writeFileSync, rmSync, cpSync, existsSync, readdirSync, statSync } from 'node:fs';
+import fs, { mkdtempSync, readFileSync, writeFileSync, rmSync, cpSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { createLateSourceRevisionTestRun } from '../../cli/scripts/fixtures/late-source-revision.js';
@@ -146,9 +147,75 @@ try {
       assert.equal(retried.outcome, 'accepted', JSON.stringify(retried));
       rmSync(join(root, '.agdf'), { recursive: true }); cpSync(seed, join(root, '.agdf'), { recursive: true });
     }
+    // Interrupt recovery itself, both before the first index slot and after
+    // unlinking the payload of a pair. Only a genuine rollback can resume.
+    for (const [stage, target] of [
+      ['archive_owner_witness_pending', 'temp'],
+      ['archive_owner_witness_linked', 'temp'],
+      ['archive_owner_witness_linked', 'witness'],
+    ]) {
+      const { recovery, pending, archive } = interruptAt(stage);
+      const suffix = target === 'temp' ? 'OWNER.json.tmp-' + pending.operation_id : join('.proof', 'OWNER.json');
+      const unlink = fs.unlinkSync;
+      let blocked = false;
+      try {
+        fs.unlinkSync = path => {
+          if (!blocked && path.endsWith(suffix)) {
+            blocked = true;
+            throw Object.assign(Error('EBUSY'), { code: 'EBUSY', syscall: 'unlink' });
+          }
+          return unlink(path);
+        };
+        syncBuiltinESMExports();
+        assert.notEqual(service('agdf_revise', recovery).outcome, 'accepted');
+        assert.ok(blocked, stage + '/' + target);
+      } finally {
+        fs.unlinkSync = unlink;
+        syncBuiltinESMExports();
+      }
+      const retried = service('agdf_revise', recovery);
+      assert.equal(retried.outcome, 'accepted', stage + '/' + target + ': ' + JSON.stringify(retried));
+      assert.equal(existsSync(archive + '.pending'), false);
+      assert.equal(readFileSync(f.state, 'utf8'), before);
+      assert.equal(service('agdf_revise', input).outcome, 'accepted');
+      rmSync(join(root, '.agdf'), { recursive: true }); cpSync(seed, join(root, '.agdf'), { recursive: true });
+    }
+    // The previous recovery could write an empty rollback index while the
+    // OWNER pair still existed. Also exercise a short write of the next slot.
+    for (const stage of ['archive_owner_index_before_rename', 'archive_index_before_rename']) {
+      const { recovery, pending, archive } = interruptAt(stage);
+      const index = join(archive + '.pending', '.proof', 'index.json');
+      const temp = index + '.tmp-' + pending.operation_id;
+      const bytes = readFileSync(temp);
+      if (stage === 'archive_owner_index_before_rename') {
+        fs.unlinkSync(temp);
+        writeFileSync(index, JSON.stringify({ ...JSON.parse(bytes), phase: 'rollback', slots: {} }), { flag: 'wx' });
+      } else {
+        fs.truncateSync(temp, bytes.length - 5);
+      }
+      assert.equal(service('agdf_revise', recovery).outcome, 'accepted', stage);
+      assert.equal(existsSync(archive + '.pending'), false);
+      assert.equal(readFileSync(f.state, 'utf8'), before);
+      rmSync(join(root, '.agdf'), { recursive: true }); cpSync(seed, join(root, '.agdf'), { recursive: true });
+    }
     // Recovery never removes a file that the interrupted operation did not write.
     const inFlightName = pending => pending.archive.files[0];
+    const changeIndex = changes => (dir, pending) => {
+      const path = join(dir, '.proof', 'index.json.tmp-' + pending.operation_id);
+      const index = JSON.parse(readFileSync(path, 'utf8'));
+      writeFileSync(path, JSON.stringify({ ...index, ...changes }));
+    };
     for (const [stage, tamper] of [
+      ['archive_intent', (dir, pending) => writeFileSync(join(dir, '.proof', inFlightName(pending)), '', { flag: 'wx' })],
+      ['archive_index_before_rename', changeIndex({ directory: '0:1', proof: '0:2' })],
+      ['archive_index_before_rename', changeIndex({ slots: {} })],
+      ['archive_index_before_rename', changeIndex({ phase: 'commit' })],
+      ['archive_index_before_rename', changeIndex({ unrelated: true })],
+      ['archive_index_before_rename', (dir, pending) => {
+        const path = join(dir, '.proof', 'index.json.tmp-' + pending.operation_id);
+        fs.unlinkSync(path);
+        fs.linkSync(join(dir, '.proof', inFlightName(pending)), path);
+      }],
       ['archive_witness_linked', (stageDir) => writeFileSync(join(stageDir, 'foreign.txt'), 'foreign')],
       ['archive_witness_linked', (stageDir) => writeFileSync(join(stageDir, '.proof', 'extra'), 'foreign')],
       // Temp file and witness share one inode; different bytes are no prefix of the snapshot.

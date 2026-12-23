@@ -54,7 +54,9 @@ function binding(root, input, evaluateGateCheck) {
   if (input.candidateRevision) return buildRevisionPresentation(root, input, run, (base, contentDigest) => {
     const { latest, damaged, reserved } = candidatePresentations(root, runId, gate, presentationId);
     const prior = latest?.record.candidate_revision;
-    const same = latest?.record.revision_id === revisionId && prior.content_digest === contentDigest;
+    // A damaged later record can still have a higher version that was shown.
+    const same = latest?.record.revision_id === revisionId && prior.content_digest === contentDigest
+      && prior.document_version >= reserved;
     return { document_version: same ? prior.document_version : Math.max(base ?? 0, prior?.document_version ?? 0, reserved) + 1,
       sequence: (prior?.sequence ?? 0) + damaged + 1 };
   });

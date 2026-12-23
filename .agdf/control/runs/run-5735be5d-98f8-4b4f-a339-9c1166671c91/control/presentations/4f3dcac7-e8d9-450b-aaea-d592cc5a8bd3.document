@@ -1,0 +1,26 @@
+## Qualitätssicherung prüfen und entscheiden
+
+QA Report: Companion activity structure slice
+
+QA mit Abweichungen freigeben
+
+Geltungsbereich: Merge of PR #80 for AGDF development and internal use; no macOS qualification of the linked-store protection.
+
+- QA-002 (gering): The linked-store protection of the Codex activity store is not observed on macOS.
+  Folge: A macOS-specific defect would stay undetected until a macOS run; the same POSIX code path passes on Linux.
+  Nacharbeit: Run codex-companion-activity-test.js on macOS once a macOS host or CI runner is available, or add a macOS runner to the CI matrix.
+  Verantwortlich: AGDF maintainer
+
+Der QA-Befund bleibt „Nachbessern“. Mit deiner Freigabe akzeptierst du diese Abweichungen und deren Folgen; anschließend folgt UAT. Fehlende Prüfungen und native Produktionsqualifikation sind damit nicht bestanden.
+
+Du akzeptierst die aufgeführten Abweichungen. Als Nächstes folgt UAT.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: QA.
+
+### Fassung und Quellen
+
+Run: `run-5735be5d-98f8-4b4f-a339-9c1166671c91` · Qualitätssicherung · Revision: `29ba8abc-fbbb-4be3-8f28-b191cbe03a14`
+
+SHA-256: `sha256:dbe58bfd5b612c990d783bdc0523f388fe94957329502872d88280cfd9c88562`

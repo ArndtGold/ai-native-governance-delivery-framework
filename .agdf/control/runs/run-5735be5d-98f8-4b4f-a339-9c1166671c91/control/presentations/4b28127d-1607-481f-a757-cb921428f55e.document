@@ -1,0 +1,25 @@
+## Produktanforderungen prüfen und entscheiden
+
+PRD: Companion activity structure slice
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Ziel: Die Aktivitätsregeln, das Codex-Hook-Profil, das Warten auf eine belegte Sperre und das sichere Lesen des Aktivitätsspeichers existieren jeweils genau einmal, ohne dass sich das sichtbare Verhalten von Companion und Cockpit ändert.
+- Umfang: Erster Slice des UR mit den Strukturpunkten C10 bis C13: eine Quelle für das Codex-Hook-Profil für Paketbau und Integritätsprüfung, ein hostneutraler Ort für die Aktivitätsregeln ohne dynamischen Import einer Claude-Vorlage, ein gemeinsamer Helfer für begrenztes Warten auf eine Sperre und Lesen des Codex-Aktivitätsspeichers ohne Folgen von Symlinks oder Junctions auch unter Windows. Die UR-Teile A, B und D folgen in späteren Slices.
+- Entscheidungen: Der Umfang ist auf C10 bis C13 festgelegt (Maintainer, 2026-11-17); der Ort der Aktivitätsregeln und des Hook-Profils wird im SD entschieden, der Branch für die Umsetzung im TP.
+- AC-001: Paketbau und Integritätsprüfung leiten das Codex-Hook-Profil aus einer Quelle ab; eine abweichende hooks/codex.json wird abgelehnt.
+- AC-002: Die Aktivitätsregeln haben genau eine kanonische Quelle außerhalb der Claude-Vorlagen, der Core lädt sie statisch, die Claude-Companion importiert weiterhin kein Core-Modul, und jede abweichende Kopie fällt in einer Prüfung auf.
+- AC-003: Journal-Reservierungen und Codex-Aktivitätsspeicher nutzen einen gemeinsamen Helfer, der begrenzt auf einen lebenden Sperrinhaber wartet und danach mit dem bisherigen Ergebnis aufgibt.
+- AC-004: Der Codex-Aktivitätsspeicher wird auf keiner Plattform über einen Symlink oder eine Junction gelesen oder beschrieben, auch nicht unter Windows.
+- AC-005: Sichtbares Verhalten und Speicherformat bleiben unverändert; die bestehenden Tests und alle Kompatibilitätsszenarien laufen ohne geänderte Verhaltenserwartungen durch.
+
+Das Lösungsdesign entwerfen; die Implementierung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: PRD.
+
+### Fassung und Quellen
+
+Run: `run-5735be5d-98f8-4b4f-a339-9c1166671c91` · Produktanforderungen · Revision: `a11e309f-7ec4-4173-9791-e3d3912d403a`
+
+SHA-256: `sha256:209b349c6f09c6e49e08081cae5fd90ec39102ca25dc8ab1e484887af9fc345d`

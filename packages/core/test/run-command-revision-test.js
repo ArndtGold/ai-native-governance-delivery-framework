@@ -1,18 +1,19 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { mkdtempSync, readFileSync, writeFileSync, rmSync, cpSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, rmSync, cpSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { createLateSourceRevisionTestRun } from '../../cli/scripts/fixtures/late-source-revision.js';
 import { createCoreServices } from '../lib/index.js';
+import { createRunCommandService } from '../lib/control-state/run-command-service.js';
 import { artefactFileDigest } from '../lib/control-state/run-seal.js';
 import { resolveControlCommandTarget, canonicalJson, digest } from '../lib/control-state/approval-command-contract.js';
 import { sourceRevisionQualityFacts, readSourceRevisions } from '../lib/control-state/run-source-revisions.js';
 import { readPendingSourceRevisionJournal } from '../lib/control-state/run-step-transaction.js';
 import { readRunState } from '../lib/control-evaluation/run-state.js';
 import { presentationVersionComparison } from '../lib/control-state/run-presentation-render.js';
-import { intentStages, archiveStages, commitStages, beforeIntent, beforeRunCommit } from './fixtures/transaction-checkpoints.js';
+import { intentStages, archiveStages, archiveInFlightStages, commitStages, beforeIntent, beforeRunCommit } from './fixtures/transaction-checkpoints.js';
 import { readValidatedRevisionArchive } from '../lib/control-state/run-revision-history.js';
 import { canonicalInitPlan } from '../lib/resources/canonical-init-plan.js';
 import { initializeCurrentControl } from './fixtures/current-init.js';
@@ -105,6 +106,68 @@ try {
       }
       if (beforeRunCommit(stage)) assert.equal(readFileSync(f.state, 'utf8'), before, stage);
       assert.equal(service('agdf_revise', input).outcome, beforeRunCommit(stage) ? 'accepted' : 'already_applied', stage);
+      rmSync(join(root, '.agdf'), { recursive: true }); cpSync(seed, join(root, '.agdf'), { recursive: true });
+    }
+    // A worker can be terminated while one archive file exists only as a
+    // temporary file or witness that the ownership index has not recorded yet.
+    const interruptAt = stage => {
+      const program = `import {createRunCommandService} from ${JSON.stringify(new URL('../lib/control-state/run-command-service.js', import.meta.url).href)};
+        createRunCommandService({checkpoint(point){if(point===process.argv[2])process.exit(71)}})('agdf_revise',JSON.parse(process.argv[1]));`;
+      const interrupted = spawnSync(process.execPath, ['--input-type=module', '-e', program, JSON.stringify(input), stage]);
+      assert.equal(interrupted.status, 71, layout + '/' + stage + ': ' + interrupted.stderr + interrupted.stdout);
+      const pending = readPendingSourceRevisionJournal(root, f.runId);
+      const recovery = { ...input, expected_revision_id: f.revision(), command: { kind: 'source_revision.recover', payload: {
+        ...payload, recovery_revision_id: f.revision(), pending_digest: digest(canonicalJson(pending)),
+      } } };
+      return { recovery, pending, archive: join(root, dirname(pending.archive.path)) };
+    };
+    const listing = dir => readdirSync(dir, { recursive: true }).map(String).sort()
+      .map(name => [name, statSync(join(dir, name)).isFile() ? readFileSync(join(dir, name)).toString('base64') : 'dir']);
+    for (const stage of archiveInFlightStages) {
+      const { recovery, archive } = interruptAt(stage);
+      assert.ok(existsSync(archive + '.pending'), stage + ' leaves the staging directory');
+      const recovered = service('agdf_revise', recovery);
+      assert.equal(recovered.outcome, 'accepted', stage + ': ' + JSON.stringify(recovered));
+      assert.equal(existsSync(archive) || existsSync(archive + '.pending'), false, stage + ' retires the interrupted archive');
+      assert.equal(readFileSync(f.state, 'utf8'), before, stage);
+      assert.equal(service('agdf_revise', input).outcome, 'accepted', stage);
+      rmSync(join(root, '.agdf'), { recursive: true }); cpSync(seed, join(root, '.agdf'), { recursive: true });
+    }
+    {
+      // A failure thrown after the index records an entry keeps its temporary file
+      // paired with the witness, so the in-process rollback succeeds.
+      const failing = createRunCommandService({ checkpoint(point) {
+        if (point === 'archive_index_after_rename') throw Error('index update interrupted');
+      } });
+      const failed = failing('agdf_revise', input);
+      assert.notEqual(failed.outcome, 'accepted', JSON.stringify(failed));
+      assert.equal(readFileSync(f.state, 'utf8'), before);
+      const retried = service('agdf_revise', input);
+      assert.equal(retried.outcome, 'accepted', JSON.stringify(retried));
+      rmSync(join(root, '.agdf'), { recursive: true }); cpSync(seed, join(root, '.agdf'), { recursive: true });
+    }
+    // Recovery never removes a file that the interrupted operation did not write.
+    const inFlightName = pending => pending.archive.files[0];
+    for (const [stage, tamper] of [
+      ['archive_witness_linked', (stageDir) => writeFileSync(join(stageDir, 'foreign.txt'), 'foreign')],
+      ['archive_witness_linked', (stageDir) => writeFileSync(join(stageDir, '.proof', 'extra'), 'foreign')],
+      // Temp file and witness share one inode; different bytes are no prefix of the snapshot.
+      ['archive_witness_linked', (stageDir, pending) =>
+        writeFileSync(join(stageDir, 'files', inFlightName(pending) + '.tmp-' + pending.operation_id), 'different bytes')],
+      // The same bytes on a separate inode no longer prove the pair.
+      ['archive_witness_linked', (stageDir, pending) => {
+        const witness = join(stageDir, '.proof', inFlightName(pending)), bytes = readFileSync(witness);
+        rmSync(witness); writeFileSync(witness, bytes);
+      }],
+      ['archive_index_before_rename', (stageDir, pending) =>
+        writeFileSync(join(stageDir, '.proof', 'index.json.tmp-' + pending.operation_id), '{"foreign":true}')],
+    ]) {
+      const { recovery, pending, archive } = interruptAt(stage);
+      tamper(archive + '.pending', pending);
+      const kept = listing(archive + '.pending');
+      assert.notEqual(service('agdf_revise', recovery).outcome, 'accepted', stage + ' with foreign content');
+      assert.deepEqual(listing(archive + '.pending'), kept, stage + ' removes nothing');
+      assert.equal(readFileSync(f.state, 'utf8'), before);
       rmSync(join(root, '.agdf'), { recursive: true }); cpSync(seed, join(root, '.agdf'), { recursive: true });
     }
     const code = `import {createRunCommandService} from ${JSON.stringify(new URL('../lib/control-state/run-command-service.js', import.meta.url).href)};

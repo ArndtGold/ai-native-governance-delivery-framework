@@ -1,0 +1,399 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
+import { after, test } from 'node:test';
+import { createHash, randomUUID } from 'node:crypto';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { createExpandedSourceRevisionFixture } from '../../cli/scripts/fixtures/expanded-source-revision.js';
+import { withSyntheticQaContent } from './fixtures/decision-content.js';
+import { createPresentationDelivery } from '../lib/control-state/presentation-delivery.js';
+import { createRunCommandService } from '../lib/control-state/run-command-service.js';
+import { createRunMaterialStore } from '../lib/control-state/run-material.js';
+import { observeDecisionContent } from '../lib/control-evaluation/decision-content-readiness.js';
+import { readArtefactHeading } from '../lib/control-evaluation/run-state.js';
+import { readSourceRevisions } from '../lib/control-state/run-source-revisions.js';
+import { validateRevisionHistory } from '../lib/control-state/run-revision-history.js';
+import { runSealState } from '../lib/control-state/run-seal.js';
+
+// One Run in the build phase, in which each approved document is revised once
+// more. Every test starts from the same stored state.
+const PHASE = 'CD+Tests', GATES = ['UR', 'PRD', 'SD', 'TP'], MARK = String.fromCharCode(0xfeff);
+const root = fs.mkdtempSync(join(tmpdir(), 'agdf-revision-candidate-')), seeds = fs.mkdtempSync(join(tmpdir(), 'agdf-revision-candidate-seeds-'));
+after(() => { for (const path of [root, seeds]) fs.rmSync(path, { recursive: true, force: true }); });
+const cli = resolve(import.meta.dirname, '../../cli/bin/create-agdf.js');
+execFileSync('git', ['init', '-q', root]);
+execFileSync(process.execPath, [cli, 'init', '--dir', root, '--language', 'en']);
+const run = createExpandedSourceRevisionFixture(root, cli, seeds);
+const presentations = () => join(root, '.agdf/control/runs', run.f.runId, 'control/presentations');
+const approved = gate => run.read(run.state().artefacts.get(gate).path);
+const runText = () => fs.readFileSync(run.f.state, 'utf8');
+const sectionBeforeSummary = (gate, text) => approved(gate).replace('## AGDF Approval Summary', () => text + '\n\n## AGDF Approval Summary');
+const edited = gate => sectionBeforeSummary(gate, '## Revision Note\nThe revised version adds this note.');
+
+const stores = new Set();
+after(() => { for (const store of stores) store.close(); });
+function transfer(files, { parts = false, language = 'en' } = {}) {
+  const store = createRunMaterialStore();
+  stores.add(store);
+  const call = payload => {
+    const result = store.stage({ ...run.envelope(), presentation_language: language, command: { kind: 'material.stage', payload } });
+    assert.equal(result.outcome, 'accepted', JSON.stringify(result));
+    return result.family_result;
+  };
+  let staged;
+  if (parts) {
+    const bytes = files.map(file => Buffer.from(file.content));
+    const { transfer_id } = call({ action: 'begin', files: files.map(({ slot }, index) => ({ slot, bytes: bytes[index].length })) });
+    bytes.forEach((data, file) => { for (let offset = 0; offset < data.length; offset += 900)
+      call({ action: 'append', transfer_id, file, offset, data: data.subarray(offset, offset + 900).toString('base64') }); });
+    staged = call({ action: 'seal', transfer_id });
+  } else staged = call({ action: 'put', files });
+  return { store, references: staged.files.map(file => file.reference) };
+}
+const send = (store, tool, input, options = {}) => createRunCommandService({ ...options, materialGrants: store.grants(input) })(tool, input);
+
+// Preview of one revised document that keeps the earlier analyses, so no renewed
+// analysis is needed before the decision. A UR always renews them afterwards.
+function preview(gate, document, { language = 'en', mark = '', parts = false } = {}) {
+  const { p } = run.prepare(gate);
+  if (gate !== 'UR') for (const row of p.value.impact_assessment.analyses) row.disposition = 'retain';
+  if (gate !== 'UR') for (const row of p.value.quality_assessment) if (['Brownfield Review', 'UX Intent Definition'].includes(row.record.type)) row.disposition = 'retain';
+  const { store, references: [impact, candidate] } = transfer([{ slot: 'EVIDENCE', content: mark + JSON.stringify(p.value) },
+    { slot: gate, content: document }], { language, parts });
+  const input = { ...run.envelope(), presentation_language: language, operation_id: p.input.operationId,
+    command: { kind: 'source_revision.preview', payload: { source_gate: gate, proposal: { impact, candidate } } } };
+  return { store, result: send(store, 'agdf_revise', input) };
+}
+function offer(gate, document, options = {}) {
+  const { store, result } = preview(gate, document, options);
+  assert.equal(result.outcome, 'accepted', JSON.stringify(result));
+  const call = result.next_calls[0];
+  assert.equal(call.arguments.command.kind, 'presentation.prepare', JSON.stringify(result.family_result.next_action));
+  return { call, prepare: serviceOptions => send(store, call.tool, call.arguments, serviceOptions) };
+}
+function prepared(gate, document, options) {
+  const { call, prepare } = offer(gate, document, options), result = prepare();
+  assert.equal(result.outcome, 'accepted', JSON.stringify(result));
+  return { gate, call, result, record: result.family_result, id: result.family_result.presentation_id };
+}
+async function deliver({ call, result }) {
+  const delivery = createPresentationDelivery(), pages = [];
+  delivery.remember(call.arguments, result);
+  for (let next = result.next_calls[0]; next; next = pages.at(-1).answer.next_calls[0]) {
+    const answer = await delivery.deliver(next.arguments);
+    assert.equal(answer.outcome, 'accepted', JSON.stringify(answer));
+    pages.push({ input: next.arguments, answer, ...answer.presentation_delivery });
+  }
+  return { delivery, pages };
+}
+const approval = ({ gate, id }, response = 'Approval: ' + gate) => ({ ...run.envelope(),
+  command: { kind: 'approval.record', payload: { gate, presentation_id: id, response } } });
+const approve = input => run.service('agdf_approve', input);
+const recoveryOf = result => result.recovery ?? result.family_result.recovery;
+
+const longSections = ['## Long Examples', '',
+  '```js', ...Array.from({ length: 260 }, (_, index) => `- const entry${index} = "value ${index}"; // no list item`), '```', '',
+  '| Row | Value |', '|---|---|', ...Array.from({ length: 420 }, (_, index) => `| ${index} | Ä value ${index} |`), '',
+  '> ~~~~ text', ...Array.from({ length: 300 }, (_, index) => `> quoted line ${index}`), '> ~~~~'].join('\n');
+
+test('the last page names the exact approval reply for every document and language', async () => {
+  run.restore(PHASE);
+  const before = runText();
+  for (const gate of GATES) for (const [language, question, hint] of [
+    ['de', 'Diese Fassung freigeben oder weiter bearbeiten?', 'Freigeben kannst du diese Fassung im Chat mit Approval: ' + gate + '.'],
+    ['en', 'Approve this version or continue editing?', 'Approve this version in Chat with Approval: ' + gate + '.'],
+  ]) {
+    const { delivery, pages } = await deliver(prepared(gate, edited(gate), { language }));
+    const [last, ...earlier] = pages.toReversed();
+    assert.ok(last.complete && last.text.endsWith(hint), last.text.slice(-300));
+    assert.ok(last.text.includes('\n\n' + question + '\n\n'));
+    for (const page of earlier) assert.ok(!page.complete && !page.text.includes(question) && !page.text.includes(hint));
+    delivery.close();
+  }
+  assert.equal(runText(), before, 'Showing a version decides nothing');
+});
+
+test('every page is readable on its own and unchanged in content', async () => {
+  run.restore(PHASE);
+  const version = prepared('SD', sectionBeforeSummary('SD', longSections));
+  const { delivery, pages } = await deliver(version);
+  assert.ok(pages.length > 4, 'The document needs several pages: ' + pages.length);
+  const stored = fs.readFileSync(join(presentations(), version.id + '.document'));
+  let offset = 0, code = 0, tables = 0, quotes = 0;
+  for (const page of pages) {
+    assert.equal(page.page_start, offset, 'Pages follow each other without gap or overlap');
+    const part = stored.subarray(page.page_start, page.page_end).toString();
+    assert.ok(page.text.includes(part), 'A page holds its part of the document unchanged');
+    const added = page.text.slice(0, page.text.indexOf(part)), rest = page.text.slice(added.length + part.length);
+    if (/^- const entry/u.test(part)) { code++; assert.equal(added, '```js\n'); }
+    if (/^\| \d+ \| Ä/u.test(part)) { tables++; assert.equal(added, '| Row | Value |\n|---|---|\n'); }
+    if (/^> quoted/u.test(part)) { quotes++; assert.equal(added, '> ~~~~text\n'); }
+    if (!page.complete) assert.ok(['', '```', '> ~~~~'].includes(rest), JSON.stringify(rest));
+    // An odd number of fence lines would leave the end of the page inside a code block.
+    assert.equal(page.text.match(/^(?:> )?(?:```|~~~~)/gmu)?.length % 2 || 0, 0, 'Every opened code block is closed on its page');
+    offset = page.page_end;
+  }
+  assert.equal(offset, stored.length);
+  assert.ok(code && tables && quotes, JSON.stringify({ code, tables, quotes }));
+  delivery.close();
+});
+
+test('an unchanged repetition returns the stored page, also the last one', async () => {
+  run.restore(PHASE);
+  const version = prepared('SD', sectionBeforeSummary('SD', longSections));
+  const { delivery, pages } = await deliver(version);
+  for (const page of [pages[0], pages[2], pages.at(-1)]) {
+    const again = await delivery.deliver(page.input);
+    assert.equal(again.presentation_delivery.text, page.text, 'An unchanged repetition returns the page again');
+    assert.deepEqual(again, page.answer);
+  }
+  assert.ok(pages.at(-1).answer.approval_call, 'The last page still offers the approval form');
+  assert.ok(!pages[0].answer.approval_call);
+  const change = (page, payload) => ({ ...page.input, command: { ...page.input.command, payload: { ...page.input.command.payload, ...payload } } });
+  assert.equal((await delivery.deliver(change(pages.at(-1), { route: 'fallback' }))).reason, 'operation_payload_conflict');
+  assert.equal((await delivery.deliver(change(pages[1], { route: 'fallback' }))).reason, 'presentation_page_already_delivered');
+  const other = await delivery.deliver({ ...pages.at(-1).input, operation_id: randomUUID() });
+  assert.equal(other.presentation_delivery.text, '');
+  assert.equal(other.presentation_delivery.historical_delivery, true, 'A new request after the end repeats nothing');
+  assert.equal(approve(approval(version)).outcome, 'accepted');
+  assert.equal((await delivery.deliver(pages.at(-1).input)).reason, 'presentation_binding_changed', 'An outdated version is not shown again');
+  delivery.close();
+});
+
+test('an open code block of the document does not swallow the effects of approval', async () => {
+  run.restore(PHASE);
+  const { delivery, pages } = await deliver(prepared('TP', edited('TP') + '\n```text\nThis block is never closed.'));
+  const text = pages.map(page => page.text).join('');
+  assert.ok(text.includes('This block is never closed.\n```\n\n## Changes\n'), text.slice(-1500));
+  delivery.close();
+});
+
+test('a refused version names the section and field that is missing', () => {
+  run.restore(PHASE);
+  const heading = 'AGDF Approval Summary (de; source=en)';
+  for (const gate of ['SD', 'TP']) {
+    const [body, summary] = approved(gate).split('## ' + heading);
+    for (const [document, reason] of [
+      [body, 'approval_summary_locale_missing'],
+      [body + '## ' + heading + '\n', 'approval_summary_locale_missing'],
+      [body + '## ' + heading + summary.replace(/\.$/mu, ' …'), 'approval_summary_truncated_or_overlong'],
+    ]) {
+      const result = offer(gate, document, { language: 'de' }).prepare();
+      assert.equal(result.outcome, 'rejected', JSON.stringify(result));
+      assert.equal(result.reason, 'revision_candidate_not_ready');
+      const recovery = recoveryOf(result);
+      assert.ok(recovery?.includes(heading) && recovery.includes('documents/' + gate + '.md'), JSON.stringify(result));
+      assert.ok(recovery.includes(reason), recovery);
+      assert.ok(recovery.startsWith('Vorgeschlagene Fassung · ' + gate + '\n'), 'The approved document itself needs no correction: ' + recovery);
+    }
+  }
+});
+
+test('damaged presentation records block neither a new version nor its approval', async () => {
+  const sha = text => 'sha256:' + createHash('sha256').update(text).digest('hex');
+  run.restore(PHASE);
+  const first = prepared('SD', edited('SD'));
+  assert.equal(first.record.document_version, 2);
+  const file = join(presentations(), first.id + '.json'), intact = fs.readFileSync(file, 'utf8');
+  const unbound = JSON.parse(intact);
+  delete unbound.record.presentation_digest;
+  unbound.digest = sha(JSON.stringify(unbound.record));
+  let expected = 2;
+  for (const [name, content] of [['empty', ''], ['cut off', intact.slice(0, 400)], ['not an object', 'null'], ['without digest', '{"record":{}}'],
+    ['invalid structure', JSON.stringify(unbound)]]) {
+    fs.writeFileSync(file, content);
+    const next = prepared('SD', edited('SD') + '\n<!-- ' + name + ' -->\n');
+    assert.equal(next.record.document_version, ++expected, name + ': the number of the damaged version is not given out again');
+  }
+  // Another document keeps its own numbers.
+  assert.equal(prepared('TP', edited('TP')).record.document_version, 2);
+  // Remains without a stored document, as an interrupted ordinary card leaves them.
+  fs.writeFileSync(join(presentations(), randomUUID() + '.json'), '');
+  const last = prepared('SD', edited('SD') + '\nFinal wording.\n');
+  assert.equal(last.record.document_version, expected + 1);
+  const { delivery } = await deliver(last);
+  const accepted = approve(approval(last));
+  assert.equal(accepted.outcome, 'accepted', JSON.stringify(accepted));
+  assert.equal(accepted.family_result.document_version, expected + 1);
+  assert.equal(runSealState(root, runText()).status, 'valid');
+  assert.equal(validateRevisionHistory(root, readSourceRevisions(run.state().content).receipts.at(-1)), true);
+  assert.equal(fs.readFileSync(file, 'utf8'), JSON.stringify(unbound), 'Nothing damaged is repaired or removed');
+  delivery.close();
+});
+
+test('two readable versions with the same place are still refused', () => {
+  run.restore(PHASE);
+  const first = prepared('SD', edited('SD'));
+  const envelope = JSON.parse(fs.readFileSync(join(presentations(), first.id + '.json'), 'utf8')), id = randomUUID();
+  envelope.record.presentation_id = id;
+  envelope.record.operation_id = id;
+  envelope.digest = 'sha256:' + createHash('sha256').update(JSON.stringify(envelope.record)).digest('hex');
+  fs.writeFileSync(join(presentations(), id + '.json'), JSON.stringify(envelope));
+  const result = offer('SD', edited('SD') + '\nLater wording.\n').prepare();
+  assert.equal(result.outcome, 'rejected', JSON.stringify(result));
+  assert.equal(result.reason, 'presentation_binding_invalid');
+});
+
+test('an interruption never leaves a part of a presentation record', () => {
+  run.restore(PHASE);
+  const { store, result } = preview('SD', edited('SD')), call = result.next_calls[0];
+  const worker = `import { createRunCommandService } from ${JSON.stringify(new URL('../lib/control-state/run-command-service.js', import.meta.url).href)};
+    const [input, materialGrants] = JSON.parse(process.argv[1]);
+    createRunCommandService({ materialGrants, checkpoint(stage) { if (stage === 'presentation_record_temp_written') process.exit(71); } })('agdf_prepare', input);`;
+  const interrupted = spawnSync(process.execPath, ['--input-type=module', '-e', worker, JSON.stringify([call.arguments, store.grants(call.arguments)])], { encoding: 'utf8' });
+  assert.equal(interrupted.status, 71, interrupted.stdout + interrupted.stderr);
+  const names = fs.readdirSync(presentations());
+  assert.ok(names.some(name => name.includes('.json.tmp-')), names.join(', '));
+  for (const name of names.filter(name => name.endsWith('.json'))) JSON.parse(fs.readFileSync(join(presentations(), name), 'utf8'));
+  assert.ok(prepared('SD', edited('SD')).record.document_version >= 2);
+  assert.ok(prepared('TP', edited('TP')).record.document_version === 2);
+});
+
+// Every reader imports the file functions by name, so the failure is published
+// to the modules the same way that Node publishes its own functions. Without a
+// position every matching call fails.
+function withFailure(names, matches, work, position = null) {
+  const original = Object.fromEntries(names.map(name => [name, fs[name]]));
+  let failures = 0, calls = 0;
+  for (const name of names) fs[name] = (path, ...rest) => {
+    if (typeof path === 'string' && matches(path.replaceAll('\\', '/')) && (++calls === position || position === null)) {
+      failures++;
+      throw Object.assign(Error(`EBUSY: resource busy or locked, open '${path}'`), { code: 'EBUSY', errno: -4082, syscall: 'open', path });
+    }
+    return original[name](path, ...rest);
+  };
+  syncBuiltinESMExports();
+  try { return work(); }
+  finally { Object.assign(fs, original); syncBuiltinESMExports(); assert.ok(failures, 'The failure was reached: ' + names); }
+}
+
+test('a failed read of an earlier version is reported and changes nothing', () => {
+  run.restore(PHASE);
+  const earlier = prepared('SD', edited('SD')), next = offer('SD', edited('SD') + '\nLater wording.\n');
+  const before = [runText(), fs.readdirSync(presentations()).sort().join()];
+  const failed = withFailure(['openSync', 'readFileSync'], path => path.endsWith(earlier.id + '.json'), () => next.prepare());
+  assert.notEqual(failed.outcome, 'accepted', JSON.stringify(failed));
+  assert.deepEqual([runText(), fs.readdirSync(presentations()).sort().join()], before);
+  assert.equal(next.prepare().family_result.document_version, 3);
+});
+
+test('a refused approval keeps its reason and names the next step', async () => {
+  run.restore(PHASE);
+  const version = prepared('SD', edited('SD'));
+  const undelivered = approve(approval(version));
+  assert.equal(undelivered.outcome, 'rejected');
+  assert.ok(recoveryOf(undelivered)?.includes('Approval: SD'), JSON.stringify(undelivered));
+  const { delivery } = await deliver(version);
+  const wrong = approve(approval(version, 'Freigeben'));
+  assert.equal(wrong.outcome, 'rejected');
+  assert.equal(wrong.reason, 'wrong_or_non_approval_response');
+  assert.ok(recoveryOf(wrong)?.includes('Approval: SD'), JSON.stringify(wrong));
+  const input = approval(version);
+  // Changed material and a version that a newer one has replaced stay refusals.
+  const material = join(presentations(), version.id + '.candidate'), text = fs.readFileSync(material);
+  fs.writeFileSync(material, text.toString().replace('adds this note', 'adds another note'));
+  const changed = approve(input);
+  fs.writeFileSync(material, text);
+  const newer = join(seeds, 'before-newer');
+  fs.cpSync(join(root, '.agdf'), newer, { recursive: true });
+  const replacement = prepared('SD', edited('SD') + '\nLater wording.\n');
+  await deliver(replacement).then(shown => shown.delivery.close());
+  const outdated = approve(input);
+  fs.rmSync(join(root, '.agdf'), { recursive: true });
+  fs.cpSync(newer, join(root, '.agdf'), { recursive: true });
+  for (const refused of [changed, outdated]) {
+    assert.equal(refused.outcome, 'rejected', JSON.stringify(refused));
+    assert.equal(refused.family_result.outcome, 'rejected', JSON.stringify(refused));
+    assert.match(refused.reason, /^[A-Za-z][A-Za-z0-9_]*$/u);
+    assert.ok(recoveryOf(refused)?.includes('Approval: SD'), JSON.stringify(refused));
+  }
+  delivery.close();
+});
+
+test('a temporary file error during approval can be repeated with the same command', async () => {
+  run.restore(PHASE);
+  const version = prepared('SD', edited('SD')), base = run.state().artefacts;
+  const { delivery } = await deliver(version);
+  const input = approval(version), before = runText();
+  for (const [name, functions, target] of [
+    ['presentation record', ['openSync', 'lstatSync'], version.id + '.json'],
+    ['prepared material', ['openSync', 'lstatSync'], version.id + '.candidate'],
+    ['proof of delivery', ['openSync', 'lstatSync'], version.id + '.chat'],
+    ['approved document', ['readFileSync'], base.get('SD').path],
+    ['document it depends on', ['readFileSync'], base.get('PRD').path],
+    ['folder check', ['realpathSync', 'statSync'], base.get('SD').path],
+  ]) {
+    // Every approval first confirms the whole Run and reports a failure there as
+    // unconfirmed. The next read belongs to the check of the revised version.
+    let position = 0, failed;
+    do failed = withFailure(functions, path => path.endsWith(target), () => approve(input), ++position);
+    while (failed.reason === 'seal_invalid' && failed.outcome === 'recovery_required');
+    assert.equal(failed.family_result.outcome, 'retryable_failure', name + ': ' + JSON.stringify(failed));
+    assert.equal(failed.reason, 'write_not_committed', name);
+    assert.match(failed.family_result.recovery, /^Retry the identical command/u, name);
+    assert.ok(!JSON.stringify([failed.reason, failed.family_result]).includes('EBUSY'), name + ' shows no system message or local path');
+    assert.equal(runText(), before, name);
+  }
+
+  assert.equal(approve(input).outcome, 'accepted', 'The same command succeeds once the file can be read');
+  delivery.close();
+});
+
+test('no approval rests on a read that failed', async () => {
+  run.restore(PHASE);
+  const version = prepared('SD', edited('SD'));
+  const { delivery } = await deliver(version);
+  delivery.close();
+  const input = approval(version), before = runText(), path = run.state().artefacts.get('UR').path;
+  // Some readers answer a failed read with a default instead of an error. Before
+  // the decision is written, none of these answers may reach it.
+  let position = 0, result;
+  do {
+    result = withFailure(['readFileSync'], file => file.endsWith(path), () => approve(input), ++position);
+    assert.notEqual(result.outcome, 'accepted', position + ': ' + JSON.stringify(result));
+  } while (runText() === before);
+  assert.ok(position > 10, 'The check reads the document several times: ' + position);
+  assert.equal(result.outcome, 'recovery_required', 'Only the confirmation after the write is missing');
+  assert.match(result.effect.allowed_after_approval, /^Draft or refine the Task\/Test Plan/u);
+});
+
+test('a byte order mark does not hide the result of a report', () => {
+  for (const parts of [false, true]) {
+    run.restore(PHASE);
+    const report = MARK + '# CD+Tests\n- decision: pass\n\nSynthetic result of the fixture.\n';
+    const { store, references: [source] } = transfer([{ slot: PHASE, content: report }], { parts });
+    const input = { ...run.envelope(), command: { kind: 'step.record', payload: { step: 'internal', internal_step: PHASE, decision: 'pass', source } } };
+    const recorded = send(store, 'agdf_record', input);
+    assert.equal(recorded.outcome, 'accepted', JSON.stringify(recorded));
+    const artefact = run.state().artefacts.get(PHASE);
+    assert.equal(fs.readFileSync(join(root, artefact.path), 'utf8'), report, 'The report keeps its exact bytes');
+    assert.equal(readArtefactHeading(root, artefact), PHASE);
+  }
+});
+
+test('a byte order mark does not hide the result of a QA report from later readers', () => {
+  run.restore('QA');
+  const report = MARK + withSyntheticQaContent('# QA: Synthetic report\n- decision: pass\n\n## Scope\nFixture scope fulfilled.\n## Evidence\nActual fixture results registered.\n## Risks\nNo applicable open finding.\n');
+  const { store, references: [material] } = transfer([{ slot: 'QA', content: report }]);
+  const recorded = send(store, 'agdf_record', { ...run.envelope(),
+    command: { kind: 'artefact.record', payload: { gate: 'QA', material, reviewed: true, reviewer: 'Synthetic reviewer', update_draft: false } } });
+  assert.equal(recorded.outcome, 'accepted', JSON.stringify(recorded));
+  assert.equal(approved('QA'), report, 'The report keeps its exact bytes');
+  assert.deepEqual(observeDecisionContent(root, run.state(), { gate: 'QA' }).gaps, []);
+});
+
+test('a byte order mark hides neither a proposal nor its document', async () => {
+  for (const parts of [false, true]) {
+    run.restore(PHASE);
+    const document = MARK + edited('SD'), version = prepared('SD', document, { mark: MARK, parts });
+    const { delivery, pages } = await deliver(version);
+    assert.ok(pages.map(page => page.text).join('').includes(document), 'The version is shown exactly as it will be stored');
+    const accepted = approve(approval(version));
+    assert.equal(accepted.outcome, 'accepted', JSON.stringify(accepted));
+    assert.equal(approved('SD'), document, 'The document keeps its exact bytes');
+    assert.equal(validateRevisionHistory(root, readSourceRevisions(run.state().content).receipts.at(-1)), true);
+    delivery.close();
+  }
+});

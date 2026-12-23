@@ -159,7 +159,7 @@ function publishArchive(root, journal, history, afterWrite) {
   if (existsSync(dirs.final) || existsSync(dirs.stage)) throw recoveryError(journal.run_id);
   mkdirSync(dirname(dirs.final), { recursive: true });
   mkdirSync(dirs.stage);
-  const write = stageArchiveFiles(dirs.stage, journal);
+  const write = stageArchiveFiles(dirs.stage, journal, stage => afterWrite(`archive_owner_${stage}`));
   mkdirSync(join(dirs.stage, "files")); afterWrite("archive_intent");
   for (const file of history.files) {
     if (byteDigest(journal.proposal_material?.path === file.path ? Buffer.from(journal.proposal_material.content) : readHistoryBytes(root, file.path)) !== file.digest) throw Error("AGDF_STALE_RUN_REVISION");

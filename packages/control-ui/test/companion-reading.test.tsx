@@ -645,6 +645,72 @@ it.each(['current', 'stale', 'superseded', 'foreign'])('shows a prerequisite rev
   if (mode === 'foreign') expect(screen.queryByText(message)).toBeNull();
 });
 
+const deliveredRevision = (run: ReturnType<typeof runData>) => ({ id: 'offer', at: '2026-12-22T10:00:00Z', kind: 'approval_requested', gate: 'SD', reason: null,
+  source_revision: true, document_version: 2, run_id: run.run_id, revision_id: run.revision_id });
+const showRevision = async (run: ReturnType<typeof runData>, items: Record<string, unknown>[], more: Record<string, unknown> = {}) => {
+  let observation: Record<string, unknown> = { run_id: run.run_id, revision_id: run.revision_id, events: { state: 'available', items }, ...more };
+  const read: ReadTransport = async path => (path.startsWith('/api/freshness')
+    ? { ...fixtureMeta, data: { unchanged: true }, companion_observation: observation }
+    : { ...runScope(run), companion_observation: observation }) as never;
+  const continuation: CompanionContinuation = { status: async () => 'ready', start: async () => 'pending' };
+  render(<App host="codex" compact transport={read} initialRunId={run.run_id} continuation={continuation}/>);
+  await screen.findByRole('heading', { name: run.run_id });
+  return { card: screen.getByRole('article', { name: 'PIT-Statuskarte' }), turn: () => document.querySelector('.companion-turn')?.textContent ?? '',
+    observe: async (next: Record<string, unknown>[], extra: Record<string, unknown> = {}) => {
+      observation = { ...observation, events: { state: 'available', items: next }, ...extra };
+      await act(async () => { fireEvent(document, new Event('visibilitychange')); });
+    } };
+};
+const REVISION_TURN = 'Du bist dranLies die überarbeitete Fassung im Chat und entscheide, ob du sie freigibst.Wenn die Fassung passt, antworte im Chat mit Approval: SD.';
+
+it('gives the turn to the person while a delivered revised version waits for its decision', async () => {
+  width(650);
+  const run = runData('run-a');
+  run.evaluation!.next_operation = { actor: 'agent', type: 'implement_approved_plan', operation_key: 'implementation.execute', effect: 'implementation', gate: 'CD+Tests' };
+  const offer = deliveredRevision(run), { card, turn, observe } = await showRevision(run, [offer]);
+  await waitFor(() => expect(turn()).toBe(REVISION_TURN));
+  expect(card.getAttribute('data-tone')).toBe('decision');
+  expect(screen.getByText('Du bist dran').getAttribute('role')).toBe('status');
+  expect(screen.queryByRole('button', { name: 'Run fortsetzen' })).toBeNull();
+  expect(screen.queryByText('Codex ist als Nächstes dran')).toBeNull();
+  // Every way back to the ordinary step.
+  const gate = run.evaluation!.current_gate!;
+  for (const [name, items, extra] of [
+    ['decided', [{ ...offer, id: 'done', kind: 'approval_recorded' }, offer], {}],
+    ['newer event', [{ ...offer, id: 'new', kind: 'document_recorded', source_revision: undefined }, offer], {}],
+    ['earlier Run revision', [{ ...offer, revision_id: 'earlier' }], {}],
+    ['another Run', [{ ...offer, run_id: 'run-b' }], {}],
+    ['ordinary request', [{ ...offer, source_revision: undefined }], {}],
+    ['no event', [], {}],
+    ['observed work', [offer], { activity: { target_id: fixtureMeta.target.target_id, run_id: run.run_id, revision_id: run.revision_id!, gate, expires_at: Date.now() + 25_000 } }],
+  ] as [string, Record<string, unknown>[], Record<string, unknown>][]) {
+    await observe([offer], { activity: undefined });
+    await waitFor(() => expect(turn(), name).toBe(REVISION_TURN));
+    await observe(items, extra);
+    await waitFor(() => expect(turn(), name).not.toContain('Du bist dran'));
+    if (name !== 'observed work') expect(await screen.findByRole('button', { name: 'Run fortsetzen' }), name).toBeTruthy();
+    expect(turn(), name).not.toContain('Approval: SD');
+  }
+});
+
+it.each(['blocked', 'another gate', 'completed'])('ranks a delivered revised version before the step of the previous one, but not after completion (%s)', async mode => {
+  width(650);
+  const { run } = fixture();
+  if (mode === 'another gate') run.evaluation!.control_assessment = { state: 'open', authorizes: false };
+  if (mode === 'completed') {
+    run.lifecycle = 'completed';
+    run.persisted!.current_gate = run.evaluation!.current_gate = 'OR';
+    run.evaluation!.missing_approval = 'none';
+    run.evaluation!.control_assessment = { state: 'completed', authorizes: false };
+    run.evaluation!.completion = { status: 'completed', gate: 'OR', fulfilled: true };
+  }
+  const { turn } = await showRevision(run, [deliveredRevision(run)]);
+  if (mode === 'completed') { expect(turn()).not.toContain('Du bist dran'); return; }
+  await waitFor(() => expect(turn()).toBe(REVISION_TURN));
+  expect(screen.queryByText('Approval: PRD')).toBeNull();
+  expect(screen.queryByRole('button', { name: /Entwurf öffnen|Befund öffnen/ })).toBeNull();
+});
+
 it('dates earlier events of the selected Codex Run and hides the history once the session expires', async () => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date(2026, 10, 17, 12, 0));

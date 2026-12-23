@@ -98,6 +98,13 @@ export function CompanionCard({ state, data, observation, current, confirmedGate
     : undefined;
   const displayedPhase = observedGate ? gateName(observedGate) : undefined;
   const latest = eventHistory?.state === 'available' && Array.isArray(eventHistory.items) ? eventHistory.items[0] : undefined;
+  // The event proves that the whole revised version was shown in the chat. Its
+  // decision comes first, because every step on the previous version may be lost.
+  const revisionWaiting = current && confirmedGate && !mismatch && !work && !state.refreshing
+    && assessment !== 'completed' && assessment !== 'unconfirmed'
+    && !!latest?.source_revision && latest.kind === 'approval_requested' && !!latest.gate
+    && latest.run_id === data.run_id && !!latest.revision_id && latest.revision_id === data.revision_id;
+  const decides = human || revisionWaiting;
   const reviewOutcome = current && confirmedGate && pending && !mismatch && !work && !state.refreshing
     && latest && (latest.kind === 'revision_review_required' || latest.source_revision && ['approval_requested','approval_recorded'].includes(latest.kind))
     && latest.run_id === data.run_id
@@ -109,17 +116,18 @@ export function CompanionCard({ state, data, observation, current, confirmedGate
     : displayedPhase ? `Das Vorhaben ist in der Phase „${displayedPhase}“.`
     : expired ? 'Die Sitzung ist abgelaufen.' : 'Der aktuelle Stand konnte nicht bestätigt werden.';
   const status = reviewOutcome || phaseStatus;
-  const tone = previous || expired ? 'previous' : blocked ? 'blocked' : human ? 'decision' : completed ? 'completed' : work ? 'working' : undefined;
+  const tone = previous || expired ? 'previous' : revisionWaiting ? 'decision' : blocked ? 'blocked' : human ? 'decision' : completed ? 'completed' : work ? 'working' : undefined;
   const widthHintId = useId();
   const stepId = useId();
-  const showSourceHint = current && !blocked && showWidthHint && !!resource && !sourceInReader;
+  const showSourceHint = current && !revisionWaiting && !blocked && showWidthHint && !!resource && !sourceInReader;
   const displayGate = confirmedGate && !previous ? gateMark : undefined;
   const currentStep = displayGate?.mark === 'current' && companion?.route !== 'undecided'
     ? marks.indexOf(displayGate) + 1 : 0;
   const nextStep = companion?.next_text || evaluation?.next_action_de;
   const review = waiting && !!resource;
   const acceptance = waiting && gate === 'UAT';
-  const reason = differentNextStep ? evaluation?.next_action_de || evaluation?.next_allowed_action
+  const reason = revisionWaiting ? 'Lies die überarbeitete Fassung im Chat und entscheide, ob du sie freigibst.'
+    : differentNextStep ? evaluation?.next_action_de || evaluation?.next_allowed_action
     : acceptance ? resource ? 'Prüfe das gelieferte Ergebnis und die offenen Punkte. Entscheide dann, ob du das Ergebnis abnimmst.'
       : 'Die aktuelle Abnahmeunterlage ist noch nicht verfügbar.'
     : waiting && !resource ? 'Der registrierte Entwurf ist nicht verfügbar.'
@@ -128,7 +136,7 @@ export function CompanionCard({ state, data, observation, current, confirmedGate
     : nextStep;
   const turnText = work?.turn.what || reason;
   const separateNextStep = work && reason !== turnText ? reason : null;
-  const offerApproval = waiting && canOfferApproval && !!resource;
+  const offerApproval = !revisionWaiting && waiting && canOfferApproval && !!resource;
   const approval = current && offerApproval ? evaluation?.missing_approval : null;
   const pendingVersion = approval && data.document_states?.find(row => row.type === gate && row.version_kind === 'draft'
     && row.run_id === data.run_id && row.revision_id === data.revision_id)?.document_version;
@@ -152,26 +160,27 @@ export function CompanionCard({ state, data, observation, current, confirmedGate
     && observation?.revision_id === data.revision_id && !!companion?.decision_material_version
     && observation?.delivered_material_version === companion.decision_material_version;
   const action = current && visible && snapshotId && data.revision_id && data.lifecycle === 'active'
-    && ((offerApproval && !chatShowsDecision) || (pending && evaluation?.next_operation?.actor === 'agent'));
+    && ((offerApproval && !chatShowsDecision) || (!revisionWaiting && pending && evaluation?.next_operation?.actor === 'agent'));
 
   return <article className="compact-run companion-card" data-tone={tone} aria-label="PIT-Statuskarte"
     data-display-gate={displayGate?.gate} data-display-gate-state={displayGate?.mark}>
     <div className="companion-figure-block">
       <RunFigure state={state} enabled={enabled} visible={visible} motion={motion} companion/>
-      <p className="companion-signal" role={!human || previous || expired ? 'status' : undefined}>{status}</p>
+      <p className="companion-signal" role={!decides || previous || expired ? 'status' : undefined}>{status}</p>
     </div>
     <h2 tabIndex={-1} data-focus-id="companion-run-heading">{title}</h2>
     {goal && <p className="companion-goal" ref={goalPreview}>{goal}</p>}
-    {(blocked || human || pending || reason || resource) && <div className="companion-turn">
-      <strong role={human && !previous && !expired ? 'status' : undefined}>{previous || expired ? 'Zuletzt beobachteter Schritt' : human ? 'Du bist dran' : blocked ? 'Klärung nötig'
+    {(blocked || decides || pending || reason || resource) && <div className="companion-turn">
+      <strong role={decides && !previous && !expired ? 'status' : undefined}>{previous || expired ? 'Zuletzt beobachteter Schritt' : decides ? 'Du bist dran' : blocked ? 'Klärung nötig'
         : work ? work.turn.who : evaluation?.next_operation?.actor === 'agent' ? 'Codex ist als Nächstes dran' : 'Als Nächstes'}</strong>
       {turnText && <p id={reason && !separateNextStep ? stepId : undefined}>{turnText}</p>}
-      {blocked && companion?.next_text && companion.next_text !== reason && <p>{companion.next_text}</p>}
-      {resource && source && !expired && !sourceInReader &&
+      {revisionWaiting && <p className="compact-muted">Wenn die Fassung passt, antworte im Chat mit <code>{`Approval: ${latest.gate}`}</code>.</p>}
+      {blocked && !revisionWaiting && companion?.next_text && companion.next_text !== reason && <p>{companion.next_text}</p>}
+      {resource && source && !revisionWaiting && !expired && !sourceInReader &&
         <button type="button" className="companion-source" aria-disabled={!current || sourcePending || undefined}
           aria-describedby={showSourceHint ? widthHintId : undefined} data-focus-id={`companion:${resource.resource_id}`}
           onClick={() => { if (current && !sourcePending) onOpen(resource, source.digest); }}>{resource.type === 'OR' ? 'Lieferbericht öffnen' : blocked ? 'Befund öffnen' : acceptance ? 'Abnahmeunterlage öffnen' : `${resource.type}-Entwurf öffnen`}</button>}
-      {current && !resource && blocked && <p className="compact-muted">Kein passender registrierter Befund verfügbar.</p>}
+      {current && !resource && blocked && !revisionWaiting && <p className="compact-muted">Kein passender registrierter Befund verfügbar.</p>}
       {approval && <p className="compact-muted">{acceptance ? 'Wenn du das Ergebnis abnimmst, antworte im Chat mit ' : 'Wenn der Entwurf passt, antworte im Chat mit '}<code>{approval}</code>.</p>}
       {pendingVersion && gate && <p>{companionEventLabel({ gate, kind: 'approval_requested', document_version: pendingVersion }, registry.locales.de)}</p>}
       {action && continuation && snapshotId && data.revision_id && <CompanionContinuationAction

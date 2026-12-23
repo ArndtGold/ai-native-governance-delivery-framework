@@ -1,0 +1,38 @@
+## Produktanforderungen prüfen und entscheiden
+
+PRD: Fix review findings from PR #89 in revision presentation, approval and companion status
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Ziel: Wer ein bereits freigegebenes Dokument überarbeitet, soll die neue Fassung vollständig lesen können, die gültige Freigabe kennen und nicht dazu verleitet werden, an der alten Fassung weiterzuarbeiten. Dafür werden die neun Fehler aus PR #89 korrigiert.
+- Umfang: Schlusstext, Seitenumbruch, Wiederholung der letzten Seite, begründete Ablehnungen, sicheres Schreiben der Präsentationsdatei, wiederholbare Freigabe, Vorschau-Link, Dateien mit Byte-Order-Mark und die Statuskarte; je Kriterium ein Regressionstest. Nicht enthalten sind andere Freigaberegeln, neue Formate oder Befehle, eine Neugestaltung der Karte, der Claude-Begleiter im Terminal, die Reparatur beschädigter Dateien sowie Version, Release, Commit und Push.
+- Entscheidungen: Die Statuskarte kehrt nach der Entscheidung, einem neueren Ereignis, einem neuen Run-Stand oder erkennbarer Arbeit des Agenten zum normalen Zustand zurück. Nur die identische Wiederholung einer Neufassung zeigt die letzte Seite erneut. Seitendarstellung, eindeutige Fassungsnummern, Fehlertrennung und Linkform legt das SD fest.
+- AC-001: Die letzte Seite nennt `Approval: <Gate>` für das vorgelegte Dokument als normalen Text, auf Deutsch und Englisch.
+- AC-002: Jede Seite ist für sich lesbar: Codeblöcke sind geschlossen, fortgesetzte Tabellen wiederholen ihren Kopf, und Folgen und Schlusstext stehen nie in einem Codeblock. Der Dokumentinhalt bleibt unverändert.
+- AC-003: Eine identische Wiederholung liefert jede Seite erneut, auch die letzte samt Freigabeaufruf. Geänderte Anfragen werden weiter abgewiesen.
+- AC-004: Fehlt einer überarbeiteten SD oder TP die Zusammenfassung oder ein Feld, nennt die Ablehnung Dokument, Grund und erwartete Stelle.
+- AC-005: Eine beschädigte Präsentationsdatei sperrt keine Neufassung mehr. Die Fassungsnummer bleibt eindeutig, die Datei bleibt unberührt, und ein vorübergehender Lesefehler gilt nicht als Beschädigung.
+- AC-006: Bricht das Schreiben ab, gibt es entweder keine oder eine vollständige Präsentationsdatei, und der Vorgang lässt sich wiederholen.
+- AC-007: Ein kurzer Dateifehler bei der Freigabe ist wiederholbar, nennt keinen lokalen Pfad als Grund, und derselbe Befehl gelingt danach.
+- AC-008: Eine inhaltliche Ablehnung bleibt eine Ablehnung und nennt jetzt den nächsten Schritt.
+- AC-009: Der Vorschau-Link zeigt unter Windows, macOS und Linux auf die vorhandene Datei, auch in der gewöhnlichen PRD-Karte.
+- AC-010: Anträge und Berichte mit Byte-Order-Mark werden ausgewertet, das gespeicherte Dokument behält seine genauen Bytes.
+- AC-011: Wartet eine Neufassung auf die Entscheidung, zeigt die Statuskarte „Du bist dran“ mit der Freigabeformel und bietet „Run fortsetzen“ nicht an.
+- AC-012: Die bestehenden Prüfungen für Core, MCP-Server, Oberfläche und CLI sowie Payload-Budget und Kompatibilität bestehen.
+
+Das Lösungsdesign entwerfen; die Implementierung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: PRD.
+
+Produktanforderungen · Fassung 1
+
+<details><summary>Technische Details</summary>
+
+Run-ID: `run-ba8f2abe-3824-4feb-8c9d-7b03d8dadd18`
+
+Revision: `0d4b1101-f3a0-44e8-bcbc-cbbf3ffb89b7`
+
+SHA-256: `sha256:cf7419d0607ffe7cd13572cf16dc9dea2456d1cd4a1ee039b84f97d71b6d5fcd`
+
+</details>

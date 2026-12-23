@@ -1,7 +1,7 @@
 // Private transaction metadata. Never include a device ID in the portable
 // manifest or derive a path from the contents of the ownership index.
 import { lstatSync, mkdirSync, readFileSync, readdirSync, rmdirSync, unlinkSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { atomicWrite, fileIdentity, fsyncDirectory } from '../owned-file-lock.js';
 import { byteDigest } from './run-revision-history.js';
 
@@ -15,7 +15,11 @@ function id(path, directory = false) {
 }
 const marker = journal => JSON.stringify({ operation_id: journal.operation_id, manifest_digest: journal.archive.digest }) + '\n';
 
-export function stageArchiveFiles(dir, journal) {
+// The index uses an operation-specific temporary name so that recovery can
+// recognize an interrupted index update of this transaction.
+const indexTemporary = (proof, journal) => join(proof, 'index.json.tmp-' + journal.operation_id);
+
+export function stageArchiveFiles(dir, journal, ownerCheckpoint) {
   const proof = join(dir, '.proof');
   mkdirSync(proof, { mode: 0o700 });
   const index = { version: 1, operation: journal.operation_id, digest: journal.archive.digest,
@@ -27,11 +31,12 @@ export function stageArchiveFiles(dir, journal) {
       temporaryPath: path + '.tmp-' + journal.operation_id, checkpoint,
       witness: { path: join(proof, name), record(identity) {
         index.slots[name] = identity;
-        atomicWrite(join(proof, 'index.json'), JSON.stringify(index));
+        atomicWrite(join(proof, 'index.json'), JSON.stringify(index), { temporaryPath: indexTemporary(proof, journal),
+          ...(checkpoint ? { checkpoint: stage => checkpoint('index_' + stage) } : {}) });
       } },
     });
   }
-  write('OWNER.json', marker(journal));
+  write('OWNER.json', marker(journal), ownerCheckpoint);
   return write;
 }
 
@@ -49,22 +54,29 @@ export function reconcileArchive(dirs, journal, expected) {
     if (rollback) fail();
     return; // A validated committed archive can already be retired or predate proofs.
   }
-  const path = join(proof, 'index.json');
+  const path = join(proof, 'index.json'), indexTemp = indexTemporary(proof, journal);
   let indexId = id(path);
-  if (!indexId || stat(path).size > BigInt(2048 + 128 * journal.archive.files.length)) fail();
-  const raw = readFileSync(path, 'utf8');
-  const index = JSON.parse(raw);
+  // Staging records OWNER.json first. Before that record exists, only a rollback
+  // can meet the stage, and OWNER.json is then the single in-flight entry.
+  if (!indexId && !rollback) fail();
+  if (indexId && stat(path).size > BigInt(2048 + 128 * journal.archive.files.length)) fail();
+  const raw = indexId ? readFileSync(path, 'utf8') : null;
+  const index = raw !== null ? JSON.parse(raw) : { version: 1, operation: journal.operation_id,
+    digest: journal.archive.digest, directory: id(dir, true), proof: id(proof, true), phase: 'writing', slots: {} };
   if (index?.version !== 1 || index.operation !== journal.operation_id || index.digest !== journal.archive.digest ||
       index.directory !== id(dir, true) || index.proof !== id(proof, true) ||
       !['writing', phase].includes(index.phase) || !index.slots || Array.isArray(index.slots) ||
-      typeof index.slots !== 'object' || !index.slots['OWNER.json']) fail();
+      typeof index.slots !== 'object' || raw !== null && !index.slots['OWNER.json']) fail();
   const names = ['OWNER.json', ...journal.archive.files, 'manifest.json'];
   const slots = Object.keys(index.slots);
   if (slots.some((name, i) => name !== names[i]) || new Set(Object.values(index.slots)).size !== slots.length) fail();
+  // Staging writes one name at a time, so an interrupted rollback can hold at most
+  // the next unrecorded name in staging order.
+  const inFlight = rollback ? names[slots.length] : undefined;
   const suffix = '.tmp-' + journal.operation_id;
   const allowed = list => new Set(list.flatMap(name => [name, name + suffix]));
   const outer = allowed(['OWNER.json', 'manifest.json']), inner = allowed(journal.archive.files);
-  const links = new Set(['index.json', ...slots]);
+  const links = new Set(['index.json', basename(indexTemp), ...slots, ...(inFlight ? [inFlight] : [])]);
   if (readdirSync(dir).some(name => !outer.has(name) && name !== '.proof' && name !== 'files') ||
       readdirSync(proof).some(name => !links.has(name)) ||
       (id(files, true) && readdirSync(files).some(name => !inner.has(name)))) fail();
@@ -74,6 +86,25 @@ export function reconcileArchive(dirs, journal, expected) {
     const final = name.endsWith('.bin') ? join(files, name) : join(dir, name);
     const temp = final + suffix, link = join(proof, name);
     const a = id(final), b = id(temp), w = id(link), recorded = index.slots[name];
+    if (!recorded && name === inFlight && !a && (b || w)) {
+      // The interrupted entry: temp and witness are one file when both exist,
+      // and they hold no more than a prefix of the expected snapshot bytes.
+      if (b && w && b !== w) fail();
+      const bytes = name === 'OWNER.json' ? Buffer.from(marker(journal)) :
+        name === 'manifest.json' ? Buffer.from(expected.text) : expected.files[i - 1].bytes;
+      const check = () => {
+        if (id(dir, true) !== index.directory || id(proof, true) !== index.proof || id(temp) !== b || id(link) !== w) fail();
+        for (const target of [b && temp, w && link].filter(Boolean)) {
+          if (stat(target).size > BigInt(bytes.length)) fail();
+          const observed = readFileSync(target);
+          if (!bytes.subarray(0, observed.length).equals(observed)) fail();
+        }
+      };
+      check();
+      if (b) payloads.push({ data: temp, check });
+      if (w) witnesses.push({ link, recorded: w });
+      continue;
+    }
     if (a && b || !rollback && !a || (a || b || w) && !recorded) fail();
     if (!recorded) continue;
     if (typeof recorded !== 'string' || !/^[0-9]+:[1-9][0-9]*$/u.test(recorded) ||
@@ -99,10 +130,20 @@ export function reconcileArchive(dirs, journal, expected) {
     if (rollback && data) payloads.push({ data, check });
     if (w) witnesses.push({ link, recorded });
   }
-  if (id(path) !== indexId || readFileSync(path, 'utf8') !== raw) fail();
+  if (id(path) !== indexId || raw !== null && readFileSync(path, 'utf8') !== raw) fail();
+  // An interrupted index update of this operation never is the authoritative record.
+  // Its bytes can only start like an index of this exact operation and archive.
+  if (id(indexTemp)) {
+    const head = Buffer.from(JSON.stringify({ version: 1, operation: journal.operation_id, digest: journal.archive.digest }).slice(0, -1));
+    if (stat(indexTemp).size > BigInt(2048 + 128 * journal.archive.files.length)) fail();
+    const observed = readFileSync(indexTemp), shared = Math.min(observed.length, head.length);
+    if (!observed.subarray(0, shared).equals(head.subarray(0, shared))) fail();
+    unlinkSync(indexTemp);
+    fsyncDirectory(proof);
+  }
   if (index.phase === 'writing') {
     index.phase = phase;
-    atomicWrite(path, JSON.stringify(index));
+    atomicWrite(path, JSON.stringify(index), { temporaryPath: indexTemp });
     indexId = id(path);
   }
   // Reverse order keeps OWNER until all payloads have been dealt with.

@@ -38,6 +38,7 @@ import { existsSync } from 'node:fs';
 import { createRunCommand, creationRunId } from './run-create-command.js';
 import { assertCanonicalRunStore } from './run-store-inspection.js';
 import { grantedMaterial } from './run-material.js';
+import { withoutByteOrderMark } from './run-text.js';
 import { ownedRecordingGitObservation } from './run-verified-change.js';
 import { withControlRecovery } from './control-layout.js';
 import { PLANNING_COMMAND_KINDS } from './run-command-schema.js';
@@ -115,7 +116,8 @@ function proposalInput(root, input, grants) {
   const material = grantedMaterial(input, reference, grants);
   if (material.slot !== PROPOSAL_MATERIAL_SLOT) throw Object.assign(Error('material_binding_invalid'), {
     recovery: `A source revision proposal must be staged in slot ${PROPOSAL_MATERIAL_SLOT}, not ${material.slot}. Stage it with the material_call of operation-contract agdf_revise/${input.command.kind}, then retry with the new reference. No command was dispatched.` });
-  return { reference: canonical, material: { path: canonical.path, digest: canonical.digest, content: material.content }, candidate, reviews };
+  // The history validates the archived proposal by parsing it again, so it is kept without the mark.
+  return { reference: canonical, material: { path: canonical.path, digest: canonical.digest, content: withoutByteOrderMark(material.content) }, candidate, reviews };
 }
 function recoveryHint(input, outcome, reason) {
   const de = input.presentation_language === 'de';

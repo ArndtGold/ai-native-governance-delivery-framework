@@ -1,0 +1,522 @@
+{
+  "schema_version": "3",
+  "target_id": "sha256:afb31873efa91d892b9046631268d79f1c8cb43aa392c0ef5e4d2fd500293f10",
+  "run_id": "run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac",
+  "expected_revision_id": "a706d7c0-063a-4757-bd25-f417321ae083",
+  "operation_id": "3f43cb7f-0579-44b7-86d4-511bb558d271",
+  "source_gate": "SD",
+  "reason": "The approved SDD-002 requires a lock error for every .reclaim guard that names another victim, even when its owner is dead. After an inspector and the next writer die in sequence this blocks the path until someone deletes the guard, which contradicts the PRD recovery path. The implemented correction (code review finding CR-004) therefore deviates from the approved SD.",
+  "intended_change": "SDD-002 retires an abandoned guard whichever lock generation it names. SDD-002 and SDD-004 additionally state the reviewed handling of already retired or replaced records, the content check of the index temporary file and the pairing of temporary file and witness.",
+  "sources": [
+    {
+      "type": "UR",
+      "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/UR.md",
+      "digest": "sha256:14f28b4e21d9d9571c39c64deb347bee2bed16c12ea4a55d771dfef488901ff5"
+    },
+    {
+      "type": "PRD",
+      "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/PRD.md",
+      "digest": "sha256:e4893da61ed0443fb633039a97a1ed8d8a56347a1d9cbb548870059a71b9c784"
+    },
+    {
+      "type": "SD",
+      "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/SD.md",
+      "digest": "sha256:33d5dfee514c2c2e841a369271118ab87db06f2c174d20055aba59f1c1c7710c"
+    },
+    {
+      "type": "TP",
+      "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/TP.md",
+      "digest": "sha256:f3992b00965af6c70413ca3b844def61fb290b0dc3d63fc3d50cb15244b16474"
+    }
+  ],
+  "impact_assessment": {
+    "reviewer": "Claude (agent, checked the revised text against the PRD, the implementation and its regression tests)",
+    "earliest_source": "SD",
+    "upstream": [
+      {
+        "type": "UR",
+        "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/UR.md",
+        "digest": "sha256:14f28b4e21d9d9571c39c64deb347bee2bed16c12ea4a55d771dfef488901ff5",
+        "rationale": "The requested outcome, repairing the five PR #96 regressions, is unchanged."
+      },
+      {
+        "type": "PRD",
+        "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/PRD.md",
+        "digest": "sha256:e4893da61ed0443fb633039a97a1ed8d8a56347a1d9cbb548870059a71b9c784",
+        "rationale": "Section 4 already requires that leftover guards are ignored or retired without manual deletion and that abandoned locks are reclaimable; only the design contradicted it."
+      }
+    ],
+    "analyses": [
+      {
+        "type": "Brownfield Review",
+        "disposition": "retain",
+        "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/BROWNFIELD_REVIEW.md",
+        "digest": "sha256:566ee10c76a13322daf0e287de2ca82cb7aea39df9402853b73fe04a4401fb6f",
+        "reason": "The same owner module and callers are affected; no new dependency, format or interface results from the revised decision."
+      }
+    ],
+    "implementation_evidence": "packages/core/lib/owned-file-lock.js (reclaimAbandonedLock, retireInspector, atomicWrite) and packages/core/lib/control-state/run-archive-ownership.js (reconcileArchive) already implement the revised text; the test \"a dead guard for an earlier generation is retired beside a newer dead lock\" in packages/core/test/run-lock-test.js fails on main 20e29bb4 and passes with the change.",
+    "unresolved": []
+  },
+  "policy_version": 2,
+  "initiating_phase": "QA",
+  "changed_statements": [
+    {
+      "type": "SD",
+      "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/SD.md",
+      "digest": "sha256:33d5dfee514c2c2e841a369271118ab87db06f2c174d20055aba59f1c1c7710c",
+      "statement": "in `reclaimAbandonedLock` when the existing `.reclaim` guard is not abandoned or names another victim, and in `retireInspector` when a contender record is live;",
+      "intended_change": "Throw the retryable lock error only for a guard that is not abandoned; retire an abandoned guard of any generation; treat an already retired record as done and a replaced record as contention.",
+      "reason": "A dead guard of an earlier generation would otherwise block every later reclaim permanently, contrary to PRD section 4."
+    },
+    {
+      "type": "SD",
+      "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/SD.md",
+      "digest": "sha256:33d5dfee514c2c2e841a369271118ab87db06f2c174d20055aba59f1c1c7710c",
+      "statement": "the operation-specific index temporary file is accepted and removed in rollback and commit;",
+      "intended_change": "Remove the index temporary file only after size and content prefix match this operation and archive digest, and keep the temporary file paired with a linked witness after a later error.",
+      "reason": "The code review tightened the removal proof and closed a rollback dead end; the design has to state both."
+    }
+  ],
+  "quality_assessment": [
+    {
+      "record": {
+        "type": "Brownfield Review",
+        "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/BROWNFIELD_REVIEW.md",
+        "digest": "sha256:566ee10c76a13322daf0e287de2ca82cb7aea39df9402853b73fe04a4401fb6f",
+        "status": "done"
+      },
+      "record_digest": "sha256:3bc4c051566f806faab31b33f92a096e69b4c4d0ec39b9c401024ce4c3280908",
+      "operation_id": "11c08262-1dd8-4d49-8b3a-a9d2644c10ee",
+      "source_set_digest": "sha256:bddccfdc4e8c9457bf5ef0bb43042d9af0d069717b9905e0ef8ec7e3c207f3a7",
+      "sources": [
+        {
+          "digest": "sha256:14f28b4e21d9d9571c39c64deb347bee2bed16c12ea4a55d771dfef488901ff5",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/UR.md",
+          "status": "approved",
+          "type": "UR"
+        }
+      ],
+      "association": "current",
+      "disposition": "retain",
+      "reason": "Depends only on the unchanged UR; route, scope and affected owners stay the same."
+    },
+    {
+      "record": {
+        "type": "Brownfield Analysis",
+        "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/BROWNFIELD_ANALYSIS.md",
+        "digest": "sha256:f0fd8b1ce77e57e526b5cf15779750c21543e0d101203af3325b035cab20016e",
+        "status": "done"
+      },
+      "record_digest": "sha256:86c023bd70d1cac32b8e867031f8b4104b86e669f8f4108c92fb762ba4ec612c",
+      "operation_id": "3c0460a6-ac9a-4d38-bf37-42896f46ed49",
+      "source_set_digest": "sha256:e09d00223a7597003d130b7f603bbbb6e8e23849dd74bf261bd41ce3d7bdad02",
+      "sources": [
+        {
+          "digest": "sha256:14f28b4e21d9d9571c39c64deb347bee2bed16c12ea4a55d771dfef488901ff5",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/UR.md",
+          "status": "approved",
+          "type": "UR"
+        },
+        {
+          "digest": "sha256:e4893da61ed0443fb633039a97a1ed8d8a56347a1d9cbb548870059a71b9c784",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/PRD.md",
+          "status": "approved",
+          "type": "PRD"
+        },
+        {
+          "digest": "sha256:33d5dfee514c2c2e841a369271118ab87db06f2c174d20055aba59f1c1c7710c",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/SD.md",
+          "status": "approved",
+          "type": "SD"
+        },
+        {
+          "digest": "sha256:f3992b00965af6c70413ca3b844def61fb290b0dc3d63fc3d50cb15244b16474",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/TP.md",
+          "status": "approved",
+          "type": "TP"
+        },
+        {
+          "digest": "sha256:566ee10c76a13322daf0e287de2ca82cb7aea39df9402853b73fe04a4401fb6f",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/BROWNFIELD_REVIEW.md",
+          "status": "done",
+          "type": "Brownfield Review"
+        },
+        {
+          "digest": null,
+          "path": "",
+          "status": "missing",
+          "type": "UX Intent Definition"
+        }
+      ],
+      "association": "current",
+      "disposition": "reassess",
+      "reason": "Consumed the superseded SD or a record derived from it and must be assessed against the revised SDD-002 and SDD-004."
+    },
+    {
+      "record": {
+        "type": "CD+Tests",
+        "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/CD_TESTS.md",
+        "digest": "sha256:965229a29c8aad84407287f70230ea8edd9bf93cf521918cc3799495d57b6ebd",
+        "status": "done"
+      },
+      "record_digest": "sha256:11b6b6f6b6d1974378323a30ec21a8365518b6a7fcfaad9d01a2d95d82d860f6",
+      "operation_id": "beabf3c0-6f59-48a1-96ed-d3d281eb875c",
+      "source_set_digest": "sha256:cca5123703e614c91b318573e69024b74ab94c71630ecbe690dfe4a464a2fec8",
+      "sources": [
+        {
+          "digest": "sha256:14f28b4e21d9d9571c39c64deb347bee2bed16c12ea4a55d771dfef488901ff5",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/UR.md",
+          "status": "approved",
+          "type": "UR"
+        },
+        {
+          "digest": "sha256:e4893da61ed0443fb633039a97a1ed8d8a56347a1d9cbb548870059a71b9c784",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/PRD.md",
+          "status": "approved",
+          "type": "PRD"
+        },
+        {
+          "digest": "sha256:33d5dfee514c2c2e841a369271118ab87db06f2c174d20055aba59f1c1c7710c",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/SD.md",
+          "status": "approved",
+          "type": "SD"
+        },
+        {
+          "digest": "sha256:f3992b00965af6c70413ca3b844def61fb290b0dc3d63fc3d50cb15244b16474",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/TP.md",
+          "status": "approved",
+          "type": "TP"
+        },
+        {
+          "digest": "sha256:f0fd8b1ce77e57e526b5cf15779750c21543e0d101203af3325b035cab20016e",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/BROWNFIELD_ANALYSIS.md",
+          "status": "done",
+          "type": "Brownfield Analysis"
+        }
+      ],
+      "association": "current",
+      "disposition": "reassess",
+      "reason": "Consumed the superseded SD or a record derived from it and must be assessed against the revised SDD-002 and SDD-004."
+    },
+    {
+      "record": {
+        "type": "CR",
+        "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/CODE_REVIEW.md",
+        "digest": "sha256:e326d4782258b370532885c513b64dcb60b7e81fdbeabe1aacc2b91707588263",
+        "status": "done"
+      },
+      "record_digest": "sha256:ba9e4a5b8e8cde415c9a552c6f888c161385336a4ad3e8d57d81e5955c5fa302",
+      "operation_id": "b1c6a8e1-86c5-4932-b9fa-4743286213f2",
+      "source_set_digest": "sha256:0e580f4f1e2eeeb826289fc0b1fd0325f48e8f57f2ea828b1bf1cd7b202b608c",
+      "sources": [
+        {
+          "digest": "sha256:14f28b4e21d9d9571c39c64deb347bee2bed16c12ea4a55d771dfef488901ff5",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/UR.md",
+          "status": "approved",
+          "type": "UR"
+        },
+        {
+          "digest": "sha256:e4893da61ed0443fb633039a97a1ed8d8a56347a1d9cbb548870059a71b9c784",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/PRD.md",
+          "status": "approved",
+          "type": "PRD"
+        },
+        {
+          "digest": "sha256:33d5dfee514c2c2e841a369271118ab87db06f2c174d20055aba59f1c1c7710c",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/SD.md",
+          "status": "approved",
+          "type": "SD"
+        },
+        {
+          "digest": "sha256:f3992b00965af6c70413ca3b844def61fb290b0dc3d63fc3d50cb15244b16474",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/TP.md",
+          "status": "approved",
+          "type": "TP"
+        },
+        {
+          "digest": "sha256:965229a29c8aad84407287f70230ea8edd9bf93cf521918cc3799495d57b6ebd",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/CD_TESTS.md",
+          "status": "done",
+          "type": "CD+Tests"
+        }
+      ],
+      "association": "current",
+      "disposition": "reassess",
+      "reason": "Consumed the superseded SD or a record derived from it and must be assessed against the revised SDD-002 and SDD-004."
+    },
+    {
+      "record": {
+        "type": "TP Review",
+        "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/TP_REVIEW.md",
+        "digest": "sha256:9cff4189af99dbe7aa080536c73b9d0051239edd24b1314ed1bf443b92074c35",
+        "status": "revise"
+      },
+      "record_digest": "sha256:562f017dcc0374427d8d6cf4ddceb34f4f471a7d10d65693f3140ff3797e81de",
+      "operation_id": "14715332-d651-46c4-8388-434eb3468c2d",
+      "source_set_digest": "sha256:0e580f4f1e2eeeb826289fc0b1fd0325f48e8f57f2ea828b1bf1cd7b202b608c",
+      "sources": [
+        {
+          "digest": "sha256:14f28b4e21d9d9571c39c64deb347bee2bed16c12ea4a55d771dfef488901ff5",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/UR.md",
+          "status": "approved",
+          "type": "UR"
+        },
+        {
+          "digest": "sha256:e4893da61ed0443fb633039a97a1ed8d8a56347a1d9cbb548870059a71b9c784",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/PRD.md",
+          "status": "approved",
+          "type": "PRD"
+        },
+        {
+          "digest": "sha256:33d5dfee514c2c2e841a369271118ab87db06f2c174d20055aba59f1c1c7710c",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/SD.md",
+          "status": "approved",
+          "type": "SD"
+        },
+        {
+          "digest": "sha256:f3992b00965af6c70413ca3b844def61fb290b0dc3d63fc3d50cb15244b16474",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/TP.md",
+          "status": "approved",
+          "type": "TP"
+        },
+        {
+          "digest": "sha256:965229a29c8aad84407287f70230ea8edd9bf93cf521918cc3799495d57b6ebd",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/CD_TESTS.md",
+          "status": "done",
+          "type": "CD+Tests"
+        }
+      ],
+      "association": "current",
+      "disposition": "reassess",
+      "reason": "Consumed the superseded SD or a record derived from it and must be assessed against the revised SDD-002 and SDD-004."
+    },
+    {
+      "record": {
+        "type": "evidence",
+        "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/UR.md",
+        "digest": "sha256:14f28b4e21d9d9571c39c64deb347bee2bed16c12ea4a55d771dfef488901ff5",
+        "status": "documented"
+      },
+      "record_digest": "sha256:7e649972bb0fb7369956fed4504b6820422c82c4ef0ebc88b713fe0ca158c2e6",
+      "operation_id": "c5b9f50e-6962-4b0b-b820-8ca4f3319152",
+      "source_set_digest": "sha256:e2dd4b0000fdd5613a30e3ab1250aa5d5d9c2ea4c680a81f055c203e5765bb69",
+      "sources": [],
+      "association": "current",
+      "disposition": "retain",
+      "reason": "Depends only on the unchanged UR; route, scope and affected owners stay the same."
+    },
+    {
+      "record": {
+        "type": "evidence",
+        "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/BROWNFIELD_REVIEW.md",
+        "digest": "sha256:566ee10c76a13322daf0e287de2ca82cb7aea39df9402853b73fe04a4401fb6f",
+        "status": "documented"
+      },
+      "record_digest": "sha256:d7a6ea8dd185fb3ea379200966fce2e6e1278100de0271910d3ae9686716aed8",
+      "operation_id": "11c08262-1dd8-4d49-8b3a-a9d2644c10ee",
+      "source_set_digest": "sha256:bddccfdc4e8c9457bf5ef0bb43042d9af0d069717b9905e0ef8ec7e3c207f3a7",
+      "sources": [
+        {
+          "digest": "sha256:14f28b4e21d9d9571c39c64deb347bee2bed16c12ea4a55d771dfef488901ff5",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/UR.md",
+          "status": "approved",
+          "type": "UR"
+        }
+      ],
+      "association": "current",
+      "disposition": "retain",
+      "reason": "Depends only on the unchanged UR; route, scope and affected owners stay the same."
+    },
+    {
+      "record": {
+        "type": "evidence",
+        "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/BROWNFIELD_ANALYSIS.md",
+        "digest": "sha256:f0fd8b1ce77e57e526b5cf15779750c21543e0d101203af3325b035cab20016e",
+        "status": "documented"
+      },
+      "record_digest": "sha256:cf8890e5318c1faba3b2082cf8b6716f31c0ba69e5636f7dabb89c3fd16e3f8b",
+      "operation_id": "3c0460a6-ac9a-4d38-bf37-42896f46ed49",
+      "source_set_digest": "sha256:e09d00223a7597003d130b7f603bbbb6e8e23849dd74bf261bd41ce3d7bdad02",
+      "sources": [
+        {
+          "digest": "sha256:14f28b4e21d9d9571c39c64deb347bee2bed16c12ea4a55d771dfef488901ff5",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/UR.md",
+          "status": "approved",
+          "type": "UR"
+        },
+        {
+          "digest": "sha256:e4893da61ed0443fb633039a97a1ed8d8a56347a1d9cbb548870059a71b9c784",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/PRD.md",
+          "status": "approved",
+          "type": "PRD"
+        },
+        {
+          "digest": "sha256:33d5dfee514c2c2e841a369271118ab87db06f2c174d20055aba59f1c1c7710c",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/SD.md",
+          "status": "approved",
+          "type": "SD"
+        },
+        {
+          "digest": "sha256:f3992b00965af6c70413ca3b844def61fb290b0dc3d63fc3d50cb15244b16474",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/TP.md",
+          "status": "approved",
+          "type": "TP"
+        },
+        {
+          "digest": "sha256:566ee10c76a13322daf0e287de2ca82cb7aea39df9402853b73fe04a4401fb6f",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/BROWNFIELD_REVIEW.md",
+          "status": "done",
+          "type": "Brownfield Review"
+        },
+        {
+          "digest": null,
+          "path": "",
+          "status": "missing",
+          "type": "UX Intent Definition"
+        }
+      ],
+      "association": "current",
+      "disposition": "reassess",
+      "reason": "Consumed the superseded SD or a record derived from it and must be assessed against the revised SDD-002 and SDD-004."
+    },
+    {
+      "record": {
+        "type": "evidence",
+        "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/CD_TESTS.md",
+        "digest": "sha256:965229a29c8aad84407287f70230ea8edd9bf93cf521918cc3799495d57b6ebd",
+        "status": "documented"
+      },
+      "record_digest": "sha256:0dcfb1c106c7b8327864503f43cf4d04db29c8446e0c621500591bd12f1bb2e1",
+      "operation_id": "beabf3c0-6f59-48a1-96ed-d3d281eb875c",
+      "source_set_digest": "sha256:cca5123703e614c91b318573e69024b74ab94c71630ecbe690dfe4a464a2fec8",
+      "sources": [
+        {
+          "digest": "sha256:14f28b4e21d9d9571c39c64deb347bee2bed16c12ea4a55d771dfef488901ff5",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/UR.md",
+          "status": "approved",
+          "type": "UR"
+        },
+        {
+          "digest": "sha256:e4893da61ed0443fb633039a97a1ed8d8a56347a1d9cbb548870059a71b9c784",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/PRD.md",
+          "status": "approved",
+          "type": "PRD"
+        },
+        {
+          "digest": "sha256:33d5dfee514c2c2e841a369271118ab87db06f2c174d20055aba59f1c1c7710c",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/SD.md",
+          "status": "approved",
+          "type": "SD"
+        },
+        {
+          "digest": "sha256:f3992b00965af6c70413ca3b844def61fb290b0dc3d63fc3d50cb15244b16474",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/TP.md",
+          "status": "approved",
+          "type": "TP"
+        },
+        {
+          "digest": "sha256:f0fd8b1ce77e57e526b5cf15779750c21543e0d101203af3325b035cab20016e",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/BROWNFIELD_ANALYSIS.md",
+          "status": "done",
+          "type": "Brownfield Analysis"
+        }
+      ],
+      "association": "current",
+      "disposition": "reassess",
+      "reason": "Consumed the superseded SD or a record derived from it and must be assessed against the revised SDD-002 and SDD-004."
+    },
+    {
+      "record": {
+        "type": "evidence",
+        "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/CODE_REVIEW.md",
+        "digest": "sha256:e326d4782258b370532885c513b64dcb60b7e81fdbeabe1aacc2b91707588263",
+        "status": "documented"
+      },
+      "record_digest": "sha256:6c770f893405aa819e0a39f0dae1797ceef846f595b1bd86bb5eff60b30476ed",
+      "operation_id": "b1c6a8e1-86c5-4932-b9fa-4743286213f2",
+      "source_set_digest": "sha256:0e580f4f1e2eeeb826289fc0b1fd0325f48e8f57f2ea828b1bf1cd7b202b608c",
+      "sources": [
+        {
+          "digest": "sha256:14f28b4e21d9d9571c39c64deb347bee2bed16c12ea4a55d771dfef488901ff5",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/UR.md",
+          "status": "approved",
+          "type": "UR"
+        },
+        {
+          "digest": "sha256:e4893da61ed0443fb633039a97a1ed8d8a56347a1d9cbb548870059a71b9c784",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/PRD.md",
+          "status": "approved",
+          "type": "PRD"
+        },
+        {
+          "digest": "sha256:33d5dfee514c2c2e841a369271118ab87db06f2c174d20055aba59f1c1c7710c",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/SD.md",
+          "status": "approved",
+          "type": "SD"
+        },
+        {
+          "digest": "sha256:f3992b00965af6c70413ca3b844def61fb290b0dc3d63fc3d50cb15244b16474",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/TP.md",
+          "status": "approved",
+          "type": "TP"
+        },
+        {
+          "digest": "sha256:965229a29c8aad84407287f70230ea8edd9bf93cf521918cc3799495d57b6ebd",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/CD_TESTS.md",
+          "status": "done",
+          "type": "CD+Tests"
+        }
+      ],
+      "association": "current",
+      "disposition": "reassess",
+      "reason": "Consumed the superseded SD or a record derived from it and must be assessed against the revised SDD-002 and SDD-004."
+    },
+    {
+      "record": {
+        "type": "evidence",
+        "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/TP_REVIEW.md",
+        "digest": "sha256:9cff4189af99dbe7aa080536c73b9d0051239edd24b1314ed1bf443b92074c35",
+        "status": "documented"
+      },
+      "record_digest": "sha256:87f7796cf536f5c48b46d4a76b91020b6bdab3e312d0c51468e5ea8e8f0bad1e",
+      "operation_id": "14715332-d651-46c4-8388-434eb3468c2d",
+      "source_set_digest": "sha256:0e580f4f1e2eeeb826289fc0b1fd0325f48e8f57f2ea828b1bf1cd7b202b608c",
+      "sources": [
+        {
+          "digest": "sha256:14f28b4e21d9d9571c39c64deb347bee2bed16c12ea4a55d771dfef488901ff5",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/UR.md",
+          "status": "approved",
+          "type": "UR"
+        },
+        {
+          "digest": "sha256:e4893da61ed0443fb633039a97a1ed8d8a56347a1d9cbb548870059a71b9c784",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/PRD.md",
+          "status": "approved",
+          "type": "PRD"
+        },
+        {
+          "digest": "sha256:33d5dfee514c2c2e841a369271118ab87db06f2c174d20055aba59f1c1c7710c",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/SD.md",
+          "status": "approved",
+          "type": "SD"
+        },
+        {
+          "digest": "sha256:f3992b00965af6c70413ca3b844def61fb290b0dc3d63fc3d50cb15244b16474",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/TP.md",
+          "status": "approved",
+          "type": "TP"
+        },
+        {
+          "digest": "sha256:965229a29c8aad84407287f70230ea8edd9bf93cf521918cc3799495d57b6ebd",
+          "path": ".agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/CD_TESTS.md",
+          "status": "done",
+          "type": "CD+Tests"
+        }
+      ],
+      "association": "current",
+      "disposition": "reassess",
+      "reason": "Consumed the superseded SD or a record derived from it and must be assessed against the revised SDD-002 and SDD-004."
+    }
+  ]
+}

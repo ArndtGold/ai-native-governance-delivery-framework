@@ -22,6 +22,7 @@ import { join, posix } from "node:path";
 import { runPath } from "./run-state-reader.js";
 import { parseRunState } from "./run-state-parser.js";
 import { canonicalRunText } from "./run-seal-compute.js";
+import { withoutByteOrderMark } from "./run-text.js";
 import {
   firstSection,
   projectUrObjective,
@@ -148,9 +149,11 @@ function recordRunStepLocked(root, input, { policy, date, afterWrite, operationC
     if (!staged || staged.slot !== input.gate) return rejected(runId, 'material_slot_mismatch');
     input = { ...input, stagedMaterial: staged };
   }
-  const readSource = () => stagedSource ? { content: stagedSource.content,
+  // `content` keeps the exact stored bytes, `text` is what the report readers evaluate.
+  const evaluated = source => ({ ...source, text: withoutByteOrderMark(source.content) });
+  const readSource = () => evaluated(stagedSource ? { content: stagedSource.content,
     validate: () => { if (digest(canonicalRunText(stagedSource.content)) !== input.sourceBinding.digest) throw Error('AGDF_RUN_OPERATION_SOURCE_CHANGED'); } }
-    : readOperationSource(root, runId, input.sourceBinding);
+    : readOperationSource(root, runId, input.sourceBinding));
 
   const key = runId;
   let text = canonicalRunText(run.content);
@@ -181,8 +184,8 @@ function recordRunStepLocked(root, input, { policy, date, afterWrite, operationC
     if (step === "review") {
       if (!['CR', 'Quick Task Execution'].includes(before.current_gate)
           || !['pass', 'revise', 'block'].includes(input.decision)) return rejected(runId, "review_step_not_ready");
-      if (readReportDecision(operationSource.content) !== input.decision) return unconfirmedDecision(runId);
-      const diagnostics = reviewFindingDiagnostics('CR', operationSource.content, { decision: input.decision });
+      if (readReportDecision(operationSource.text) !== input.decision) return unconfirmedDecision(runId);
+      const diagnostics = reviewFindingDiagnostics('CR', operationSource.text, { decision: input.decision });
       if (diagnostics.length) return findingsRefusal(runId, diagnostics);
     }
     operationRecord = { step, source: { path: canonicalFile ? artefactPath(key, canonicalFile) : input.sourceBinding.path, digest: input.sourceBinding.digest },
@@ -217,19 +220,19 @@ function recordRunStepLocked(root, input, { policy, date, afterWrite, operationC
         || input.decision === "not_applicable" && !filled(input.reason)) return rejected(runId, "internal_step_not_ready");
     operationSource = readSource();
     if (ux) {
-      const checked = inspectUxIntentDecision(operationSource.content);
+      const checked = inspectUxIntentDecision(operationSource.text);
       if (!checked.well_formed || !checked.supported || checked.decision !== input.decision
         || input.decision === 'not_applicable' && (control.source_revision_ux_required || before.next_operation?.analysis === input.internalStep)) return rejected(runId, 'internal_result_unconfirmed');
     } else {
-      if (readReportDecision(operationSource.content, { allowNotApplicable: true }) !== input.decision) return unconfirmedDecision(runId);
+      if (readReportDecision(operationSource.text, { allowNotApplicable: true }) !== input.decision) return unconfirmedDecision(runId);
     }
     if (CORRECTABLE_REVIEWS.includes(input.internalStep)) {
-      const diagnostics = reviewFindingDiagnostics(input.internalStep, operationSource.content, { decision: input.decision });
+      const diagnostics = reviewFindingDiagnostics(input.internalStep, operationSource.text, { decision: input.decision });
       if (diagnostics.length) return findingsRefusal(runId, diagnostics);
       // After the QA approval only the OR correction path reaches an already recorded review.
       const recorded = control.artefacts.get(input.internalStep);
       if (approved('QA') && recorded?.path) {
-        const correction = reviewCorrectionRefusal(input.internalStep, { ...recorded, content: readRunArtefact(root, runId, recorded.path, REVIEW_REPORT_LIMIT) }, input.decision, operationSource.content);
+        const correction = reviewCorrectionRefusal(input.internalStep, { ...recorded, content: readRunArtefact(root, runId, recorded.path, REVIEW_REPORT_LIMIT) }, input.decision, operationSource.text);
         if (correction) return rejected(runId, 'internal_step_not_ready', { correction });
       }
     }
@@ -245,7 +248,7 @@ function recordRunStepLocked(root, input, { policy, date, afterWrite, operationC
     recording = prepareArtefactRecording(root, run, { ...input, ...(operationContext ? { operationId: operationContext.operation_id, requestDigest: operationContext.request_digest } : {}) }, control, before);
     ownedOutputs = recording.outputs ?? [];
     if (input.gate === 'QA') {
-      const diagnostics = qaReportDiagnostics(root, runId, recording.receipt.destination, control, input.stagedMaterial?.content);
+      const diagnostics = qaReportDiagnostics(root, runId, recording.receipt.destination, control, input.stagedMaterial && withoutByteOrderMark(input.stagedMaterial.content));
       if (diagnostics.length) return findingsRefusal(runId, diagnostics);
     }
     text = recording.text;
@@ -257,7 +260,7 @@ function recordRunStepLocked(root, input, { policy, date, afterWrite, operationC
     const missing = ownedOutputs.some(row => row.path === path) ? null : requireFile(root, runId, path, `${CONTROL_PREFIX}templates/artefacts/UR.md`);
     if (missing) return missing;
     // Only this authorized UR writer projects orientation; reading never repairs.
-    text = projectUrObjective(text, operationSource?.content ?? readFileSync(join(root, path), 'utf8'));
+    text = projectUrObjective(text, operationSource?.text ?? readFileSync(join(root, path), 'utf8'));
 
   } else if (step === "route") {
     const routeBeforeUrApproval = !approved("UR")
@@ -303,7 +306,7 @@ function recordRunStepLocked(root, input, { policy, date, afterWrite, operationC
       if (operationContext.kind !== 'closeout.record' || !input.sourceBinding || control.meta.lifecycle !== 'active'
         || !['OR', 'Quick Task Execution'].includes(before.current_gate) || before.status === 'blocked') return rejected(runId, 'closeout_not_ready');
       operationSource = readSource();
-      const report = operationSource.content;
+      const report = operationSource.text;
       const readiness = evaluateCloseoutReadiness(control, report, path => readRunArtefact(root, runId, path), { prepared: true });
       if (!readiness.ready) {
         // The quality obligation still names the decisive finding and, where available, its correction path.
@@ -323,7 +326,7 @@ function recordRunStepLocked(root, input, { policy, date, afterWrite, operationC
       const confirmation = closeoutConfirmation(runId, revisionId, operationContext.operation_id, input.sourceBinding.digest);
       if (input.confirmation !== confirmation) return rejected(runId, 'closeout_confirmation_required', { confirmation_selector: confirmation });
       const path = artefactPath(key, 'OR.md');
-      ownedOutputs = [prepareOwnedOutput(root, runId, path, report)];
+      ownedOutputs = [prepareOwnedOutput(root, runId, path, operationSource.content)];
       for (const fn of [value => replaceFirstScalar(value, 'lifecycle', 'completed')]) {
         const failed = edit(fn); if (failed) return failed;
       }

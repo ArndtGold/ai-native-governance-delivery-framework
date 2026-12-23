@@ -879,6 +879,75 @@ for (const invalid of ["", "[]", "{\"schema_version\":2,\"enabled\":true}", "{\"
 
 console.log("Claude companion logic tests passed");
 
+// Run run-482c2f2b: while a revised version of an approved document waits for its decision, the pane named
+// the ordinary step of the previous version. The decision is the newest event of the run for its current
+// revision; any newer event of the run and any newer revision return to the ordinary state.
+{
+  const start = Date.parse("2026-10-26T08:00:00Z"), other = "11111111-2222-4333-8444-555555555555";
+  const building = (overrides = {}) => { const value = { ...entry({ current_gate: "CD+Tests", mode: "structured_slice", last_activity: "2026-10-26T08:05:00.000Z",
+    path: path("QA", { done: 4 }).map(row => row.gate === "QA" ? { ...row, status: "open" } : row), next_step: "Implement the TP.", next_step_text: "Den TP umsetzen.", ...overrides }) };
+    return { ...value, figure: deriveFigureState(value) }; };
+  let count = 0;
+  const event = (fields = {}) => ({ id: `e${count += 1}`, at: "2026-10-26T08:06:00.000Z", run_id: "r", kind: "approval_requested", source_revision: true,
+    revision_id: revision, document_version: 2, gate: "SD", reason: null, ...fields });
+  const read = (items, runs = [building()], state = "available") => snapshotFromRunView(JSON.stringify({ schema_version: "run-view/1", root: "/fixture", language: "de",
+    store: { status: "ok", reason: null }, runs, diagnosis: { unreadable: [] }, authorizes: false, ...(items ? { events: { state, items } } : {}) }), { now: Date.parse("2026-10-26T08:10:00Z") });
+  const shown = (snapshot, input = {}, locale = "de") => view({ snapshot, ...input }, locale);
+  const line = snapshot => statusText(observedRun({ snapshot, sessionStartedAt: start }), { labels, locale: "de" });
+  const requested = read([event()]);
+  const working = [{ target_id: "/fixture", run_id: "r", revision_id: revision, gate: "CD+Tests", expires_at: 2000 }];
+
+  for (const showRunState of [true, false]) for (const activity of [[], working]) {
+    const waiting = shown(requested, { showRunState, activity });
+    assert.deepEqual([waiting.mood, waiting.stateLabel, waiting.resting, waiting.nextStep], ["wartet", "Ich warte auf deine Freigabe", false, null]);
+    assert.deepEqual(waiting.turn, { tone: "you", who: "Du bist dran", what: "Überarbeitete Fassung zur Freigabe vorgelegt · Lösungsdesign (SD) · Fassung 2",
+      how: "Im Chat mit „Approval: SD“", gate: "SD" }, "a running turn keeps the decision in sight");
+    assert.ok(!JSON.stringify(waiting).includes("Den TP umsetzen."), "the step on the previous version is not offered");
+  }
+  assert.deepEqual(shown(requested, { showRunState: true }).figure, { mood: "wartet", reason: { key: "waitingApproval", gate: "SD" } });
+  const lines = terminalText(shown(requested), { labels, locale: "de" }).split("\n");
+  assert.ok(lines.includes("Du bist dran: Überarbeitete Fassung zur Freigabe vorgelegt · Lösungsdesign (SD) · Fassung 2 · Im Chat mit „Approval: SD“"), lines.join("\n"));
+  assert.ok(!lines.some(text => text.startsWith("Nächster Schritt:")));
+  const english = shown(requested, {}, "en");
+  assert.deepEqual([english.stateLabel, english.turn.who, english.turn.what, english.turn.how],
+    ["I’m waiting for your approval", "Your turn", "Revised Solution design (SD) awaiting approval · Version 2", "In the chat with “Approval: SD”"]);
+  assert.equal(line(requested), "AGDF · SD · wartet", "the status line agrees with the pane");
+  for (const gate of ["UR", "PRD", "TP"]) assert.equal(shown(read([event({ gate })])).turn.how, `Im Chat mit „Approval: ${gate}“`);
+  // It also comes before a block of the previous version and before the approval of a later document.
+  const blocked = building({ status: "blocked", blocking_reason: "AGDF_DESIGN_GAP", blocking_text: "Lücke im SD" });
+  assert.equal(shown(read([event()], [blocked])).turn.tone, "you");
+  const laterApproval = building({ current_gate: "TP", missing_approval: "Approval: TP", user_action_required: "yes" });
+  assert.equal(shown(read([event()], [laterApproval])).turn.how, "Im Chat mit „Approval: SD“");
+  // An event of another run changes nothing, whether it came before or after.
+  assert.equal(shown(read([event({ run_id: "s", kind: "approval_recorded" }), event(), event({ run_id: "s", kind: "document_recorded" })])).turn.tone, "you");
+
+  // Every way out: the ordinary view, exactly as without events.
+  const ordinary = shown(read(null)), ordinaryLine = line(read(null));
+  assert.deepEqual([ordinary.turn.tone, ordinary.nextStep, ordinaryLine], ["next", "Den TP umsetzen.", "AGDF · CD+Tests · baut"]);
+  const ended = {
+    "the revised version was approved": [event(), event({ kind: "approval_recorded" })],
+    "the reply was refused": [event(), event({ kind: "write_rejected", source_revision: undefined, revision_id: undefined, reason: "invalid_response" })],
+    "a further change was prepared": [event(), event({ kind: "revision_review_required" })],
+    "an ordinary approval was requested later": [event(), event({ source_revision: undefined, revision_id: undefined, gate: "TP" })],
+    "the run has a newer revision": [event({ revision_id: other })],
+    "the event names no revision": [event({ revision_id: undefined })],
+    "the event names no document": [event({ gate: null })],
+    "only another run waits": [event({ run_id: "s" })],
+    "there was no event": [],
+  };
+  for (const [reason, items] of Object.entries(ended)) {
+    assert.deepEqual(shown(read(items)), ordinary, reason);
+    assert.equal(line(read(items)), ordinaryLine, reason);
+  }
+  assert.deepEqual(shown(read([event()], undefined, "unavailable")), ordinary, "without a readable history nothing changes");
+  assert.equal(shown(read([event(), event({ kind: "approval_recorded" })]), { activity: working }).turn.tone, "claude", "work shows again after the decision");
+  // A run that is over or could not be evaluated asks for no decision.
+  for (const overrides of [{ lifecycle: "completed", completion_confirmed: true }, { evaluated: false }]) {
+    assert.deepEqual(read([event()], [building(overrides)]).runs, read([], [building(overrides)]).runs);
+  }
+}
+console.log("Waiting revision view tests passed");
+
 // Owner finding of 2026-11-16: the pane said "all runs done" while the chat drafted a new UR. A planned
 // UR is no run yet; the pane shows it like a run at the UR gate when it shows no run.
 {

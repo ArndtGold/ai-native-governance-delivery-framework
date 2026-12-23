@@ -88,11 +88,33 @@ try {
       assert.equal(hits, 2);
     } finally { fs.readFileSync = read; syncBuiltinESMExports(); }
   }
-  for (const invalid of ["x..y", "x.lock", ".hidden", "a//b", "a\tb", "x@{y", "a\nb", "bad.", "a~1", "x "]) {
+  // `.invalid` is the reftable HEAD stub; without a reftable/ directory it stays an invalid ref.
+  for (const invalid of ["x..y", "x.lock", ".hidden", ".invalid", "a//b", "a\tb", "x@{y", "a\nb", "bad.", "a~1", "x "]) {
     assert.throws(() => git("check-ref-format", "refs/heads/" + invalid));
     writeFileSync(head, "ref: refs/heads/" + invalid + "\n");
     for (const inspect of [resolveRepositoryContextByMarker, resolveRepositoryContext])
       assert.equal(inspect(child).repository_root, "", invalid);
+  }
+  // Git's reftable backend keeps a fixed stub in HEAD and creates reftable/ in
+  // the main and in every worktree admin directory.
+  const reftableRepo = join(root, "reftable");
+  let reftable = true;
+  try { execFileSync("git", ["init", "-q", "--ref-format=reftable", reftableRepo], { stdio: "pipe" }); }
+  catch (error) {
+    reftable = false;
+    console.log("SKIP reftable repository detection: installed Git lacks --ref-format=reftable: " + String(error.stderr ?? error.message).trim());
+  }
+  if (reftable) {
+    const reftableGit = (...args) => execFileSync("git", ["-C", reftableRepo, ...args], { encoding: "utf8" }).trim();
+    assert.equal(readFileSync(join(reftableRepo, ".git", "HEAD"), "utf8").trim(), "ref: refs/heads/.invalid");
+    mkdirSync(join(reftableRepo, "src"));
+    checkBoundary(join(reftableRepo, "src"), reftableRepo);
+    reftableGit("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "root", "--allow-empty", "--no-gpg-sign");
+    const reftableLinked = join(root, "reftable-linked");
+    reftableGit("worktree", "add", "-q", reftableLinked);
+    assert.equal(readFileSync(join(readFileSync(join(reftableLinked, ".git"), "utf8").slice(8).trim(), "HEAD"), "utf8").trim(),
+      "ref: refs/heads/.invalid");
+    checkBoundary(reftableLinked, reftableLinked);
   }
   rmSync(head);
   assert.equal(resolveRepositoryContextByMarker(child).repository_root, "");

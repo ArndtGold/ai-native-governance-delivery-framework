@@ -48,11 +48,34 @@ export function withControlReadView(view, work) {
     return result instanceof Promise ? result.then(check) : check(result);
   });
 }
+// A missing file is a finding of the reader. Any other failed system call says
+// nothing about the content and may succeed on the next attempt.
+export const isReadFailure = error => typeof error?.syscall === 'string' && !['ENOENT', 'ENOTDIR'].includes(error.code);
+export const withReadCause = (result, error) => isReadFailure(error) ? Object.defineProperty(result, 'cause', { value: error }) : result;
+const failures = new AsyncLocalStorage();
+export function noteReadFailure(error) {
+  const scope = failures.getStore();
+  if (scope && isReadFailure(error)) scope.error ??= error;
+}
+// Several readers answer a failed read with a content reason or a default. No
+// result that rests on such an answer is used; the read failure is reported.
+export function reportReadFailures(work) {
+  const scope = { error: null };
+  return failures.run(scope, () => {
+    let result;
+    try { result = work(); } catch (error) { throw scope.error ?? error; }
+    if (scope.error) throw scope.error;
+    return result;
+  });
+}
 const read = name => (...args) => {
   const scope = context.getStore();
-  if (!scope) return native[name](...args);
-  try { return scope.view[name](...args); }
-  catch (error) { if (error.code === 'resource_denied') scope.denied = true; throw error; }
+  try { return (scope?.view ?? native)[name](...args); }
+  catch (error) {
+    if (scope && error.code === 'resource_denied') scope.denied = true;
+    noteReadFailure(error);
+    throw error;
+  }
 };
 export const existsSync = read('existsSync');
 export const readFileSync = read('readFileSync');
@@ -65,9 +88,10 @@ export const lstatKindSync = path => {
   const scope = context.getStore();
   if (scope) {
     try { return scope.view.lstatKindSync(path); }
-    catch (error) { if (error.code === 'resource_denied') scope.denied = true; throw error; }
+    catch (error) { if (error.code === 'resource_denied') scope.denied = true; noteReadFailure(error); throw error; }
   }
-  const stat = native.lstatSync(path);
+  let stat;
+  try { stat = native.lstatSync(path); } catch (error) { noteReadFailure(error); throw error; }
   return stat.isSymbolicLink() ? 'symlink' : stat.isDirectory() ? 'directory' : stat.isFile() ? 'file' : 'other';
 };
 export const realpathSync = read('realpathSync');

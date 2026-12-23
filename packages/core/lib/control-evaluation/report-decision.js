@@ -1,4 +1,5 @@
 import { READ_LIMITS } from '../control-read/snapshot.js';
+import { withoutByteOrderMark } from '../control-state/run-text.js';
 
 // A bounded report grammar, not a general Markdown parser. Only initial metadata
 // and the first scalar block of an explicit H2 decision section author a result.
@@ -90,7 +91,8 @@ function markupIndex(line, start = 0, limit = line.length) {
 // One lexical owner for the result observer and closed decision-content profiles.
 // Boundary events also exclude lazy continuations: a closed block cannot reopen
 // on a blank or an apparent field; only an actual admitted heading reopens it.
-function* reportLines(text) {
+function* reportLines(source) {
+  const text = withoutByteOrderMark(source);
   let fence = null, skipUntil = 0;
   let offset = 0;
   for (const line of text.split('\n')) {

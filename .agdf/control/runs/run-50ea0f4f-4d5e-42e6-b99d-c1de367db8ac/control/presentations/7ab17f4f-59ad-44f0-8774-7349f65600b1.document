@@ -1,0 +1,34 @@
+## Lösungsdesign prüfen und entscheiden
+
+SD: Fix regressions from PR #96 in lock reclaim, archive recovery and Git repository detection
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Ziel: Die fünf Regressionen aus PR #96 in den bestehenden Core-Modulen beheben, ohne Formate, Dateinamen oder Fehlercodes zu ändern und ohne lebende oder fremde Dateien je zu entfernen.
+- Umfang: Git-Erkennung (`repository-context-reader.js`), Sperrlogik (`owned-file-lock.js`), Archiv-Abgleich (`run-archive-ownership.js`), gemeinsame Test-Checkpoints und das Copilot-Payload-Budget; Regressionstests nur in bestehenden Testdateien.
+- Entscheidungen: SDD-001 akzeptiert den reftable-Platzhalter in HEAD nur, wenn ein `reftable`-Verzeichnis existiert (mit Git 2.53 nachgestellt). SDD-002 meldet gleichzeitiges Aufräumen wieder als wiederholbares `AGDF_RUN_WRITE_LOCKED`. SDD-003 macht die Prüfung liegengebliebener `.reclaim`-Dateien nach der Sperrnahme fehlertolerant (nachgestellt: eine leere Datei blockiert heute jeden Schreibvorgang). SDD-004 lässt den Rückbau genau die eine gerade geschriebene Datei der eigenen Operation entfernen, belegt durch Reihenfolge, Pfad, Identität und Inhalt; alles andere bleibt gesperrt. SDD-005 meldet `ino` 0 ausdrücklich mit `AGDF_FILE_IDENTITY_UNAVAILABLE` und räumt eigene Stage-Dateien auf. SDD-006 hebt das Copilot-Budget um die gemessene Größe an.
+- AC-001: SDD-001 in `repository-context-reader.js`.
+- AC-002: SDD-002 in `owned-file-lock.js`.
+- AC-003: SDD-003 in `owned-file-lock.js`.
+- AC-004: SDD-004 in `run-archive-ownership.js`.
+- AC-005: SDD-004, Negativtest mit fremder Datei.
+- AC-006: SDD-005 mit testseitig injizierter Identität.
+- AC-007: SDD-006 und die bestehenden Prüfläufe.
+- Risiken: Die Archiv-Lockerung ist der heikelste Teil und braucht einen genauen Code-Review; der reftable-Test braucht Git mit reftable-Unterstützung; zusätzliche Checkpoints verlängern lange Tests.
+
+Den Aufgaben- und Testplan entwerfen; die Implementierung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: SD.
+
+Lösungsdesign · Fassung 2
+
+<details><summary>Technische Details</summary>
+
+Run-ID: `run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac`
+
+Revision: `e8ed36c9-cbf3-4808-87b4-6bc23429236a`
+
+SHA-256: `sha256:33d5dfee514c2c2e841a369271118ab87db06f2c174d20055aba59f1c1c7710c`
+
+</details>

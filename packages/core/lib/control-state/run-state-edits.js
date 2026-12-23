@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { noteReadFailure } from "../control-read/fs.js";
 import { parseRunState } from "./run-state-parser.js";
 import { runPath } from "./run-state-reader.js";
 import { pendingRunStepPath } from "./run-step-pending.js";
@@ -59,7 +60,8 @@ export function readRun(root, runId) {
   let content;
   try {
     content = readFileSync(path, "utf8");
-  } catch {
+  } catch (error) {
+    noteReadFailure(error);
     return { rejection: rejected(runId, "run_missing") };
   }
   const parsed = parseRunState(content, runId);

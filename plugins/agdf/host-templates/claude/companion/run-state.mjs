@@ -1,7 +1,8 @@
 // Run view reader (SD SDD-010): obtains the Core run view through the plugin runtime's read-only
 // `run-view` command and maps it to the companion's runs. The companion derives no run semantics of
 // its own: status, gate path, missing approval, next step and figure come from the status card's
-// evaluator. Process access is injected by the host ({ run(argv, init) }, as `$.process` provides).
+// evaluator. Only a revised version that waits for its decision comes before them (withWaitingRevision).
+// Process access is injected by the host ({ run(argv, init) }, as `$.process` provides).
 // With the plugin data directory the same read carries the root's companion events from Core's single
 // journal reader (run run-71aa7dbb, SD SDD-003, SDD-004).
 
@@ -69,6 +70,21 @@ export function companionRun(entry) {
   });
 }
 
+// The run with its decision on a revised version, while that decision is due: the newest event of the run
+// presented the complete revised version of an approved document for the run's current revision. The
+// decision comes first, because every step on the previous version may be lost, so the run waits for this
+// approval instead of naming its ordinary step or its block. Any newer event of the run and any newer
+// revision end the wait. The Codex card follows the same rule (CompanionCard.tsx, revisionWaiting).
+// `events` is the event history of the same read, never the pane's list, which each turn clears.
+export function withWaitingRevision(run, events) {
+  if (run.lifecycle !== 'active' || !run.evaluated) return run;
+  const latest = (events?.items ?? []).filter(event => event.run_id === run.id).at(-1);
+  if (latest?.kind !== 'approval_requested' || !latest.source_revision || !latest.gate
+    || !latest.revision_id || latest.revision_id !== run.revision_id) return run;
+  return Object.freeze({ ...run, waitingRevision: latest, missing: `Approval: ${latest.gate}`, next: '', nextText: '',
+    figure: { mood: 'wartet', reason: { key: 'waitingApproval', gate: latest.gate } } });
+}
+
 // One planned UR of the run view: no run yet, so it carries no gate path. `coverage` is its planning
 // state (draft, ready, or one that needs clarification).
 export function companionPlan(entry) {
@@ -105,7 +121,7 @@ export function snapshotFromRunView(stdout, { now }) {
     reason: view.store.reason ?? null,
     // The run folders of an unsupported store, which the run view counts without reading them (AC-002).
     runFolders: Number.isSafeInteger(view.store.run_folders) && view.store.run_folders > 0 ? view.store.run_folders : null,
-    runs: view.runs.filter(entry => entry.valid !== false && entry.listed !== false).map(companionRun),
+    runs: view.runs.filter(entry => entry.valid !== false && entry.listed !== false).map(entry => withWaitingRevision(companionRun(entry), events)),
     // Planned URs that are no run yet; a run view without the field has none.
     planned: (Array.isArray(view.planned) ? view.planned : []).filter(entry => typeof entry?.plan_id === 'string').map(companionPlan),
     unreadable: (view.diagnosis?.unreadable ?? []).map(({ run_id, reason }) => ({ id: run_id, reason })),

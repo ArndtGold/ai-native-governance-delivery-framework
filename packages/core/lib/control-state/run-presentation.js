@@ -20,7 +20,9 @@ import { REVISION_ID_PATTERN, RUN_ID_PATTERN } from './run-identity.js';
 import { prepareRunContentState } from '../control-evaluation/run-state.js';
 import { previewForState } from './preview-review.js';
 import { previewSnapshotBinding, publishPreviewSnapshot, readPreviewSnapshot, validateCurrentPreviewRecord } from './preview-snapshot.js';
-import { buildRevisionPresentation } from './revision-presentation.js';
+import { buildRevisionPresentation, revisionHeading } from './revision-presentation.js';
+import { withReadCause } from '../control-read/fs.js';
+import { markdownFilePath } from './presentation-markdown.js';
 
 // JSON Schema uses the pattern without RegExp flags.
 const DISCOVERABLE_UUID = new RegExp(REVISION_ID_PATTERN.source, 'u');
@@ -50,11 +52,11 @@ function binding(root, input, evaluateGateCheck) {
   const seal = runSealState(root, run.content);
   if (seal.status !== "valid") throw new Error("presentation_state_changed");
   if (input.candidateRevision) return buildRevisionPresentation(root, input, run, (base, contentDigest) => {
-    const latest = latestCandidatePresentation(root, runId, gate, presentationId);
+    const { latest, damaged, reserved } = candidatePresentations(root, runId, gate, presentationId);
     const prior = latest?.record.candidate_revision;
     const same = latest?.record.revision_id === revisionId && prior.content_digest === contentDigest;
-    return { document_version: same ? prior.document_version : Math.max(base ?? 0, prior?.document_version ?? 0) + 1,
-      sequence: (prior?.sequence ?? 0) + 1 };
+    return { document_version: same ? prior.document_version : Math.max(base ?? 0, prior?.document_version ?? 0, reserved) + 1,
+      sequence: (prior?.sequence ?? 0) + damaged + 1 };
   });
   const report = evaluateGateCheck(root, { runId, ...(language ? { presentationLanguage: language } : {}) });
   const artefactPresentation = report.approval_presentation;
@@ -78,9 +80,8 @@ function binding(root, input, evaluateGateCheck) {
   const preview = gate === 'PRD' ? previewForState(root, prepareRunContentState(root, run.content, run.path)) : null;
   if (preview) {
     const path = join(root, '.agdf', 'control', 'runs', runId, 'control', 'presentations', `${presentationId}.preview.html`);
-    if (/[<>\r\n]/u.test(path)) throw Error('preview_path_unsafe');
     const german = language?.startsWith('de');
-    text += `\n\n[${german ? 'Geprüfte Vorschau öffnen' : 'Open checked preview'} · ${preview.descriptor.version}](<${path}>)`;
+    text += `\n\n[${german ? 'Geprüfte Vorschau öffnen' : 'Open checked preview'} · ${preview.descriptor.version}](<${markdownFilePath(path)}>)`;
   }
   return { run_id: runId, gate, revision_id: revisionId, content_digest: seal.actual.content_seal,
     artefact_digest: artefactPresentation.artefact_digest,
@@ -179,9 +180,10 @@ function prepareRunPresentationAdmitted(root, input, { evaluateGateCheck, checkp
     fsyncDirectory(dir);
     const body = JSON.stringify(record);
     const envelope = JSON.stringify({ record, digest: hash(body) }, null, 2) + "\n";
-    const fd = openSync(join(dir, `${presentationId}.json`), "wx", 0o600);
-    try { writeFileSync(fd, envelope); fsyncSync(fd); } finally { closeSync(fd); }
-    fsyncDirectory(dir);
+    // An interruption leaves no record or the complete one, never a part of it.
+    const file = join(dir, `${presentationId}.json`);
+    if (lstatSync(file, { throwIfNoEntry: false })) throw Object.assign(Error('presentation_record_exists'), { code: 'EEXIST' });
+    atomicWrite(file, envelope, { checkpoint: stage => checkpoint('presentation_record_' + stage) });
     const after = directory(dir);
     if (after.dev !== identity.dev || after.ino !== identity.ino) throw new Error("presentation_path_invalid");
     const fresh = binding(root, input, evaluateGateCheck);
@@ -217,20 +219,33 @@ export function validateRunPresentationRecord(root, { runId, gate, revisionId, p
   try {
     return validateRunPresentationEnvelope(readPresentationEnvelope(root, runId, presentationId), { runId, gate, revisionId, presentationId });
   } catch (error) {
-    return { reason: error.code === "ENOENT" ? "presentation_missing" : error.message, recovery: error.recovery ?? recovery };
+    return withReadCause({ reason: error.code === "ENOENT" ? "presentation_missing" : error.message, recovery: error.recovery ?? recovery }, error);
   }
 }
 
 export const PRESENTATION_CATALOG_LIMITS = Object.freeze({ page_candidates: 16, record_files: 256, record_bytes: 1048576, directory_entries: 1024 });
 
+// The document stored beside a damaged record may already have been shown.
+function storedRevisionHeading(path, id) {
+  const file = join(path, id + '.document');
+  if (!lstatSync(file, { throwIfNoEntry: false })?.isFile()) return null;
+  const fd = openSync(file, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
+  try {
+    const head = Buffer.alloc(64);
+    return revisionHeading(head.toString('utf8', 0, readSync(fd, head, 0, head.length, 0)));
+  } finally { closeSync(fd); }
+}
+
 // The published envelope owns this ordinal, including after an abandoned edit.
 // The caller holds the Run lock when allocating the next occurrence.
-export function latestCandidatePresentation(root, runId, gate, excludeId) {
+// A damaged record proves nothing and blocks nothing: it is skipped, but its
+// place and the version of its document are never given out again.
+function candidatePresentations(root, runId, gate, excludeId) {
   const path = join(checkedRunDirectory(root, runId), 'control', 'presentations');
-  if (!existsSync(path)) return null;
+  if (!existsSync(path)) return { latest: null, damaged: 0, reserved: 0 };
   directory(path);
   const dir = opendirSync(path);
-  let latest = null, entries = 0, bytes = 0, entry;
+  let latest = null, damaged = 0, reserved = 0, entries = 0, bytes = 0, entry;
   const sequences = new Set();
   try {
     while ((entry = dir.readSync())) {
@@ -240,17 +255,31 @@ export function latestCandidatePresentation(root, runId, gate, excludeId) {
       if (!UUID.test(id) || id === excludeId) continue;
       bytes += lstatSync(join(path, entry.name)).size;
       if (bytes > PRESENTATION_CATALOG_LIMITS.record_bytes) throw Error('presentation_catalog_byte_limit');
-      const envelope = readPresentationEnvelope(root, runId, id);
-      const record = envelope.record;
-      if (!record?.candidate_revision || record.gate !== gate) continue;
-      const verified = validateRunPresentationEnvelope(envelope, { runId, gate, presentationId: id, revisionId: record.revision_id });
-      if (verified.reason || sequences.has(record.candidate_revision.sequence)) throw Error('presentation_binding_invalid');
+      let envelope;
+      try { envelope = readPresentationEnvelope(root, runId, id); }
+      catch (error) {
+        // Only the content can be damaged. A failed or concurrent read is reported.
+        if (error.syscall || error.message === 'presentation_state_changed') throw error;
+      }
+      const record = envelope?.record;
+      if (validateRunPresentationEnvelope(envelope, { runId, gate: record?.gate, presentationId: id, revisionId: record?.revision_id }).reason) {
+        const heading = storedRevisionHeading(path, id);
+        // Without a readable document only a record that may belong to this gate counts.
+        if (heading ? heading.gate === gate : !record || record.candidate_revision && record.gate === gate) {
+          damaged++;
+          reserved = Math.max(reserved, heading?.document_version ?? 0);
+        }
+        continue;
+      }
+      if (!record.candidate_revision || record.gate !== gate) continue;
+      if (sequences.has(record.candidate_revision.sequence)) throw Error('presentation_binding_invalid');
       sequences.add(record.candidate_revision.sequence);
       if (!latest || latest.record.candidate_revision.sequence < record.candidate_revision.sequence) latest = envelope;
     }
   } finally { dir.closeSync(); }
-  return latest;
+  return { latest, damaged, reserved };
 }
+export const latestCandidatePresentation = (root, runId, gate) => candidatePresentations(root, runId, gate).latest;
 
 export function readRevisionCapsule(root, record) {
   const dir = join(checkedRunDirectory(root, record.run_id), 'control', 'presentations');
@@ -387,7 +416,7 @@ export function validateRunPresentation(root, input, { evaluateGateCheck }) {
       && (['qa_acceptance', 'preview_review', 'candidate_revision'].includes(key) ? JSON.stringify(envelope.record[key]) !== JSON.stringify(value) : envelope.record[key] !== value))) throw new Error("presentation_state_changed");
     return { presentationId: envelope.presentationId, digest: envelope.digest };
   } catch (error) {
-    return { reason: error.code === "ENOENT" ? "presentation_missing" : error.message, recovery: error.recovery ?? recovery };
+    return withReadCause({ reason: error.code === "ENOENT" ? "presentation_missing" : error.message, recovery: error.recovery ?? recovery }, error);
   }
 }
 

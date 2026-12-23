@@ -6,6 +6,7 @@ import { presentationDecisionState, approvedMaterialFindings, approvalMaterialTy
 import { inspectQaDeviationAcceptance } from '../control-state/qa-deviation-acceptance.js';
 import { createHash } from "node:crypto";
 import { canonicalRunText } from "../control-state/run-seal-compute.js";
+import { withoutByteOrderMark } from "../control-state/run-text.js";
 import { existsSync, readFileSync } from "../control-read/fs.js";
 import { join } from "node:path";
 import process from "node:process";
@@ -32,7 +33,7 @@ export function readArtefactHeading(targetDir, artefact) {
   const artefactPath = resolvedArtefactFile(targetDir, artefact?.path);
   if (!artefactPath) return "";
   try {
-    return readFileSync(artefactPath, "utf8").match(/^#\s+(.+)$/m)?.[1]?.trim() ?? "";
+    return withoutByteOrderMark(readFileSync(artefactPath, "utf8")).match(/^#\s+(.+)$/m)?.[1]?.trim() ?? "";
   } catch {
     return "";
   }

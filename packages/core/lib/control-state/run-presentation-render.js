@@ -9,7 +9,8 @@ import { localePack, resolvePresentationLocale, resolveHumanRunTitle } from "../
 import { readSourceRevisions, SOURCE_GATES } from './run-source-revisions.js';
 import { readRunOperations } from './run-operations.js';
 import { documentVersionFields } from './document-version.js';
-import { canonicalRunText } from './run-text.js';
+import { canonicalRunText, withoutByteOrderMark } from './run-text.js';
+import { markdownFilePath } from './presentation-markdown.js';
 import { qaDeviationPresentation } from './qa-deviation-acceptance.js';
 import { observeDecisionContent, decisionContentRecovery, localizedDecisionFields } from '../control-evaluation/decision-content-readiness.js';
 import { readReportDecision } from '../control-evaluation/report-decision.js';
@@ -484,7 +485,7 @@ export function renderReviewableApproval(root, report, { runId, gate, revisionId
           }),
           ...(!sourceIssue ? [pack.operationalValues.approvalSummaryRecovery.replace("{language}", languageName),
             `${german ? "Erforderlicher Abschnitt" : "Required section"}: \`${requiredHeading}\``] : []),
-          `${artifactLabel}: [${basename(path)}](<${path}>)`,
+          `${artifactLabel}: [${basename(path)}](<${markdownFilePath(path)}>)`,
           ...(!sourceIssue ? [pack.operationalValues.completeMissingApprovalSummary] : []),
         ].join("\n\n");
       }
@@ -493,10 +494,10 @@ export function renderReviewableApproval(root, report, { runId, gate, revisionId
     if (!summary) return null;
     documentContent = contentText;
     documentVersion = documentVersionFields(runState.content, gate, hash(canonicalRunText(contentText))).document_version;
-    documentHeading = contentText.match(/^#\s+(.+)$/mu)?.[1];
+    documentHeading = withoutByteOrderMark(contentText).match(/^#\s+(.+)$/mu)?.[1];
     summaryDigest = summary.digest;
     summaryMarkdown = summary.markdown;
-    artifactSection = `${summary.markdown}\n\n## ${german ? "Prüfartefakt" : "Review artefact"} · ${gate}\n\n${german ? "Artefakt" : "Artefact"}: [${basename(path)}](<${path}>)\n\n${german ? "Bitte öffne die verlinkte Fassung vor deiner Entscheidung." : "Open the linked version before deciding."}`;
+    artifactSection = `${summary.markdown}\n\n## ${german ? "Prüfartefakt" : "Review artefact"} · ${gate}\n\n${german ? "Artefakt" : "Artefact"}: [${basename(path)}](<${markdownFilePath(path)}>)\n\n${german ? "Bitte öffne die verlinkte Fassung vor deiner Entscheidung." : "Open the linked version before deciding."}`;
   }
   const pack = localePack(interactionLocales, resolvePresentationLocale(interactionLocales, p.presentation_language));
   if (gate === 'PRD') {

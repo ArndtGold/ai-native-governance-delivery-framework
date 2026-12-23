@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "profile_id": "copilot-runtime-plugin",
-  "max_files": 467,
-  "max_bytes": 5004749,
-  "rationale": "The 0.33.0 distribution history entry adds 257 bytes, using 38 bytes of existing headroom. The measured 467-file payload needs 219 additional bytes with no reserve."
+  "max_files": 468,
+  "max_bytes": 5031418,
+  "rationale": "Run run-50ea0f4f fixes five PR #96 regressions in Core (7297 bytes). Run run-ba8f2abe fixes nine PR #89 findings: readable document pages with repeated code fences and table headers in one new Core module, repeatable last page, exact approval reply, named summary defects, tolerated damaged presentation records, repeatable read failures, Windows preview links, byte order marks and the companion turn (one more file and 19237 bytes). Run run-482c2f2b links the presented document in the review card with a target that Markdown keeps intact on Windows (135 bytes). The measured 468-file payload has no reserve."
 }

@@ -1,0 +1,39 @@
+## Lösungsdesign prüfen und entscheiden
+
+SD: Fix review findings from PR #89 in revision presentation, approval and companion status
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Ziel: Die neun Fehler aus PR #89 in den bestehenden Modulen beheben. Dateiformate, Befehle, Fehlercodes und Seitenpositionen bleiben unverändert, und die bisherige Freigabe gilt weiter bis zur Entscheidung über die neue Fassung.
+- Umfang: Zustellung, Aufbau und Speicherung der Neufassung, ihre Freigabe, die Auswertung von Dateien mit Byte-Order-Mark, die Statuskarte in Codex und das Copilot-Budget. Neu ist ein kleines Modul `presentation-markdown.js` für die Seitendarstellung und den Dateilink. Texte in den Sprachdateien ändern sich nicht.
+- Entscheidungen: SDD-001 hängt an die letzte Seite den vorhandenen Hinweis mit `Approval: <Gate>` an. SDD-002 ergänzt pro Seite nur Anzeigezeilen: Ein offener Codeblock wird geschlossen und auf der nächsten Seite wieder geöffnet, eine Tabelle wiederholt ihren Kopf. Die Schlusszeile ergibt sich aus der fertigen Seite, daher kann kein Text mehr im Codeblock verschwinden. SDD-003 liefert bei identischer Wiederholung die gespeicherte Seite. SDD-004 nutzt für SD und TP dieselbe Erklärung wie die PRD-Prüfung. SDD-005 schreibt die Präsentationsdatei über Umbenennen, überspringt beschädigte Dateien und hält deren Fassungsnummer frei; Nachweise bestehender Freigaben werden weiter streng geprüft. SDD-006 trennt nach einer Regel: Ein fester Fehlercode ist eine Ablehnung mit nächstem Schritt, ein Dateifehler ist wiederholbar. SDD-007 schreibt Windows-Pfade im Link mit Schrägstrichen. SDD-008 ignoriert das Byte-Order-Mark nur beim Auswerten. SDD-009 zeigt in der Statuskarte „Du bist dran“, auch wenn der Run zugleich einen anderen offenen Schritt hat. SDD-010 aktualisiert die abgeleiteten Dateien.
+- AC-001: SDD-001 in `presentation-delivery.js`.
+- AC-002: SDD-002 in `presentation-markdown.js`.
+- AC-003: SDD-003 in `presentation-delivery.js`.
+- AC-004: SDD-004 in `revision-presentation.js`.
+- AC-005: SDD-005 in `run-presentation.js`.
+- AC-006: SDD-005 in `run-presentation.js`.
+- AC-007: SDD-006 in `approval-command.js`.
+- AC-008: SDD-006 in `approval-command.js`.
+- AC-009: SDD-007 in `presentation-markdown.js`.
+- AC-010: SDD-008 in `run-command-service.js` und `run-steps.js`.
+- AC-011: SDD-009 in `CompanionCard.tsx`.
+- AC-012: SDD-010 und die bestehenden Prüfläufe.
+- Risiken: Die Seitendarstellung ist kein vollständiger Markdown-Parser und wird deshalb im Test mit einem echten Parser verglichen. Das Überspringen beschädigter Dateien braucht einen genauen Code-Review. Eine Neufassung, die vor dem Update vorbereitet wurde und unter Windows einen Vorschau-Link enthält, muss neu vorbereitet werden. Ob Codex und Claude Code den Link öffnen, belegt der automatische Test nicht. Zwei weitere Dateilinks derselben Bauart bleiben unverändert.
+
+Den Aufgaben- und Testplan entwerfen; die Implementierung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: SD.
+
+Lösungsdesign · Fassung 2
+
+<details><summary>Technische Details</summary>
+
+Run-ID: `run-ba8f2abe-3824-4feb-8c9d-7b03d8dadd18`
+
+Revision: `6f6b1e64-e2a3-4ff2-a714-6413b8d6e680`
+
+SHA-256: `sha256:164211d1493848f039b9e2bb75850ebba195d03886d152c36f1724dc3adea614`
+
+</details>

@@ -8,7 +8,7 @@ import { subscribe, unsubscribe } from "node:diagnostics_channel";
 import { OWNED_LOCK_CHANNEL, releaseAbandonedOwnedLock, withOwnedFileLock } from "../lib/control-state/run-state-writer.js";
 import * as filePrimitives from "../lib/owned-file-lock.js";
 import * as runWriter from "../lib/control-state/run-state-writer.js";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { test } from "node:test";
 
 test('exclusive collision, replacements and post-rename reuse preserve foreign files', t => {
@@ -311,5 +311,149 @@ try {
   error => error.code === "EBUSY");
   assert.ok(performance.now() - boundStart >= 55, "a persistent transient failure is retried until the bound");
 } finally { rmSync(waitRoot, { recursive: true, force: true }); }
+
+const lockModule = new URL('../lib/owned-file-lock.js', import.meta.url).href;
+const lockChild = (body, ...args) => spawnSync(process.execPath, ['--input-type=module', '-e',
+  'import {withOwnedFileLock} from ' + JSON.stringify(lockModule) + ';' + body, ...args], { encoding: 'utf8' });
+const exitAt = 'withOwnedFileLock(process.argv[1], () => {}, {checkpoint(s){if(s===process.argv[2])process.exit(71)}})';
+
+test('a live reclaim of the same dead lock is a retryable busy lock', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'agdf-contention-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const target = join(dir, 'run'), main = target + '.lock', held = join(dir, 'guard-held');
+  assert.equal(lockChild(exitAt, target, 'lock_acquired').status, 71, 'a writer exits while it holds the lock');
+  // A second process reclaims the dead lock and keeps its guard until the marker disappears.
+  const holder = spawn(process.execPath, ['--input-type=module', '-e',
+    'import {withOwnedFileLock} from ' + JSON.stringify(lockModule) + ';import {writeFileSync,existsSync} from "node:fs";' +
+    'withOwnedFileLock(process.argv[1], () => {}, {checkpoint(s){if(s!=="guard_published")return;writeFileSync(process.argv[2],"held");' +
+    'while(existsSync(process.argv[2]))Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,10)}})', target, held], { stdio: 'ignore' });
+  const exited = new Promise(resolve => holder.on('exit', resolve));
+  try {
+    for (const deadline = Date.now() + 15000; !existsSync(held);) {
+      assert.ok(Date.now() < deadline, 'the reclaiming process publishes its guard');
+      await new Promise(resolve => setTimeout(resolve, 10));
+    }
+    assert.throws(() => withOwnedFileLock(target, () => assert.fail('work must not run during contention')),
+      error => error.message === 'AGDF_RUN_WRITE_LOCKED' && error.lock_phase === 'acquire' && error.lock_owner_status === undefined,
+      'contention with a live reclaimer is the retryable busy lock of 0.32.0');
+    assert.ok(existsSync(main), 'the dead record stays for the live reclaimer');
+  } finally { rmSync(held, { force: true }); }
+  assert.equal(await exited, 0);
+  let runs = 0;
+  assert.equal(filePrimitives.withOwnedFileLockWait(target, () => ++runs, { waitMs: 5000 }), 1);
+  assert.equal(existsSync(main), false);
+});
+
+test('a leftover reclaim guard never fails an acquisition without a main lock', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'agdf-orphan-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const target = join(dir, 'run'), main = target + '.lock', guard = main + '.reclaim';
+  assert.equal(lockChild(exitAt, target, 'lock_acquired').status, 71);
+  assert.equal(lockChild(exitAt, target, 'guard_published').status, 71, 'an inspector exits while it holds its guard');
+  const current = readFileSync(guard, 'utf8');
+  unlinkSync(main);
+  // An empty 0.32.x guard and a guard written under another host name cannot be proven abandoned.
+  for (const variant of ['', JSON.stringify({ ...JSON.parse(current), host: 'different-host.invalid' }) + '\n']) {
+    writeFileSync(guard, variant);
+    let runs = 0;
+    assert.equal(withOwnedFileLock(target, () => ++runs), 1, 'the work runs once beside ' + JSON.stringify(variant.slice(0, 16)));
+    assert.equal(existsSync(main), false, 'the lock is released');
+    assert.equal(readFileSync(guard, 'utf8'), variant, 'the unprovable guard stays byte-identical');
+  }
+  // A guard that disappears while it is read, after it was seen.
+  writeFileSync(guard, current);
+  const read = fs.readFileSync;
+  let vanished = 0;
+  try {
+    fs.readFileSync = (path, ...args) => {
+      if (path !== guard) return read(path, ...args);
+      vanished++;
+      unlinkSync(guard);
+      throw Object.assign(new Error('ENOENT: guard released during the read'), { code: 'ENOENT' });
+    };
+    syncBuiltinESMExports();
+    let runs = 0;
+    assert.equal(withOwnedFileLock(target, () => ++runs), 1);
+  } finally { fs.readFileSync = read; syncBuiltinESMExports(); }
+  assert.equal(vanished, 1, 'the guard vanished during its inspection');
+  assert.equal(existsSync(main) || existsSync(guard), false);
+});
+
+test('reclaim contention over one dead guard ends in exactly one retirement', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'agdf-retire-race-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const target = join(dir, 'run'), main = target + '.lock', guard = main + '.reclaim', working = join(dir, 'competitor-working');
+  assert.equal(lockChild(exitAt, target, 'lock_acquired').status, 71);
+  assert.equal(lockChild(exitAt, target, 'guard_published').status, 71);
+  const pause = () => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10);
+  // B has read the dead guard and is about to claim it when A retires it,
+  // reclaims the dead lock and still holds its own lock.
+  let intents = 0, exited;
+  try {
+    assert.throws(() => withOwnedFileLock(target, () => assert.fail('work must not run while the competitor holds the lock'), { checkpoint(stage) {
+      if (stage !== 'guard_intent' || ++intents !== 2) return;
+      const competitor = spawn(process.execPath, ['--input-type=module', '-e',
+        'import {withOwnedFileLock} from ' + JSON.stringify(lockModule) + ';import {writeFileSync,existsSync} from "node:fs";' +
+        'withOwnedFileLock(process.argv[1], () => {writeFileSync(process.argv[2],"working");' +
+        'while(existsSync(process.argv[2]))Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,10)})', target, working], { stdio: 'ignore' });
+      exited = new Promise(resolve => competitor.on('exit', resolve));
+      for (const deadline = Date.now() + 15000; !existsSync(working); pause())
+        assert.ok(Date.now() < deadline, 'the competitor acquires the lock');
+    } }), error => error.message === 'AGDF_RUN_WRITE_LOCKED' && error.lock_phase === 'acquire' && error.lock_owner_status !== 'unknown',
+    'the loser of the retirement sees a busy lock, never an unconfirmed owner');
+  } finally { rmSync(working, { force: true }); }
+  assert.equal(await exited, 0);
+  assert.equal(existsSync(guard), false, 'the guard was retired exactly once');
+  let runs = 0;
+  assert.equal(filePrimitives.withOwnedFileLockWait(target, () => ++runs, { waitMs: 5000 }), 1);
+  assert.equal(existsSync(main), false);
+});
+
+test('a dead guard for an earlier generation is retired beside a newer dead lock', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'agdf-old-generation-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const target = join(dir, 'run'), main = target + '.lock', guard = main + '.reclaim';
+  assert.equal(lockChild(exitAt, target, 'lock_acquired').status, 71);
+  assert.equal(lockChild(exitAt, target, 'guard_victim_removed').status, 71, 'the inspector removed its victim and died');
+  assert.equal(lockChild(exitAt, target, 'owner_published').status, 71, 'a newer writer died before retiring that guard');
+  assert.ok(existsSync(main) && existsSync(guard));
+  let runs = 0;
+  assert.equal(withOwnedFileLock(target, () => ++runs), 1);
+  assert.equal(existsSync(main) || existsSync(guard), false);
+});
+
+test('a checkpoint interruption during orphan retirement still propagates', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'agdf-orphan-interrupt-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const target = join(dir, 'run'), main = target + '.lock', guard = main + '.reclaim';
+  assert.equal(lockChild(exitAt, target, 'lock_acquired').status, 71);
+  assert.equal(lockChild(exitAt, target, 'guard_victim_removed').status, 71);
+  assert.ok(!existsSync(main) && existsSync(guard));
+  const stop = new Error('interrupted while retiring the orphan guard');
+  assert.throws(() => withOwnedFileLock(target, () => assert.fail('work must not run'),
+    { checkpoint(stage) { if (stage === 'claim_published') throw stop; } }), error => error === stop);
+  assert.equal(existsSync(main), false, 'the acquired lock is released');
+  assert.ok(existsSync(guard), 'the interrupted retirement leaves the guard');
+  let runs = 0;
+  assert.equal(withOwnedFileLock(target, () => ++runs), 1);
+  assert.equal(existsSync(guard), false);
+});
+
+test('a filesystem without inode numbers fails explicitly and leaves no staged files', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'agdf-inode-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const noInode = stat => filePrimitives.fileIdentity({ dev: stat.dev, ino: 0n });
+  assert.throws(() => filePrimitives.withOwnedFileLock(join(dir, 'run'), () => assert.fail('work must not run'), { identity: noInode }),
+    error => error.message === 'AGDF_FILE_IDENTITY_UNAVAILABLE' && error.lock_phase === 'acquire');
+  assert.deepEqual(fs.readdirSync(dir), [], 'no .pending owner record remains');
+  const file = join(dir, 'state.json');
+  writeFileSync(file, 'old');
+  let calls = 0;
+  // The folder and the old file have identities; only the newly created temporary file has none.
+  const lateFailure = stat => ++calls > 2 ? noInode(stat) : filePrimitives.fileIdentity(stat);
+  assert.throws(() => filePrimitives.atomicWrite(file, 'new', { identity: lateFailure }), /AGDF_FILE_IDENTITY_UNAVAILABLE/);
+  assert.deepEqual(fs.readdirSync(dir), ['state.json'], 'no .tmp- file remains');
+  assert.equal(readFileSync(file, 'utf8'), 'old');
+});
 
 console.log("Run lock owner recovery passed.");

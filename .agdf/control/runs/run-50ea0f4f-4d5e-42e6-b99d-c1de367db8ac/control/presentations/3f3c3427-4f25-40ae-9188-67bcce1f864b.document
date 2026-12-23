@@ -1,0 +1,32 @@
+## Nutzeranforderungen prüfen und entscheiden
+
+UR: Fix regressions from PR #96 in lock reclaim, archive recovery and Git repository detection
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Problem: Der Review von PR #96 hat fünf Regressionen in gemeinsamen Core-Bausteinen gefunden: reftable-Repositories werden nicht mehr erkannt, gleichzeitiges Aufräumen einer verwaisten Sperre scheitert ohne Wiederholung, eine liegengebliebene `.reclaim`-Datei blockiert jeden Schreibvorgang, ein abgebrochenes Archivschreiben macht einen Run dauerhaft unwiederherstellbar, und Dateisysteme ohne Inode-Nummer können nichts mehr schreiben.
+- Ziel: Diese fünf Fälle funktionieren wieder wie in 0.32.0, ohne die Schutzmaßnahmen aus PR #96 aufzugeben: Fremde oder lebende Sperren, Guards und Archivdateien werden weiterhin nie entfernt.
+- Betroffene: Teams mit dem 0.33.0-Kandidaten in Codex und Claude Code, insbesondere mit reftable-Repositories, parallelen Sitzungen, Updates von 0.32.x, Netzlaufwerken oder abgebrochenen Revisionsläufen.
+- Umfang: Korrekturen in Sperrlogik, Archiv-Wiederherstellung und Git-Erkennung samt Regressionstests je Fall sowie nötige abgeleitete Dateien.
+- Nicht enthalten: Formatänderungen an Sperren, Änderungen aus PR #89 oder #84, weitere Review-Befunde, Version, Release, Commit oder Push.
+- Abnahmesignale: Je Fall ein Test, der das Fehlverhalten nachstellt und nach der Korrektur besteht; bestehende Core-, MCP- und CLI-Tests bleiben grün.
+- Quellen: `owned-file-lock.js`, `run-archive-ownership.js`, `run-step-transaction.js`, `repository-context-reader.js`, `repository-context.js`, `worker.js` und die zugehörigen Tests.
+- Risiken: Unklar ist, ob Dateisysteme mit `ino` 0 real vorkommen; jede Lockerung muss den Eigentumsnachweis erhalten; Wettlaufsituationen brauchen gezielte Test-Einstiegspunkte.
+- Nächster Schritt: Freigabe mit `Approval: UR`, danach Brownfield Review und Wahl des Lieferwegs.
+
+Als Nächstes klären wir, wer für die betroffenen Teile zuständig ist und welche Änderungen nötig sind. Die Umsetzung folgt später.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: UR.
+
+Nutzeranforderungen · Fassung 1
+
+<details><summary>Technische Details</summary>
+
+Run-ID: `run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac`
+
+Revision: `1dc58e76-6b2a-431c-b495-5be904f7e2b1`
+
+SHA-256: `sha256:14f28b4e21d9d9571c39c64deb347bee2bed16c12ea4a55d771dfef488901ff5`
+
+</details>

@@ -18,6 +18,15 @@ import { prepareRunContentState } from '../control-evaluation/run-state.js';
 import { decisionMaterial } from './presentation-decision.js';
 import { transitionDecisionForRunState } from '../control-evaluation/gate-policy.js';
 import { readAuthoredContent } from '../control-evaluation/report-decision.js';
+import { PRESENTATION_RECOVERY } from './run-presentation-envelope.js';
+
+// A refusal names a stable reason. An error without one, or with a failed system
+// call behind it, says nothing about the decision.
+export function revisionApprovalRefusal(error, gate) {
+  const reason = error.revision_reason ?? (!error.syscall && /^[A-Za-z][A-Za-z0-9_]*$/u.test(error.message) ? error.message : null);
+  return reason && { reason, recovery: error.recovery && error.recovery !== PRESENTATION_RECOVERY ? error.recovery
+    : `The previous approval still applies. If the revised version, its sources or the Run changed, prepare and deliver the revised version again. Then obtain a NEW deliberate reply with exactly "Approval: ${gate}"; never rebind an earlier reply.` };
+}
 
 // Called only under the approval owner's Run lock. Compose the ordinary source,
 // evidence and approval records from the same material before publishing any file.
@@ -33,7 +42,9 @@ export function prepareReplacementApproval(root, run, command, presented, contex
   // does. Records hold the exact approval formula, never the raw reply.
   const approval = 'Approval: ' + gate;
   const current = validateRunPresentation(root, identity, {});
-  if (current.reason || current.digest !== presented.digest) throw Error(current.reason ?? 'revision_preview_stale');
+  if (current.cause) throw current.cause;
+  if (current.reason || current.digest !== presented.digest)
+    throw Object.assign(Error(current.reason ?? 'revision_preview_stale'), { recovery: current.recovery });
   const capsule = readRevisionCapsule(root, record);
   const work = prepareSourceRevision(root, { ...capsule, commandContext: context });
   const { proposal, state } = work;

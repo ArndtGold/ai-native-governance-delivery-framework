@@ -1,0 +1,44 @@
+## Nutzerabnahme prüfen und entscheiden
+
+Fix review findings from PR #89 in revision presentation, approval and companion status
+
+- Ziel: Wer eine Neufassung freigibt, kann sie vollständig lesen und weiß genau, wie die Freigabe lautet. Wer sie vorbereitet, erfährt den Grund einer Ablehnung. Unterbrechungen und kurze Dateifehler blockieren weder den Run noch eine schon erteilte Freigabe.
+- Geliefertes Ergebnis: Alle neun Befunde aus dem Review von PR #89 sind behoben. Die QA-Entscheidung lautet „pass“, es gibt keinen offenen Befund.
+- Technische QA: pass
+- Nachweisgrenzen: Nicht geprüft sind die vollständige CI-Kette, macOS und die MCP-Testreihe unter Linux. Den Vorschau-Link habe ich in Codex und Claude Code nicht von Hand geöffnet. Dateifehler sind simuliert.
+- Risiken und offene Punkte: Eine vor dem Update vorbereitete Neufassung mit Vorschau-Link unter Windows oder offenem Codeblock muss neu vorbereitet werden. Nach einer abgelehnten Antwort zeigt die Karte wieder den normalen Schritt; die Ablehnung im Chat nennt aber die richtige Formel.
+- Freigabewirkung: Den Lieferbericht vorbereiten; Versionskontroll- und Veröffentlichungsaktionen benötigen weiterhin eine ausdrückliche Anweisung.
+
+- ur ·  (exact cooperative association)
+- route · UR (exact cooperative association)
+- Brownfield Analysis · UR, PRD, SD, TP, Brownfield Review, UX Intent Definition (exact cooperative association)
+- CD+Tests · UR, PRD, SD, TP, Brownfield Analysis (exact cooperative association)
+- CR · UR, PRD, SD, TP, CD+Tests (exact cooperative association)
+- TP Review · UR, PRD, SD, TP, CD+Tests (exact cooperative association)
+- Clean Implementation Review · UR, PRD, SD, TP, CD+Tests (exact cooperative association)
+- QA · UR, PRD, SD, TP, CD+Tests, TP Review, Clean Implementation Review, CR (exact cooperative association)
+- Ersetzte oder nicht zugeordnete Nachweise: 0
+
+- QA: .agdf/control/runs/run-ba8f2abe-3824-4feb-8c9d-7b03d8dadd18/documents/QA_REPORT.md · sha256:673d08f77096e78dbaa6f77712c347dd1ac147042158b017792377fb30d29d30
+- Review: .agdf/control/runs/run-ba8f2abe-3824-4feb-8c9d-7b03d8dadd18/documents/TP_REVIEW.md · sha256:7f5600f9b13716413c8e780aaa5871dd769f2b184f92b90908b08e82714a4bac
+- Review: .agdf/control/runs/run-ba8f2abe-3824-4feb-8c9d-7b03d8dadd18/documents/CLEAN_IMPLEMENTATION_REVIEW.md · sha256:6d8452d944c29047b11612926a38beffccde201e10560f0c3d4b262fd2a77d5b
+- Review: .agdf/control/runs/run-ba8f2abe-3824-4feb-8c9d-7b03d8dadd18/documents/CODE_REVIEW.md · sha256:e67221fe0851c017b12a2fa8296cf1e80ebe5fb0b4c4d2651def6aa971eeb972
+- UR: .agdf/control/runs/run-ba8f2abe-3824-4feb-8c9d-7b03d8dadd18/documents/UR.md · sha256:00583fcde0b4a1c2aadeb4f116bbf2777b9bb34e431e77c345f7363c84c45d24
+
+Den Lieferbericht vorbereiten; Versionskontroll- und Veröffentlichungsaktionen benötigen weiterhin eine ausdrückliche Anweisung.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: UAT.
+
+Nutzerabnahme
+
+<details><summary>Technische Details</summary>
+
+Run-ID: `run-ba8f2abe-3824-4feb-8c9d-7b03d8dadd18`
+
+Revision: `0e1a91cd-e52c-4282-b07c-b09db67a29d0`
+
+SHA-256: `sha256:db6777e72f5f76525e5636c7ff13f71a9a437bc425a2ff9a94a466518e221db3`
+
+</details>

@@ -26,7 +26,8 @@ export function fileIdentity(stat) {
 const statPath = path => lstatSync(path, { bigint: true, throwIfNoEntry: false });
 const regularId = stat => stat?.isFile() ? fileIdentity(stat) : null;
 
-export function atomicWrite(path, content, { checkpoint = () => {}, temporaryPath, witness, renameAdapters } = {}) {
+// `identity` exists for tests that emulate filesystems without inode numbers.
+export function atomicWrite(path, content, { checkpoint = () => {}, temporaryPath, witness, renameAdapters, identity = fileIdentity } = {}) {
   const parent = dirname(path);
   const folder = statPath(parent), destination = statPath(path);
   const temp = temporaryPath ?? path + ".tmp-" + process.pid + "-" + randomUUID();
@@ -34,29 +35,35 @@ export function atomicWrite(path, content, { checkpoint = () => {}, temporaryPat
       typeof temp !== "string" || temp === path || dirname(temp) !== parent)
     throw Error("AGDF_RUN_PATH_INVALID");
 
-  const parentId = fileIdentity(folder), oldId = regularId(destination);
+  const idOf = stat => stat?.isFile() ? identity(stat) : null;
+  const parentId = identity(folder), oldId = idOf(destination);
   let descriptor, created, witnessed = false, published = false, failure;
   const stillOwned = () => {
     const current = statPath(parent);
-    return created && current?.isDirectory() && fileIdentity(current) === parentId &&
-      regularId(statPath(temp)) === created;
+    return created && current?.isDirectory() && identity(current) === parentId &&
+      idOf(statPath(temp)) === created;
   };
   function verify() {
     const current = statPath(path);
-    if (!stillOwned() || Boolean(current) !== Boolean(destination) || regularId(current) !== oldId)
+    if (!stillOwned() || Boolean(current) !== Boolean(destination) || idOf(current) !== oldId)
       throw Error("AGDF_RUN_PATH_INVALID");
   }
   try {
     descriptor = openSync(temp, "wx", 0o600);
-    created = regularId(fstatSync(descriptor, { bigint: true }));
+    created = idOf(fstatSync(descriptor, { bigint: true }));
     verify();
     if (witness) {
       // A stage-local link follows the exact inode across rename and process exit.
+      // The two checkpoints mark the windows that archive recovery must recognize.
+      checkpoint("witness_pending");
       linkSync(temp, witness.path);
-      if (regularId(statPath(witness.path)) !== created) throw Error("AGDF_RUN_PATH_INVALID");
+      if (idOf(statPath(witness.path)) !== created) throw Error("AGDF_RUN_PATH_INVALID");
       fsyncDirectory(dirname(witness.path));
-      witness.record(created);
+      // From here the temporary file stays paired with its witness, even if recording
+      // fails, so recovery always sees one consistent entry.
       witnessed = true;
+      checkpoint("witness_linked");
+      witness.record(created);
     }
     checkpoint("temp_opened");
     verify();
@@ -75,8 +82,9 @@ export function atomicWrite(path, content, { checkpoint = () => {}, temporaryPat
     checkpoint("after_directory_sync");
   } catch (error) {
     failure = error;
-    if (!published && !witnessed && created) {
-      try { if (stillOwned()) unlinkSync(temp); }
+    if (!published && !witnessed && descriptor !== undefined && (created || created === undefined)) {
+      // Without an identity only the exclusive creation of this path proves it is ours.
+      try { if (created === undefined || stillOwned()) unlinkSync(temp); }
       catch (cleanup) { if (cleanup.code !== "ENOENT" && error instanceof Error && Object.isExtensible(error)) error.cleanup_error = cleanup; }
     }
     throw error;
@@ -138,16 +146,31 @@ const guardStage = (main, token) => join(dirname(main), '.agdf-i-' + token);
 const guardPath = (main, guard) => guard.role === 'primary' ? main + '.reclaim' : claimPath(main, guard.victim.token);
 const sameVictim = (a, b) => a.token === b.token && a.identity === b.identity && a.digest === b.digest;
 const unknown = main => Object.assign(lockError(main), { lock_owner_status: 'unknown' });
+const readIfPresent = path => {
+  try { return readFileSync(path, 'utf8'); }
+  catch (error) { if (error?.code === 'ENOENT') return null; throw error; }
+};
+// Guards and locks are released or replaced concurrently. A file that disappears
+// is absent; one that keeps changing is ordinary contention, never ownership proof.
 function readLock(path) {
-  const stat = statPath(path);
-  if (!stat) return null;
-  if (!stat.isFile() || stat.size > 4096n) throw unknown(path);
-  const bytes = readFileSync(path, 'utf8');
-  const identity = fileIdentity(stat);
-  if (regularId(statPath(path)) !== identity || readFileSync(path, 'utf8') !== bytes) throw unknown(path);
-  let value;
-  try { value = JSON.parse(bytes); } catch { throw unknown(path); }
-  return { path, bytes, identity, value };
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const stat = statPath(path);
+    if (!stat) return null;
+    if (!stat.isFile() || stat.size > 4096n) throw unknown(path);
+    const bytes = readIfPresent(path);
+    if (bytes === null) return null;
+    const identity = fileIdentity(stat);
+    const again = statPath(path);
+    if (!again) return null;
+    if (regularId(again) !== identity) continue;
+    const second = readIfPresent(path);
+    if (second === null) return null;
+    if (second !== bytes) continue;
+    let value;
+    try { value = JSON.parse(bytes); } catch { throw unknown(path); }
+    return { path, bytes, identity, value };
+  }
+  throw lockError(path);
 }
 function victimOf(entry) {
   return { token: entry.owner.token, identity: entry.identity, digest: hash(entry.bytes) };
@@ -257,10 +280,17 @@ function retireInspector(main, original, checkpoint, exited) {
   const visited = new Set();
   let dead = original;
   for (let budget = 32; budget > 0; budget--) {
-    if (!dead || visited.has(dead.owner.token) || !abandoned(dead, exited)) throw unknown(main);
+    if (!dead || visited.has(dead.owner.token)) throw unknown(main);
+    // A live contender is ordinary contention: report the busy lock so bounded waiters retry.
+    if (!abandoned(dead, exited)) throw lockError(main);
     visited.add(dead.owner.token);
     const acquired = tryGuard(main, 'claim', dead, checkpoint, claim => {
-      if (!unchanged(claim) || !unchanged(dead) || !abandoned(dead, exited)) throw unknown(main);
+      if (!unchanged(claim)) throw unknown(main);
+      const current = readLock(dead.path);
+      // Another contender already retired this record: nothing is left to remove.
+      if (!current) return;
+      // A replaced record belongs to a newer generation; never carry permission over.
+      if (current.identity !== dead.identity || current.bytes !== dead.bytes || !abandoned(dead, exited)) throw lockError(main);
       unlinkSync(dead.path);
       fsyncDirectory(dirname(main));
     });
@@ -270,7 +300,12 @@ function retireInspector(main, original, checkpoint, exited) {
       dead = original;
     } else {
       const child = inspector(main, claimPath(main, dead.owner.token));
-      if (!child || !sameVictim(child.value.victim, victimOf(dead))) throw unknown(main);
+      if (!child) {
+        // The competing claim ended between our attempt and this read; inspect this generation again.
+        visited.delete(dead.owner.token);
+        continue;
+      }
+      if (!sameVictim(child.value.victim, victimOf(dead))) throw unknown(main);
       dead = child;
     }
   }
@@ -295,7 +330,11 @@ function reclaimAbandonedLock(path, checkpoint, exited) {
     if (acquired) return 'released';
     const old = inspector(path, path + '.reclaim');
     if (!old) continue;
-    if (!sameVictim(old.value.victim, victimOf(original))) throw unknown(path);
+    // A live inspector is contention, as in 0.32.0: report the busy lock without an
+    // owner verdict so bounded waiters retry it.
+    if (!abandoned(old, exited)) throw lockError(path);
+    // A dead inspector's guard is retired whichever generation it names: only one main
+    // lock exists, so a victim other than ours is already gone and nothing is adopted.
     retireInspector(path, old, checkpoint);
   }
   throw lockError(path);
@@ -322,14 +361,15 @@ export function releaseAbandonedGuard(main, token, intent) {
   } catch { return 'guarded'; }
 }
 
-function publishOwnedLock(lockPath, owner, checkpoint) {
+function publishOwnedLock(lockPath, owner, checkpoint, identityOf = fileIdentity) {
   const stagedPath = `${lockPath}.${owner.token}.pending`;
   const descriptor = openSync(stagedPath, 'wx', 0o600);
   let identity, published = false;
   const bytes = JSON.stringify(owner) + '\n';
-  const ours = path => identity && regularId(statPath(path)) === identity && readFileSync(path, 'utf8') === bytes;
+  const idOf = stat => stat?.isFile() ? identityOf(stat) : null;
+  const ours = path => identity && idOf(statPath(path)) === identity && readFileSync(path, 'utf8') === bytes;
   try {
-    identity = fileIdentity(fstatSync(descriptor, { bigint: true }));
+    identity = identityOf(fstatSync(descriptor, { bigint: true }));
     writeFileSync(descriptor, bytes, 'utf8');
     fsyncSync(descriptor);
     checkpoint('owner_staged');
@@ -343,7 +383,9 @@ function publishOwnedLock(lockPath, owner, checkpoint) {
   } catch (error) {
     try {
       if (published && ours(lockPath)) unlinkSync(lockPath);
-      if (ours(stagedPath)) unlinkSync(stagedPath);
+      // Without an identity only the exclusive, token-named path proves this file is ours.
+      if (identity === undefined) unlinkSync(stagedPath);
+      else if (ours(stagedPath)) unlinkSync(stagedPath);
     } catch (cleanup) {
       if (error instanceof Error && Object.isExtensible(error)) error.cleanup_error = cleanup;
     } finally { closeSync(descriptor); }
@@ -374,7 +416,28 @@ export function releaseAbandonedOwnedLock(lockPath, token) {
   } catch { return 'unknown'; }
 }
 
-export function withOwnedFileLock(path, work, { checkpoint = () => {} } = {}) {
+// After exclusive publication the lock is ours. A previous inspector that died after
+// removing its victim leaves `.reclaim`; retire it only when provably abandoned. Any
+// other guard (legacy, foreign host, vanishing) stays for its owner and never fails
+// this acquisition. Interruptions raised by the caller's checkpoint still propagate.
+function retireOrphanGuard(lockPath, owner, checkpoint) {
+  let interrupted = false;
+  const forward = stage => {
+    try { checkpoint(stage); }
+    catch (error) { interrupted = true; throw error; }
+  };
+  try {
+    const orphanPath = lockPath + '.reclaim';
+    if (!statPath(orphanPath)) return;
+    const orphan = inspector(lockPath, orphanPath);
+    if (orphan && abandoned(orphan) && orphan.value.victim.token !== owner.token)
+      retireInspector(lockPath, orphan, forward);
+  } catch (error) {
+    if (interrupted) throw error;
+  }
+}
+
+export function withOwnedFileLock(path, work, { checkpoint = () => {}, identity: identityOf = fileIdentity } = {}) {
   const lockPath = `${path}.lock`;
   const owner = ownerRecord();
   let lockDescriptor;
@@ -383,7 +446,7 @@ export function withOwnedFileLock(path, work, { checkpoint = () => {} } = {}) {
   try {
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
-        lockDescriptor = publishOwnedLock(lockPath, owner, checkpoint); break;
+        lockDescriptor = publishOwnedLock(lockPath, owner, checkpoint, identityOf); break;
       } catch (error) {
         if (error.code !== 'EEXIST') throw error;
         try { reclaimAbandonedLock(lockPath, checkpoint); }
@@ -406,13 +469,7 @@ export function withOwnedFileLock(path, work, { checkpoint = () => {} } = {}) {
     readFileSync(lockPath, 'utf8') === JSON.stringify(owner) + '\n';
   try {
     // Successful exclusive publication proves the previous victim was absent.
-    // If its inspector died after unlink, retire only that inspector's record.
-    const orphanPath = lockPath + '.reclaim';
-    if (statPath(orphanPath)) {
-      const orphan = inspector(lockPath, orphanPath);
-      if (orphan && abandoned(orphan) && orphan.value.victim.token !== owner.token)
-        retireInspector(lockPath, orphan, checkpoint);
-    }
+    retireOrphanGuard(lockPath, owner, checkpoint);
     checkpoint("lock_acquired");
     if (!ours()) throw lockError(lockPath);
     const result = work(owner);

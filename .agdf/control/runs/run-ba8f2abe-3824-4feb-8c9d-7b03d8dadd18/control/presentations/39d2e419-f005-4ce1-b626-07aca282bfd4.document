@@ -1,0 +1,30 @@
+## Qualitätssicherung prüfen und entscheiden
+
+QA Report: Fix review findings from PR #89 in revision presentation, approval and companion status
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Ergebnis: Alle neun Befunde aus dem Review von PR #89 sind behoben. Die QA-Entscheidung lautet „pass“, es gibt keinen offenen Befund.
+- Was jetzt funktioniert: Die letzte Seite einer Neufassung nennt die genaue Freigabeformel und lässt sich erneut abrufen. Lange Dokumente bleiben auf jeder Seite lesbar. Eine abgelehnte SD oder TP nennt den fehlenden Abschnitt. Eine beschädigte Präsentationsdatei sperrt keine Neufassung mehr, und ein kurzer Dateifehler wirkt nicht mehr wie eine Ablehnung. Der Vorschau-Link stimmt unter Windows, Dateien mit Byte-Order-Mark werden verstanden, und die Statuskarte zeigt „Du bist dran“.
+- Tests unter Windows: 132 von 135 Testdateien für Core und CLI bestehen, dazu alle 480 Oberflächentests und die vollständige MCP-Testreihe. Drei Dateien scheitern nur daran, dass dieses Konto keine symbolischen Links anlegen darf; sie bestehen unter Linux mit demselben Quellstand. Jeder neue Test zu einem behobenen Fehler schlägt auf dem alten Code fehl.
+- Reviews: Ein unabhängiger zweiter Prüfer (eigener Agent) hat acht Punkte gemeldet. Drei habe ich behoben und mit Tests belegt; diese Korrekturen selbst hat er nicht noch einmal geprüft. Einer traf nicht zu, die übrigen sind bekannte Grenzen oder liegen außerhalb des freigegebenen Umfangs.
+- Grenzen: Nicht geprüft sind die vollständige CI-Kette, macOS und die MCP-Testreihe unter Linux. Den Vorschau-Link habe ich in Codex und Claude Code nicht von Hand geöffnet. Dateifehler sind simuliert.
+- Risiken: Eine vor dem Update vorbereitete Neufassung mit Vorschau-Link unter Windows oder offenem Codeblock muss neu vorbereitet werden. Nach einer abgelehnten Antwort zeigt die Karte wieder den normalen Schritt; die Ablehnung im Chat nennt aber die richtige Formel.
+- Nächster Schritt: Mit deiner Freigabe ist die technische Qualität bestätigt. Danach folgt deine Abnahme (UAT). Committet ist nichts.
+
+Die Nutzerabnahme vorbereiten; die Veröffentlichung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: QA.
+
+Qualitätssicherung
+
+<details><summary>Technische Details</summary>
+
+Run-ID: `run-ba8f2abe-3824-4feb-8c9d-7b03d8dadd18`
+
+Revision: `23f5ae64-3425-4bd0-99e4-479c68494570`
+
+SHA-256: `sha256:673d08f77096e78dbaa6f77712c347dd1ac147042158b017792377fb30d29d30`
+
+</details>

@@ -1,0 +1,32 @@
+## Qualitätssicherung prüfen und entscheiden
+
+QA Report: Fix regressions from PR #96 in lock reclaim, archive recovery and Git repository detection
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Ergebnis: Alle fünf Fehler aus PR #96 sind behoben. Die QA-Entscheidung lautet „pass“, es gibt keinen offenen Befund.
+- Was jetzt funktioniert: Git-Repositorys mit reftable-Speicherung werden erkannt. Wer beim gleichzeitigen Aufräumen einer verwaisten Sperre verliert, kann es einfach erneut versuchen. Liegengebliebene `.reclaim`-Dateien blockieren keine Schreibvorgänge mehr. Ein abgebrochener Archivschritt lässt sich zurückrollen. Dateisysteme ohne Dateikennung bekommen eine klare Fehlermeldung, ohne dass Reste liegen bleiben.
+- Tests unter Windows: 27 von 30 Testreihen sind vollständig bestanden. In den anderen drei scheitern nur vier Tests, weil dieses Konto keine symbolischen Links anlegen darf. Diese vier bestehen unter Linux mit demselben Quellstand.
+- Leistung: Kein messbarer Unterschied zum unveränderten main. Die Aussage im TP, die festen Grenzwerte würden hier auch ohne die Änderung verfehlt, hat sich nicht bestätigt.
+- Reviews: Ein unabhängiger zweiter Prüfer (eigener Agent) hat die erste Fassung geprüft und fünf Punkte gemeldet. Ich habe sie behoben und mit neuen Tests belegt; diese Korrekturen selbst hat er nicht noch einmal geprüft.
+- Grenzen: Nicht geprüft sind die vollständige CI-Kette, macOS und die MCP-Testreihe unter Linux. Das deckt erst die CI eines Pull Requests ab. Dateisysteme ohne Dateikennung und Stromausfälle sind nur simuliert.
+- Risiken: Beim Zurückrollen wird jetzt eine noch nicht verzeichnete Datei der eigenen Operation entfernt; Reihenfolge, Pfad, Kennung und Inhalt begrenzen das. Der Kaltstart des MCP-Servers liegt hier mit und ohne Änderung nah am Grenzwert.
+- Bereits vorhanden, nicht durch diese Änderung: Ein Cockpit-Test (`control-read-snapshot-test.js`) scheitert in WSL auch auf dem unveränderten main.
+- Nächster Schritt: Mit deiner Freigabe ist die technische Qualität bestätigt. Danach folgt deine Abnahme (UAT). Committet ist nichts.
+
+Die Nutzerabnahme vorbereiten; die Veröffentlichung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: QA.
+
+Qualitätssicherung
+
+<details><summary>Technische Details</summary>
+
+Run-ID: `run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac`
+
+Revision: `68d5e37c-e2ab-4707-8545-77fcf929458d`
+
+SHA-256: `sha256:5b11f7206d4a8e05a9a030996f4a53c33c737dbbe3acf2be0c5c926bfd265485`
+
+</details>

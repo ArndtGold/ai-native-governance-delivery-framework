@@ -1,0 +1,60 @@
+# Brownfield Analysis: Fix regressions from PR #96 in lock reclaim, archive recovery and Git repository detection
+
+Gate: Brownfield Analysis
+Type: Brownfield Analysis
+Mode: `pre_implementation`
+Status: `done`
+
+## Run
+
+- run_id: run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac
+- related_tp: .agdf/control/runs/run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac/documents/TP.md
+- reviewer: Claude (agent)
+- reviewed_at: 2026-12-21
+- base: main at 20e29bb4 (contains PR #96 merge 10baa5b5), working tree without source changes
+
+## Owners And Affected Interfaces
+
+| Owner | Interface touched | Callers checked | Change type |
+|---|---|---|---|
+| `packages/core/lib/repository-context-reader.js` | `repositoryMarker` and `validHead` (private); `resolveRepositoryContextByMarker` result shape unchanged | `packages/cli/lib/repository-context.js`, task target resolution | Behavior: accept reftable stub with `reftable/` evidence |
+| `packages/core/lib/owned-file-lock.js` | `atomicWrite(path, content, options)` gains optional `identity`; `withOwnedFileLock(path, work, options)` gains optional `identity`; private `readLock`, `reclaimAbandonedLock`, `retireInspector`, orphan check | About 20 `withOwnedFileLock`/`withOwnedFileLockWait` callers and about 35 `atomicWrite` callers; none passes an `identity` key today, so defaults keep behavior | Behavior and optional option |
+| `packages/core/lib/control-state/run-archive-ownership.js` | `stageArchiveFiles(dir, journal)` gains an optional checkpoint argument; `reconcileArchive(dirs, journal, expected)` signature unchanged | Only `run-step-transaction.js` (`publishArchive`, `discardOwnedArchive`, `recoverPendingRunStepLocked`) | Behavior: bounded in-flight recognition |
+| `packages/core/lib/control-state/run-step-transaction.js` | `publishArchive` passes the owner checkpoint to `stageArchiveFiles` | Internal | Wiring only |
+| `packages/core/test/fixtures/transaction-checkpoints.js` | New export `archiveInFlightStages`; existing exports unchanged | Five importing tests keep using `archiveStages` | Additive |
+| `plugins/agdf/meta/copilot-payload-baseline.json` | `max_bytes`, `rationale` | `packages/cli/scripts/payload-budget-test.js` | Derived |
+
+## Reusable Components
+
+- `atomicWrite` checkpoint callback and the child-process `interrupt` pattern in `run-lock-test.js` for deterministic interruption.
+- The `stagedApply` / `source_revision.recover` loop in `run-command-revision-test.js` for archive interruption and recovery.
+- `execFileSync('git', ...)` repository fixtures in `task-target-resolution-test.js`.
+- `withOwnedFileLockWait` bounded waiter for the retry assertion.
+
+## Regression Risks
+
+- Changing `readLock` affects every reclaim path; the existing tests for dead inspectors, legacy guards and claims must keep passing unchanged.
+- The best-effort orphan check must not swallow checkpoint-injected interruptions used by existing tests; re-throw caller checkpoint errors.
+- New checkpoint names must not appear without a witness, because `run-lock-test.js` asserts the exact checkpoint order of a plain `atomicWrite`.
+- `reconcileArchive` commit mode must stay strict; relaxation applies to rollback plus the operation-specific index temporary file only.
+- The deterministic index temporary path must be removed before rewriting the index in reconcile, otherwise `openSync(..., 'wx')` fails with EEXIST.
+
+## Test Impact
+
+- Extend `run-lock-test.js` (CLI `test:run-lock`), `task-target-resolution-test.js` (CLI `test:task-target-resolution`) and `run-command-revision-test.js` (CLI `test:run-command-flow`, core domain `revisions`).
+- No new test files; `scripts/ci-test-domains.mjs` unchanged.
+- Payload budget re-measured after the change.
+
+## Minimal Safe Implementation Path
+
+1. T-001 reftable marker (isolated, no dependency).
+2. T-002 and T-003 in `owned-file-lock.js`, then run `test:run-lock` unchanged to confirm no regression before adding new cases.
+3. T-005 identity option and cleanup in the same file.
+4. T-004 archive changes, then the interruption loop.
+5. T-006 verification runs and payload baseline.
+
+## Decision
+
+- decision: pass
+
+All owners, callers and test seams named in the approved SD and TP exist at the analysed base. No additional owner or interface needs approval; implementation may start with T-001.

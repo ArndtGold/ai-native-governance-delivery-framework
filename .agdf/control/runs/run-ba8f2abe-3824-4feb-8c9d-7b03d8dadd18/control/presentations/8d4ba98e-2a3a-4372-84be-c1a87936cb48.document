@@ -1,0 +1,32 @@
+## Nutzeranforderungen prüfen und entscheiden
+
+UR: Fix review findings from PR #89 in revision presentation, approval and companion status
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Problem: Der Review von PR #89 hat neun Fehler rund um überarbeitete, bereits freigegebene Dokumente gefunden. Im Chat nennt die Schlussfrage die gültige Antwort nicht, lange Vorlagen werden mitten in Codeblöcken oder Tabellen geteilt, und die letzte Seite lässt sich nicht erneut abrufen. Beim Vorbereiten und Freigeben fehlen Gründe und Hinweise, eine halb geschriebene Datei sperrt alle weiteren Neufassungen, und vorübergehende Dateifehler wirken wie eine Ablehnung. Unter Windows ist der Link zur Vorschau defekt, Dateien mit Byte-Order-Mark werden nicht mehr gelesen, und die Statuskarte nennt Codex, obwohl die Person entscheiden muss.
+- Ziel: Wer eine Neufassung freigibt, kann sie vollständig lesen und weiß genau, wie die Freigabe lautet. Wer sie vorbereitet, erfährt den Grund einer Ablehnung. Unterbrechungen und kurze Dateifehler blockieren weder den Run noch eine schon erteilte Freigabe.
+- Betroffene: Personen, die Neufassungen in Codex oder Claude Code freigeben, Autoren solcher Fassungen, Nutzer unter Windows und Nutzer der Statuskarte im Begleiter.
+- Umfang: Korrektur aller neun Befunde, dazu dieselbe Link-Korrektur in der gewöhnlichen PRD-Karte, ein Regressionstest je Befund und die nötigen abgeleiteten Dateien.
+- Nicht enthalten: Andere Freigaberegeln oder ein anderer Freigabetext, neue Datenformate oder Befehle, eine Neugestaltung der Statuskarte, die Reparatur bereits beschädigter Dateien sowie Version, Release, Commit oder Push.
+- Abnahmesignale: Die letzte Seite nennt `Approval: <Gate>`, jede Seite ist für sich lesbar, und eine Wiederholung liefert denselben Inhalt. Ablehnungen nennen Abschnitt und Grund, eine defekte Altdatei stört nicht mehr, und ein kurzer Dateifehler ist wiederholbar. Der Vorschau-Link zeigt auf die vorhandene Datei, Dateien mit Byte-Order-Mark werden angenommen, und die Statuskarte fordert die Person zur Entscheidung auf.
+- Quellen: Zustellung, Vorlage und Freigabe in `packages/core/lib/control-state`, die Berichtsauswertung, `CompanionCard.tsx`, die Sprachtexte und die bestehenden Tests.
+- Risiken: Seitengrenzen gehören zum Zustellvertrag und dürfen das gespeicherte Dokument nicht verändern. Trotz einer unlesbaren Altdatei müssen Fassungsnummern eindeutig bleiben. Wie die Programme lokale Links öffnen, ist nicht für jede Umgebung belegt.
+- Nächster Schritt: Freigabe mit `Approval: UR`, danach Brownfield Review und Wahl des Lieferwegs.
+
+Als Nächstes klären wir, wer für die betroffenen Teile zuständig ist und welche Änderungen nötig sind. Die Umsetzung folgt später.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: UR.
+
+Nutzeranforderungen · Fassung 1
+
+<details><summary>Technische Details</summary>
+
+Run-ID: `run-ba8f2abe-3824-4feb-8c9d-7b03d8dadd18`
+
+Revision: `a9d1fdc7-9c1e-4084-a525-c2bd06ec34ed`
+
+SHA-256: `sha256:00583fcde0b4a1c2aadeb4f116bbf2777b9bb34e431e77c345f7363c84c45d24`
+
+</details>

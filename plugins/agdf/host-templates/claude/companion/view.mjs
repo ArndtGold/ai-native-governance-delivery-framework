@@ -50,7 +50,9 @@ export function turnOf(state, run, t, gateName) {
   const at = gate ?? run.gate;
   if (!at) return null;
   if (key === 'waitingApproval') {
-    return { tone: 'you', who: t('turn.you'), what: t('turn.approve', { gate: gateName(at) }),
+    // A revised version is named as such, with its version, since the run itself may stand at a later step.
+    const what = run.waitingRevision ? eventText(run.waitingRevision, t, { gateTitle: gateName, shownRunId: run.id }) : t('turn.approve', { gate: gateName(at) });
+    return { tone: 'you', who: t('turn.you'), what,
       how: run.missing && run.missing !== 'none' ? t('turn.inChat', { approval: run.missing }) : null, gate: at };
   }
   if (key === 'waitingDecision') return { tone: 'you', who: t('turn.you'), what: t('turn.decide', { gate: gateName(at) }), how: null, gate: at };

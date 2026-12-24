@@ -8,6 +8,9 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { previewFixture } from './fixtures/preview-review.js';
 import { createPrdDefinitionTestRun } from '../../cli/scripts/fixtures/prd-definition.js';
+import { sourceRevisionTestProposal } from '../../cli/scripts/fixtures/late-source-revision.js';
+import { sourceRevisionQualityFacts } from '../lib/control-state/run-source-revisions.js';
+import { createRunMaterialStore } from '../lib/control-state/run-material.js';
 import { createCoreServices } from '../lib/index.js';
 import { createRunCommandService } from '../lib/control-state/run-command-service.js';
 import { resolveControlCommandTarget } from '../lib/control-state/approval-command-contract.js';
@@ -32,6 +35,40 @@ export function createPreviewPresentationFixture(runId = 'preview-presentation')
     target_id: resolveControlCommandTarget(root).target_id, run_id: runId, expected_revision_id: f.revision(), operation_id: randomUUID(), assurance: 'cooperative_local',
     command: { kind: 'presentation.prepare', payload: { gate: 'PRD' } } };
   return { root, f, preview, input, command: createCoreServices().command };
+}
+
+// Markdown reads a backslash before punctuation as an escape, so the link to the
+// checked preview holds only forward slashes on Windows.
+function assertPreviewLink(text, root, runId, presentationId) {
+  const target = text.match(/\]\(<([^>\n]+\.preview\.html)>\)/u)?.[1];
+  assert.ok(target, 'The presentation links its checked preview');
+  assert.equal(resolve(target), join(root, '.agdf/control/runs', runId, 'control/presentations', presentationId + '.preview.html'));
+  if (process.platform === 'win32') assert.ok(!target.includes('\\'), target);
+}
+
+// A revised version of the approved PRD, prepared for its decision. It changes no state.
+function prepareRevisedPrd(root, f, input, document) {
+  const state = prepareRunContentState(root, readFileSync(f.state, 'utf8'), f.state);
+  const read = path => { try { return readFileSync(join(root, path), 'utf8'); } catch { return undefined; } };
+  const proposal = sourceRevisionTestProposal(root, { ...f, control: () => state }, 'PRD', 'retain'), { value } = proposal;
+  const source = value.sources.find(row => row.type === 'PRD'), statement = read(source.path).split('\n').find(line => line.trim());
+  Object.assign(value, { schema_version: '3', policy_version: 2, initiating_phase: state.current_gate,
+    changed_statements: [{ ...source, statement, intended_change: 'Clarify the synthetic statement', reason: 'Synthetic source change' }],
+    quality_assessment: sourceRevisionQualityFacts(state, read).map(row => ({ ...row, disposition: 'retain', reason: 'The synthetic scope keeps this proof' })) });
+  const bound = { ...input, expected_revision_id: f.revision(), operation_id: randomUUID() }, store = createRunMaterialStore();
+  try {
+    const staged = store.stage({ ...bound, command: { kind: 'material.stage', payload: { action: 'put', files: [
+      { slot: 'EVIDENCE', content: JSON.stringify(value) }, { slot: 'PRD', content: document }] } } });
+    assert.equal(staged.outcome, 'accepted', JSON.stringify(staged));
+    const [impact, candidate] = staged.family_result.files.map(file => file.reference);
+    const run = (tool, call) => createRunCommandService({ materialGrants: store.grants(call) })(tool, call);
+    const preview = run('agdf_revise', { ...bound, operation_id: proposal.input.operationId,
+      command: { kind: 'source_revision.preview', payload: { source_gate: 'PRD', proposal: { impact, candidate } } } });
+    assert.equal(preview.outcome, 'accepted', JSON.stringify(preview));
+    const [next] = preview.next_calls, prepared = run(next.tool, next.arguments);
+    assert.equal(prepared.outcome, 'accepted', JSON.stringify(prepared));
+    return prepared.family_result;
+  } finally { store.close(); }
 }
 
 // Importing a fixture must not execute a test or create a Run.
@@ -59,7 +96,7 @@ if (process.argv[1] === import.meta.filename) {
     const prepared = command('agdf_prepare', input); assert.equal(prepared.outcome, 'accepted', JSON.stringify(prepared));
     const selectors = { runId: f.runId, gate: 'PRD', revisionId: f.revision(), presentationId: prepared.family_result.presentation_id, targetId: input.target_id };
     const envelope = validateRunPresentationRecord(root, selectors); assert.equal(resolutionRecordVersion(envelope.record), 7);
-    assert.ok(prepared.family_result.text.includes('.preview.html'));
+    assertPreviewLink(prepared.family_result.text, root, f.runId, selectors.presentationId);
     const page = readPresentationPreview(root, selectors); assert.equal(page.available, true, JSON.stringify(page));
     assert.equal(page.content_digest, envelope.record.preview_review.rendered_digest); assert.equal(page.authorizes, false);
     assert.ok(page.content.includes('sandbox="allow-scripts"')); assert.equal(page.format, 'isolated_html');
@@ -87,6 +124,9 @@ if (process.argv[1] === import.meta.filename) {
     assert.equal(resolutionRecordVersion(result.receipt), '4');
     let state = prepareRunContentState(root, readFileSync(f.state, 'utf8'), f.state);
     assert.equal(inspectApprovedArtefact(root, state, 'PRD').confirmed, true);
+    const revised = prepareRevisedPrd(root, f, input, preview.prd() + '\nClarified wording.\n');
+    const revisedDocument = readFileSync(join(root, '.agdf/control/runs', f.runId, 'control/presentations', revised.presentation_id + '.document'), 'utf8');
+    assertPreviewLink(revisedDocument, root, f.runId, revised.presentation_id);
     writeFileSync(asset, 'changed after approval');
     state = prepareRunContentState(root, readFileSync(f.state, 'utf8'), f.state);
     assert.equal(inspectApprovedArtefact(root, state, 'PRD').confirmed, false);

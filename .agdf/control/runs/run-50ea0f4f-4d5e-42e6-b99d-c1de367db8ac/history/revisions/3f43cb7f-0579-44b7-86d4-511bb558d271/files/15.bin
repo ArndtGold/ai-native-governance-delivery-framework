@@ -1,0 +1,93 @@
+# TP: Fix regressions from PR #96 in lock reclaim, archive recovery and Git repository detection
+
+Status: draft
+Gate: TP
+Gate approval: open
+Based on: SD
+Date: 2026-12-21
+Owner: Maintainer
+Traceability contract: criteria-chain-v1
+Planning Decisions contract: tp-decisions-v1
+
+## 1. Task List
+
+| task_id | Task | Owner | Dependencies |
+|---|---|---|---|
+| T-001 | Accept the reftable HEAD stub with reftable evidence in `packages/core/lib/repository-context-reader.js` (SDD-001) and add real-Git and negative cases to `packages/core/test/task-target-resolution-test.js` | Claude (agent) | none |
+| T-002 | Classify live reclaim contention as plain `AGDF_RUN_WRITE_LOCKED` and make `readLock` tolerate vanishing or changing files in `packages/core/lib/owned-file-lock.js` (SDD-002); add a two-process contention case to `packages/core/test/run-lock-test.js` | Claude (agent) | none |
+| T-003 | Make the orphan `.reclaim` inspection after acquisition best-effort, re-throwing only caller checkpoint errors (SDD-003); add empty, foreign-host and vanishing guard cases to `run-lock-test.js` | Claude (agent) | T-002 |
+| T-004 | Add witness checkpoints to `atomicWrite`, deterministic index temporary path and checkpoints to `stageArchiveFiles`, and the bounded in-flight recognition to `reconcileArchive` (SDD-004); export the new stages from `packages/core/test/fixtures/transaction-checkpoints.js` and add positive and foreign-file cases to `packages/core/test/run-command-revision-test.js` | Claude (agent) | none |
+| T-005 | Add the optional `identity` function to `atomicWrite` and `withOwnedFileLock`, and remove own staged `.pending` and temporary files when identity fails (SDD-005); add inode-0 injection cases to `run-lock-test.js` | Claude (agent) | T-002 |
+| T-006 | Run the affected suites, measure the Copilot payload and update `plugins/agdf/meta/copilot-payload-baseline.json` with a rationale; regenerate host compatibility evidence only if its check reports drift (SDD-006) | Claude (agent) | T-001, T-002, T-003, T-004, T-005 |
+
+## 2. Verification Traceability
+
+| criterion_id | design_decision_id | task_id | scenario_id | expected_result | evidence |
+|---|---|---|---|---|---|
+| AC-001 | SDD-001 | T-001 | SCN-001 | A repository created with `git init --ref-format=reftable` and its linked worktree resolve as `repository_bound` with their own roots in `resolveRepositoryContextByMarker` and in the CLI `resolveRepositoryContext` | Output of `npm --prefix packages/cli run test:task-target-resolution` |
+| AC-001 | SDD-001 | T-001 | SCN-002 | A hand-made `.git` with the stub HEAD but without `reftable/`, and a HEAD with `ref: refs/heads/a..b`, stay `repo_less` | Output of `npm --prefix packages/cli run test:task-target-resolution` |
+| AC-002 | SDD-002 | T-002 | SCN-003 | While a second process holds the live `.reclaim` guard for a dead lock, `withOwnedFileLock` throws `AGDF_RUN_WRITE_LOCKED` without `lock_owner_status: unknown`, and `withOwnedFileLockWait` succeeds after that process releases | Output of `npm --prefix packages/cli run test:run-lock` |
+| AC-003 | SDD-003 | T-003 | SCN-004 | With no main lock and an empty `.reclaim`, a current-format `.reclaim` written under another host name, or a `.reclaim` removed between publication and inspection, the work runs once, the lock is released, and the empty or foreign guard is left byte-identical | Output of `npm --prefix packages/cli run test:run-lock` |
+| AC-003 | SDD-003 | T-003 | SCN-005 | The existing assertions still hold: a legacy or foreign guard next to an existing dead main lock keeps the acquisition refused, and an abandoned current-format guard is retired by the next acquisition | Output of `npm --prefix packages/cli run test:run-lock` |
+| AC-004 | SDD-004 | T-004 | SCN-006 | A source-revision apply interrupted in a child process at each new stage (`archive_owner_witness_pending`, `archive_owner_witness_linked`, `archive_witness_pending`, `archive_witness_linked`, `archive_index_before_rename`, `manifest_witness_linked`) is accepted by `source_revision.recover`, the next apply is accepted, and the operation's archive directories no longer exist | Output of `node --test packages/core/test/run-command-revision-test.js` |
+| AC-005 | SDD-004 | T-004 | SCN-007 | After an interruption at `archive_witness_linked`, an added file `foreign.txt` in the staging directory keeps `source_revision.recover` from being accepted, and every archive file including `foreign.txt` stays in place | Output of `node --test packages/core/test/run-command-revision-test.js` |
+| AC-006 | SDD-005 | T-005 | SCN-008 | `withOwnedFileLock` with an injected inode-0 identity throws `AGDF_FILE_IDENTITY_UNAVAILABLE` with `lock_phase: acquire` and leaves no `.pending` file; `atomicWrite` whose injected identity fails only for the created temporary file throws the same code and leaves no `.tmp-` file | Output of `npm --prefix packages/cli run test:run-lock` |
+| AC-007 | SDD-006 | T-006 | SCN-009 | The run-lock, run-step-transaction, task-target-resolution and run-command-flow scripts, the MCP server tests and `payload-budget-test.js` pass after the baseline update | Recorded command output in the Run evidence |
+
+## 3. Test Plan
+
+Reuse: existing suites already cover lock publication, reclaim after a dead inspector and archive interruption at the existing checkpoints; they stay unchanged and must keep passing. New proof is limited to the five regressions and one negative case per relaxation. Checking is sufficient when every scenario below passes locally on Windows and the pull-request CI passes on its platforms; CI results are outside this Run and are reported separately.
+
+| criterion_id | scenario_id | test_route | environment | prerequisites_permissions | owner | expected_evidence | unavailable_action |
+|---|---|---|---|---|---|---|---|
+| AC-001 | SCN-001 | `npm --prefix packages/cli run test:task-target-resolution` | Local Windows 11, Node 22, Git 2.53 | Git with `--ref-format=reftable` | Claude (agent) | Passing test output naming the reftable cases | If Git lacks reftable support, the case logs a visible skip and the gap is recorded in QA |
+| AC-001 | SCN-002 | `npm --prefix packages/cli run test:task-target-resolution` | Local Windows 11, Node 22 | Write access to a temporary directory | Claude (agent) | Passing test output | Record the failure in QA and fix before QA |
+| AC-002 | SCN-003 | `npm --prefix packages/cli run test:run-lock` | Local Windows 11, Node 22 | Ability to start child Node processes | Claude (agent) | Passing test output | Record the failure in QA and fix before QA |
+| AC-003 | SCN-004 | `npm --prefix packages/cli run test:run-lock` | Local Windows 11, Node 22 | Write access to a temporary directory | Claude (agent) | Passing test output | Record the failure in QA and fix before QA |
+| AC-003 | SCN-005 | `npm --prefix packages/cli run test:run-lock` | Local Windows 11, Node 22 | Ability to start child Node processes | Claude (agent) | Passing existing test output | Record the failure in QA and fix before QA |
+| AC-004 | SCN-006 | `node --test packages/core/test/run-command-revision-test.js` | Local Windows 11, Node 22 | Ability to start child Node processes | Claude (agent) | Passing test output per stage | Record the failure in QA and fix before QA |
+| AC-005 | SCN-007 | `node --test packages/core/test/run-command-revision-test.js` | Local Windows 11, Node 22 | Ability to start child Node processes | Claude (agent) | Passing test output | Record the failure in QA and fix before QA |
+| AC-006 | SCN-008 | `npm --prefix packages/cli run test:run-lock` | Local Windows 11, Node 22 | none | Claude (agent) | Passing test output | Record the failure in QA and fix before QA |
+| AC-007 | SCN-009 | `npm --prefix packages/cli run test:run-lock`, `test:run-step-transaction`, `test:task-target-resolution`, `test:run-command-flow`, `npm --prefix packages/mcp-server test`, `node packages/cli/scripts/payload-budget-test.js` | Local Windows 11, Node 22 | Built packages where a script requires them (`npm run build:prepare` if a test reports a missing build) | Claude (agent) | All commands exit 0 | Record the failing command and its output in QA; do not claim AC-007 |
+
+## Planning Decisions
+
+| Decision | Source | Status | Resolution | Owner |
+|---|---|---|---|---|
+| Whether new archive checkpoints run in every transaction loop | SD: Whether new archive checkpoints run in every transaction loop | resolved | The new stages are exported as a separate list `archiveInFlightStages` and used only by `run-command-revision-test.js`; the shared `archiveStages` list stays unchanged so the other five transaction tests keep their runtime | Maintainer |
+| Placement of new tests | TP | resolved | Only existing test files are extended, so `scripts/ci-test-domains.mjs` needs no change | Maintainer |
+
+## 4. Brownfield Scope
+
+- `packages/core/lib/repository-context-reader.js` and its consumer `packages/cli/lib/repository-context.js` (no change planned there).
+- `packages/core/lib/owned-file-lock.js` with all exported functions and the MCP executor callers in `packages/mcp-server/src/worker.js` (no change planned there).
+- `packages/core/lib/control-state/run-archive-ownership.js` and `run-step-transaction.js`.
+- `packages/core/test/fixtures/transaction-checkpoints.js` and its five importing tests.
+- `plugins/agdf/meta/copilot-payload-baseline.json` and `packages/cli/scripts/payload-budget-test.js`.
+
+## 5. Out Of Scope
+
+- Code from PR #89 or PR #84, other review findings and any change to `worker.js` or `repository-context.js`.
+- Lock record, guard or archive format changes and MCP error contract changes.
+- Version bump, release, commit, push or pull request.
+
+## 6. Risks And Blockers
+
+- Revise: the two-process contention test depends on timing; it must synchronize through a marker file rather than fixed sleeps.
+- Warn: Windows delete-pending semantics can make guard removal transiently fail; the best-effort orphan check must not mask that as success in tests.
+- Block QA: any relaxation in `reconcileArchive` that removes a file without the order, path, identity and content proofs from SDD-004.
+
+## 7. Next Step
+
+Review this task and test plan and approve only with:
+
+`Approval: TP`
+
+## AGDF Approval Summary (de; source=en)
+
+- Aufgaben: T-001 reftable-Erkennung, T-002 wiederholbares Warten bei Sperr-Konkurrenz, T-003 fehlertolerante Prüfung liegengebliebener `.reclaim`-Dateien, T-004 Wiederherstellung abgebrochener Archive, T-005 Diagnose und Aufräumen bei `ino` 0, T-006 Prüfläufe und Copilot-Budget.
+- Szenarien: SCN-001 bis SCN-009 decken AC-001 bis AC-007 und SDD-001 bis SDD-006 ab, darunter je ein Negativtest: Platzhalter ohne `reftable`-Verzeichnis (SCN-002) und fremde Datei im Archiv (SCN-007).
+- Testwege: Erweiterung bestehender Testdateien (`task-target-resolution-test.js`, `run-lock-test.js`, `run-command-revision-test.js`), lokal unter Windows 11 mit Node 22 und Git 2.53; CI des späteren Pull Requests liegt außerhalb dieses Runs.
+- Entscheidungen: Neue Archiv-Checkpoints laufen nur im Revisionstest, damit fünf andere Transaktionstests nicht länger dauern; keine neuen Testdateien, daher keine Änderung an der CI-Zuordnung.
+- Nicht enthalten: Code aus PR #89 oder #84, Formatänderungen, Version, Release, Commit und Push.
+- Risiken: Der Konkurrenztest muss über eine Markierungsdatei statt fester Wartezeiten synchronisieren; jede Archiv-Lockerung ohne vollständigen Eigentumsnachweis blockiert die QA.

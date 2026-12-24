@@ -19,7 +19,13 @@ function record(path, before) {
   return value;
 }
 
-function validHead(value) {
+// Git's reftable backend keeps this compatibility stub in HEAD and stores the
+// real refs below `reftable/` of the same admin directory (main or worktree).
+const REFTABLE_HEAD = "ref: refs/heads/.invalid";
+
+function validHead(value, admin) {
+  if (value === REFTABLE_HEAD)
+    return lstatSync(resolve(admin, "reftable"), { throwIfNoEntry: false })?.isDirectory() === true;
   if (/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/iu.test(value)) return true;
   if (!value.startsWith("ref: refs/")) return false;
   const ref = value.slice(5);
@@ -51,7 +57,7 @@ function repositoryMarker(directory) {
           !stat(resolve(shared, "refs")).isDirectory()) return "indeterminate";
     }
     const head = resolve(admin, "HEAD");
-    if (!validHead(record(head, stat(head)))) return "indeterminate";
+    if (!validHead(record(head, stat(head)), admin)) return "indeterminate";
     const after = stat(marker), current = stat(admin);
     if (after.dev !== before.dev || after.ino !== before.ino || original.dev !== current.dev ||
         original.ino !== current.ino) return "indeterminate";

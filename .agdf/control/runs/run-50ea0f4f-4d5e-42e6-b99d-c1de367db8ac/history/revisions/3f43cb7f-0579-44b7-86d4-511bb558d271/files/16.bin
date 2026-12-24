@@ -1,0 +1,47 @@
+# TP Review: Fix regressions from PR #96 in lock reclaim, archive recovery and Git repository detection
+
+Gate: QA
+Type: TP Review
+run_id: run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac
+Reviewer: Claude (agent)
+reviewed_at: 2026-12-21
+
+## Task Coverage
+
+| task_id | Status | Evidence |
+|---|---|---|
+| T-001 | fulfilled | `repository-context-reader.js` accepts the reftable stub only with `reftable/`; `task-target-resolution-test.js` real reftable repository and worktree (Git 2.53, not skipped) plus negative stub case pass |
+| T-002 | fulfilled | `owned-file-lock.js` contention classification, robust `readLock`, retirement-race and earlier-generation handling; `run-lock-test.js` cases 5, 7, 8 pass and fail on base |
+| T-003 | fulfilled | `retireOrphanGuard`; `run-lock-test.js` cases 6 and 9 pass, case 6 fails on base |
+| T-004 | fulfilled | witness checkpoints, operation-specific index temp, bounded in-flight rollback; `run-command-revision-test.js` seven in-flight stages, thrown-error case and five negative cases pass; base fails at the first in-flight stage |
+| T-005 | fulfilled | optional `identity` and cleanup; `run-lock-test.js` case 10 passes and fails on base |
+| T-006 | partially fulfilled | payload baseline 5012046 bytes with rationale, `payload-budget-test.js` and host compatibility (no drift) pass; local suite evidence incomplete, see findings |
+
+## Scenario Coverage
+
+| scenario_id | criterion_id | Result |
+|---|---|---|
+| SCN-001 | AC-001 | pass |
+| SCN-002 | AC-001 | pass |
+| SCN-003 | AC-002 | pass |
+| SCN-004 | AC-003 | pass |
+| SCN-005 | AC-003 | pass |
+| SCN-006 | AC-004 | pass |
+| SCN-007 | AC-005 | pass |
+| SCN-008 | AC-006 | pass |
+| SCN-009 | AC-007 | partial: every listed suite passes except the MCP `test:performance` thresholds and two symlink-dependent fixture cases, both unavailable on this machine |
+
+UX Intent Fidelity: not applicable; the approved PRD declares `ui_ux_impact: none` and contains no UX criteria.
+
+## Normalized Findings
+
+| finding_id | gap_type | routing_target | gap_status | evidence | required_next_step |
+|---|---|---|---|---|---|
+| TPR-001 | evidence_gap | evidence_obligation | open | `npm --prefix packages/mcp-server run test:performance` fails on this Windows machine with the change (cold `tools/list` p95 2737 ms and 3650 ms in two runs, limit 2500 ms) and also on unchanged main 20e29bb4 (warm dispatch p95 1848 ms, limit 1000 ms); initialization dominates and varies by about one second between runs. All other MCP sub-suites pass (contract, continuation, late-source-revision, run-command-flow, protocol, cockpit-gating, generation, safety, provenance, package, sdk-digest). | Run `npm --prefix packages/mcp-server run test:performance` in pull-request CI and record the result for this change. |
+| TPR-002 | evidence_gap | evidence_obligation | open | `project-initialization-test.js` cases 18 and 29 and `history-read-bounds-test.js` fail in fixture setup with `EPERM` from `symlinkSync` because this machine cannot create symlinks; they do not reach the changed code. All other run-command-flow tests pass (78 of 81 including these two failures and one skip). | Run `npm --prefix packages/cli run test:run-command-flow` and `test:run-revision` in pull-request CI on Linux and macOS and record the result. |
+
+## Decision
+
+- decision: revise
+
+All tasks and the behavioral scenarios SCN-001 to SCN-008 are fulfilled with regression proof. Only the two environment-bound evidence obligations of SCN-009 remain open.

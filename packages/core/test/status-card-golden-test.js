@@ -55,13 +55,17 @@ function normalize(value, volatile) {
 
 // The absolute paths of the files the fixture wrote, as the platform joins them, each mapped to the root
 // followed by its POSIX relative path. Exact strings only, so the golden is the same on Windows and Linux
-// (artefact links in the cards); on POSIX hosts every pair is identical and nothing changes.
+// (artefact links in the cards, which hold forward slashes on Windows); on POSIX hosts every pair is
+// identical and nothing changes.
 function portablePaths(value, root) {
   const pairs = [];
   const walkFiles = dir => { for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) walkFiles(path);
-    else pairs.push([path, `${root}/${relative(root, path).split(sep).join('/')}`]);
+    else {
+      const portable = `${root}/${relative(root, path).split(sep).join('/')}`;
+      pairs.push([path, portable], [path.split(sep).join('/'), portable]);
+    }
   } };
   walkFiles(join(root, '.agdf', 'control'));
   const changed = pairs.filter(([native, portable]) => native !== portable).sort((a, b) => b[0].length - a[0].length);

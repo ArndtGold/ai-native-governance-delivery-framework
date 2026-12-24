@@ -84,7 +84,7 @@
     "test:copilot-repository-retention": "node scripts/copilot-repository-retention-test.js",
     "test:control-state": "node --test ../core/test/control-state-test.js ../core/test/artefact-recording-test.js ../core/test/artefact-template-resolver-test.js",
     "test:prd-readiness": "node ../core/test/prd-readiness-test.js",
-    "test:run-revision": "node ../core/test/run-revision-test.js && node --test ../core/test/large-run-revision-test.js ../core/test/run-model-source-revision-test.js ../core/test/history-read-bounds-test.js ../core/test/expanded-revision-recovery-test.js",
+    "test:run-revision": "node ../core/test/run-revision-test.js && node --test ../core/test/revision-candidate-test.js ../core/test/large-run-revision-test.js ../core/test/run-model-source-revision-test.js ../core/test/history-read-bounds-test.js ../core/test/expanded-revision-recovery-test.js",
     "test:next-action": "node ../core/test/next-action-test.js",
     "test:cli-gates": "node scripts/cli-gate-scenarios-test.js",
     "test:intake-continuation": "node scripts/intake-continuation-test.js",

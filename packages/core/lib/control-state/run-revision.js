@@ -90,16 +90,18 @@ function collectRunRevisionClosure(root, run, state, operationId, approvedGates,
   // Ordinary decision cards prepared at the current revision are archived, but
   // a card shown again while a replacement waits must not stale that replacement.
   const settled = new Set(paths), pending = new Set();
-  for (const name of readdirSync(join(root, presentations))) {
-    if (!name.endsWith(".json") || !REVISION_ID_PATTERN.test(name.slice(0, -5))) continue;
+  for (const entry of readdirSync(join(root, presentations), { withFileTypes: true })) {
+    const { name } = entry;
+    if (!entry.isFile() || !name.endsWith(".json") || !REVISION_ID_PATTERN.test(name.slice(0, -5))) continue;
     const path = `${presentations}/${name}`;
     let envelope;
     try { envelope = JSON.parse(readHistoryBytes(root, path).toString('utf8')); } catch { paths.push(path); settled.add(path); continue; }
     let owned = [path], current = false;
-    if (resolutionRecordVersion(envelope.record) === 7) {
-      const record = envelope.record;
-      if (!APPROVAL_GATES.includes(record.gate) || validateRunPresentationEnvelope(envelope,
-        { runId, gate: record.gate, revisionId: record.revision_id, presentationId: name.slice(0, -5) }).reason) throw revisionError('presentation_binding_invalid');
+    const record = envelope?.record;
+    // A damaged record is kept like an unreadable one. Records that prove an
+    // effective approval are checked with that approval, not here.
+    if (resolutionRecordVersion(record) === 7 && APPROVAL_GATES.includes(record.gate) && !validateRunPresentationEnvelope(envelope,
+      { runId, gate: record.gate, revisionId: record.revision_id, presentationId: name.slice(0, -5) }).reason) {
       // Preparing another replacement does not change the effective source or
       // its impact. Historical presentations remain part of the archive.
       if (record.candidate_revision && record.revision_id === run.meta.revision_id) continue;

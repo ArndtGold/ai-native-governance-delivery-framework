@@ -6,6 +6,7 @@ import { randomUUID } from "node:crypto";
 import { canonicalJson, digest, exactObject, resolveControlCommandTarget } from "./approval-command-contract.js";
 import { appendArtefactBinding, artefactBindingKey, readArtefactBindings, validArtefactBinding } from "./artefact-bindings.js";
 import { artefactFileDigest, computeRunSeals, runSealState, canonicalRunText } from "./run-seal.js";
+import { withoutByteOrderMark } from "./run-text.js";
 import { prepareOwnedOutput } from './run-owned-outputs.js';
 import { relationshipForGate, sameRelationship } from "../control-evaluation/delivery-relationships.js";
 import { readSourceRevisions } from "./run-source-revisions.js";
@@ -45,7 +46,7 @@ export function prepareArtefactRecording(root, run, input, control, before) {
   const prior = bindings.latest.filter(item => canonicalJson(item.relationship) === canonicalJson(relationship));
   if (prior.length > 1 || prior.length && !input.updateDraft) fail('AGDF_ARTEFACT_RECORDING_INPUT_INVALID');
   const destination = { type: expected.from, path: runDocumentPath(input.runId, `${expected.from}.md`),
-    digest: input.stagedMaterial.digest, status: input.gate === 'QA' ? readReportDecision(input.stagedMaterial.content) : 'draft' };
+    digest: input.stagedMaterial.digest, status: input.gate === 'QA' ? readReportDecision(withoutByteOrderMark(input.stagedMaterial.content)) : 'draft' };
   const candidate = bindInputResolution({ schema_version: ARTEFACT_BINDING_VERSION, binding_id: randomUUID(),
     target_id: resolveControlCommandTarget(root).target_id, run_id: input.runId, relationship, destination,
     source: { type: expected.to, path: source?.path, digest: artefactFileDigest(root, source?.path) },

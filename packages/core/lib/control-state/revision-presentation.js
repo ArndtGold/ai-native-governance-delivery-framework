@@ -8,7 +8,8 @@ import { evaluateUrContentReadiness } from '../control-evaluation/ur-readiness.j
 import { evaluatePrdReadiness } from '../control-evaluation/prd-readiness.js';
 import { evaluateSdReadiness } from '../control-evaluation/sd-readiness.js';
 import { evaluateSdTraceability, evaluateTpTraceability } from '../control-evaluation/traceability-readiness.js';
-import { evaluateApprovalSummaryReadiness } from './run-presentation-render.js';
+import { evaluateApprovalSummaryReadiness, renderApprovalSummaryIssue } from './run-presentation-render.js';
+import { closeOpenFence, markdownFilePath } from './presentation-markdown.js';
 import { previewForState } from './preview-review.js';
 import { previewSnapshotBinding } from './preview-snapshot.js';
 import { runControlPath } from './run-identity.js';
@@ -30,7 +31,13 @@ function inspectCandidate(root, run, base, candidate, language) {
       else checks = [evaluateApprovalSummaryReadiness(gate, candidate.content, languages, { path: base.path }),
         ...(gate === 'SD' ? [evaluateSdReadiness(root,state),evaluateSdTraceability(root,state)] : [evaluateTpTraceability(root,state)])];
       const failed = checks.find(result => !result.ready);
-      if (failed) throw Object.assign(Error('revision_candidate_not_ready'), { recovery: (failed.open_decisions ?? failed.open_items ?? []).join('\n') });
+      if (failed) {
+        const recovery = failed.reason && failed.required_heading
+          ? renderApprovalSummaryIssue(failed, { path: base.path, presentationLanguage: language })
+          : (failed.open_decisions ?? failed.open_items ?? []).join('\n');
+        // The path is the one of the approved document, which stays as it is.
+        throw Object.assign(Error('revision_candidate_not_ready'), recovery && { recovery: labels[language.startsWith('de') ? 'de' : 'en'].proposed + ' · ' + gate + '\n' + recovery });
+      }
       return { languages, preview: gate === 'PRD' ? previewForState(root,state) : null };
     });
   });
@@ -49,12 +56,21 @@ const labels = {
     review: 'The previous approval is effective until a decision is made on this version.' },
 };
 
+// First line of a revised version. It still names gate and version when the
+// record beside the stored document is damaged.
+const HEADING = new RegExp('^# (UR|PRD|SD|TP) · (?:' + Object.values(labels).map(row => row.version).join('|') + ') ([1-9][0-9]{0,5})\\n', 'u');
+export function revisionHeading(text) {
+  const heading = HEADING.exec(text);
+  return heading && { gate: heading[1], document_version: Number(heading[2]) };
+}
+
 // This renders the same exact, server-reviewed material used for a later
 // decision. Candidate content is never reconstructed from a summary or diff.
 export function buildRevisionPresentation(root, input, run, ordinal) {
   const proposal = input.candidateRevision;
   const checked = previewSourceRevision(root, { ...proposal, commandContext: { kind: 'source_revision.preview' } });
-  if (checked.outcome !== 'preview') throw Error(checked.reason ?? 'revision_candidate_unavailable');
+  if (checked.outcome !== 'preview') throw Object.assign(Error(checked.reason ?? 'revision_candidate_unavailable'),
+    checked.recovery && { recovery: checked.recovery });
   if (checked.preview_digest !== proposal.previewDigest) throw Error('revision_preview_stale');
   const review = checked.revision_review;
   if (!review.prerequisites_complete) throw Error('revision_reviews_pending');
@@ -81,14 +97,15 @@ export function buildRevisionPresentation(root, input, run, ordinal) {
       showLines(t.after, change.proposed_line, proposedLines.slice(start, start + change.proposed_line_count), '+')]
       .filter(Boolean).join('\n\n');
   });
-  const text = [summary, '## ' + t.reason, checked.reason, checked.intended_change,
-    '## ' + t.proposed, candidate.content, '## ' + t.changes, changes.join('\n\n') || t.none,
+  // An unclosed code block of one section must not swallow the next sections.
+  const text = [summary, '## ' + t.reason, closeOpenFence(checked.reason), closeOpenFence(checked.intended_change),
+    '## ' + t.proposed, closeOpenFence(candidate.content), '## ' + t.changes, changes.join('\n\n') || t.none,
     '## ' + t.consequences, t.documents + ' · ' + list(review.affected_documents.map(row => row.type + (row.document_version ? ' (' + t.version + ' ' + row.document_version + ')' : ''))),
     t.evidence + ' · ' + list(review.affected_evidence.map(row => row.type + ' (' + row.path + ')')),
     t.reviewed + ' · ' + list(review.prerequisite_reviews.map(row => row.type)),
     t.later + ' · ' + list(review.required_after_decision),
     ...(preview ? ['[' + (t === labels.de ? 'Geprüfte Vorschau öffnen' : 'Open checked preview') + '](<' +
-      join(root,runControlPath(input.runId,'presentations/' + input.presentationId + '.preview.html')) + '>)'] : [])].join('\n\n');
+      markdownFilePath(join(root,runControlPath(input.runId,'presentations/' + input.presentationId + '.preview.html'))) + '>)'] : [])].join('\n\n');
   const capsule = canonicalJson({ ...proposal, proposalMaterial: proposal.proposalMaterial ?? null });
   const revision = { proposal_id: proposal.operationId, review_digest: checked.preview_digest, base_digest: base.digest,
     content_digest: candidate.content_digest, source_digest: candidate.digest, bundle_digest: digest(capsule), ...position };

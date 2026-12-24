@@ -1,0 +1,32 @@
+## Nutzeranforderungen prüfen und entscheiden
+
+UR: Fix Windows document links in review cards and show a waiting revision in the Claude companion
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Problem: Aus den Korrekturen zu PR #89 sind zwei Anzeigefehler übrig, die der damalige Task Plan ausgenommen hatte. Unter Windows führt der Dokumentlink in der Prüfkarte ins Leere, ebenso der Link im Hinweis auf eine fehlende Zusammenfassung. Der Claude-Companion nennt weiter den normalen Arbeitsschritt, obwohl eine überarbeitete Fassung auf deine Entscheidung wartet.
+- Ziel: Unter Windows lässt sich das vorgelegte Dokument aus der Karte öffnen. Der Claude-Companion zeigt, dass du dran bist, und nennt die genaue Freigabeformel.
+- Betroffene: Personen, die unter Windows freigeben, und Nutzer des Claude-Companions in der Desktop-App und im Terminal.
+- Umfang: Beide Links nutzen den vorhandenen Helfer für Linkziele. Im Companion gilt die Anzeige für Fenster, Terminaltext und Statuszeile, solange die Vorlage der Neufassung das neueste Ereignis des Runs ist. Dazu kommen Regressionstests und die nötigen abgeleiteten Dateien.
+- Nicht enthalten: Andere Freigaberegeln, neue Texte oder Datenformate, Änderungen an der Codex-Statuskarte sowie Version, Release, Commit oder Push.
+- Abnahmesignale: Beide Links führen für Windows-, Netzwerk-, macOS- und Linux-Pfade zur vorhandenen Datei. Der Companion zeigt bei wartender Neufassung „Du bist dran“ mit `Approval: <Gate>` und kehrt nach Freigabe, Ablehnung oder jedem neueren Ereignis zum normalen Zustand zurück.
+- Quellen: `run-presentation-render.js`, `presentation-markdown.js`, die Companion-Module unter `plugins/agdf/host-templates/claude/companion` und als Vorbild `CompanionCard.tsx`.
+- Risiken: Nach einer abgelehnten Antwort zeigt der Companion wieder den normalen Schritt, obwohl die Fassung noch wartet, genau wie die Codex-Karte. Ob jedes Programm lokale Links öffnet, ist nicht belegt.
+- Nächster Schritt: Freigabe mit `Approval: UR`, danach Brownfield Review und Wahl des Lieferwegs.
+
+Als Nächstes klären wir, wer für die betroffenen Teile zuständig ist und welche Änderungen nötig sind. Die Umsetzung folgt später.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: UR.
+
+Nutzeranforderungen · Fassung 1
+
+<details><summary>Technische Details</summary>
+
+Run-ID: `run-482c2f2b-60dd-4683-92fb-c464337ee8a0`
+
+Revision: `3f5d28af-1b69-45a8-978b-5637e8a6ef0d`
+
+SHA-256: `sha256:ad236ac8e3cefa8326688a50712c043ec3b3216ab4280e58835aabde12caa61b`
+
+</details>

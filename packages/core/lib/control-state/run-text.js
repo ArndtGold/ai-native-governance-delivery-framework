@@ -4,5 +4,10 @@ export function normalizeLineEndings(content) {
 }
 
 export function canonicalRunText(content) {
-  return normalizeLineEndings(String(content ?? "")).replace(/^﻿/u, "");
+  return withoutByteOrderMark(normalizeLineEndings(String(content ?? "")));
+}
+
+// Stored bytes keep a byte order mark. Text that is parsed or evaluated does not.
+export function withoutByteOrderMark(text) {
+  return text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
 }

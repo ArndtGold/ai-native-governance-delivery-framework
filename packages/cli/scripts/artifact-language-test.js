@@ -5,7 +5,7 @@ import { artefactFileDigest } from '#agdf-core/control-state/run-seal.js';
 import { resolveControlCommandTarget } from '#agdf-core/control-state/approval-command-contract.js';
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { resolveConfiguredArtifactLanguage, resolveArtifactPresentationLanguages } from "#agdf-core/resources/context.js";
@@ -146,6 +146,14 @@ try {
     "language preparation and routing do not write control state");
   assert.notEqual(call("run-present", "--dir", english.root, "--run", "subtract", "--gate", "UR",
     "--revision", english.revision, "--language", "de").outcome, "accepted", "direct presentation still fails closed");
+  // Markdown reads a backslash before punctuation as an escape, so `\.agdf` would lose its separator:
+  // the link to the presented document holds only forward slashes on Windows.
+  const assertDocumentLink = (markdown, path) => {
+    const target = markdown.match(/\[(?:UR|PRD)\.md\]\(<([^>\n]+)>\)/u)?.[1];
+    assert.ok(target, markdown);
+    assert.equal(realpathSync(target), realpathSync(path), "the link names the presented document");
+    if (process.platform === "win32") assert.ok(!target.includes("\\"), target);
+  };
   let revision = english.revision;
   const recordSummary = summary => {
     const incoming = '.agdf/control/runs/subtract/evidence/incoming-summary.md'; mkdirSync(join(english.root, '.agdf/control/runs/subtract/evidence'), { recursive: true }); writeFileSync(join(english.root, incoming), englishContent + summary);
@@ -170,6 +178,7 @@ try {
   assert.equal(fresh.outcome, "accepted", JSON.stringify(fresh));
   assert.match(fresh.family_result.text, /Ein lokales lesendes Cockpit/u);
   assert.equal(fresh.family_result.summary_digest, ready.presentation.summary_digest, "prepared summary matches the checked preview");
+  assertDocumentLink(ready.presentation.markdown, urPath);
   assert.equal(JSON.parse(readFileSync(configPath, "utf8")).artifact_language, "en", "repair does not change project language");
   // Same-language PRD content errors still retain their concrete recovery heading;
   // a null optional authoring heading must not erase presentation diagnostics.
@@ -181,6 +190,7 @@ try {
     { artefacts: new Map([["PRD", { path: prdPath }]]) }), error => {
       assert.equal(error.message, "approval_summary_source_criteria_invalid");
       assert.match(error.recovery, /AGDF Approval Summary \(en; source=en\)/u);
+      assertDocumentLink(error.recovery, join(english.root, prdPath));
       return true;
     });
   console.log("artifact language tests passed (config resolution, pre-presentation authoring, invalid summaries, fresh binding)");

@@ -1,0 +1,33 @@
+## Produktanforderungen prüfen und entscheiden
+
+PRD: Fix regressions from PR #96 in lock reclaim, archive recovery and Git repository detection
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Ziel: Fünf durch PR #96 entstandene Regressionen in gemeinsamen Core-Bausteinen beheben, ohne die Schutzmaßnahmen aus PR #96 aufzugeben: Lebende oder fremde Sperren, Guards und Archivdateien werden weiterhin nie entfernt.
+- Umfang: Git-Erkennung für reftable-Repositories, wiederholbares Warten bei gleichzeitigem Aufräumen einer verwaisten Sperre, Umgang mit liegengebliebenen `.reclaim`-Dateien, Wiederherstellung abgebrochener Archivschreibvorgänge und definiertes Verhalten bei fehlender Inode-Nummer; je Fall ein Regressionstest. Nicht enthalten sind Formatänderungen, Code aus PR #89 oder #84, Version, Release, Commit und Push.
+- Entscheidungen: Unlesbare, fremde oder verschwindende `.reclaim`-Dateien werden bei bereits erworbener Sperre ignoriert, nur nachweislich verwaiste Guards im aktuellen Format werden aufgeräumt (entschieden). Verhalten bei `ino` 0 und die genaue Fehlerklasse beim Warten legt das SD fest.
+- AC-001: Ein Repository mit dem reftable-Platzhalter in HEAD wird in Marker-Leser und CLI als `repository_bound` erkannt; ungültige Refs werden weiter abgelehnt.
+- AC-002: Wer bei gleichzeitigem Aufräumen derselben verwaisten Sperre verliert, erhält einen wiederholbaren Sperrfehler ohne `unknown` und schreibt nach der Freigabe erfolgreich.
+- AC-003: Leere, hostfremde oder verschwindende `.reclaim`-Dateien verhindern keinen Schreibvorgang; ein lebender Guard eines anderen Besitzers bleibt unberührt.
+- AC-004: Ein an jedem Unterbrechungspunkt abgebrochenes Archivschreiben wird zurückgerollt, und der Run nimmt den nächsten Schritt an.
+- AC-005: Liegt im abgebrochenen Archiv eine fremde Datei, verweigert die Wiederherstellung weiterhin und entfernt nichts.
+- AC-006: Bei `ino` 0 gelingt der Schreibvorgang über einen definierten Ersatz oder endet mit klarer Diagnose; es bleiben keine `.pending`- oder `.tmp-`-Dateien zurück.
+- AC-007: Die bestehenden Core-, MCP- und CLI-Prüfungen sowie das Copilot-Payload-Budget bleiben grün.
+
+Das Lösungsdesign entwerfen; die Implementierung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: PRD.
+
+Produktanforderungen · Fassung 1
+
+<details><summary>Technische Details</summary>
+
+Run-ID: `run-50ea0f4f-4d5e-42e6-b99d-c1de367db8ac`
+
+Revision: `30d63785-357f-4abe-ba26-83829daec46e`
+
+SHA-256: `sha256:e4893da61ed0443fb633039a97a1ed8d8a56347a1d9cbb548870059a71b9c784`
+
+</details>

@@ -1235,6 +1235,26 @@ try {
     assert.equal(host.log.toasts.length, driftToasts + 1, "a known drift is announced once");
     reported.delete(`${evented.root}|fixture-a`);
 
+    // Run run-482c2f2b: a revised version that waits for its decision reaches the status line and the pane
+    // through the journal. The next main-loop turn clears the pane entries, not the decision; a refused
+    // reply returns to the run's ordinary state.
+    const ordinaryStatus = host.log.status.at(-1);
+    const [, evaluatedRevision] = readFileSync(join(evented.root, ".agdf", "control", "runs", "fixture-a", "RUN_STATE.md"), "utf8").match(/^- revision_id: (\S+)$/mu);
+    append(line({ gate: "PRD", source_revision: true, revision_id: evaluatedRevision, document_version: 2 }));
+    await emit("journal");
+    assert.deepEqual([host.log.toasts.at(-1), host.log.status.at(-1)], ["Revised Product requirements awaiting approval · Version 2", "AGDF · PRD · waiting"]);
+    await host.fire("turn.start", { text: "next" });
+    lines = await shown();
+    assert.ok(lines.includes("Your turn") && lines.includes("Revised Product requirements (PRD) awaiting approval · Version 2")
+      && lines.includes("In the chat with “Approval: PRD”"), JSON.stringify(lines));
+    const waitingToasts = host.log.toasts.length;
+    append(line({ kind: "write_rejected", gate: "PRD", outcome: "rejected", reason: "invalid_response" }));
+    await emit("journal");
+    assert.deepEqual([host.log.toasts.length, host.log.status.at(-1)], [waitingToasts + 1, ordinaryStatus]);
+    assert.ok(!(await shown()).includes("In the chat with “Approval: PRD”"), "the ordinary state is back");
+    await host.fire("turn.complete", {});
+    await settleLong();
+
     // CR finding B4: an approval recorded for a gate the run view does not show fulfilled is not shown;
     // one for a fulfilled gate is. B7: an uncertain outcome older than the run's last activity leaves at
     // the next read. B8: "read again" also reads the journal.

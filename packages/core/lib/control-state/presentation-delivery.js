@@ -8,6 +8,9 @@ import { preparedCommandCall } from './prepared-control-calls.js';
 import { decisionMaterial } from './presentation-decision.js';
 import { prepareRunContentState } from '../control-evaluation/run-state.js';
 import { validateRunPresentation, revisionChatDelivery, readDocumentSnapshot } from './run-presentation.js';
+import { renderDocumentPage } from './presentation-markdown.js';
+import { interactionLocales } from '../resources/context.js';
+import { localePack, resolvePresentationLocale } from '../interaction-presentation.js';
 
 export const presentationDeliveryKey = input => [input.target_id, input.run_id, input.expected_revision_id,
   input.command?.payload?.presentation_id ?? input.presentation_id ?? input.operation_id].join(':');
@@ -29,6 +32,13 @@ export function candidatePageEnd(bytes, start) {
 // character, which bounds the number of pages of a document.
 export function candidatePageCount(total) {
   return 2 * Math.ceil(total / (CANDIDATE_PAGE_BYTES - 3)) + 1;
+}
+
+// Only the exact formula approves a version, so the question names it.
+function candidateClosing(gate, language) {
+  const pack = localePack(interactionLocales, resolvePresentationLocale(interactionLocales, language));
+  return (language.startsWith('de') ? 'Diese Fassung freigeben oder weiter bearbeiten?' : 'Approve this version or continue editing?')
+    + '\n\n' + pack.decisionCard.chatApprovalHint.replace('{gate}', gate);
 }
 
 // Connection-local delivery bookkeeping, shared by every MCP host. A private UI
@@ -79,7 +89,10 @@ export function createPresentationDelivery({ now = Date.now } = {}) {
         cleanup_state: row.cleanup ?? 'not_required',
         instruction: historical ? 'Already delivered. Do not repeat the summary or decision question.' : 'Forward this exact text once; append no second summary or decision request.', authorizes: false } });
       if (payload.page_start !== undefined && !row.result.family_result.candidate_revision) return { ...base, ...failure('presentation_page_invalid') };
-      if (selected && !(payload.route === 'fallback' && selected.mode === 'ui_primary')) return emit(selected.mode, '', true);
+      // A revised version is delivered in pages. A lost answer is repeated with its
+      // stored page, also for the last one, which carries effects and question.
+      const repeated = row.pages?.get(payload.page_start ?? 0)?.operation_id === input.operation_id;
+      if (selected && !repeated && !(payload.route === 'fallback' && selected.mode === 'ui_primary')) return emit(selected.mode, '', true);
       const resolution = currentInputResolution();
       if (resolution && !row.resolutions.has(input.operation_id)) {
         const bytes = Buffer.byteLength(JSON.stringify(resolution));
@@ -111,9 +124,8 @@ export function createPresentationDelivery({ now = Date.now } = {}) {
           const bytes = readDocumentSnapshot(root, record);
           const end = candidatePageEnd(bytes, start);
           const complete = end === bytes.length;
-          const german = record.presentation_language.startsWith('de');
-          const action = german ? 'Diese Fassung freigeben oder weiter bearbeiten?' : 'Approve this version or continue editing?';
-          const result = emit('full_markdown', bytes.subarray(start, end).toString('utf8') + (complete ? '\n\n' + action : ''));
+          const result = emit('full_markdown', renderDocumentPage(bytes, start, end)
+            + (complete ? '\n\n' + candidateClosing(payload.gate, record.presentation_language) : ''));
           Object.assign(result.presentation_delivery, { page_start: start, page_end: end, complete, gate: payload.gate });
           if (complete) {
             if (!revisionChatDelivery(root, record, { publish: true })) return { ...base, ...failure('presentation_delivery_unconfirmed') };

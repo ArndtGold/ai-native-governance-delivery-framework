@@ -15,7 +15,8 @@ import { appendApprovalOperation, readApprovalOperations } from "./approval-oper
 import { approvalRequestDigest, commandBinding, COOPERATIVE_ASSURANCE, ownDataValue, resolveControlCommandTarget, validateApprovalCommand } from "./approval-command-contract.js";
 import { flushRunCommit } from "./run-state-writer.js";
 import { withRunMutationLock, writeRunMutationLocked } from "./run-mutation.js";
-import { prepareReplacementApproval } from './revision-approval.js';
+import { prepareReplacementApproval, revisionApprovalRefusal } from './revision-approval.js';
+import { reportReadFailures } from '../control-read/fs.js';
 import { commitRunStepLocked } from './run-step-transaction.js';
 import { readSourceRevisions } from './run-source-revisions.js';
 
@@ -92,13 +93,19 @@ export function executeApprovalCommand(root, command, { evaluateGateCheck, packa
       if (ended) return result("rejected", ended.reason, null, { closure: ended.closure, message: ended.message, next_action: ended.next_action });
       const presented = validateRunPresentationRecord(target.root, { runId: command.run_id, revisionId: command.expected_revision_id,
         gate: command.gate, presentationId: command.presentation_id });
+      if (presented.cause) throw presented.cause;
       const candidate = presented.record?.candidate_revision;
       const resultingId = randomUUID();
       let prepared;
       if (candidate) {
         if (!commandContext) return result('rejected', 'revision_command_required');
-        try { prepared = prepareReplacementApproval(target.root, run, command, presented, commandContext, packageVersion, resultingId); }
-        catch (error) { return result('rejected', error.revision_reason ?? error.message); }
+        try { prepared = reportReadFailures(() => prepareReplacementApproval(target.root, run, command, presented, commandContext, packageVersion, resultingId)); }
+        catch (error) {
+          const refusal = revisionApprovalRefusal(error, command.gate);
+          // The outer handler reports every other error; the same command can be repeated.
+          if (!refusal) throw error;
+          return result('rejected', refusal.reason, null, { recovery: refusal.recovery });
+        }
       } else prepared = prepareGateApproval(target.root, {
         runId: command.run_id, gate: command.gate, revisionId: command.expected_revision_id,
         presentationId: command.presentation_id, response: command.response,

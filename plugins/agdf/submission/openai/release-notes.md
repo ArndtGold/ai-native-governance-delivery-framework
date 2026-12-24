@@ -1,7 +1,7 @@
-# AGDF 0.33.0 — Skills-only Candidate
+# AGDF 0.33.1 — Skills-only Candidate
 
-The [full 0.33.0 release notes](https://github.com/ArndtGold/ai-native-governance-delivery-framework/blob/main/docs/releases/0.33.0.md)
-describe PIT in Codex and Claude Code, resuming a run and reviewing a revised document.
+The [full 0.33.1 release notes](https://github.com/ArndtGold/ai-native-governance-delivery-framework/blob/main/docs/releases/0.33.1.md)
+describe fixes for interrupted runs, document revisions and pending decisions in PIT.
 PIT and its interactive controls belong to the runtime-bearing distributions. This Skills-only
 candidate contains the workflow guidance. Publication and native host qualification have
 separate checks.

@@ -17,6 +17,11 @@ strategy into executable checks, justified reuse/applicability, requirement-deri
 expected results and decision timing in existing Test Plan/evidence fields or grouped
 prose. Do not create a per-proof form; retain missing results and mandatory reviews.
 
+In Verification Traceability and Test Plan make each critical counterexample executable.
+Name the failure sequence, affected state, observation and assertion that would catch the
+wrong result. Cover interruption during recovery, retry and preserved data where relevant.
+Use the smallest sufficient checks under quality.md and reuse shared observations.
+
 Preserve criteria-chain-v1, stable task/scenario IDs and the existing TP template. Map every PRD
 criterion and associated SD decision to tasks, dependencies, boundary/error scenarios, observable
 expected results and exact evidence sources. Reference acceptance IDs; never copy or rename their

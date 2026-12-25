@@ -1,6 +1,6 @@
 ---
 name: ur-definition
-description: "Use this skill for this scope: UR drafting in planning scope or a bound Run. Boundary: content only; no start or approval authority. The requested effect, not discovery, decides AGDF activation."
+description: "Use this skill: UR drafting in planning scope or a bound Run (content only; no start or approval authority). The requested effect, not discovery, decides AGDF activation."
 ---
 
 # ur-definition

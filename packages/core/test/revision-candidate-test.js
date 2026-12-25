@@ -238,9 +238,16 @@ test('returning to older content after a damaged record keeps the higher number 
   const repeated = prepared('SD', edited('SD'));
   assert.equal(repeated.record.document_version, 4);
   (await deliver(repeated)).delivery.close();
-  const result = approve(approval(repeated));
+  const command = approval(repeated);
+  const result = approve(command);
   assert.equal(result.outcome, 'accepted', JSON.stringify(result));
   assert.equal(result.family_result.document_version, 4);
+  const history = readSourceRevisions(runText());
+  assert.equal(history.valid, true);
+  const receipts = history.receipts.filter(row => row.replacement?.approval_id === command.operation_id);
+  assert.equal(receipts.length, 1);
+  assert.equal(receipts[0].replacement.presentation_id, repeated.id);
+  assert.equal(receipts[0].replacement.document_version, 4);
   assert.equal(runSealState(root, runText()).status, 'valid');
 });
 

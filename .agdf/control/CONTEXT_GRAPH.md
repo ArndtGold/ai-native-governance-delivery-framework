@@ -26,15 +26,15 @@ validator or approval store. The complete previous graph is preserved at
 
 ### CG-QUALITY-CONTRACT
 
-- refs: plugins/agdf/meta/contracts/quality.md; CONTRIBUTING.md; docs/development/verification.md; docs/handbook/de/05-abschluss-und-auslieferung.md; docs/development/native-authoring-recovery-2026-11-05.md; docs/development/native-authoring-evidence-2026-11-06.json
+- refs: plugins/agdf/meta/contracts/quality.md; plugins/agdf/skills/independent-verification/SKILL.md; plugins/agdf/skills/code-review/SKILL.md; plugins/agdf/meta/contracts/closeout.md; packages/core/lib/control-evaluation/normalized-gaps.js; CONTRIBUTING.md; docs/development/verification.md; docs/handbook/de/05-abschluss-und-auslieferung.md; docs/development/native-authoring-recovery-2026-11-05.md; docs/development/native-authoring-evidence-2026-11-06.json
 - affects: Test selection, result interpretation and evidence reuse across repository checks, installed hosts and human acceptance.
-- decision: The shared quality contract owns test selection, evidence applicability and finding rules. SD/TP define the required strategy and executable checks; technical QA and deliberate human approvals remain separate.
-- invariants: An older CI run or a local test does not prove a new head or installed host. Required PR/merge checks must correspond to the actual candidate.
+- decision: The shared quality contract owns test selection, evidence applicability and finding rules. SD and TP tie critical assumptions to executable counterexamples. Code Review commissions a separate agent for critical changes and corrections only. The agent reports observations. Code Review decides findings, QA evaluates coverage and people retain approval authority.
+- invariants: Routine changes stop after sufficient evidence. Fresh Code Review writes protect open findings and check declared evidence. Reviewers assess actual independence, effects and omissions. Required PR checks and the combined comparison must cover the current candidate. A local result proves only the tested environment.
 - evidence: The [2026-11-06 authoring campaign](../../docs/development/native-authoring-recovery-2026-11-05.md#completed-resumption-campaign-on-2026-11-06) completed 3/3 functional SD/TP paths but 0/3 clean cases. The recorded findings and their interpretation remain separate.
 - risk_or_value: Functional completion, execution quality, runtime observation/verification and human acceptance are distinct claims. An evaluator's mapping error must remain visible without erasing an actual observation or retroactively changing the original verdict.
 - next_clean_step: Run the smallest sufficient local checks and retain visible evidence gaps.
 - exit_criterion: Each reused result identifies its tested source, environment, scope and limits; evaluator findings and untested paths remain explicit. Simulated approvals are not independent human acceptance.
-- links: evidenced_by docs/development/native-authoring-evidence-2026-11-06.json; depends_on plugins/agdf/meta/contracts/quality.md.
+- links: evidenced_by docs/development/native-authoring-evidence-2026-11-06.json; evidenced_by packages/core/test/review-findings-correction-test.js; evidenced_by packages/core/test/revision-candidate-test.js; evidenced_by evals/cases/independent-verification.json; depends_on plugins/agdf/meta/contracts/quality.md.
 
 ### CG-MCP-DISPATCH-ADAPTER
 

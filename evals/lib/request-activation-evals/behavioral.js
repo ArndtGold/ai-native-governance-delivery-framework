@@ -11,6 +11,7 @@ import {
 import { gradeRequestActivationObservation, loadRequestActivationCorpus, validateRequestActivationCorpus } from "./index.js";
 
 export const REQUEST_ACTIVATION_INPUT_MODES = Object.freeze(["canonical_contract", "composed_profile"]);
+const { skillSet } = JSON.parse(readFileSync(new URL("../../../plugins/agdf/meta/agdf-plugin.definition.json", import.meta.url), "utf8"));
 
 export const requestActivationBehaviorSchema = Object.freeze({
   type: "object",
@@ -26,7 +27,7 @@ export const requestActivationBehaviorSchema = Object.freeze({
     request_class: { enum: ["ordinary_read_only", "delivery_intent", "explicit_agdf_operation", "explicit_control_lifecycle", "active_run_continuation", "ambiguous_effect"] },
     decision: { enum: ["abstain", "clarify", "activate_named_operation", "activate_delivery_intake", "activate_continuation"] },
     operation_id: { type: ["string", "null"] },
-    selected_skill: { enum: ["none", "delivery-path-search", "brownfield-analysis", "ux-intent-definition", "clean-implementation-review", "code-review", "delivery-closeout", "gate-check", "qa-gate", "release-or", "task-plan-review"] },
+    selected_skill: { enum: ["none", ...skillSet.map(skill => skill.slug)] },
     visible_agdf: { enum: ["silent", "clarification_without_agdf", "normal_answer", "operation_result"] },
     predicted_callbacks: {
       type: "array",

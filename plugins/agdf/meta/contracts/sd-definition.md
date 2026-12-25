@@ -24,6 +24,10 @@ In Test And Evidence Strategy, assess risk/dependencies and reusable coverage be
 checks; place Run/CI/available-nightly proof with decision timing and visible gaps. Use
 existing sections and grouped references, not another evidence schema or policy copy.
 
+In Test And Evidence Strategy tie each critical assumption to the approved requirement,
+a plausible counterexample and the decisive observation. Include interacting failures,
+interrupted recovery, retry and protected state where relevant. Reuse an adequate scenario.
+
 Use the existing SD format and one canonical unapproved design: draft/open metadata, named Owner,
 Solution Overview, Ownership And Source Of Truth, Architecture Decisions, Integration Points,
 Constraints And Compatibility, Test And Evidence Strategy, Acceptance Traceability, Risks And

@@ -1,0 +1,58 @@
+# UX Intent Definition: What remains to be checked before merge?
+
+Status: ready
+- decision: ready
+Based on: approved UR v1 and BROWNFIELD_REVIEW.md for run-6bfe6b00-a185-4d8f-9dc7-9da5a2f5dd25
+Date: 2026-12-24
+Owner: Codex, UX analysis for AGDF maintainers
+
+These proposals inform PRD drafting. The approved PRD will own product behavior.
+
+## 1. Routing Evidence
+
+- delivery_context: brownfield
+- ui_ux_impact: medium
+- ui_ux_impact_reason: In a familiar review workflow, a passing author test can leave a correction pending. Maintainers need to distinguish that state from a failed fix and from a complete assessment of the whole candidate.
+- ux_intent_definition_required: yes
+
+## 2. Intent And Success
+
+- primary_user_intent: Decide whether a merge recommendation is supported and identify the smallest useful follow-up.
+- success_signal: A maintainer can name the claim, observed outcome, reviewer and revision, distinguish missing proof from a reproduced failure, and explain which conclusion applies to the whole PR.
+- primary_decision_or_action: Inspect the reason and follow the indicated review or correction step. Consider a recommendation only for the assessed candidate when applicable prerequisites are met.
+
+## 3. Working Modes And State
+
+- working_modes: Claim assessment during design, planning and QA. Correction review for a finding. Combined PR assessment at handoff.
+- effective_state_by_mode: A claim has direct, partial or absent support. A material finding remains open until an independent reviewer verifies the correction and its relevant effects. A PR can be unassessed, need follow-up or have a supported conclusion for the identified base and head.
+- visible_state_types: Observed result, coverage limit, failed check, independent check pending or completed, candidate and description assessed, changed or unavailable. Use words that distinguish a missing check from a negative result.
+- effective_state_authority_by_mode: The requirement defines success and the actual observation defines coverage. The applicable finding and its current review evidence determine resolution. The aggregate comparison and applicable prerequisites determine the scope of a recommendation. Human approvals remain separate.
+- primary_state_presentation_owner_by_mode: The design and plan review identify the assumption, QA explains coverage, Code Review shows the finding and its disposition, and the delivery handoff explains the combined result. Each refers back to the relevant evidence.
+
+## 4. Activation, Blockers, Recovery And Transitions
+
+- activation_paths: Assess a consequential claim when proposed or changed, revisit its finding when corrected, and assess the combined change when a PR recommendation is sought. A local Run result alone makes no claim about a PR.
+- blockers: An indirect assertion, missing independent reviewer, still reproducible issue, unknown revision, changed candidate or contradictory description prevents the corresponding positive conclusion.
+- recovery_paths: Show the specific gap and one applicable next action. Observe the missing outcome, request a separate review, correct the failing behavior, retry an unavailable comparison, or reconcile the inaccurate description as appropriate. Retain prior evidence with its scope.
+- relevant_state_transitions: Passing author tests leave independent review pending. A verified correction can resolve its finding. An independent reproduction of failure leaves the issue open. Candidate movement retires the earlier overall recommendation until reassessed. Recoverable read failures offer a retry with the affected candidate identified. Unaffected observations remain attributable.
+
+## 5. Proposed PRD Acceptance Criteria
+
+- proposed_prd_acceptance_criteria: In the existing reports and handoff, make the following distinctions observable.
+
+| Source passage | Priority and scenario | Observable outcome | Evidence to obtain |
+|---|---|---|---|
+| Decision clarity | Author tests pass after a material correction | The report identifies the open finding, correction revision and missing independent check. A later successful review names who checked what. | Compare the actual reports before and after the independent check with the review record. |
+| Source visibility | A Run passed but the combined head changed | The handoff identifies the target, head and evidence still applicable. It identifies any claim whose support is stale. | Compare the handoff with the two candidate comparisons and references. |
+| Permitted next action | Review capacity or comparison data is missing | A maintainer can tell whether to obtain a reviewer or retry the comparison. Neither action implies merge permission. | Exercise both recovery paths and inspect their stated reason and next action. |
+| Calm information hierarchy | A correction and an unrelated test both pass | A reader can find the unresolved item and next step in the report text without interpreting test counts, color or internal codes. | Read the actual mixed-result report and locate the scope, decision and action. |
+| Visible uncertainty | The closing question is readable but the rendered headings were never observed | QA identifies exactly which visible outcome remains unverified. A partial observation cannot support the complete claim. | Compare a question-only check and an actual rendering with the corresponding QA text. |
+
+## 6. Decision Evidence
+
+- blocking_reason: none
+- open_product_questions: none blocking a draft. Submit the proposed materiality, independent reviewer and reuse criteria to the maintainer in the PRD.
+- affected_outputs: Assumptions in design and plan review, QA coverage statement, Code Review disposition and delivery handoff.
+- evidence: `.agdf/control/BRAND.md` (AGDF maintainer, AGDF-owned surfaces and communication, sha256:960aeb2f12e3e17fea2fb8309045c76fb7b4c6d037f6cd62d59ecbbcf204d6f9), declared in `.agdf/control/SOT_REGISTRY.md` line 19. The design priorities above apply to information and action clarity. UR §§3–5, BROWNFIELD_REVIEW.md and the two cited QA reports document the decision problem. Current quality.md Normalized Review Gaps supplies the open and resolved states and a single next action. UR specifies no preview. Existing written decisions suffice for this analysis.
+- missing_evidence: none for drafting. Repository inspection only. No proposed interaction, user observation, independent verification or host behavior has been tested here.
+- required_next_step: Map these proposed outcomes into the PRD. Reassess the affected criteria if the source changes.

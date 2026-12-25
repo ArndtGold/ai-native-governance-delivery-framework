@@ -74,6 +74,22 @@ projections only. They do not approve QA/UAT, create a gate or define the progra
 acceptance criteria, which remain owned by the referenced programme artefact.
 
 
+## Combined pull request
+
+When a PR conclusion is requested, inspect the complete read-only comparison. Identify
+repository and PR, actual target branch and tip, merge base, exact head, current description
+and applicable check results. Account for all pages, supplied Run scopes, unassigned files
+and interactions between individually passing changes. Do not discover or mutate sibling
+Runs. Return newly exposed critical effects to Code Review for independent verification.
+
+Compare consequential description claims with actual behavior, tested scope and limits,
+even on a text-only edit. Identify each conflicting claim and its observed consequence.
+Corrected text clears only that discrepancy. Recheck target, head and text before the
+conclusion. Refresh affected proof after movement and justify reuse at the tested revision.
+Require current applicable CI. Missing data, unknown scope, contradictions or an outstanding
+obligation withhold a clean recommendation. Name the missing input and a concrete retry
+or repair. Keep a local handoff without a PR scoped to the Run.
+
 ## Do Not Duplicate
 
 The explanatory framework lives in `docs/`.

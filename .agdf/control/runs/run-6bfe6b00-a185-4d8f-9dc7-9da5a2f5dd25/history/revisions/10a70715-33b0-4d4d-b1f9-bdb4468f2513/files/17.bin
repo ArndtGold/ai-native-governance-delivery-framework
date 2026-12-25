@@ -1,0 +1,199 @@
+# SD: Independent verification of critical fixes across a pull request
+
+Status: draft
+Gate: SD
+Gate approval: open
+Based on: PRD
+Date: 2026-12-24
+Owner: AGDF maintainers
+Traceability contract: criteria-chain-v1
+Design Decisions contract: sd-decisions-v1
+
+## 1. Solution Overview
+
+Use `code-review` to assign a separate agent on the current host and `fix-verification` to check a material correction. The verifier returns observations per finding. The coordinator checks the return and records the disposition in the existing Code Review report. QA retains its technical verdict and the maintainer retains approval authority.
+
+Start with impact. When the diff itself proves a harmless edit, a short review note ends the discretionary work. An unrelated change in the same PR does not expand the assignment. Required checks for that candidate still apply.
+
+## 2. Ownership And Source Of Truth
+
+- Product scope comes from [PRD version 3](PRD.md), especially §§1, 5, 7–9 and Approval Decisions. [Brownfield Review](BROWNFIELD_REVIEW.md) identifies the policy boundary. [UX Intent Definition](UX_INTENT_DEFINITION.md) informs report behavior. Repository baseline `07a7d636c` provides the implementation evidence below.
+- `plugins/agdf/meta/contracts/quality.md` owns impact, test sufficiency, independent verification and normalized gap routing. `sd-definition.md` and `tp-definition.md` in that directory apply the rule to the existing design and planning sections. Task Plan Review checks coverage. Code Review owns the finding and its disposition. QA alone decides technical QA.
+- `plugins/agdf/skills/code-review/SKILL.md` owns impact assessment, assignment and final review disposition. The proposed `plugins/agdf/skills/fix-verification/SKILL.md` owns the focused reproduction and evidence return. Codex and Claude Code supply native delegation. Core validates reported facts without starting agents or requesting wider permissions.
+- `packages/core/lib/control-evaluation/normalized-gaps.js` owns row interpretation and diagnostics. `packages/core/lib/control-state/run-steps.js` owns canonical review writes. `qa-follow-up.js` and `closeout-readiness.js` in control-evaluation consume the recorded state. The existing approval and operation proofs remain authoritative.
+- `release-or` reports the individual Run. `plugins/agdf/meta/contracts/closeout.md` and `plugins/agdf/skills/delivery-closeout/SKILL.md` govern the handoff. The repository hosting the PR supplies its actual target, head, changes, description and check results. No Run receives authority over another.
+- Design context comes from `.agdf/control/BRAND.md` (AGDF maintainer, AGDF-owned surfaces and communication, sha256:960aeb2f12e3e17fea2fb8309045c76fb7b4c6d037f6cd62d59ecbbcf204d6f9), declared in `.agdf/control/SOT_REGISTRY.md` line 19. Use Decision clarity, Source visibility, Permitted next action, Calm information hierarchy and Visible uncertainty for written results. Keep the existing Markdown presentation.
+
+## 3. Architecture Decisions
+
+- SDD-001: Carry each consequential assumption and a requirement-derived counterexample through existing criterion and scenario references; rationale: a test derived solely from implementation can repeat its mistake; consequence: design and plan review must identify a decisive observation but can share one scenario across related claims.
+- SDD-002: Have `code-review` explicitly assign `fix-verification` to an independent native subagent on the active host and wait for an observation per finding; rationale: the author’s tests can inherit the assumptions behind the fix; consequence: a qualified return remains necessary for each material finding even when related work is grouped.
+- SDD-003: Validate new Code Review resolutions at the existing Core recording boundary and keep semantic assessment with Code Review and QA; rationale: the current six-column reader can validate explicit facts but cannot establish authorship or test quality from prose; consequence: new resolutions need scoped evidence while historical reads and approvals retain their existing meaning.
+- SDD-004: Present the effective finding or candidate state first and place the evidence and next action beside it in the current report; rationale: a passing test count can conceal an unobserved outcome or a pending review; consequence: the same report must distinguish observed failure, absent proof and stale evidence in words.
+- SDD-005: Assess the combined PR at handoff using the current target, head and description independently of individual Run verdicts; rationale: the interaction of two changes and a description-only edit can escape Run checks; consequence: a recommendation expires when its inputs change and may need a targeted refresh.
+- SDD-006: Stop discretionary verification at the smallest sufficient observation and expand only on a concrete risk; rationale: rerunning unaffected checks or assigning a second agent to routine edits adds no relevant proof; consequence: reviewers must justify reuse and name the affected area before widening verification.
+- SDD-007: Deliver `fix-verification` as one shared evidence-only skill through the existing skill catalog and package pipeline; rationale: one procedure avoids divergent Codex and Claude Code criteria and recursive reviews; consequence: both packages must provide the matching instructions and quality rules, with no new gate or approval authority.
+
+## 4. Integration Points
+
+### Scope the work before choosing checks
+
+Compare the diff with affected behavior, acceptance, dependencies, risk and existing proof under the shared quality contract. Look for changes to data, recovery, permissions, decisions, or evidence that supports a critical outcome. A changed test assertion can be decisive. File count, line count and labels such as “docs” do not determine impact.
+
+For an understood low-risk change, use the diff itself, an applicable prior result or a focused observation. A wording correction with unchanged meaning ends after diff inspection. For a corrected documentation link, check its destination. Record the effect and result together in the existing review. No extra report, agent assignment or default test command follows. A later gate alone supplies no reason to repeat the check. If impact is unclear, investigate the specific dependency first and expose any remaining uncertainty.
+
+For critical claims, use the SD Test And Evidence Strategy and TP Verification Traceability and Test Plan. Link the requirement to the assumption, a plausible sequence that breaks it, and the expected observable outcome. Task Plan Review asks whether an incorrect implementation could still pass the proposed assertion. If so, record the missing design or check through its existing route. For interacting failures, include the state before interruption, the failure during recovery, the next attempt and unaffected state. Select sequences by risk instead of building every combination.
+
+### Assign and assess a material correction
+
+The active `code-review` coordinator assigns only material corrections. Group related findings on the same candidate when the agent is independent for all of them. Keep one result per finding. Use the current host without starting another Run, switching providers or repeating the check on both platforms.
+
+#### The `fix-verification` skill
+
+The assigned agent uses one skill for this check, `fix-verification`. The same instructions apply on both hosts. The active Code Review coordinator supplies the current package’s verifier instructions and applicable quality rules with the bounded assignment or makes them available by an exact reference in the same package. Confirm that the reviewer could use that version. Do not rely on implicit inheritance of the coordinator’s skills.
+
+| Responsibility | Owner | Limit |
+|---|---|---|
+| Classify impact and assign the corrected change | `code-review` | Delegate only after a material correction. Check the return and record the disposition. |
+| Reproduce the original failure and assess affected behavior | `fix-verification` | Return observations for the assigned findings only. No repair, nested delegation, Run mutation or gate decision. |
+| Evaluate required coverage and decide technical QA | `qa-gate` | Assess the review evidence under the existing QA rules. The verifier cannot grant QA pass. |
+
+**Verification procedure.** Apply these six steps once per assigned finding. Related findings on the same candidate can share setup.
+
+1. Read the finding, its stable ID and original failure sequence. Check independence and scope.
+2. Derive the expected observable outcome from the approved requirement. Identify what would disprove it before relying on the author’s tests.
+3. Match the available source to the assigned correction and inspect the relevant diff, including decisive changes to tests.
+4. Repeat the original reproduction in a disposable fixture. Apply the existing replay exception only where justified and retain its limits.
+5. Check the specific neighboring behavior at risk. Stop when the claim is covered or explain what prevents a conclusion.
+6. Return the actual observation, evidence, remaining limits and a conclusion for each ID. Distinguish a verified correction, an observed failure and insufficient evidence. These are findings for the coordinator, without new AGDF status values.
+
+**Conditional guidance.** For a coverage doubt, check the relevant TP scenario against the requirement using `task-plan-review` guidance. For a structural risk, apply the affected ownership or duplication check from `clean-implementation-review`. For an unclear dependency, trace that boundary using `brownfield-analysis` guidance. Do not dispatch those workflows or produce their reports. Return unresolved questions to the coordinator. `gate-check`, `qa-gate` and `delivery-closeout` stay outside the verifier’s task.
+
+**Registration and activation.** Register `fix-verification` once in `plugins/agdf/meta/agdf-plugin.definition.json` under `skillSet` with `discovery: optional`, `dispatch.mode: judgement_required`, `requiresControlSnapshot: true` and the shared `quality` runtime module. Optional discovery never waives the required material check. The canonical `SKILL.md` and `help.md` describe the role, evidence and stopping conditions. Keep the existing activation guard and dispatch convention. Regenerate the owned routing and description projections with `scripts/sync-request-activation-projections.js` and distribute the skill with its contracts using `scripts/sync-package-assets.js`. No separate host-specific copy or new Core command.
+
+The delegated work is part of the current review. Carry forward the coordinator’s bound target, Run and revision as context. Never forward a prepared write, confirmation or approval. Discovery and a task label convey no new authority. An explicit direct invocation follows the existing activation and dispatcher rules. Without a matching assignment, source and eligible independent reviewer, it cannot establish a resolution or open a replacement Run. If the assigned agent lacks the matching skill or contract, report the gap. A claim that the skill was used is insufficient without the actual return.
+
+#### Which agent does the work?
+
+| Host | Coordinator action | Evidence of actual delegation |
+|---|---|---|
+| Codex | The applicable Code Review skill explicitly instructs Codex to start a separate subagent for this correction and wait for its result. Include `fix-verification` and the focused brief in the assignment. Use a fresh context where available. | Associate the returned agent thread or task reference with the assignment and inspect the actual completion. The parent's permission and sandbox boundaries still apply. |
+| Claude Code | The coordinator explicitly delegates through the native `Agent` tool to an available subagent with its own context and permission to inspect the candidate and run the focused check. Supply `fix-verification` explicitly without relying on automatic selection or inheriting the author’s session. | Associate the tool invocation and its returned assessment with the assignment. Confirm which tools and observations were actually available. A request to delegate alone is insufficient. |
+
+Use the existing host capability under the current permissions. A reusable reviewer profile is optional. No extra installation, custom agent name or different model is required. The reviewer must be a distinct execution that contributed neither to the fix nor to its decisive proof. The agent that found the defect may return if still independent. Two threads can share model blind spots. Derive the expected result from the approved requirement before considering the author's assessment.
+
+#### What crosses the boundary?
+
+1. **Identify the candidate.** The coordinator supplies the stable finding ID, original reproduction, approved requirement, relevant diff and neighbors, contributor identities, and exact corrected source. A full commit ID suffices for a matching clean checkout. For uncommitted changes use an immutable snapshot of the relevant sources, tests and inputs, including relevant untracked files. A branch name, `HEAD` alone on a dirty checkout or a patch description cannot identify the tested bytes.
+2. **Constrain the assignment.** Request one focused reproduction and only the plausible side effects. Let the reviewer inspect the source and use disposable test data. It must leave the candidate and real Run state unchanged. It cannot repair the fix, edit the decisive proof, record approvals, merge, publish or delegate again. A request to avoid edits is a behavioral constraint, not an isolated filesystem. Work requiring writes uses a disposable fixture or matching isolated copy within existing permissions.
+3. **Run `fix-verification`.** Follow the six steps above. Confirm the source identity before and after the check. A separate worktree must contain the correction. If the required bytes are missing or drift, stop and identify the mismatch.
+4. **Return a result per finding.** Identify the host, assignment, skill version or package reference, reviewer, checked source, action actually executed, expected and observed behavior, effects, evidence reference, limits and conclusion. Use the actual host reference when exposed, otherwise a traceable local reference to the delegation and its return. The coordinator retains the concise account in Code Review. Keep conversations and secrets out of the report.
+5. **Decide against the current change.** The coordinator checks the returned evidence against the assignment and the current diff. A new material change or altered decisive proof needs targeted reassessment. For an unrelated edit, preserve applicable observations under the revision actually checked and explain reuse. Never relabel an earlier result as a new execution.
+
+| Returned observation | Finding disposition | One next action |
+|---|---|---|
+| Eligible reviewer, applicable source, decisive observation and relevant side effects confirmed | Resolution permitted for that finding only | Continue the existing review. |
+| Original failure or a relevant regression observed | Open with the concrete failure | Return the failing case to the author for correction. |
+| Missing verifier skill, absent or conflicted agent, inadequate permissions, missing return or insufficient proof | Open with the precise evidence gap | Obtain a focused independent check with the missing prerequisite in place. |
+| Wrong or changed source | Open for the affected change | Reissue the focused assignment against the matching candidate. |
+
+Use the existing `revise` or `block` decision when a material finding remains open. Missing delegation is an evidence gap, not proof of a product failure. Never retry indefinitely, expand permissions, substitute the author's own check, human review alone or CI, or turn the agent's verdict into human approval.
+
+#### Worked assignment from PR #101
+
+> Apply `fix-verification` to this finding. Check the corrected version reservation in an isolated test Run. Present versions 2 and 3, damage record 3 and return to content 2. Observe the displayed version, its repetition and the approval result independently. Inspect the Run seal. Report the exact source and any difference. Leave the product and live Run untouched.
+
+The existing `packages/core/test/revision-candidate-test.js` case `returning to older content after a damaged record keeps the higher number reserved` is a focused starting point. It checks the heading, repeat, `family_result.document_version` and seal. Verify the actual receipt separately if the result alone does not establish its persisted contents. In an illustrative negative case the screen shows 4 and the receipt says 2. The finding stays open even when the author's test is green. If the receipt was never inspected, report missing evidence instead of claiming a mismatch. Neither example is a new test result.
+
+### Validate the report without giving Core a second verdict
+
+Keep the existing six normalized columns, finding types, routes, statuses and evidence size limit. In `normalized-gaps.js`, extend the existing review diagnostics for fresh Code Review submissions only. Both the `review` route and the internal `CR` route in `run-steps.js` must invoke the same check before publishing. Pass the previous registered CR for this Run, when present, through the existing bounded report reader. Reject an unreadable prior report or silent disappearance of a previously open ID on replacement. Preserve the finding ID, classification and route. An implementation defect awaiting verification keeps its original classification. State the next verification step in the same row. Use the evidence route for a standalone missing proof. An open finding cannot accompany a passing CR. A report without corrections needs no additional declaration.
+
+Use the existing `evidence` cell for newly resolved findings. A `limited:` prefix introduces a brief impact reason and concrete check for a non-material resolution. For a `material:` resolution, use the actual authors of the correction and decisive proof, reviewer, assignment reference, corrected and checked source identities, verdict, reproduction and neighboring effects. The assignment reference identifies the host, the `fix-verification` package reference and the recorded handoff. The reviewer reference must distinguish the separate execution from the contributors. Use the labels `authors`, `agent`, `assignment`, `fix`, `checked`, `result`, `reproduction` and `effects` once each as space-separated `key=value` tokens. Use comma-separated contributor IDs, `pass` for a successful verdict, and short local references to the detailed assessment in the report. Keep tokens free of whitespace and table delimiters. Multiple findings may refer to a shared assessment. No extra table, receipt or file is required. A correction identified and resolved during one review still needs its row.
+
+The writer can check presence, uniqueness and non-placeholder values, an agent distinct from the listed contributors, matching revision references and a positive result. Reject empty, repeated or unknown material labels. Treat references as data without opening arbitrary paths or links. Keep `fix` and `checked` tied to the same historical source when reusing an unchanged observation after an unrelated edit. Explain the comparison to the new head in the current review. Missing disposition, malformed or contradictory resolution evidence returns the existing `review_findings_invalid` diagnostics with the affected ID and field. Preserve the prior state on refusal. A valid open report with a next action must remain recordable. Do not silently downgrade a rejected resolution to a different finding type.
+
+This check is structural. The coordinator and QA must verify actual attribution, independence, scope, revision applicability, adequacy of the observations and any claim of limited impact against the source. A false limited label or invented attribution cannot be detected reliably from text alone. QA must surface conflicting proof through the existing review owner. The recording path has no authority to authenticate identities, execute agents or infer a correct result from a marker.
+
+### Communicate the result at the right boundary
+
+Lead the existing review with the finding, current status and one next action. Follow with the revision, actor, observed effect and limits. For example, “Version 4 displayed. Receipt not checked. Keep the finding open and inspect the receipt for this revision.” Once both outcomes have been observed, report them separately from the independent review status. Keep technical references accessible below the conclusion.
+
+In the QA Report, use TP Coverage, Evidence and Missing Evidence to connect critical assertions to actual outcomes, including the tested source and environment. Where an applicable observation is absent, indicate exactly which claim remains unsupported. `inspectQaReports` continues to read the registered reports and applicable QA references. An open or invalid finding prevents technical pass. Protected reviews, authorized deviations and approval material retain their existing handling. Accepting a deviation never supplies independent proof.
+
+### Review the aggregate candidate
+
+At a request for a PR conclusion, use available read-only PR data. Record the repository and PR, target branch and tip, comparison base, exact head, current description reference or content digest, and applicable check status. Check the full candidate diff including all pages, changes outside recorded Runs and interactions between scopes. Relate changes to explicitly supplied Run evidence and the handoff. Do not discover sibling Runs from proximity, infer Parent links, or modify any Run to manufacture aggregate coverage.
+
+Compare consequential description claims with behavior, tests and limitations. A contradiction names the claim, observed failure or unsupported promise and the appropriate next action. Recheck the identities and relevant text before giving a recommendation. When the target or head moves, refresh the comparison and re-evaluate affected claims and review results. If only the description changes, repeat the statement check against still-applicable proof. Preserve unrelated observations at their original revisions. Required CI must match the candidate.
+
+An inaccessible or incomplete comparison, unknown contribution, missing description, unresolved contradiction or outstanding prerequisite withholds a clean recommendation. Identify the missing input and a specific retry or repair. A Run without a PR may complete its local handoff under the existing rules. It makes no claim about merge readiness. This assessment belongs in the delivery handoff, even when a PR is created only after OR.
+
+## 5. Constraints And Compatibility
+
+- Keep `criteria-chain-v1`, `sd-decisions-v1`, existing approval boundaries, existing Run paths and producer/consumer interfaces. Reuse the current host and repository tools. No new service, external API, agent provisioning, Git write, release operation or UI surface.
+- Host basis checked on 2026-12-24 against [OpenAI’s Codex subagent guide](https://developers.openai.com/codex/subagents/) and [Anthropic’s Claude Code subagent guide](https://code.claude.com/docs/en/sub-agents). `INSTALL.md` documents both existing integrations. Local version queries reported Codex CLI 0.178.0 and Claude Code 2.1.193 on macOS x86_64. These are identification observations only. Runtime capabilities and permission settings must be confirmed on each actual host. The guides and version strings do not qualify a host or prove that this workflow ran.
+- Apply the new resolution checks prospectively at the ordinary CR write boundary. Never reinterpret sealed history, migrate old evidence, alter approved receipts or broaden the OR-only correction in `run-operation-proof.js`. Its existing restriction to the permitted next-step cells remains intact. Preserve unchanged historical resolution rows when carrying a report forward. Apply the new requirements to a new or changed resolution. A historical verdict alone cannot prove a new correction.
+- Quick work retains its compact output and existing required reviews. Verified Change retains its eligibility and proof rules. Apply impact and independence to actual corrections within those paths without manufacturing SD, TP or QA gates. Escalate scope changes only under current routing rules.
+- Retain `.agdf/control/BRAND.md` (AGDF maintainer, AGDF-owned surfaces and communication, sha256:960aeb2f12e3e17fea2fb8309045c76fb7b4c6d037f6cd62d59ecbbcf204d6f9), declared in `.agdf/control/SOT_REGISTRY.md` line 19. Use existing Markdown headings, short status text, source references and next-action wording. Decision clarity and Calm information hierarchy put the effective outcome first. Source visibility, Visible uncertainty and Permitted next action keep evidence limits and recovery visible. No new colors, typography, controls or dependence on a rendered badge.
+- Reconcile the existing `CG-QUALITY-CONTRACT` node with changed behavior and test evidence at delivery. Keep canonical plugin sources separate from generated contracts, manifests, payloads and local installations. Update only affected derived material through existing build and evidence owners. Review any measured Copilot payload growth before updating its exact budget. Preserve qualification limits.
+
+## 6. Test And Evidence Strategy
+
+The primary risks are an unsupported positive verdict, an old report losing validity, and unnecessary work on harmless edits. Start with the existing fixtures and inspect which outcomes their assertions actually establish. Use the existing TP and review records for the following checks.
+
+- **Before accepting the design and plan coverage.** Contrast a check that trusts a valid prefix with a contradictory later entry. Inspect the chosen requirement, scenario, expected state and the actual assertion. A positive case alone cannot prove that the reviewer detects a faulty plan.
+- **Before recording a corrected review.** Reuse `packages/core/test/review-findings-correction-test.js`, the Quick Task and structured closeout tests and QA deviation tests for the existing pathways. Add focused cases for both CR writers, an omitted open finding, an open finding under pass, missing or duplicate fields, an author acting as reviewer, revision mismatch, an adverse assessment, a valid limited correction and a genuine positive record. Compare refusal state, retry, QA and handoff behavior. Check unchanged legacy rows, protected approvals and the restricted OR correction. A synthetic report proves validation behavior only.
+- **Before technical QA.** Use PRD §9 cases A–D and the historical comparison `f04be157` to `781a87325`. Reuse `packages/core/test/run-command-revision-test.js` for interrupted rollback, retry, reapplication and archive preservation, `revision-candidate-test.js` for display, receipt and repeated version, and `packages/control-ui/test/presentation-markdown.test.tsx` for actual headings outside code. Judge earlier incomplete evidence beside the corrected observation for each case. Distinguish a historical citation, a new replay and an independent review. Document justified replay limits. Do not repair those product paths as part of this work.
+- **Exercise the skill boundary.** Pair `evals/cases/code-review.json` with new cases in `evals/cases/fix-verification.json`. Check eligible delegation, co-authorship, missing skill or assignment, unavailable tools, a missing return, source drift, disagreement between display and receipt, and mixed outcomes in a shared assignment. Verify that a direct request without independent work cannot close a finding. No verifier path may edit the candidate, dispatch another review, start a Run or record a decision. A typo, corrected link or unrelated edit requires zero extra assignments or discretionary suites.
+- **Verify the two host paths separately.** For the delivery of this feature, use one bounded reference case on each host where available. Record the actual host, version, OS, AGDF candidate, permission limits, assignment reference, distinct reviewer, observed source and targeted test result. Check that the actual delegated agent received the matching `fix-verification` instructions, performed the focused test and returned its own assessment. Inspect the coordinator’s handling of that return. A skill file, a fixture or the other host’s result cannot prove it happened. List untested hosts and the exact missing check in QA. Do not claim cross-host coverage or waive a required observation. Existing native release qualification in `INSTALL.md` stays separate. This comparison is for verifying the integration, not a two-host test requirement for every later fix.
+- **Before recommending merge.** Exercise two individually passing scopes with a broken interaction, an extra change, target movement, relevant and unrelated head changes, an incomplete comparison and a description-only edit. Compare the `ino = 0` promise with `packages/core/test/run-lock-test.js` and the explicit `AGDF_FILE_IDENTITY_UNAVAILABLE` refusal, unchanged destination and cleanup. Correcting the text must clear only its own discrepancy. Validate against the real PR when available. Fixture results do not qualify a live candidate.
+- **Visible evidence.** Inspect the resulting review, QA and handoff text for pending, failed, verified, changed and unavailable states. Locate the affected scope, effective decision, source, limit and next action without relying on color. Test retry after missing comparison data. Task Plan Review uses the existing UX Intent Fidelity matrix for the same criterion IDs. Record actual user observation separately from reviewer inspection.
+- **Check registration and packaging.** Use the existing Agent Skills conformance, skill dispatch and skill evaluation checks. Verify the canonical entry, matching help and activation guard, generated router and both packaged skill copies with their quality contract. Check for stale inventories, generated projections and affected evaluation manifest entries. A successful discovery test alone cannot demonstrate delegation.
+- **Distribution and CI.** Select affected source contracts, skill evaluations, Core tests and packaged consumers from `package.json` and `scripts/ci-plan.mjs`. Check generated parity, the reviewed payload budget and compatibility freshness when affected. Run the checked build for changed distribution sources before claiming package readiness. Before merge, verify all required jobs in the current candidate’s CI against the inventory. No additional nightly proof is assumed. Do not duplicate full CI locally by default or equate source tests with native host qualification.
+
+## 7. Acceptance Traceability
+
+| criterion_id | design_response | source_of_truth | design_decision_ids | compatibility_risk |
+|---|---|---|---|---|
+| AC-001 | Link the assumption and its counterexample to existing design and scenario references. | Quality Contract, SD and Task Plan Review owners | SDD-001 | Keep the current traceability fields. A copied implementation assumption needs independent challenge. |
+| AC-002 | Exercise a sequence of state transitions and compare persisted results and unaffected neighbors. | TP owner, implementation tests and Quality Contract | SDD-001, SDD-006 | Select interacting faults by consequence. Preserve unrelated fixtures. |
+| AC-003 | Place the observation and its limits beside the claim in the QA report. | QA owner, QA_REPORT.md and existing UX Intent Fidelity review | SDD-001, SDD-004 | Source-only proof cannot establish a rendered or persisted outcome. |
+| AC-004 | Assign `fix-verification` to an eligible agent on the active host. Match each returned observation to its source and validate the disposition on both CR write paths. | `code-review`, `fix-verification`, quality.md and Core normalized-gaps.js | SDD-002, SDD-003, SDD-004, SDD-007 | Missing instructions or an unverified return leave the finding open. Preserve historical records. |
+| AC-005 | Capture the aggregate comparison and refresh affected references when the candidate changes. | Delivery closeout owner and current PR comparison | SDD-005, SDD-006 | An incomplete diff or stale head blocks only the unsupported conclusion. |
+| AC-006 | Compare current text independently of head movement and report the contradictory claim. | Delivery closeout owner, PR description and behavior evidence | SDD-004, SDD-005 | The description can change at the same commit. Recheck before handoff. |
+| AC-007 | Skip `fix-verification` on low-risk edits. Bound the work to related material findings at one revision and retain an outcome per finding. | Quality Contract and Code Review owner | SDD-002, SDD-006, SDD-007 | A mixed diff must not expand the review to unrelated edits. Required CI stays intact. |
+
+## 8. Risks And Open Questions
+
+A separately tasked agent can repeat the author’s assumptions or receive stale source. Match the candidate, compare actual observations with the requirement and retain gaps explicitly. QA checks the basis for declaring a correction minor. Neither a reported identity nor a tool name proves independence on its own. The remaining uncertainty about live host behavior belongs to execution evidence. No product or architecture choice is deferred.
+
+## Design Decisions
+
+| Decision | Timing | Status | Resolution | Owner |
+|---|---|---|---|---|
+| Who owns the correction check? | before_sd | resolved | `code-review` assigns a separate agent and owns the finding. `fix-verification` supplies observations. Core checks declared facts and QA evaluates evidence. | AGDF Core and Code Review maintainers |
+| How is the new skill delivered? | before_sd | resolved | Register `fix-verification` once and package it with the shared Quality Contract. Apply other review guidance only to a concrete risk. No nested skill workflows or independent approval path. | AGDF plugin maintainers |
+| Is separate host infrastructure required? | before_sd | resolved | Use the permitted native subagent capability. No mandatory custom profile, second provider or separate Run. No eligible agent means the material finding remains open. | Code Review maintainer |
+| Where does compatibility end? | before_sd | resolved | Use the current report columns and reader. Apply new diagnostics to fresh resolutions. Keep historical proofs and restricted OR corrections intact. | AGDF Core maintainers |
+| Who owns the combined conclusion? | before_sd | resolved | Delivery closeout compares the observed PR and description with scoped evidence without mutating contributing Runs. | Delivery closeout owner |
+| How much verification is needed? | before_sd | resolved | Use one impact assessment across the existing owners. Preserve sufficient evidence and stop local checks when covered. | Quality Contract owner |
+| Which fixture commands and test partitions cover each scenario? | later_tp | deferred | Map specific commands, prerequisites, host availability and evidence references to the affected current inventory during task planning. | Task Plan owner |
+
+## 9. Next Step
+
+Present the design for `Approval: SD`. Approval permits the task and test plan. Implementation remains subject to the existing later steps.
+
+## AGDF Approval Summary (de; source=en)
+
+- Ziel: Der neue Skill `fix-verification` soll wesentliche Korrekturen unabhängig und gezielt nachprüfen.
+- Umfang: `code-review` beauftragt einen separaten Agenten und entscheidet über den Befund. Der Agent nutzt `fix-verification` in Codex und Claude Code nach denselben Regeln. Die technische QA-Entscheidung bleibt bei `qa-gate`.
+- Entscheidungen: SDD-001 verknüpft Annahmen mit Gegenbeispielen. SDD-002 regelt die Beauftragung. SDD-003 prüft die Angaben beim Speichern. SDD-004 zeigt Ergebnis und nächste Aktion. SDD-005 bindet die Empfehlung an den MR. SDD-006 begrenzt den Testaufwand. SDD-007 verankert den Skill im gemeinsamen Katalog und in beiden Paketen.
+- AC-001: Entwurf und Aufgabenplan zeigen, welcher konkrete Fall eine Annahme widerlegen würde und woran man den Fehler erkennt.
+- AC-002: Bei zusammenhängenden Fehlern prüfen wir auch den Abbruch während der Wiederherstellung, den nächsten Versuch und den Zustand der Daten.
+- AC-003: QA vergleicht jede kritische Testaussage mit dem tatsächlichen Ergebnis. Eine korrekte Anzeige allein belegt zum Beispiel noch keinen korrekten Freigabebeleg.
+- AC-004: Der Prüfagent liest den Befund, leitet das Soll aus der Anforderung ab, prüft den geänderten Stand, wiederholt die Fehlerschritte, untersucht relevante Nebenwirkungen und meldet das Ergebnis je Befund. Er darf weder an der Korrektur noch am entscheidenden Nachweis mitgeschrieben haben.
+- AC-005: Vor einer Merge-Empfehlung prüfen wir alle Änderungen zusammen gegen den tatsächlichen Zielbranch. Ändert sich der Stand, prüfen wir erneut, welche Aussagen betroffen sind.
+- AC-006: Ändert sich nur die MR-Beschreibung, gleichen wir die Aussagen mit den gültigen Nachweisen ab. Ein Widerspruch wie das Schreibversprechen bei `ino = 0` verhindert die Empfehlung.
+- AC-007: Bei einem bloßen Tippfehler genügt der Diff. Für konkrete Risiken nutzt der Prüfagent bei Bedarf einzelne Prüffragen aus `task-plan-review`, `clean-implementation-review` oder `brownfield-analysis`. Er startet keine weiteren Reviews oder Runs. Pflichtprüfungen bleiben bestehen.
+- Risiken: Ist der Skill oder ein unabhängiger Agent nicht verfügbar oder fehlt ein belastbarer Nachweis, bleibt der wesentliche Befund offen. Der Agent darf weder reparieren noch freigeben. Die Umsetzung des Skills und die praktische Erprobung auf beiden Plattformen stehen aus.

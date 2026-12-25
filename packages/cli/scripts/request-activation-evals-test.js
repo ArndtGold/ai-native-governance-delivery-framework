@@ -27,6 +27,8 @@ assert.deepEqual(evalManifest.request_activation, {
   schema: "request-activation/schema.json",
 });
 const deterministic = validateRequestActivationCorpus(repoRoot);
+const { skillSet } = JSON.parse(readFileSync(join(repoRoot, "plugins/agdf/meta/agdf-plugin.definition.json"), "utf8"));
+assert.deepEqual(requestActivationBehaviorSchema.properties.selected_skill.enum, ["none", ...skillSet.map(skill => skill.slug)]);
 assert.equal(deterministic.status, "pass", JSON.stringify(deterministic.failures));
 assert.ok(deterministic.cases >= 24, "request activation corpus must remain substantial");
 assert.deepEqual(deterministic.locales, ["de", "en"]);

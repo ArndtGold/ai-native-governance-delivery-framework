@@ -91,7 +91,7 @@ function markupIndex(line, start = 0, limit = line.length) {
 // One lexical owner for the result observer and closed decision-content profiles.
 // Boundary events also exclude lazy continuations: a closed block cannot reopen
 // on a blank or an apparent field; only an actual admitted heading reopens it.
-function* reportLines(source) {
+export function* reportLines(source) {
   const text = withoutByteOrderMark(source);
   let fence = null, skipUntil = 0;
   let offset = 0;

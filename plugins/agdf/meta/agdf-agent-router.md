@@ -18,6 +18,7 @@ Therefore plugin skill names are intentionally unprefixed:
 - `task-plan-review`
 - `clean-implementation-review`
 - `code-review`
+- `independent-verification`
 - `qa-gate`
 - `release-or`
 - `delivery-closeout`
@@ -108,6 +109,7 @@ Structured Delivery Mode must respect gates, reviews and closeout discipline.
 | `ux-intent-definition` | approved UR with routed medium/high UX impact or ambiguous low-impact semantics before PRD | analytical PRD input only; no intent, gate, design or parallel product authority |
 | `clean-implementation-review` | evidence dimension: inspect whether the solution is structurally clean | supports Quality Readiness; not a TP or QA substitute |
 | `code-review` | evidence dimension: review the actual diff for defects, regression and security findings | supports Quality Readiness; does not replace QA |
+| `independent-verification` | independently challenge assigned critical changes or replay a critical failure after correction | evidence only, no repair, delegation or gate decision |
 | `delivery-closeout` | commit/PR-near handoff after QA/OR/UAT | never performs VCS actions automatically |
 | `ur-definition` | UR drafting in planning scope or a bound Run | content only; no start or approval authority |
 | `prd-definition` | bound PRD drafting, clarification or revision | content only; preserves approved intent |

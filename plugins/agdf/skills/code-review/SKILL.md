@@ -120,7 +120,10 @@ fixtures. No repairs, real Run mutation or nested delegation.
 
 Associate the actual thread or invocation with the return, using a local reference if the
 host exposes no ID. Compare prediction and observation against the rule, before/after inputs,
-current candidate and neighboring risks. Verify independence and coverage for each item.
+current candidate and neighboring risks. Check for prior verdicts in the actual starting
+context, including host memory. Separate useful observations from independent proof.
+Account for each critical discrepancy, including intermediate failures. Confirm the
+affected boundary before reporting user impact. Preserve any narrower proven defect.
 An observed failure opens or retains a finding. Recheck a critical correction on its own
 revision. Record the evidence under quality.md Code Review evidence. Check for omissions
 even when all declared fields are valid.

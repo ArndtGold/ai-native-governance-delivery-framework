@@ -139,7 +139,17 @@ export function codeReviewSubmissionDiagnostics(content, decision, prior) {
   const report = id => (field, expected, rule) => {
     problems.push({ review: 'CR', finding_id: id, field, expected, rule });
   };
-  const rows = new Map(readNormalizedFindings(content).entries.map(({ row }) => [row[0], row]));
+  // Only authored rows can close findings. Legacy consumers still read raw
+  // tables, so refuse ambiguous submissions rather than publish two readings.
+  const lines = [...reportLines(content.replace(/\r\n?/gu, '\n'))];
+  const authored = readNormalizedFindings(lines.map(({ line }) =>
+    line && !/^(?: {4}| {0,3}\t)/u.test(line) ? line : '').join('\n'));
+  const raw = readNormalizedFindings(content);
+  if (JSON.stringify(authored.entries) !== JSON.stringify(raw.entries)) {
+    report(null)('table', 'finding rows outside code examples and hidden markup', 'finding_context');
+    return problems;
+  }
+  const rows = new Map(authored.entries.map(({ row }) => [row[0], row]));
   const previous = new Map();
   if (prior !== null) {
     const scan = readNormalizedFindings(prior);
@@ -171,9 +181,11 @@ export function codeReviewSubmissionDiagnostics(content, decision, prior) {
   }
   const claims = new Set();
   let inEvidence = false;
-  for (const { line, level, name } of reportLines(content.replace(/\r\n?/gu, '\n'))) {
+  for (const { line, level, name } of lines) {
     if (level && level <= 2) inEvidence = level === 2 && /^(?:\d+\.\s+)?Evidence$/iu.test(name);
-    if (!/^\s*preventive:/iu.test(line ?? '')) continue;
+    // Detect list and task-list declarations too. Only the canonical column-one
+    // form below is accepted, so a malformed failed claim cannot disappear.
+    if (!/^\s*(?:(?:[-+*]|\d+[.)])\s+(?:\[[ x]\]\s+)?)*preventive\s*:/iu.test(line ?? '')) continue;
     if (!inEvidence || !/^preventive:\s/u.test(line)) {
       report(null)('evidence', 'a preventive: line under ## Evidence', 'verification_section');
       continue;

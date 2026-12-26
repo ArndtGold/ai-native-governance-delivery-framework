@@ -236,7 +236,7 @@ function storedRevisionHeading(path, id) {
   try {
     const head = Buffer.alloc(64);
     // A changed encoding mark or line end leaves the stated number readable.
-    return revisionHeading(head.toString('utf8', 0, readSync(fd, head, 0, head.length, 0)).replace(/^\uFEFF/u, '').replace('\r\n', '\n'));
+    return revisionHeading(head.toString('utf8', 0, readSync(fd, head, 0, head.length, 0)).replace(/^\uFEFF/u, ''));
   } finally { closeSync(fd); }
 }
 
@@ -265,14 +265,22 @@ function storedProposalGate(path, id) {
 function storedRecordStatement(path, id) {
   const text = storedText(path, id, 'json', 262144) ?? '';
   const version = /"document_version"\s*:\s*([1-9][0-9]{0,5})(?=[\s,}])/u.exec(text);
-  return version || text.includes('"candidate_revision"')
-    ? { gate: /"gate"\s*:\s*"(UR|PRD|SD|TP)"/u.exec(text)?.[1], document_version: Number(version?.[1] ?? 0) } : null;
+  if (!version && !text.includes('"candidate_revision"')) return null;
+  // Truncation changes mtime, even when the record still names its original
+  // presentation and creation time. Never use another presentation's timestamp.
+  const owner = /"presentation_id"\s*:\s*"([^"]+)"/u.exec(text)?.[1];
+  const created = /"created_at"\s*:\s*"([^"]+)"/u.exec(text)?.[1];
+  const time = Date.parse(created);
+  const since = owner === id && Number.isFinite(time) && new Date(time).toISOString() === created ? time : Infinity;
+  return { gate: /"gate"\s*:\s*"(UR|PRD|SD|TP)"/u.exec(text)?.[1], document_version: Number(version?.[1] ?? 0), since };
 }
 
-// The earliest time among the remaining files. Copying or damaging a file
-// normally makes it later, so an early time shows when the revision existed.
-function storedSince(path, id, kinds) {
-  return Math.min(...[...kinds].map(kind => Math.floor(lstatSync(join(path, id + '.' + kind)).mtimeMs)));
+// An in-place cut changes the last write but normally preserves file creation.
+// Ignore unavailable birth times. A bulk copy can retime the whole directory.
+function storedTimes(path, id, kinds) {
+  const files = [...kinds].map(kind => lstatSync(join(path, id + '.' + kind)));
+  return { modified: Math.min(...files.map(file => file.mtimeMs)),
+    born: Math.min(...files.map(file => file.birthtimeMs > 0 ? file.birthtimeMs : Infinity)) };
 }
 
 // The published envelope owns this ordinal, including after an abandoned edit.
@@ -286,13 +294,30 @@ function storedSince(path, id, kinds) {
 function candidatePresentations(root, runId, gate, excludeId) {
   const path = join(checkedRunDirectory(root, runId), 'control', 'presentations');
   let latest = null, damaged = 0, known = 0, recorded = 0, entries = 0, bytes = 0, entry;
-  const sequences = new Set(), stored = new Map(), lost = [];
-  // A damaged record explains its own number only if no other version has that
-  // number and none is higher. Every other uncovered loss is counted.
+  const sequences = new Set(), versions = new Set(), stored = new Map(), lost = [];
+  let published = 0;
+  // Count each uncovered loss once from the last intact allocation. A surviving
+  // heading is a separate lower bound, not a new starting point for the count.
+  // Editing a remaining file can reorder losses without changing their number.
   const highestUsed = base => {
-    const floor = Math.max(base, known), open = lost.filter(row => row.since > recorded);
-    const explained = new Set(open.map(row => row.stated).filter(version => version > floor));
-    return Math.max(floor, ...lost.map(row => row.stated)) + open.length - explained.size;
+    const occupied = new Set(versions);
+    const uncovered = lost.filter(({ modified, born, since, stated }) => {
+      // Only a separate, later edit can be dated by the earlier file birth.
+      // Files retimed together with the intact record stay ambiguous.
+      const covered = modified < recorded || since < recorded || (modified > published && born < recorded);
+      if (covered) { occupied.add(stated); return false; }
+      return true;
+    });
+    let remaining = uncovered.length;
+    for (const { stated } of uncovered) {
+      // A surviving older number can fill one vacant position below the
+      // intact record. Duplicate or conflicting statements cannot share it.
+      if (stated > 1 && stated < known && !occupied.has(stated)) {
+        occupied.add(stated);
+        remaining--;
+      }
+    }
+    return Math.max(Math.max(base, known) + remaining, ...lost.map(row => row.stated));
   };
   const result = () => ({ latest, damaged, highestUsed });
   if (!existsSync(path)) return result();
@@ -308,9 +333,10 @@ function candidatePresentations(root, runId, gate, excludeId) {
     }
   } finally { dir.closeSync(); }
   for (const [id, kinds] of stored) {
-    let envelope;
+    let envelope, stat;
     if (kinds.has('json')) {
-      bytes += lstatSync(join(path, id + '.json')).size;
+      stat = lstatSync(join(path, id + '.json'));
+      bytes += stat.size;
       if (bytes > PRESENTATION_CATALOG_LIMITS.record_bytes) throw Error('presentation_catalog_byte_limit');
       try { envelope = readPresentationEnvelope(root, runId, id); }
       catch (error) {
@@ -328,15 +354,19 @@ function candidatePresentations(root, runId, gate, excludeId) {
       const owner = heading?.gate ?? storedProposalGate(path, id) ?? stated?.gate ?? REVISION_GATES.find(name => name === record?.gate);
       if (owner && owner !== gate || record && !revision) continue;
       damaged++;
-      if (heading) known = Math.max(known, heading.document_version);
-      else if (revision) lost.push({ since: storedSince(path, id, kinds), stated: stated?.document_version ?? 0 });
+      if (revision) lost.push({ ...storedTimes(path, id, kinds), since: stated?.since ?? Infinity,
+        stated: heading?.document_version ?? stated?.document_version ?? 0 });
       continue;
     }
     if (!record.candidate_revision || record.gate !== gate) continue;
     if (sequences.has(record.candidate_revision.sequence)) throw Error('presentation_binding_invalid');
     sequences.add(record.candidate_revision.sequence);
+    versions.add(record.candidate_revision.document_version);
     known = Math.max(known, record.candidate_revision.document_version);
-    recorded = Math.max(recorded, Date.parse(record.created_at));
+    if (Date.parse(record.created_at) >= recorded) {
+      recorded = Date.parse(record.created_at);
+      published = stat.mtimeMs;
+    }
     if (!latest || latest.record.candidate_revision.sequence < record.candidate_revision.sequence) latest = envelope;
   }
   return result();

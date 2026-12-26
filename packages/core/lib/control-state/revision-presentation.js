@@ -57,8 +57,8 @@ const labels = {
 };
 
 // First line of a revised version. It still names gate and version when the
-// record beside the stored document is damaged.
-const HEADING = new RegExp('^# (UR|PRD|SD|TP) · (?:' + Object.values(labels).map(row => row.version).join('|') + ') ([1-9][0-9]{0,5})\\n', 'u');
+// record beside the stored document is damaged or only this line survives.
+const HEADING = new RegExp('^# (UR|PRD|SD|TP) · (?:' + Object.values(labels).map(row => row.version).join('|') + ') ([1-9][0-9]{0,5})[ \\t]*(?:\\r|\\n|$)', 'u');
 export function revisionHeading(text) {
   const heading = HEADING.exec(text);
   return heading && { gate: heading[1], document_version: Number(heading[2]) };

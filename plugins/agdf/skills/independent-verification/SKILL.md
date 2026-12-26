@@ -62,9 +62,10 @@ state the missing prerequisite and stop. Return routine edits to normal review.
 
 ## Procedure
 
-1. Confirm a fresh context and independence from the change and its decisive proof.
-   If exposed to the author's verdict before deriving the expectation, report the
-   conflict. Confirm access to the named source and permitted focused check.
+1. Confirm independence from the change and its decisive proof. Check the starting
+   context, including automatically supplied memory. If it reveals a prior verdict
+   or proposed solution, return the affected gap before testing. Disclose only the conflict.
+   Confirm access to the named source and permitted focused check.
 2. Derive and record the expected observable outcome and a concrete way to disprove
    it from the approved requirement before consulting the author's assessment.
 3. Match the clean commit or immutable snapshot, including tests and relevant untracked
@@ -73,10 +74,11 @@ state the missing prerequisite and stop. Return routine edits to normal review.
    For correction replay the original failure on the corrected candidate. Where replay
    is unsafe or impractical, independently assess the alternative under quality.md,
    record the reason and limits and leave any unsupported effect open.
-5. Observe the actual outcome and only the neighboring effects at risk. Check persisted
-   state or rendered output directly when promised. Recheck source identity after the
-   action. Discard affected results on drift. Share setup and decisive observations
-   across related claims and stop at sufficient evidence.
+5. For history-dependent behavior use a minimal sequence. Compare expected and actual
+   effects before advancing. Preserve each discrepancy. Inspect promised storage or
+   rendered output directly. Check an internal symptom at the relevant entry point
+   before attributing user impact. Recheck source identity and discard affected
+   results on drift. Share setup across claims and stop at sufficient evidence.
 6. Return one assessment per claim or finding. Distinguish support, observed failure
    and missing evidence. A preventive success needs no finding. Name a concrete
    failure sequence or the missing observation and one next action when unresolved.

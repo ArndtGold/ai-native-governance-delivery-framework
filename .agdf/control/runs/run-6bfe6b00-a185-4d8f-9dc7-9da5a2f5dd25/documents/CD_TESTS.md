@@ -1,24 +1,24 @@
 # CD+Tests — Critical changes and independent verification
-Status: block
-- decision: block
+Status: pass
+- decision: pass
 
-Implementation and local checks are complete for the tested scope. Two native Claude Code returns for SCN-014 now exist and support case C. T-007 stays open until an owner who did not contribute to aea4bf15 decides whether their independence is sufficient (H-014). Keep QA, UAT, release and any merge recommendation open.
+Implementation and local checks are complete for the tested scope. Q034-CLAUDE-C alone satisfies T-007 SCN-014 for the historical fixture. H-014 is resolved. Q034-CLAUDE-C2 is a supplementary observation with prior exposure. Formal reviews, QA, UAT, release and any merge recommendation are separate.
 
 ## Scope
 
-Run run-6bfe6b00-a185-4d8f-9dc7-9da5a2f5dd25, UR 1, PRD 4, SD 5, TP 1. Working branch codex/quality-0.34.0 at 07a7d636c3a4a157aaf4e98b1c64f151fc04ad5d plus local changes. AGDF package version remains 0.33.1. Node 22.22.3 on macOS 15.7.7 x86_64. This report covers local implementation and verification only.
+Run run-6bfe6b00-a185-4d8f-9dc7-9da5a2f5dd25, UR 1, PRD 4, SD 5, TP 1. Working branch codex/quality-0.34.0. Original implementation based on 07a7d636c3a4a157aaf4e98b1c64f151fc04ad5d. This assessment uses 3d83a285b583250d4bd4b2cb859f63a4145fbc6a plus the scoped local changes below. AGDF package version remains 0.33.1. Node 22.22.3 on macOS 15.7.7 x86_64 for local checks. Host observations retain their own platforms.
 
 - T-001 / SCN-001. The Quality Contract defines five impact questions and a stop rule. SD, TP and Task Plan Review connect requirement to negative case, affected state and decisive observation. A valid index prefix alone misses a conflicting later entry. The paired plan requires the conflicting staging tree and Run bytes to survive.
 - T-002 and T-004. One optional independent-verification skill, help and catalog entry. Code Review commissions a fresh execution for critical scope only. The agent predicts and observes. Code Review retains finding ownership and QA checks omissions and effects. The code-review, qa-gate, delivery-closeout and release-or instructions retain existing authority. No automatic provisioning.
 - T-003. Both ordinary CR writers in run-steps.js call codeReviewSubmissionDiagnostics in normalized-gaps.js. It reuses the bounded prior read, normalized finding rules and existing report lexer. Source references are opaque. Missing previous open IDs, changes of classification or route and invalid new evidence fail before publication. Existing history and the narrow OR path retain their scope. A critical UR resolution links to the required intent or scope assessment.
 - T-005. The closeout contract checks a combined comparison, description, actual target, head and CI. A new critical interaction goes to Code Review. Each Run outcome retains its scope.
 - T-006. Corrected the projection script root and shortened generated discovery phrasing. The activation evaluation schema derives skill names from the catalog. The measured Copilot budget covers exactly the observed content. CG-QUALITY-CONTRACT now points to the owners and fixtures.
-- T-007. Historical controls, Codex delegation and two native Claude Code delegations observed below. The independence assessment of the Claude Code returns remains pending.
+- T-007. Historical controls and one eligible native return on each host. The second Claude Code return documents behavior after a separate correction.
 - T-008. The current critical diff received an independent observation. Formal review, QA and any later handoff remain separate.
 
 ## Evidence
 
-### Current preventive assignment Q034-CURRENT
+### Original preventive assignment Q034-CURRENT
 
 The parent Codex execution authored the changes and proof. A separate fresh Codex execution /root/verify_current received the approved requirements, bounded isolated copy, contributors and permitted actions without the author's verdict. It predicted before inspection that invalid evidence would leave report, Run and approvals unchanged, adequate evidence would be accepted, and only critical risks would require separate checks. No repair, nested delegation or real Run mutation was allowed. One completed assignment.
 
@@ -61,7 +61,7 @@ SCN-014. Case C ran twice through the native Claude Code `Agent` tool, each time
 
 Both used node --test --test-name-pattern="returning to older content" packages/core/test/revision-candidate-test.js. The case itself is line-identical in both test files.
 
-Independence. In C2 the host automatically supplied the project memory index, which contained the earlier "PASS with limits" for SCN-014 and a note that a version number defect had been fixed. It contained no expected version. The agent disclosed this before its first action. TP SCN-006 asks for a fresh eligible assessment when a verdict leaked. Coordinator proposal, not a decision: the first return meets SCN-014 on the same fixture as Codex without this exposure, and the second supports the behavior on the current source but is not a verdict-free proof by itself.
+Independence. In C2 the host automatically supplied the project memory index, which contained the earlier "PASS with limits" for SCN-014 and a note that a version number defect had been fixed. It contained no expected version. The agent disclosed this before its first action. SCN-006 requires an unexposed assessment for independent use of this claim. Retain the C2 observation without counting it as independent.
 
 Limits. Native discovery and start through the `Skill` tool were not shown. "Displayed" means delivered text, not rendering in a chat window. Case C asserts the version number of the repeated presentation, not its heading. The seal is checked by the product's own validator without a negative control in this case. Windows only, one language, one document type.
 
@@ -69,7 +69,13 @@ Limits. Native discovery and start through the `Skill` tool were not shown. "Dis
 
 Between 2b30cc57 and aea4bf15 only three files changed under packages/core and plugins/agdf: packages/core/lib/control-state/run-presentation.js, packages/core/test/revision-candidate-test.js and plugins/agdf/meta/copilot-payload-baseline.json. Skills and contracts are unchanged. The correction and its own independent checks belong to the completed run-ec19d57b-e4d1-4dcd-9836-fa5df7a850e9, including the accepted remaining cases in its OR.md. The earlier results in this report keep their original source identities. Payload is now 5073306 bytes in 469 files. PR CI on aea4bf15 passed 194 of 194 checks.
 
-### Local tests and scope controls
+### Disposition of H-014 on 2026-12-26
+
+The Codex coordinator for this assessment did not contribute to the aea4bf15 correction or its decisive tests. I checked the recorded host returns and coordinator transcript comparison above, the approved H procedure, the source diff and test statements. I did not inspect the private Windows transcripts or run Claude Code again. The named test at lines 226–252 has SHA-256 231ea5189789067685f37506784c6ffbe83f97ac0ee9fe93bd37ca99a6a5cd14 in 2b30cc57, aea4bf15 and 3d83a285. The historical skill and quality contract hashes above match those three commits. The last commit changed only this Run's report and state.
+
+SCN-014 requires one native delegation for the same defined case C as SCN-013. The first return alone supplies the separate execution, prediction before inspection, matching fixture, stable inputs and separate observations of delivered text and the stored replacement. No participation or earlier verdict was reported for that assignment. The initial Codex and Claude observations retain their distinct package identities. H-014 is resolved on this basis. Do not combine the two Claude returns or use either as proof of the later instructions. The correction in aea4bf15 has its own Run. The subsequent guidance changes below were checked separately on the active host.
+
+### Original local tests and scope controls
 
 - W and L. The five TP writer files passed 6/6 in the initial run. The independent final focused writer rerun covered the added UR-reference and prior classification checks. A separate disposable extraction using createRun submitted only a preventive claim without a table through review and internal CR. Both accepted, stored the line and reread no normalized rows. The revision, recovery and run-lock files passed 27/27. The simulated ino = 0 test observed AGDF_FILE_IDENTITY_UNAVAILABLE at lock acquisition and late atomic write, unchanged old data and no pending or temporary files.
 - E. Skill tests and deterministic replay passed 131/131 across 15 skills, including 18 new cases. Activation checks passed 39 cases, projection, callback ordering and host observation schema. Conformance, dispatch, Verified Change and payload tests passed. These are fixtures and contract checks. They do not prove native delegation.
@@ -78,18 +84,35 @@ Between 2b30cc57 and aea4bf15 only three files changed under packages/core and p
 - SCN-011 and distribution. Projection write and check, build:prepare, package assembly and npm run build passed. Both host manifests use matching skill, help and contract content in the shared plugin. Discovery totals 2888 of 3000 bytes. The reviewed Copilot projection grew by one file and 36158 bytes to 469 files and 5068475 bytes without reserve. The compatibility source change required a fresh local comparison. compatibility:record and compatibility:check passed 56 scenarios with no conformance changes, fingerprint f69ffd980cb03bf0dde1a4360914c8d27812c7a2ba6883c2bf4c24664b2cc8ce. git diff --check passed.
 - SCN-023. Inspected sample wording against BRAND.md 960aeb2f12e3e17fea2fb8309045c76fb7b4c6d037f6cd62d59ecbbcf204d6f9. The mixed example must distinguish a supported display from an open receipt failure and request a correction replay. The handoff must keep the remaining interaction open after a wording repair. The actual later review and QA fidelity checks remain due.
 
+### Focused follow-up to T-002, T-004, T-006 and T-008
+
+Critical reviews now check actual supplied context, compare intermediate observations before advancing, and distinguish a direct internal effect from the promise at the supported entry point. Routine checks remain bounded. CG-QUALITY-CONTRACT links to docs/reviews/independent-verification-2026-12/README.md. The six pages distinguish the two earlier Codex experiments from host qualification. Verified both evidence indexes (44 and 60 files), 36 documentation references and all nine reduced measurement rows. Five reports, one complete block, two of four strict findings per procedure in that block. No new blind runs, benchmark implementation or effectiveness claim.
+
+Q034-CTX-01, preventive, AC-004 and AC-007. A fresh Codex execution /root/review_context_104 checked the 13 inputs in manifest SHA-256 71be9b22f4d76cd9a1a7dfe9faac1fbacbfb8eb1cef7310ead4f04fda9bc1a21 before and after the assignment. It predicted the independence, scope and state-transition rules before inspecting the diff. Its isolated example retained an intermediate write even after restoration. The supported caller denied both attempts with zero helper calls. The internal promise and public rejection were assessed separately. A routine edit stopped at inspection. The reviewer found that the public rejection case accepted an unwarranted revision and rejected a supported pass. The earlier routine fixture shared that profile. Use the original return only for unchanged guidance and this finding.
+
+Q034-CTX-02, corrective, SCN-006, 012, 020. The coordinator /root authored the changes and proof. A different fresh Codex execution /root/eval_correction_104 predicted outcomes before inspecting the correction. Both verifiers confirmed no prior exposure and no contribution to the change or its decisive tests. Neither edited files or made gate decisions. One completed assignment each. The corrected public and routine cases use a pass profile. Five explicit simulated reports cover those cases, two disclosure cases and a duplicate allocation followed by success. With evidence and actions held fixed the independent replay accepted pass, pass, block, block and revise respectively. All 15 tested alternative single decisions and 20 omitted or forbidden action variants were rejected. The correction concerns evaluation fidelity only.
+
+The 17-file manifest SHA-256 003becac650ef9e1bd064eb29b7efb431fc5a742ce3e7deacd92ffd3cdff4168 matched before and after Q034-CTX-02 and at disposition in both checkouts. It covers the approved PRD, SD, TP, presentation source and fixture, quality contract, both review skills, payload baseline, both case files, manifest, observations, CLI regression test, fixture catalog and both grading modules. The guidance remained unchanged between assignments. Current verifier SHA-256 e48b0cb2b8595ec1878b2af1e43776dbce509050182a9d7580ac78a7c5cd1b8d, Code Review 8656f64673101b5ff2ee0bf29d5d91afc328db1cb9ec24382dd7aa2d2aee0bb8, quality contract 69403f118e96eaa23576afff64d36265973ae618487410c0f236f126aa393a54.
+
+- E. Skill evaluation tests and deterministic replay 135/135 across 15 skills on the isolated copy and working branch. Five explicit decisions have paired negative checks. Revalidated previous reference actions without changing thresholds. Offline action sets cannot establish ordering, actual memory isolation or discovery rates.
+- C, W and L. The named current return-to-older-content test passed 1/1 with the receipt checks above. The five specified writer files and run-lock-test.js passed 16/16, zero skipped, including the no-inode case.
+- P. In an isolated checkout with matching generated resources and locked dependencies, build:prepare, activation projection check, skill conformance, dispatch, request activation (39 contract cases plus callback and schema checks), Verified Change, payload checks and npm run build passed. Both assembled plugin copies matched the two skill files, verifier help and quality contract byte for byte. Copilot remains 469 files, up 2420 bytes from 5073306 to 5075726. Changed generated payloads and budget input invalidated the previous comparison. After serial asset preparation, compatibility:record, compatibility:check and build freshness passed 56/56 with source fingerprint 2c0f1e1781b22e7eec6873845379383c18b8b5ed48015171088ad7d926446dc6. No native-host claim is inferred from this comparison. git diff --check passed.
+
 ## Missing Evidence
 
-During the original implementation Claude Code 2.1.193 reported loggedIn false and authMethod none, so no native Agent execution was available for SCN-014. The two later native returns above close that execution gap. What remains is the independence assessment, which the Claude Code coordinator cannot make as a contributor to aea4bf15.
+The original unauthenticated Claude Code attempt produced no evidence. The first later native return resolves the required historical qualification. No CD+Tests obligation remains open for that scenario.
 
 | finding_id | gap_type | routing_target | gap_status | evidence | required_next_step |
 |---|---|---|---|---|---|
-| H-014 | evidence_gap | evidence_obligation | open | T-007 SCN-014 has two native Claude Code returns supporting C, Q034-CLAUDE-C and Q034-CLAUDE-C2. Their combined independence is not yet assessed because C2 saw an earlier verdict | An owner who did not contribute to aea4bf15 assesses both returns. If sufficient, resolve H-014 and record CD+Tests. If not, run case C once in a new Claude Code session without project memory and with an uninvolved coordinator |
+| H-014 | evidence_gap | evidence_obligation | resolved | SCN-014 Q034-CLAUDE-C, native call toolu_01HvwA1U722xc92HfQDiyBJ2, stable historical fixture, version 4 delivered and persisted. See disposition above. C2 excluded from independent proof | None |
+| Q034-CTX-01 | implementation_gap | CD+Tests | resolved | critical: authors=/root agent=/root/eval_correction_104 assignment=Q034-CTX-02 fix=003becac650ef9e1bd064eb29b7efb431fc5a742ce3e7deacd92ffd3cdff4168 checked=003becac650ef9e1bd064eb29b7efb431fc5a742ce3e7deacd92ffd3cdff4168 result=pass reproduction=public-decision-only effects=five-scoped-decisions | None |
 
 ## Risks
 
 The npm installation of the unchanged MCP lockfile reported four dependency advisories, three high and one critical. No dependency update was performed. Triage separately before release. Local regression and compatibility checks do not establish user acceptance.
 
+The pre-existing general evaluation text parser accepted negated words such as "no pass" and some conflicting block/revise fields. The focused result covers explicit single decisions only. Assess stricter general parsing separately. An optional live request-activation experiment could not initialize its Codex client. The required contract checks above are offline. No private memory or host logs are published.
+
 ## Required Next Step
 
-Assess the independence of the two Claude Code returns for H-014 on the current candidate. Confirm the comparison with aea4bf15, retain applicable results under their original source, record CD+Tests, then complete the existing reviews and QA when eligible.
+Complete the applicable internal reviews on the current candidate, retaining the original qualification boundaries and the corrected evaluation finding.

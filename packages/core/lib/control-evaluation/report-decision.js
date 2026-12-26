@@ -9,7 +9,9 @@ const metadata = new Set(['decision', 'status', 'gate', 'gate approval', 'based 
 const voidTags = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
   'link', 'meta', 'param', 'source', 'track', 'wbr']);
 const rawTags = new Set(['script', 'style', 'textarea']);
-const tagStart = /<\/?([a-z][a-z0-9:-]*)(?=[\s/>])/iyu;
+// A namespace separator needs a name after it. In particular, the colon of
+// an angle-bracketed https:// link does not start a self-closing tag.
+const tagStart = /<\/?([a-z][a-z0-9-]*(?::[a-z][a-z0-9-]*)*)(?=[\s/>])/iyu;
 
 function specialHtmlEnd(text, at) {
   const special = text.startsWith('<!--', at) ? [4, '-->']
@@ -42,7 +44,8 @@ function htmlEnd(text, start) {
     tagStart.lastIndex = at;
     const tag = tagStart.exec(text);
     const declaration = text.startsWith('<!', at);
-    if (!tag && !declaration) return text.length;
+    // A literal comparison inside an element does not consume its closing tag.
+    if (!tag && !declaration) { cursor = at + 1; continue; }
     let end = tag ? tagStart.lastIndex : at + 2, quote = null, brackets = 0;
     for (; end < text.length; end++) {
       const char = text[end];
@@ -72,7 +75,7 @@ function htmlEnd(text, start) {
 
 // Ignore escaped and inline-code '<' characters. An unmatched inline-code opener
 // conservatively masks the rest of this line; it cannot author a scalar field.
-function markupIndex(line, start = 0, limit = line.length) {
+function markupIndex(line, start, limit) {
   let ticks = 0;
   for (let i = start; i < limit; i++) {
     if (line[i] === '\\') { i++; continue; }
@@ -83,7 +86,12 @@ function markupIndex(line, start = 0, limit = line.length) {
       if (!ticks) ticks = count;
       else if (ticks === count) ticks = 0;
       i = end - 1;
-    } else if (!ticks && line[i] === '<') return i;
+    } else if (!ticks && line[i] === '<') {
+      // Only a possible tag, declaration or processing instruction starts HTML.
+      // In particular, "3 ms < 10 ms" must leave subsequent evidence visible.
+      tagStart.lastIndex = i;
+      if (line[i + 1] === '!' || line[i + 1] === '?' || tagStart.test(line)) return i;
+    }
   }
   return -1;
 }
@@ -116,11 +124,12 @@ export function* reportLines(source) {
       while (end && name[end - 1] === '#') end--;
       if (end < name.length && end && /[\t ]/u.test(name[end - 1])) name = name.slice(0, end).trimEnd();
     }
-    let html = markupIndex(line);
+    // Keep the newline visible to tagStart when attributes begin on the next line.
+    let html = markupIndex(text, start, start + line.length);
     yield { line, level: heading?.[1].length, name, markup: html >= 0 };
     if (html >= 0) {
       // Also consume sibling markup on the final line, not just the first tag.
-      let end = start + html, lineEnd = start + line.length;
+      let end = html, lineEnd = start + line.length;
       do {
         end = htmlEnd(text, end);
         if (end > lineEnd) {

@@ -14,6 +14,7 @@ import { createRunMaterialStore } from '../lib/control-state/run-material.js';
 import { observeDecisionContent } from '../lib/control-evaluation/decision-content-readiness.js';
 import { readArtefactHeading } from '../lib/control-evaluation/run-state.js';
 import { readSourceRevisions } from '../lib/control-state/run-source-revisions.js';
+import { revisionHeading } from '../lib/control-state/revision-presentation.js';
 import { validateRevisionHistory } from '../lib/control-state/run-revision-history.js';
 import { runSealState } from '../lib/control-state/run-seal.js';
 
@@ -304,6 +305,69 @@ test('several lost versions are all skipped, also after a skipped number', () =>
   lose(next);
   assert.equal(version('E').record.document_version, 6);
   assert.equal(version('F').record.document_version, 7);
+});
+
+test('a remaining revision heading ends at a line break or EOF, never inside another field', () => {
+  for (const ending of ['', ' ', '\r', '\n', ' \t\r\nbody']) {
+    assert.deepEqual(revisionHeading('# SD · Fassung 13' + ending), { gate: 'SD', document_version: 13 });
+  }
+  for (const value of ['0', '01', '1234567', '3.2', '3 text', '']) {
+    assert.equal(revisionHeading('# SD · Version ' + value), null);
+  }
+});
+
+test('later loss of a surviving heading cannot free a number allocated across earlier losses', async () => {
+  const show = async text => {
+    const item = prepared('SD', edited('SD') + '\n' + text + '\n');
+    const { pages, delivery } = await deliver(item);
+    delivery.close();
+    assert.equal(pages[0].text.split('\n')[0], '# SD · Version ' + item.record.document_version);
+    return item;
+  };
+  for (const variant of ['return', 'new', 'truncated', 'delayed', 'heading', 'heading-only']) {
+    const keepFirst = variant !== 'new';
+    const delayed = variant === 'delayed' || variant === 'heading';
+    run.restore(PHASE);
+    if (keepFirst) await show('A');
+    const b = await show('B'), c = await show('C');
+    if (variant === 'heading' || variant === 'heading-only') {
+      for (const kind of ['json', 'candidate', 'chat']) fs.unlinkSync(stored(b, kind));
+      const path = stored(b, 'document'), heading = '# SD · Version 3';
+      fs.truncateSync(path, variant === 'heading-only' ? Buffer.byteLength(heading) : fs.statSync(path).size - 17);
+      assert.equal(fs.readFileSync(path, 'utf8').split('\n')[0], heading);
+    } else if (variant === 'truncated' || variant === 'delayed') {
+      // The last B file now looks newer than C, but still identifies a revision.
+      for (const kind of ['document', 'candidate', 'chat']) fs.unlinkSync(stored(b, kind));
+      const path = stored(b, 'json'), original = fs.readFileSync(path, 'utf8');
+      const cut = original.slice(0, original.indexOf('"candidate_revision"') + 40);
+      assert.match(cut, /"candidate_revision"/u);
+      assert.doesNotMatch(cut, /"document_version"/u);
+      fs.writeFileSync(path, cut);
+    } else LOSSES['record and document deleted'](b);
+    if (!delayed) LOSSES['record deleted'](c);
+    const d = await show('D');
+    assert.ok(d.record.document_version > c.record.document_version);
+    if (delayed) LOSSES['record deleted'](c);
+    fs.unlinkSync(stored(c, 'document'));
+    LOSSES['record and document deleted'](d);
+    for (const item of variant === 'return' || variant === 'new' ? [b, c, d] : [c, d]) {
+      assert.equal(JSON.parse(fs.readFileSync(stored(item, 'candidate'), 'utf8')).sourceGate, 'SD');
+      assert.equal(JSON.parse(fs.readFileSync(stored(item, 'chat'), 'utf8')).presentation_id, item.id);
+    }
+    const text = keepFirst ? 'A' : 'E';
+    const next = await show(text), version = next.record.document_version;
+    assert.ok(version > d.record.document_version, 'a different proposal needs a fresh number');
+    const repeat = await show(text);
+    assert.equal(repeat.record.document_version, version);
+    const command = approval(repeat);
+    assert.equal(approve(command).outcome, 'accepted');
+    const history = readSourceRevisions(runText());
+    assert.equal(history.valid, true);
+    assert.deepEqual(history.receipts.filter(row => row.replacement?.approval_id === command.operation_id)
+      .map(row => [row.replacement.presentation_id, row.replacement.document_version]), [[repeat.id, version]]);
+    assert.equal(runSealState(root, runText()).status, 'valid');
+    assert.equal((await show('F')).record.document_version, version + 1);
+  }
 });
 
 test('a lost first version is skipped and other documents keep their numbers', () => {

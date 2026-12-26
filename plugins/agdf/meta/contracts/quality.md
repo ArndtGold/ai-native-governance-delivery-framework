@@ -95,12 +95,26 @@ to its decisive proof. The original finder may return if still independent. A pr
 derived from the approved requirement precedes the author's assessment. Apply both purposes
 where relevant on the exact candidate.
 
+Check the context actually supplied to the reviewer, including automatic project memory.
+An approved rule and the original failure steps for a correction belong in the brief.
+If a prior verdict or proposed solution reached the reviewer before the prediction, disclose the
+exposure without copying private context. Keep any observations with their limits. They
+cannot establish independence for that claim. Seek a fresh assessment without that input
+only where independent proof is still missing. A new task ID alone proves nothing.
+
 - Preventive, even without a known defect. Challenge a critical claim with a concrete
   counterexample before a positive review. Support the claim directly if it holds.
   An observed failure opens a finding.
 - Corrective, before resolving a critical finding. Replay the original failure on the
   corrected source and check the affected neighboring behavior. Apply the replay exception
   above only with independent assessment of the alternative and its limits.
+
+When a critical effect depends on history, exercise the shortest sequence that can
+expose it. Compare each decisive observation with its prediction before changing state
+again. Report mismatches even if a later step succeeds. For an internal discrepancy,
+check the promised effect at the applicable entry point before claiming user impact.
+If that path is unavailable, state what remains unverified. A failed internal guarantee
+still counts on its own terms.
 
 Inspect relevant side effects for both purposes. Group related checks on the same candidate
 in one assignment. One observation can cover several claims with distinct outcomes.

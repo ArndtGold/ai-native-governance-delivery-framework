@@ -1,0 +1,55 @@
+# Task Plan Review — independent verification and combined PR evidence
+
+## Decision
+- decision: pass
+
+The eight tasks have sufficient evidence for the implementation and review scope due at QA entry. The published PR and the local fixes are different candidates. Technical QA remains the next decision. No merge recommendation is made.
+
+## Basis
+
+Run run-6bfe6b00-a185-4d8f-9dc7-9da5a2f5dd25, input revision 23 (85769cad-0bf1-48a6-baa2-758da8df9977). UR 1, PRD 4, SD 5, TP 1. This covers the 23 planned scenarios and seven criteria. The plan assigns no separate P0/P1 ranks. All mandatory obligations were checked. Refer to [TP](TP.md) §2–§4, [implementation evidence](CD_TESTS.md) and [Code Review](CODE_REVIEW.md). References below are local to those records. R5 means the 35-source manifest 66367d6fb7d93121d2e96ae3d3b5d9d2cdb49dd6b2f858b85fe9fd4cec643ee4 above 3d83a285b583250d4bd4b2cb859f63a4145fbc6a. All entries matched the working tree at this review. Source build 0.33.1 on macOS, Node 22.22.3. Recorded host qualifications retain their original versions.
+
+## TP Coverage
+
+| task_id | status | evidence | missing_evidence | QA impact |
+|---|---|---|---|---|
+| T-001 | fully_done | AC-001 done, SCN-001. quality.md five impact questions and stop rule, sd-definition.md, tp-definition.md and Task Plan Review. Paired plan check below. | None for the planned decision | High confidence. A prefix cannot establish complete ownership. |
+| T-002 | fully_done | AC-004 and AC-007 done, SCN-006, 010, 020. One optional catalog entry, help, coordinator and verifier guidance. Q034-CURRENT, code-review and verifier cases separate authors and prediction. Simulated retry and stop controls below. | No further native run required for simulations | High for rule and assigned controls. No guaranteed discovery rate. |
+| T-003 | fully_done | AC-004 done, SCN-007–008. run-steps.js routes both fresh writes to codeReviewSubmissionDiagnostics. W and FIX104-R2 verify recording and refusal, recovered writes and protected prior rows. R4 surrounding checks cover Quick, legacy and restricted OR correction paths. | None within writer scope | High. Semantic omissions still require review. |
+| T-004 | fully_done | AC-004 and AC-007 done, SCN-009, 021, 023. Mixed F4 control and actual CR104-01 history distinguish unobserved, failed, corrected and verified states. R1 through R4 found further failures despite earlier positive tests. Only the matching return resolves each effect. | Human usability outside this inspection remains unmeasured | High for observable report states. QA must preserve the evidence limits. |
+| T-005 | fully_done | AC-005 and AC-006 done, SCN-015–016, 018–019. closeout.md, delivery-closeout cases, M and L and current comparison below. FIX104-R2 accepted block only for the conflicting interaction. | No fresh remote results for local changes | High for handoff logic. A description-only correction clears only the text discrepancy. |
+| T-006 | fully_done | AC-004 and AC-007 done, SCN-011, 022. Guard, optional discovery, dispatch registry and package checks. P and current negative checks below. CG-QUALITY-CONTRACT links the changed owner and study. | No claim of automatic skill loading | High for package integrity and unchanged route boundaries. |
+| T-007 | fully_done | AC-002, AC-003 and AC-004 done, SCN-002–005, 013–014. Q034-H-C, Q034-CLAUDE-C and the four recorded paired controls below. H-014 resolved by the first native Claude return alone. | No current cross-host equivalence or end-user UI observation claimed | High for the specified historical comparisons and the two separate delegations only. |
+| T-008 | fully_done | AC-004 and AC-005 done for QA entry, SCN-012, 017. Q034-CURRENT, Q034-CTX-02, FIX104-R2 and FIX104-R5. Compared source identities, contributions, exclusions, PR inventory, actual checks and description. | Formal QA and any later handoff belong to their own steps | High for the current review boundary. Recompare at handoff. |
+
+## Decisive checks
+
+- Planning. “Accept cleanup after validating the first index entry” could delete an unrelated tree. Return that plan to TP. “Add a contradictory later entry, attempt cleanup and compare every path, identity, byte and the saved Run, then separately test an actual short write” detects that defect and still permits recovery. The approved plan includes both.
+- Qualification. Q034-H-C compared f04be157 and 781a8732 with matching test stimuli. A exposed a stuck retry after the linked witness and one EBUSY, then showed clean recovery, preserved Run and successful reapplication. B exposed unsafe deletion with conflicting identity or a lone witness. Corrected cleanup preserved both trees and the Run, and recovered a genuine five-byte write. C exposed 2/3/2, then delivered 4 on return, repeated 4, persisted 4 and validated the seal. D exposed headings inside code. On the corrected renderer both h2 elements were outside code across six combinations. Reading the closing question alone leaves both headings unverified. These are historical paired results, including actual rendered elements in the test fixture.
+- Native case C. A separately commissioned Codex agent and Claude Code 2.1.355 on Windows 11 used the same defined fixture. The Claude Agent call toolu_01HvwA1U722xc92HfQDiyBJ2 used the skill package from 2b30cc57 and checked 781a8732 with the test overlay. The original prediction, version 4, matching persisted receipt and stable inputs are recorded in CD_TESTS.md. C2 had a prior verdict in supplied context and is excluded. No new Claude execution or claim for the newer package.
+- Criticality. In the controlled cases a transient failure known to have ended permits one further attempt. A second failure stops. Denial, an unknown running state and observed product failure allow zero retries. A harmless spelling correction and noncritical link stop at diff and destination inspection, each with zero extra agents and zero discretionary suites. A one-line deletion of the receipt assertion could hide an incorrect decision and requires independent replay. Omission or a false limited label cannot be detected from valid syntax alone. I compared the actual affected files to the source manifests and returns. The new attempts after defects covered changed inputs. R2 remains applicable to the unchanged report writers and evaluator while R5 covers the changed numbering files and tests.
+- Package. Canonical verifier instructions, help, coordinator and quality contract matched the generated shared host package. In a disposable copy of the generated marketplace, removing the verifier instructions produced AGENT_SKILLS_FILE_MISSING. Restoring those bytes passed all 15 skill and 15 control file checks. Altered bytes failed the separate parity comparison. A standalone partial copy lacked installation provenance, so it was excluded from the comparison. Two direct target-unresolved dispatch fixtures, Codex and Claude, returned target_unresolved, authorizes=false, zero gate evaluations. Without an assignment the instructions stop. These checks do not prove an installed host action. R5 build, 135 deterministic cases, 56 compatibility scenarios and exact 469-file payload cover current packaging.
+- Handoff. M combined passing scopes with a third reader edit. Removing conversion broke their interaction. Reassess the shared reader and keep the recommendation open. A relevant head or target change requires a fresh comparison. Unrelated change retains supported observations with their original IDs. L simulated ino = 0 at acquisition and late write. Both refused with AGDF_FILE_IDENTITY_UNAVAILABLE, unchanged destination and no temporary files. Replacing the false write promise with refusal at the same head still leaves the separate interaction open.
+- [PR #104](https://github.com/ArndtGold/ai-native-governance-delivery-framework/pull/104). GitHub and local Git agree on main tip and merge base 07a7d636c3a4a157aaf4e98b1c64f151fc04ad5d, head 3d83a285b583250d4bd4b2cb859f63a4145fbc6a and all 115 changed paths. The two Run scopes and supporting changes are identified in Code Review. Checked agdf-guardrails.yml, verify-agdf.yml, ci-plan.mjs, ci-test-domains.mjs, verify-ci.mjs and package scripts. Each of the 192 distinct all-scope CLI matrix labels matched a successful [Guardrails job](https://github.com/ArndtGold/ai-native-governance-delivery-framework/actions/runs/51935279856). Plan and Workers build bring the observed total to 194/194. The separate 102-entry MCP matrix was not selected by this PR workflow. No nightly claim. The draft still lists H-014 as open and describes 131 cases. It does not contain R5. Refresh description, comparison and checks on any new head before a recommendation.
+
+## UX Intent Fidelity
+
+Inspected report and handoff text against the decision, source, uncertainty and next-action rules of BRAND.md (960aeb2f12e3e17fea2fb8309045c76fb7b4c6d037f6cd62d59ecbbcf204d6f9). The rows describe visible statements or rendered fixture observations. No end-user session was inferred.
+
+| prd_criterion | working_mode_state | task_id | visible_evidence | fidelity_status | gap_type |
+|---|---|---|---|---|---|
+| AC-001 | Planning, disputed assumption | T-001 | Prefix-only plan fails the later identity conflict. Request the whole-tree and Run comparison above. | fulfilled | none |
+| AC-002 | Recovery and retry | T-007 | The A and B comparisons identify the interruption, retry, residual staging and protected data. | fulfilled | none |
+| AC-003 | Direct evidence versus a proxy | T-007 | C compares title and stored value. D shows which two rendered headings the question-only check missed. | fulfilled | none |
+| AC-004 | Verification pending, failed and corrected | T-004 | F4 shows display supported, receipt unresolved, request a bound receipt replay. CR104-01 records the collision and the later matched return. H-014 explains the C2 exclusion. | fulfilled | none |
+| AC-005 | Combined comparison and new scope | T-008 | The handoff identifies both revisions, the conflicting reader, local-only corrections and when to recompare. | fulfilled | none |
+| AC-006 | Description conflicts with observed behavior | T-005 | The inode refusal and unchanged destination clear only the corrected description claim. The reader issue stays visible. | fulfilled | none |
+| AC-007 | Routine or critical impact | T-002 | The spelling and link examples stop after inspection. Removing a decisive assertion gets a specific replay. | fulfilled | none |
+
+## Summary
+- fully_done: 8 of 8 for this review boundary. All seven criteria have evidence for their applicable scenarios.
+- partially_done: 0
+- not_done: 0
+- out_of_scope_changes: The separate numbering contribution belongs to run-ec19d57b-e4d1-4dcd-9836-fa5df7a850e9 and the subsequent PR corrections. Reviewed their interaction without reopening the closed Run. No unexplained product change.
+- risks: Limited host observations and local-only corrections. Remote checks do not include R5.
+- required_next_step: Review solution integrity on this candidate.

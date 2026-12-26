@@ -1,0 +1,44 @@
+## Nutzerabnahme prüfen und entscheiden
+
+Before recommending a merge, show which critical claims have survived attempts to disprove them, which exact changes an independent reviewer rechecked, and which risks remain open. Use the existing gates. Target AGDF 0.34.0 for consideration, subject to a separate delivery decision.
+
+- Ziel: Nach zwei positiven QA-Entscheidungen traten in MR #101 vier weitere Fehler auf. Kritische Aussagen sollen vor dem Merge anhand konkreter Gegenbeispiele und am tatsächlichen Ergebnis geprüft werden.
+- Geliefertes Ergebnis: Die technische QA für den lokalen Stand ist bestanden. Alle acht Aufgaben und die fünf Review-Befunde sind geprüft. In sieben Verlustvarianten erhielt die zurückkehrende Fassung die Nummer 6. Wiederholung und gespeicherter Beleg stimmten überein. Beide Schreibwege wiesen unzulässige Nachweise zurück.
+- Technische QA: pass
+- Nachweisgrenzen: Die 194 erfolgreichen GitHub-Prüfungen gelten für den älteren MR-Stand. Für Claude zählt nur der erste unabhängige Durchlauf am historischen Testfall. Für die lokalen Änderungen gab es keinen neuen Claude-Lauf. UAT und Merge stehen noch aus.
+- Risiken und offene Punkte: Vollständig gelöschte oder irreführende Daten und unzuverlässige Zeitangaben begrenzen die Rekonstruktion. Die Auswertung freier Texte hat bekannte Grenzen. Vor einem Release sind vier gemeldete Abhängigkeitswarnungen zu bewerten.
+- Freigabewirkung: Den Lieferbericht vorbereiten; Versionskontroll- und Veröffentlichungsaktionen benötigen weiterhin eine ausdrückliche Anweisung.
+
+- route · UR (exact cooperative association)
+- UX Intent Definition · UR, Brownfield Review (exact cooperative association)
+- Brownfield Analysis · UR, PRD, SD, TP, Brownfield Review, UX Intent Definition (exact cooperative association)
+- CD+Tests · UR, PRD, SD, TP, Brownfield Analysis (exact cooperative association)
+- CR · UR, PRD, SD, TP, CD+Tests (exact cooperative association)
+- TP Review · UR, PRD, SD, TP, CD+Tests (exact cooperative association)
+- Clean Implementation Review · UR, PRD, SD, TP, CD+Tests (exact cooperative association)
+- QA · UR, PRD, SD, TP, CD+Tests, TP Review, Clean Implementation Review, CR (exact cooperative association)
+- Ersetzte oder nicht zugeordnete Nachweise: 5
+
+- QA: .agdf/control/runs/run-6bfe6b00-a185-4d8f-9dc7-9da5a2f5dd25/documents/QA_REPORT.md · sha256:69dc1aebea58648b630efb1e5b8b3e6ba1357772cec055f1f7f051ecf5d76c0d
+- Review: .agdf/control/runs/run-6bfe6b00-a185-4d8f-9dc7-9da5a2f5dd25/documents/TP_REVIEW.md · sha256:e3dd4d1a27fac1530fc3565b59c589cf1d41e075200be1721a0c4872b2da4b50
+- Review: .agdf/control/runs/run-6bfe6b00-a185-4d8f-9dc7-9da5a2f5dd25/documents/CLEAN_IMPLEMENTATION_REVIEW.md · sha256:c13010a37f4f2c63b53f606f3a14f15163822e5a3130782bacba665c06254d26
+- Review: .agdf/control/runs/run-6bfe6b00-a185-4d8f-9dc7-9da5a2f5dd25/documents/CODE_REVIEW.md · sha256:c7d71886504ab2346ddea7db085d3ff628370eab48fd2970c63c9ad5dac05d89
+- UR: .agdf/control/runs/run-6bfe6b00-a185-4d8f-9dc7-9da5a2f5dd25/documents/UR.md · sha256:c8b80431d9c019a3f1510e1e7c299211f2e4dff0e802bed781fc60452368cb5e
+
+Den Lieferbericht vorbereiten; Versionskontroll- und Veröffentlichungsaktionen benötigen weiterhin eine ausdrückliche Anweisung.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: UAT.
+
+Nutzerabnahme
+
+<details><summary>Technische Details</summary>
+
+Run-ID: `run-6bfe6b00-a185-4d8f-9dc7-9da5a2f5dd25`
+
+Revision: `a6f3f5db-cb78-49b4-9a96-b79cdf9e56de`
+
+SHA-256: `sha256:2e35df8aa407044d750a74fb764b9d2bed061a9485c6146d6fe0219dd4bf24d7`
+
+</details>

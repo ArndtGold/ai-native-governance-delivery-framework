@@ -212,6 +212,16 @@ try {
   assert.deepEqual(codeReviewSubmissionDiagnostics(requirement(critical.replace('seal', 'changed-user-intent#review')), 'pass', null), []);
   assert.equal(codeReviewSubmissionDiagnostics(legacyReport, 'pass', undefined)[0].rule, 'prior_review_unavailable');
   assert.deepEqual(codeReviewSubmissionDiagnostics(record('pass', null, '```\npreventive: example\n```'), 'pass', null), []);
+  for (const prefix of ['3 ms < 10 ms', '3<10', '<div>3 < 10</div>', '3 < 10 <!-- example -->',
+    'See <https://example.org/fixture>.', '<div>See <http://example.org/></div>']) {
+    const text = prefix + '\n\n' + preventive;
+    assert.deepEqual(codeReviewSubmissionDiagnostics(record('pass', null, text), 'pass', null), []);
+    assert.equal(codeReviewSubmissionDiagnostics(record('pass', null, text.replace('agent=other', 'agent=dev')), 'pass', null)[0].rule,
+      'verification_independence', prefix);
+  }
+  for (const marker of ['- ', ' * ', '+ ', '1. ', '2) ', '- 1. ', '- [x] ', '* [ ] ', '1. [X] ']) {
+    assert.equal(codeReviewSubmissionDiagnostics(record('pass', null, marker + preventive), 'pass', null)[0].rule, 'verification_section');
+  }
   assert.deepEqual(codeReviewSubmissionDiagnostics(record('revise', [missing]), 'revise', null), []);
   assert.deepEqual(codeReviewSubmissionDiagnostics(record('revise', [open], preventive.replace('pass', 'fail gap=F-01')), 'revise', null), []);
   for (const writer of ['review', 'internal']) {
@@ -250,8 +260,17 @@ try {
     if (evaluateGateCheck(r.root, { runId: r.f.runId }).current_gate === 'CD+Tests') assert.equal(r.internal('CD+Tests').outcome, 'accepted');
     refused('prior_missing', null, preventive);
     refused('prior_classification', [['F-01', ...missing.slice(1)], missing], '', 'revise');
-    const final = submit('pass', [resolved(critical), ['P-01', ...missing.slice(1, 3), 'resolved', critical, 'none'],
-      resolved('limited: heading spelling only, compared the rendered text', 'F-02')], preventive);
+    const resolutions = [resolved(critical), ['P-01', ...missing.slice(1, 3), 'resolved', critical, 'none'],
+      resolved('limited: heading spelling only, compared the rendered text', 'F-02')];
+    refused('verification_independence', resolutions, 'Observed response time 3 ms < 10 ms.\n\n' + preventive.replace('other', 'tester'));
+    refused('verification_independence', resolutions, 'See <https://example.org/fixture>.\n\n' + preventive.replace('other', 'tester'));
+    refused('verification_section', resolutions, '- ' + preventive.replace('pass', 'fail gap=F-01'));
+    refused('verification_section', resolutions, '- [x] ' + preventive.replace('pass', 'fail gap=F-01'));
+    for (const [start, end] of [['```markdown', '```'], ['~~~', '~~~'], ['<!--', '-->'],
+      ['<pre>', '</pre>'], ['<pre\n title="Example">', '</pre>']]) {
+      refused('finding_context', null, start + '\n' + table(resolutions) + end);
+    }
+    const final = submit('pass', resolutions, preventive);
     assert.equal(final.outcome, 'accepted', JSON.stringify(final));
     assert.ok(readFileSync(path, 'utf8').includes(critical));
   }

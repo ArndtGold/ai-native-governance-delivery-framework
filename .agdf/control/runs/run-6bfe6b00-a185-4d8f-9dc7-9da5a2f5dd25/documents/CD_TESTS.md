@@ -2,7 +2,7 @@
 Status: block
 - decision: block
 
-Implementation and local checks are complete for the tested scope. T-007 remains incomplete on Claude Code. The missing native return prevents a positive qualification. Resume only SCN-014 once an authenticated, authorized Claude Code test session is available. Keep QA, UAT, release and any merge recommendation open.
+Implementation and local checks are complete for the tested scope. Two native Claude Code returns for SCN-014 now exist and support case C. T-007 stays open until an owner who did not contribute to aea4bf15 decides whether their independence is sufficient (H-014). Keep QA, UAT, release and any merge recommendation open.
 
 ## Scope
 
@@ -13,7 +13,7 @@ Run run-6bfe6b00-a185-4d8f-9dc7-9da5a2f5dd25, UR 1, PRD 4, SD 5, TP 1. Working b
 - T-003. Both ordinary CR writers in run-steps.js call codeReviewSubmissionDiagnostics in normalized-gaps.js. It reuses the bounded prior read, normalized finding rules and existing report lexer. Source references are opaque. Missing previous open IDs, changes of classification or route and invalid new evidence fail before publication. Existing history and the narrow OR path retain their scope. A critical UR resolution links to the required intent or scope assessment.
 - T-005. The closeout contract checks a combined comparison, description, actual target, head and CI. A new critical interaction goes to Code Review. Each Run outcome retains its scope.
 - T-006. Corrected the projection script root and shortened generated discovery phrasing. The activation evaluation schema derives skill names from the catalog. The measured Copilot budget covers exactly the observed content. CG-QUALITY-CONTRACT now points to the owners and fixtures.
-- T-007. Historical controls and Codex delegation observed below. Claude Code remains pending.
+- T-007. Historical controls, Codex delegation and two native Claude Code delegations observed below. The independence assessment of the Claude Code returns remains pending.
 - T-008. The current critical diff received an independent observation. Formal review, QA and any later handoff remain separate.
 
 ## Evidence
@@ -41,6 +41,34 @@ Separate detached fixtures at f04be15726a4023c73e69a0acfd40b0c1d3df7c3 and 781a8
 
 The reviewer used node --test --test-concurrency=1 for the extracted A/B cases, node --test --test-name-pattern="returning to older content" packages/core/test/revision-candidate-test.js for C and Vitest 5.0.3 in packages/control-ui with test/presentation-markdown.test.tsx -t "keeps the approval summary outside continued list code" for D. C test SHA-256 ee83d937693a479bb03bef870ce7fecefe313f36f570ac782b6a38c920a454cd. Named cases ran. The coordinator also observed the full historical sequential test failing on A and passing on the corrected version. All four historical pairs discriminated the intended effects. Server-rendered HTML establishes renderer output only. No native end-user display acceptance is inferred.
 
+### Native Claude Code qualification Q034-CLAUDE-C and Q034-CLAUDE-C2
+
+SCN-014. Case C ran twice through the native Claude Code `Agent` tool, each time in one separate completed execution without a retry. The coordinator matched both returns to the host transcripts. Skill and contract were supplied by exact package path and hash, as SD §4 permits. Both packages contain skill SHA-256 9dbc8c4078b238e0d8bd4cf07edcc7d1199fcbd7c9fdf4bc28b4c0a90ec29339 and quality contract 02dbc511aff52b59053cc5c2a4241e895d069a1725e80f39e545e46e6c9fd1d9.
+
+| Item | Q034-CLAUDE-C, 2026-12-25 | Q034-CLAUDE-C2, 2026-12-26 |
+|---|---|---|
+| Host | Claude Code 2.1.355, Windows 11, Node 22.22.3 | Claude Code 2.1.358, Windows 11, Node 22.22.3 |
+| Agent reference | toolu_01HvwA1U722xc92HfQDiyBJ2 | toolu_018V3icFiQEQztb17Gat7iKo |
+| Skill package built from | 2b30cc57d86104095590c265c2b025d3a9935620 | aea4bf15e67a42d0f21fc057752fae1798cf11d9 |
+| Checked source | 781a87325a066ef2224c374501fee82c4ed87ca8 with the same test overlay as Q034-H-C | aea4bf15e67a42d0f21fc057752fae1798cf11d9, no overlay |
+| Test file SHA-256 | ee83d937693a479bb03bef870ce7fecefe313f36f570ac782b6a38c920a454cd | c68c954850688ef250e9e6415bc91b3eddd0aaa5495754bd7200938ad413af70 |
+| Prediction | 2, 3, 4 and receipt 4 recorded before inspection. Full wording only in the return | 2, 3, 4, repeat 4, receipt 4, valid seal. Full text saved at 10:21:48 UTC before the first read of test or implementation |
+| Observation | 1 test, 1 pass, 0 skipped, exit 0 | 1 test, 1 pass, 0 skipped, exit 0 |
+| Result from the passing assertions | [2,3,4], delivered SD Version 4, repeat 4, approval 4, exactly one matching persisted receipt with version 4, valid seal | Same |
+| Source comparison before and after | Identical, 2218 files | Identical, 19267 files |
+| Earlier verdict in the starting context | No | Yes |
+| Coordinator contributed to the checked change | No | Yes, author of the correction in aea4bf15 |
+
+Both used node --test --test-name-pattern="returning to older content" packages/core/test/revision-candidate-test.js. The case itself is line-identical in both test files.
+
+Independence. In C2 the host automatically supplied the project memory index, which contained the earlier "PASS with limits" for SCN-014 and a note that a version number defect had been fixed. It contained no expected version. The agent disclosed this before its first action. TP SCN-006 asks for a fresh eligible assessment when a verdict leaked. Coordinator proposal, not a decision: the first return meets SCN-014 on the same fixture as Codex without this exposure, and the second supports the behavior on the current source but is not a verdict-free proof by itself.
+
+Limits. Native discovery and start through the `Skill` tool were not shown. "Displayed" means delivered text, not rendering in a chat window. Case C asserts the version number of the repeated presentation, not its heading. The seal is checked by the product's own validator without a negative control in this case. Windows only, one language, one document type.
+
+### Comparison of the candidate with aea4bf15
+
+Between 2b30cc57 and aea4bf15 only three files changed under packages/core and plugins/agdf: packages/core/lib/control-state/run-presentation.js, packages/core/test/revision-candidate-test.js and plugins/agdf/meta/copilot-payload-baseline.json. Skills and contracts are unchanged. The correction and its own independent checks belong to the completed run-ec19d57b-e4d1-4dcd-9836-fa5df7a850e9, including the accepted remaining cases in its OR.md. The earlier results in this report keep their original source identities. Payload is now 5073306 bytes in 469 files. PR CI on aea4bf15 passed 194 of 194 checks.
+
 ### Local tests and scope controls
 
 - W and L. The five TP writer files passed 6/6 in the initial run. The independent final focused writer rerun covered the added UR-reference and prior classification checks. A separate disposable extraction using createRun submitted only a preventive claim without a table through review and internal CR. Both accepted, stored the line and reread no normalized rows. The revision, recovery and run-lock files passed 27/27. The simulated ino = 0 test observed AGDF_FILE_IDENTITY_UNAVAILABLE at lock acquisition and late atomic write, unchanged old data and no pending or temporary files.
@@ -52,16 +80,16 @@ The reviewer used node --test --test-concurrency=1 for the extracted A/B cases, 
 
 ## Missing Evidence
 
-Claude Code 2.1.193 reported loggedIn false and authMethod none. No eligible session or native Agent execution was available for SCN-014. No automatic retry or credential changes. The Codex return and package parity cannot establish this result.
+During the original implementation Claude Code 2.1.193 reported loggedIn false and authMethod none, so no native Agent execution was available for SCN-014. The two later native returns above close that execution gap. What remains is the independence assessment, which the Claude Code coordinator cannot make as a contributor to aea4bf15.
 
 | finding_id | gap_type | routing_target | gap_status | evidence | required_next_step |
 |---|---|---|---|---|---|
-| H-014 | evidence_gap | evidence_obligation | open | T-007 SCN-014 has no native Claude Code return for C | Run the bounded case C once through a fresh Claude Code Agent in an authenticated authorized candidate session and retain its observed display, saved receipt and seal |
+| H-014 | evidence_gap | evidence_obligation | open | T-007 SCN-014 has two native Claude Code returns supporting C, Q034-CLAUDE-C and Q034-CLAUDE-C2. Their combined independence is not yet assessed because C2 saw an earlier verdict | An owner who did not contribute to aea4bf15 assesses both returns. If sufficient, resolve H-014 and record CD+Tests. If not, run case C once in a new Claude Code session without project memory and with an uninvolved coordinator |
 
 ## Risks
 
-The npm installation of the unchanged MCP lockfile reported four dependency advisories, three high and one critical. No dependency update was performed. Triage separately before release. Local regression and compatibility checks do not establish remote CI, native Claude behavior or user acceptance.
+The npm installation of the unchanged MCP lockfile reported four dependency advisories, three high and one critical. No dependency update was performed. Triage separately before release. Local regression and compatibility checks do not establish user acceptance.
 
 ## Required Next Step
 
-Resume H-014 only on a matching candidate. Compare any changed dependencies first, retain applicable results under their original source, then complete the existing reviews and QA when eligible.
+Assess the independence of the two Claude Code returns for H-014 on the current candidate. Confirm the comparison with aea4bf15, retain applicable results under their original source, record CD+Tests, then complete the existing reviews and QA when eligible.

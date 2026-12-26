@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
-import { inspectStartupCompatibility, startupMaintenanceInvocation } from "../lib/control-maintenance/startup.js";
+import { inspectStartupCompatibility, startupMaintenanceInvocation, summarizeStartupDoctor } from "../lib/control-maintenance/startup.js";
 import { runControlMaintenance } from "#agdf-core/control-maintenance/service.js";
 import { renderStartupControlNotice } from "#agdf-core/control-maintenance/presentation.js";
 import { runtimeCheckCapabilityIdentity, fixedRuntimeCheckCommand } from "../lib/runtime-check-consent/contract.js";
@@ -20,7 +20,7 @@ try {
   const b = repository(base, "root B"); addRun(b, "current", { sealed: true }); git(b, "init", "-q");
   const sotPath = join(b, ".agdf/control/SOT_REGISTRY.md");
   writeFileSync(sotPath, readFileSync(sotPath, "utf8") + "\n| Fixture domain | A.md | active |\n| Fixture domain | B.md | active |\n");
-  // doctor reports revise for a run without next action and for a repository without active runs.
+  // Keep the active Run warning separate from a repository with no active Runs.
   const c = repository(base, "root C"); git(c, "init", "-q");
   addRun(c, "gapped", { sealed: true, transform: text => text });
   const d = repository(base, "root D"); git(d, "init", "-q");
@@ -97,7 +97,45 @@ try {
   const cCheck = launchHook(c).automatic_check;
   assert.equal(cCheck.status, "warn", "current empty Run exposes its actual doctor warning separately from gate readiness");
   assert.ok(cCheck.findings > 0);
-  assert.equal(launchHook(d).automatic_check.status, "revise", "no active run is revise, not unknown");
+  const store = join(c, ".agdf/control/runs");
+  renameSync(store, store + "-held");
+  const missingStore = launchHook(c);
+  assert.equal(missingStore.repository_control.status, "repair_required");
+  assert.deepEqual(missingStore.automatic_check, { status: "unknown", findings: 0 }, "missing Run store is not idle");
+  renameSync(store + "-held", store);
+  assert.deepEqual(launchHook(c).automatic_check, cCheck, "restoring the store restores the original warning");
+  assert.deepEqual(launchHook(d).automatic_check, { status: "no_active_runs", findings: 0 });
+  const allowed = repository(base, "idle allowed"); git(allowed, "init", "-q");
+  const config = join(allowed, ".agdf/control/config.json");
+  writeFileSync(config, JSON.stringify({ ...JSON.parse(readFileSync(config, "utf8")), allow_no_active_runs: true }));
+  assert.deepEqual(launchHook(allowed).automatic_check, { status: "no_active_runs", findings: 0 });
+  for (const [root, expected] of [[d, "revise"], [allowed, "pass"]]) {
+    const doctor = spawnSync(process.execPath, [join(pluginRoot, "runtime/agdf-local.js"), "doctor",
+      "--all-active", "--json", "--dir", root], { encoding: "utf8", timeout: 15000 });
+    const report = JSON.parse(doctor.stdout);
+    assert.equal(report.status, expected, "the direct readiness policy is unchanged");
+    assert.equal(report.empty_inventory.reason, "no_active_runs");
+    assert.equal(report.summary.findings, 0);
+    const control = { target: report.target_dir, inspection_state: "complete", status: "current" };
+    const summarize = (changes) => summarizeStartupDoctor({ ...report, ...changes }, control);
+    for (const status of ["absent", "unsupported", "repair_required", "unavailable"]) {
+      assert.equal(summarizeStartupDoctor(report, { ...control, status }).status, "unknown");
+    }
+    assert.equal(summarizeStartupDoctor(report, { ...control, inspection_state: "unavailable" }).status, "unknown");
+    const history = { ...report.inventory, counts: { ...report.inventory.counts, total: 1,
+      lifecycle: { ...report.inventory.counts.lifecycle, completed: 1 } }, runs: [{ valid: true, lifecycle: "completed" }] };
+    assert.equal(summarize({ inventory: history }).status, "no_active_runs", "completed history is not active");
+    for (const changes of [
+      { empty_inventory: undefined }, { empty_inventory: { ...report.empty_inventory, reason: "unknown" } },
+      { empty_inventory: { ...report.empty_inventory, allow_no_active_runs: expected !== "pass" } },
+      { target_dir: "another repository" }, { inventory: { ...report.inventory, state: "incomplete" } },
+      { inventory: { ...report.inventory, active_count: 1 } }, { runs: [{ run_id: "active" }] },
+      { inventory: { ...history, runs: [{ valid: true, lifecycle: "active" }] } },
+      { summary: undefined }, { summary: { ...report.summary, warn: 1 } }, { findings: [{ severity: "warn" }] },
+    ]) assert.equal(summarize(changes).status, expected, JSON.stringify(changes));
+    assert.deepEqual(summarize({ summary: { ...report.summary, findings: 1 } }), { status: expected, findings: 1 });
+    for (const status of ["block", "warn"]) assert.equal(summarize({ status }).status, status);
+  }
   assert.equal(launchHook(base).repository_control, undefined);
   // OpenCode's adapter supplies an explicit child cwd and ignores stdin.
   const openCodeIdentity = runtimeCheckCapabilityIdentity({ capability: definition.automaticRuntimeChecks, surface: "opencode",

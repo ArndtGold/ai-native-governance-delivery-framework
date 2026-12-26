@@ -52,6 +52,29 @@ for (const invalid of [null, {}, { result: { data: [null] } }, response([]), res
 assert.equal(parseCodexHookObservation(response(), `${cwd}/another`).status, "unavailable");
 
 const pending = { requested: "enabled", effective: "decision_required", reason: "host_permission_unverified" };
+const pair = `${nativeHook.currentHash}/sha256:${"b".repeat(64)}`;
+const pairedRuntime = { ...runtime, currentHash: pair };
+for (const [override, expected] of [
+  [{}, "hook_trusted_session_unverified"],
+  [{ enabled: false }, "hook_disabled"],
+  [{ trustStatus: "modified" }, "hook_review_required"],
+  [{ trustStatus: "untrusted" }, "hook_review_required"],
+]) {
+  const observation = parseCodexHookObservation(response([companion, { ...pairedRuntime, ...override }]), cwd);
+  assert.equal(observation.status, "observed");
+  assert.equal(observation.hook.current_hash, pair);
+  assert.equal(observation.hook.key, runtime.key);
+  const projected = projectCodexHookObservation(pending, observation);
+  assert.equal(projected.verification, expected);
+  assert.equal(projected.effective, "decision_required");
+}
+for (const currentHash of [pair.slice(1), pair.slice(0, -1), pair + "a", pair + "\n",
+  pair.replace("/", "//"), pair.replace("/sha256:", "/"), pair.replace("/sha256:", "/sha512:"),
+  pair.replace("/sha256:b", "/sha256:B"), pair + "/" + nativeHook.currentHash]) {
+  assert.equal(parseCodexHookObservation(response([{ ...runtime, currentHash }]), cwd).status, "unavailable");
+}
+assert.equal(parseCodexHookObservation(response([runtime, pairedRuntime]), cwd).status, "unavailable");
+assert.equal(parseCodexHookObservation(response([{ ...companion, currentHash: pair }]), cwd).status, "unavailable");
 assert.equal(codexRuntimeCheckEvidence({ capabilityIdentity: "same", observedIdentity: "same", hookEnabled: true, reviewRequired: true }).status, "decision_required");
 for (const trust_status of ["modified", "untrusted", "trusted", "managed"]) {
   const result = projectCodexHookObservation(pending, { ...observed, hook: { ...observed.hook, trust_status } });

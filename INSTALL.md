@@ -695,6 +695,9 @@ Exit 0 means complete available (including pending), 2 blocked/unavailable/incom
 Missing state never proves nonexecution and does not authorize recreating deleted Runs.
 
 An empty Doctor inventory explains its `allow_no_active_runs` policy without adding findings or Runs.
+The automatic startup check reports `no_active_runs` when project control is current and the
+complete inventory shows no active Runs or findings. A missing Run store requires repair.
+An idle state grants no delivery approval.
 For a repeatable independent installed-host probe, see the development CLI README's
 [project setup diagnosis](packages/cli/README.md#project-setup-diagnosis-development-build).
 Repository/package checks and an older installed tuple do not qualify candidate-host behavior.

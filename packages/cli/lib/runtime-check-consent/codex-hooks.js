@@ -3,7 +3,8 @@ import process from "node:process";
 import { posix, win32 } from "node:path";
 import { sessionCommand } from "../host-adapters/codex/session-command.js";
 
-const HASH = /^sha256:[a-f0-9]{64}$/;
+// Codex can include a second digest for hook content. Keep the native value opaque.
+const HASH = /^sha256:[a-f0-9]{64}(?:\/sha256:[a-f0-9]{64})?$/;
 const TRUST = new Set(["managed", "trusted", "modified", "untrusted"]);
 const unavailable = () => ({ status: "unavailable" });
 

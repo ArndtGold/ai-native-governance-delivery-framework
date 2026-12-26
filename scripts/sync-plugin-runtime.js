@@ -295,7 +295,7 @@ import { resolvePluginHostEnvironment } from "./create-agdf/lib/runtime/local-va
 import { fixedRuntimeCheckCommand, runtimeCheckCapabilityIdentity } from "./create-agdf/lib/runtime-check-consent/contract.js";
 import { resolveRepositoryContext } from "./create-agdf/lib/repository-context.js";
 import { createDispatchBinding, unavailableDispatchContext } from "./create-agdf/lib/skill-dispatch/binding.js";
-import { inspectStartupCompatibility, startupMaintenanceInvocation } from "./create-agdf/lib/control-maintenance/startup.js";
+import { inspectStartupCompatibility, startupMaintenanceInvocation, summarizeStartupDoctor } from "./create-agdf/lib/control-maintenance/startup.js";
 import { renderStartupControlNotice } from "./create-agdf/runtime/core/lib/control-maintenance/presentation.js";
 
 if (process.argv.length !== 2) {
@@ -421,14 +421,7 @@ ${copilot ? COPILOT_CONSENT_GATE : CLAUDE_PLUGIN_CONSENT_GATE}
       repositoryControl.notice = renderStartupControlNotice(repositoryControl, { language: languages?.chat || "en" });
     }
     try {
-      const report = JSON.parse((await doctorOutput) || "{}");
-      const supportedStatuses = new Set(["pass", "warn", "revise", "block"]);
-      const rawStatus = typeof report.status === "string" ? report.status : "unknown";
-      const rawFindings = report.summary?.findings ?? report.reports?.reduce((sum, item) => sum + (item.summary?.findings ?? 0), 0) ?? 0;
-      check = {
-        status: supportedStatuses.has(rawStatus) ? rawStatus : "unknown",
-        findings: Number.isSafeInteger(rawFindings) && rawFindings >= 0 ? Math.min(rawFindings, 999999) : 0,
-      };
+      check = summarizeStartupDoctor(JSON.parse((await doctorOutput) || "{}"), repositoryControl);
     } catch {
       check = { status: "unavailable", findings: 0 };
     }

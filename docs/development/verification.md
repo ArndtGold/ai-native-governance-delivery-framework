@@ -137,6 +137,13 @@ The ten-cycle source-revision endurance command runs as one complete invocation 
 job per platform, so earlier revision tests cannot consume its execution reserve.
 Queue time and total workflow duration are separate. A timeout is not a passing result.
 
+On Windows the planner runs `revision-candidate-test.js` in two jobs. One selects the
+version-number reservation cases with Node's `--test-name-pattern`. The other uses the
+same expression with `--test-skip-pattern` to run every remaining case. Each job prepares
+its own fixture. Linux and local npm runs keep the full file. When cases change, compare
+the combined test names and counts with the unfiltered run and check the Windows timings
+for an uneven split. Record only completed commands as duration observations.
+
 For a narrower diagnosis, select an existing npm test script or a stage such as
 `node scripts/verify-ci.mjs --stage community`. Ensure its prerequisites are available; a
 single stage does not establish that the complete plan passed. Changes to workflow layout,

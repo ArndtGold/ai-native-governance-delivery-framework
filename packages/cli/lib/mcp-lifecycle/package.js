@@ -20,6 +20,8 @@ import {
   MCP_RUNTIME_OWNER as OWNER,
   MCP_RUNTIME_MARKER as MARKER,
   inspectOwnedMcpRuntimeRoot as inspectPackageRoot,
+  assertMcpSdkLayout,
+  matchesMcpSdkInventory,
   digestDirectory,
   digestMcpDispatcherPackage,
   digestMcpSdkRuntime,
@@ -177,36 +179,11 @@ export function inspectMcpExecutableRoot({ root, expectedVersion } = {}) {
 // Retirement checks the same verified package after its owned atomic rename.
 // It must not accidentally inspect a new package at the former version path.
 
-// Names of all packages installed under root/node_modules, scoped included; npm's dot entries
-// (.bin, .package-lock.json) are bookkeeping, not packages.
-function installedPackageNames(root) {
-  const modules = join(root, "node_modules");
-  const names = [];
-  for (const name of readdirSync(modules)) {
-    if (name.startsWith(".")) continue;
-    if (name.startsWith("@")) {
-      for (const scoped of readdirSync(join(modules, name))) if (!scoped.startsWith(".")) names.push(`${name}/${scoped}`);
-    } else {
-      names.push(name);
-    }
-  }
-  return names.sort();
-}
-
-// The plugin ships the server and dispatcher itself; everything else in the stage must be the locked SDK.
-const PLUGIN_SHIPPED_PACKAGES = Object.freeze(["@agdf/mcp-server", "create-agdf"]);
-
-function verifyStageSdk({ stage, expectedSdk }) {
-  const locked = Array.isArray(expectedSdk.packages) ? expectedSdk.packages : [];
-  const expectedNames = [...locked.map((entry) => entry.name), ...PLUGIN_SHIPPED_PACKAGES].sort();
-  const versionsMatch = locked.every((entry) => {
-    try { return readJson(join(stage, "node_modules", entry.name, "package.json"), "").version === entry.version; }
-    catch { return false; }
-  });
-  if (!locked.length || JSON.stringify(installedPackageNames(stage)) !== JSON.stringify(expectedNames) || !versionsMatch) {
+function verifyExpectedSdk(expectedSdk, digest) {
+  if (!matchesMcpSdkInventory(expectedSdk.packages)) {
     throw new Error("AGDF_MCP_SDK_PACKAGE_SET_MISMATCH");
   }
-  if (typeof expectedSdk.sdk_digest !== "string" || digestMcpSdkRuntime(stage) !== expectedSdk.sdk_digest) {
+  if (digest !== expectedSdk.sdk_digest) {
     throw new Error("AGDF_MCP_SDK_DIGEST_MISMATCH");
   }
 }
@@ -252,6 +229,10 @@ function preparePackageLocked({
   remainingBudget();
   const existing = inspectMcpServerPackage({ dataRoot, expectedVersion });
   if (existing.status === "matched") {
+    if (expectedSdk) {
+      verifyExpectedSdk(expectedSdk, existing.sdkDigest);
+      if (existing.sdkVerification !== 'verified') throw new Error('AGDF_MCP_SDK_DIGEST_MISMATCH');
+    }
     remainingBudget();
     return Object.freeze({ ...existing, changed: false, commit() {}, rollback() {} });
   }
@@ -289,27 +270,14 @@ function preparePackageLocked({
     else install([packageSpec, ...(dispatcherPackageSpec ? [dispatcherPackageSpec] : [])]);
     const packageRoot = join(stage, "node_modules", "@agdf", "mcp-server");
     const dispatcherRoot = join(stage, "node_modules", "create-agdf");
-    const sdkServerRoot = join(stage, "node_modules", "@modelcontextprotocol", "server");
-    const sdkCoreRoot = join(stage, "node_modules", "@modelcontextprotocol", "core");
-    const sdkClientRoot = join(stage, "node_modules", "@modelcontextprotocol", "client");
-    const sdkV1Root = join(stage, "node_modules", "@modelcontextprotocol", "sdk");
     const manifest = readJson(join(packageRoot, "package.json"), "AGDF_MCP_SERVER_MANIFEST_INVALID");
     const dispatcherManifest = readJson(join(dispatcherRoot, "package.json"), "AGDF_MCP_DISPATCHER_MANIFEST_INVALID");
-    const sdkServerManifest = readJson(join(sdkServerRoot, "package.json"), "AGDF_MCP_SDK_MANIFEST_INVALID");
-    const sdkCoreManifest = readJson(join(sdkCoreRoot, "package.json"), "AGDF_MCP_SDK_MANIFEST_INVALID");
     if (manifest.name !== "@agdf/mcp-server"
         || manifest.version !== expectedVersion
         || manifest.dependencies?.["create-agdf"] !== expectedVersion
-        || manifest.dependencies?.["@modelcontextprotocol/server"] !== "2.0.0"
         || manifest.engines?.node !== ">=22"
         || dispatcherManifest.name !== "create-agdf"
-        || dispatcherManifest.version !== expectedVersion
-        || sdkServerManifest.name !== "@modelcontextprotocol/server"
-        || sdkServerManifest.version !== "2.0.0"
-        || sdkCoreManifest.name !== "@modelcontextprotocol/core"
-        || sdkCoreManifest.version !== "2.0.0"
-        || existsSync(sdkClientRoot)
-        || existsSync(sdkV1Root)) {
+        || dispatcherManifest.version !== expectedVersion) {
       throw new Error("AGDF_MCP_SERVER_VERSION_MISMATCH");
     }
     const entrypoint = join(packageRoot, "bin", "agdf-mcp.js");
@@ -317,10 +285,11 @@ function preparePackageLocked({
       throw new Error("AGDF_MCP_SERVER_ENTRYPOINT_INVALID");
     }
     // The exact package set is checked before any digest walks the tree.
-    if (expectedSdk) verifyStageSdk({ stage, expectedSdk });
-    const serverDigest = digestDirectory(packageRoot);
+    assertMcpSdkLayout(stage, manifest, expectedVersion);
+    const sdkDigest = digestMcpSdkRuntime(stage, expectedVersion);
+    if (expectedSdk) verifyExpectedSdk(expectedSdk, sdkDigest);
+    const serverDigest = digestDirectory(packageRoot, { flatMcp: true });
     const dispatcherDigest = digestMcpDispatcherPackage(dispatcherRoot);
-    const sdkDigest = digestMcpSdkRuntime(stage);
     writeFileSync(join(stage, MARKER), `${JSON.stringify({
       schema_version: 2,
       owner: OWNER,

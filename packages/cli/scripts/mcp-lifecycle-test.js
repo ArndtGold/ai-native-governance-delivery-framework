@@ -65,7 +65,7 @@ const qualification = {
   surface: "codex", capability: "supported", host_version: "0.145.0", client_variant: "cli",
   session_variant: "ephemeral:gpt-5.6-sol", configuration_variant: "toml", os: "darwin", arch: "x64",
   requested_scope: "project", native_scope: "project", configuration_source: "project",
-  node_version: "22.22.3", server_version: VERSION, dispatcher_version: VERSION, sdk_version: "2.0.0",
+  node_version: "22.22.3", server_version: VERSION, dispatcher_version: VERSION, sdk_version: "2.6.0",
   entrypoint_identity: `${VERSION}:${"a".repeat(64)}`,
   discovery_evidence_ref: ".agdf/control/runs/agdf-cross-host-mcp-integration/documents/DIRECT_HOST_EVIDENCE.md",
   dispatch_evidence_ref: ".agdf/control/runs/agdf-cross-host-mcp-integration/documents/DIRECT_HOST_EVIDENCE.md",
@@ -140,7 +140,8 @@ function installFixture(calls, version = VERSION) {
       version,
       engines: { node: ">=22" },
       dependencies: {
-        "@modelcontextprotocol/server": "2.0.0",
+        "@modelcontextprotocol/server": version === VERSION ? "2.6.0" : "2.0.0",
+        ...(version === VERSION ? { zod: "4.6.7" } : {}),
         "create-agdf": version,
       },
     }, null, 2)}\n`);
@@ -156,6 +157,17 @@ function installFixture(calls, version = VERSION) {
     const definitionPath = join(dispatcherRoot, "generated", "plugins", "agdf", "meta", "agdf-plugin.definition.json");
     const definition = JSON.parse(readFileSync(definitionPath, "utf8"));
     writeFileSync(definitionPath, `${JSON.stringify({ ...definition, version }, null, 2)}\n`);
+    if (version !== VERSION) {
+      // Reconstruct only the manifest fixture of the old three-package registration.
+      for (const [name, oldVersion] of Object.entries({
+        "@modelcontextprotocol/server": "2.0.0", "@modelcontextprotocol/core": "2.0.0", zod: "4.5.4",
+      })) {
+        const destination = join(options.cwd, "node_modules", name);
+        mkdirSync(destination, { recursive: true });
+        writeFileSync(join(destination, "package.json"), JSON.stringify({ name, version: oldVersion }));
+      }
+      return;
+    }
     for (const entry of MCP_SDK_RUNTIME_ENTRIES) {
       const destination = join(options.cwd, entry);
       mkdirSync(dirname(destination), { recursive: true });
@@ -190,6 +202,26 @@ assert.ok(npmCalls[0].args.includes(`@agdf/mcp-server@${VERSION}`));
 assert.equal(npmCalls[0].args.includes("--ignore-scripts"), true);
 prepared.commit();
 assert.equal(inspectMcpServerPackage({ dataRoot: packageData, expectedVersion: VERSION }).status, "matched");
+// Same release, stale SDK pin. Exercise staging before any ownership marker
+// could independently cause refusal due to modified server bytes.
+assert.throws(() => prepareMcpServerPackage({
+  dataRoot: join(packageData, "prior-sdk"), expectedVersion: VERSION,
+  exec(executable, args, options) {
+    installFixture([])(executable, args, options);
+    const file = join(options.cwd, "node_modules/@agdf/mcp-server/package.json");
+    const stale = JSON.parse(readFileSync(file));
+    stale.dependencies["@modelcontextprotocol/server"] = "2.0.0";
+    writeFileSync(file, JSON.stringify(stale));
+  },
+}), /AGDF_MCP_SDK_PACKAGE_SET_MISMATCH/);
+assert.throws(() => prepareMcpServerPackage({
+  dataRoot: join(packageData, "mixed"), expectedVersion: VERSION,
+  exec(executable, args, options) {
+    installFixture([])(executable, args, options);
+    const api = join(options.cwd, "node_modules/@opentelemetry/api/package.json");
+    writeFileSync(api, JSON.stringify({ ...JSON.parse(readFileSync(api)), version: "1.10.0" }));
+  },
+}), /AGDF_MCP_SDK_PACKAGE_SET_MISMATCH/);
 const reused = prepareMcpServerPackage({
   dataRoot: packageData,
   expectedVersion: VERSION,
@@ -295,6 +327,22 @@ for (const surface of ["codex", "opencode"]) {
   assert.equal(status.result, "configured_unverified");
   assert.equal(calls.length, 1, "status must not acquire or update packages");
   if (surface === "codex") {
+    // Keep every other qualification field identical. Use only a temporary
+    // in-memory record in this fixture, never a native host qualification.
+    const record = { ...qualification, os: process.platform, arch: process.arch, node_version: "22.1.0",
+      native_scope: status.registration.native_scope, configuration_source: status.registration.selected_source,
+      entrypoint_identity: `${VERSION}:${status.runtime.digest}`, sdk_version: "2.0.0" };
+    const readCapability = () => runMcpLifecycle({
+      action: "status", surface, scope: "project", target: fixture.target,
+      env: fixture.env, execPath: "/exact/node", nodeVersion: "22.1.0", exec,
+    }).capability;
+    mcpCapabilityProfile.qualification.records.push(record);
+    try {
+      assert.equal(readCapability(), "unverified", "previous SDK evidence cannot qualify this release");
+      record.sdk_version = "2.6.0";
+      assert.equal(readCapability(), "supported", "the otherwise identical current tuple matches");
+    } finally { mcpCapabilityProfile.qualification.records.pop(); }
+    assert.equal(calls.length, 1);
     const config = readFileSync(join(fixture.target, ".codex", "config.toml"), "utf8");
     assert.match(config, /\[projects\."\/keep"\]/);
     assert.match(config, /\[mcp_servers\.agdf\]/);
@@ -495,7 +543,7 @@ assert.equal(runMcpLifecycle({
 assert.equal(existsSync(join(existingCodexDirectoryPath, "config.toml")), false);
 assert.equal(existsSync(existingCodexDirectoryPath), true, "disable preserves a pre-existing Codex directory");
 
-const OLD_VERSION = "0.14.4";
+const OLD_VERSION = "0.33.1";
 for (const surface of ["codex", "claude", "opencode"]) {
   const fixture = lifecycleFixture(surface);
   let claudeState = null;

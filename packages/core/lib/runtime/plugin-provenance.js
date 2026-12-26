@@ -157,19 +157,24 @@ function readJson(path) {
 // Every invocation reads the live directory entries and every regular file's
 // bytes. Dirent types avoid redundant per-file stat calls; links/unknown types
 // retain the original stat-following predicate. No digest or trust cache exists.
-function* directoryFiles(directory) {
+function* directoryFiles(directory, strict = false) {
   const entries = readdirSync(directory, { withFileTypes: true })
     .sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
   for (const entry of entries) {
     const path = join(directory, entry.name);
+    // The local MCP image has a flat SDK. A closer node_modules or a link
+    // could make Node load different bytes from the selected packages.
+    if (strict && (entry.name.toLowerCase() === 'node_modules' || !(entry.isDirectory() || entry.isFile()))) {
+      throw Error('AGDF_MCP_SDK_PACKAGE_SET_MISMATCH');
+    }
     const type = entry.isDirectory() || entry.isFile() ? entry : statSync(path);
-    if (type.isDirectory()) yield* directoryFiles(path);
+    if (type.isDirectory()) yield* directoryFiles(path, strict);
     else if (type.isFile()) yield path;
   }
 }
 
-export function digestDirectory(root) {
-  const files = [...directoryFiles(root)];
+export function digestDirectory(root, { flatMcp = false } = {}) {
+  const files = [...directoryFiles(root, flatMcp)];
   const hash = createHash("sha256");
   for (const path of files) {
     hash.update(relative(root, path).replaceAll("\\", "/"));
@@ -262,18 +267,61 @@ export function mcpDispatcherPackageExports(root) {
     ...(declaresOwnerEntry(root) ? { './mcp-owner-protocol': './lib/mcp-owner-protocol.js' } : {}) };
 }
 
-export const MCP_SDK_RUNTIME_ENTRIES = Object.freeze([
-  "node_modules/@modelcontextprotocol/server",
-  "node_modules/@modelcontextprotocol/core",
-  "node_modules/zod",
-]);
+// Derive neither the trusted inventory nor the legacy selector from installed
+// files. Only these previous releases shipped the three-package SDK.
+const legacySdkReleases = new Set(['0.20.0', '0.20.1', '0.20.2', '0.30.0', '0.31.0', '0.32.0', '0.33.0', '0.33.1']);
+const legacySdk = Object.freeze({ '@modelcontextprotocol/server': '2.0.0', '@modelcontextprotocol/core': '2.0.0', zod: null });
+export const MCP_SDK_SERVER_VERSION = '2.6.0';
+const currentSdk = Object.freeze({
+  '@modelcontextprotocol/server': MCP_SDK_SERVER_VERSION,
+  '@modelcontextprotocol/core': MCP_SDK_SERVER_VERSION,
+  zod: '4.6.7',
+  '@opentelemetry/api': '1.9.1',
+});
+const sdkPaths = sdk => Object.freeze(Object.keys(sdk).map(name => 'node_modules/' + name));
+const legacySdkPaths = sdkPaths(legacySdk);
+export const MCP_SDK_RUNTIME_ENTRIES = sdkPaths(currentSdk);
 
-function digestSelectedEntries(root, entries, syntheticEntries = []) {
+export function matchesMcpSdkInventory(packages) {
+  const names = Object.keys(currentSdk);
+  return Array.isArray(packages) && packages.length === names.length
+    && names.every(name => packages.some(entry => entry?.name === name && entry.version === currentSdk[name]));
+}
+
+// Shared by acquisition and every subsequent inspection of an owned root.
+// npm's .bin and .package-lock.json are bookkeeping, not package locations.
+export function assertMcpSdkLayout(root, manifest, expectedVersion) {
+  const sdk = legacySdkReleases.has(expectedVersion) ? legacySdk : currentSdk;
+  const mismatch = () => { throw Error('AGDF_MCP_SDK_PACKAGE_SET_MISMATCH'); };
+  if (manifest.dependencies?.['@modelcontextprotocol/server'] !== sdk['@modelcontextprotocol/server']
+      || (sdk === currentSdk && manifest.dependencies?.zod !== currentSdk.zod)) mismatch();
+  const modules = join(root, 'node_modules');
+  if (!lstatSync(modules).isDirectory()) mismatch();
+  const remaining = new Set(['@agdf/mcp-server', 'create-agdf', ...Object.keys(sdk)]);
+  for (const entry of readdirSync(modules, { withFileTypes: true })) {
+    if (entry.name.startsWith('.')) continue;
+    if (!entry.isDirectory()) mismatch();
+    if (entry.name.startsWith('@')) {
+      for (const child of readdirSync(join(modules, entry.name), { withFileTypes: true })) {
+        if (!child.isDirectory() || !remaining.delete(entry.name + '/' + child.name)) mismatch();
+      }
+    } else if (!remaining.delete(entry.name)) mismatch();
+  }
+  if (remaining.size) mismatch();
+  for (const [name, version] of Object.entries(sdk)) {
+    const file = join(modules, name, 'package.json');
+    if (!lstatSync(file).isFile()) mismatch();
+    const installed = JSON.parse(readFileSync(file, 'utf8'));
+    if (installed.name !== name || (version !== null && installed.version !== version)) mismatch();
+  }
+}
+
+function digestSelectedEntries(root, entries, syntheticEntries = [], flatMcp = false) {
   const files = [];
   function visit(path) {
     const stats = statSync(path);
     if (stats.isDirectory()) {
-      for (const file of directoryFiles(path)) files.push({ path: file });
+      for (const file of directoryFiles(path, flatMcp)) files.push({ path: file });
     } else if (stats.isFile()) files.push({ path });
   }
   for (const entry of entries) visit(join(root, entry));
@@ -311,8 +359,9 @@ export function digestPluginMcpDispatcherSource(root, version) {
   );
 }
 
-export function digestMcpSdkRuntime(root) {
-  return digestSelectedEntries(root, MCP_SDK_RUNTIME_ENTRIES);
+export function digestMcpSdkRuntime(root, expectedVersion) {
+  const paths = legacySdkReleases.has(expectedVersion) ? legacySdkPaths : MCP_SDK_RUNTIME_ENTRIES;
+  return digestSelectedEntries(root, paths, [], true);
 }
 
 export function digestFile(path) {
@@ -599,36 +648,30 @@ export function inspectOwnedMcpRuntimeRoot(root, expectedVersion) {
     const marker = readJson(markerPath, "AGDF_MCP_RUNTIME_MARKER_INVALID");
     const packageRoot = join(root, "node_modules", "@agdf", "mcp-server");
     const dispatcherRoot = join(root, "node_modules", "create-agdf");
-    const sdkServerRoot = join(root, "node_modules", "@modelcontextprotocol", "server");
-    const sdkCoreRoot = join(root, "node_modules", "@modelcontextprotocol", "core");
-    const sdkClientRoot = join(root, "node_modules", "@modelcontextprotocol", "client");
-    const sdkV1Root = join(root, "node_modules", "@modelcontextprotocol", "sdk");
     const manifestPath = join(packageRoot, "package.json");
     const dispatcherManifestPath = join(dispatcherRoot, "package.json");
     if (marker.owner !== OWNER || marker.version !== expectedVersion
         || !existsSync(manifestPath) || !existsSync(dispatcherManifestPath)) {
       return Object.freeze({ status: "mismatch", root, entrypoint: null, digest: null });
     }
-    for (const ownedRoot of [packageRoot, dispatcherRoot, sdkServerRoot, sdkCoreRoot]) {
+    for (const ownedRoot of [packageRoot, dispatcherRoot]) {
       if (!existsSync(ownedRoot) || !lstatSync(ownedRoot).isDirectory() || lstatSync(ownedRoot).isSymbolicLink()) {
         return Object.freeze({ status: "mismatch", root, entrypoint: null, digest: null });
       }
     }
     const manifest = readJson(manifestPath, "AGDF_MCP_SERVER_MANIFEST_INVALID");
     const dispatcherManifest = readJson(dispatcherManifestPath, "AGDF_MCP_DISPATCHER_MANIFEST_INVALID");
-    const sdkServerManifest = readJson(join(sdkServerRoot, "package.json"), "AGDF_MCP_SDK_MANIFEST_INVALID");
-    const sdkCoreManifest = readJson(join(sdkCoreRoot, "package.json"), "AGDF_MCP_SDK_MANIFEST_INVALID");
+    assertMcpSdkLayout(root, manifest, expectedVersion);
     const entrypoint = join(packageRoot, "bin", "agdf-mcp.js");
-    const serverDigest = digestDirectory(packageRoot);
+    const serverDigest = digestDirectory(packageRoot, { flatMcp: true });
     const dispatcherDigest = digestMcpDispatcherPackage(dispatcherRoot);
-    const sdkDigest = digestMcpSdkRuntime(root);
+    const sdkDigest = digestMcpSdkRuntime(root, expectedVersion);
     const valid = [1, 2].includes(marker.schema_version)
       && typeof marker.node_executable === "string"
       && isAbsolute(marker.node_executable)
       && manifest.name === "@agdf/mcp-server"
       && manifest.version === expectedVersion
       && manifest.dependencies?.["create-agdf"] === expectedVersion
-      && manifest.dependencies?.["@modelcontextprotocol/server"] === "2.0.0"
       && manifest.engines?.node === ">=22"
       && dispatcherManifest.name === "create-agdf"
       && dispatcherManifest.version === expectedVersion
@@ -642,12 +685,6 @@ export function inspectOwnedMcpRuntimeRoot(root, expectedVersion) {
       && (manifest.agdfExecutionModel === undefined || manifest.agdfExecutionModel === 'owner_threads_v1'
         && manifest.imports?.['#agdf-owner-protocol'] === 'create-agdf/mcp-owner-protocol'
         && declaresOwnerEntry(dispatcherRoot) && declaresWorkerEntry(dispatcherRoot))
-      && sdkServerManifest.name === "@modelcontextprotocol/server"
-      && sdkServerManifest.version === "2.0.0"
-      && sdkCoreManifest.name === "@modelcontextprotocol/core"
-      && sdkCoreManifest.version === "2.0.0"
-      && !existsSync(sdkClientRoot)
-      && !existsSync(sdkV1Root)
       && existsSync(entrypoint)
       && lstatSync(entrypoint).isFile()
       && !lstatSync(entrypoint).isSymbolicLink()

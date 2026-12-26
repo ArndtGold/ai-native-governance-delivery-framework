@@ -1,4 +1,5 @@
 import { assertFacadeExit } from './fixtures/facade-exit.js';
+import { linkDirectory } from '../../../scripts/support/symlinks.js';
 import assert from "node:assert/strict";
 import { spawn, spawnSync, execFileSync, fork } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, utimesSync, writeFileSync } from "node:fs";
@@ -394,8 +395,32 @@ try {
   assert.equal(markerOf(fresh).sdk_verification, "verified");
   assert.equal(fresh.sdkDigest, JSON.parse(readFileSync(join(pluginRoot, "mcp", "sdk", "expected-sdk.json"), "utf8")).sdk_digest);
 
+  // Change exactly one dependency per case, both before publication and after
+  // a successful launch. Verify each failure before restoring the fixture.
+  const api = join("@opentelemetry", "api");
+  const apiFile = join(api, "build", "src", "index.js");
+  const coreManifest = join("@modelcontextprotocol", "core", "package.json");
+  const outside = join(sdkRoot, "external-api");
+  cpSync(join(fresh.root, "node_modules", api), outside, { recursive: true });
+  const setMismatch = /AGDF_MCP_SDK_PACKAGE_SET_MISMATCH/;
+  const digestMismatch = /AGDF_MCP_SDK_DIGEST_MISMATCH/;
+  const variants = [
+    ["api-bytes", modules => writeFileSync(join(modules, apiFile), "// changed\n"), digestMismatch],
+    ["api-file-missing", modules => rmSync(join(modules, apiFile)), digestMismatch],
+    ["api-missing", modules => rmSync(join(modules, api), { recursive: true }), setMismatch],
+    ["api-redirected", modules => {
+      rmSync(join(modules, api), { recursive: true });
+      linkDirectory(outside, join(modules, api));
+    }, setMismatch],
+    ["api-shadow", modules => cpSync(outside, join(modules, "@modelcontextprotocol/server/node_modules", api), { recursive: true }), setMismatch],
+    ["mixed-core", modules => {
+      const path = join(modules, coreManifest);
+      writeFileSync(path, JSON.stringify({ ...JSON.parse(readFileSync(path)), version: "2.0.0" }));
+    }, setMismatch],
+  ];
   // SCN-002 to SCN-004: an extra or missing package, or changed content, is refused and nothing is committed.
   for (const [name, mutate, code] of [
+    ...variants,
     ["extra", (modules) => cpSync(join(modules, "zod"), join(modules, "left-pad"), { recursive: true }), /AGDF_MCP_SDK_PACKAGE_SET_MISMATCH/],
     ["missing", (modules) => rmSync(join(modules, "zod"), { recursive: true, force: true }), /AGDF_MCP_SDK_PACKAGE_SET_MISMATCH/],
     ["changed", (modules) => writeFileSync(join(modules, "zod", "package.json"), `${readFileSync(join(modules, "zod", "package.json"), "utf8")}\n`), /AGDF_MCP_SDK_DIGEST_MISMATCH/],
@@ -413,6 +438,21 @@ try {
   // A matching runtime is reused offline; a tampered immutable SDK is refused and retained.
   const reusedRoot = join(sdkRoot, "fresh");
   assert.equal(ensurePluginMcpRuntime({ pluginRoot, dataRoot: reusedRoot, exec() { throw new Error("no npm for a verified runtime"); }, env: {} }).changed, false);
+  const modules = join(fresh.root, "node_modules");
+  const reuse = () => ensurePluginMcpRuntime({ pluginRoot, dataRoot: reusedRoot, exec() { assert.fail("unexpected reinstallation"); }, env: {} });
+  const saved = join(sdkRoot, "clean-modules");
+  cpSync(modules, saved, { recursive: true });
+  for (const [name, mutate] of [...variants, ["extra", root => mkdirSync(join(root, "unlisted"))]]) {
+    mutate(modules);
+    assert.throws(reuse, /AGDF_MCP_IMMUTABLE_RUNTIME_MISMATCH/, name);
+    assert.ok(existsSync(fresh.root), "damaged generation retained");
+    rmSync(modules, { recursive: true });
+    cpSync(saved, modules, { recursive: true });
+    const restored = reuse();
+    assert.equal(restored.changed, false);
+    assert.equal(restored.sdkDigest, fresh.sdkDigest);
+    assert.equal(restored.sdkVerification, "verified");
+  }
   const zodPackage = join(runtimeAt(reusedRoot), "node_modules", "zod", "package.json");
   writeFileSync(zodPackage, `${readFileSync(zodPackage, "utf8")}\n`);
   npmCalls.length = 0;
@@ -424,7 +464,7 @@ try {
   const overrideEnv = { AGDF_MCP_ALLOW_UNVERIFIED_SDK: "1", CLAUDE_PLUGIN_DATA: overrideRoot };
   npmCalls.length = 0;
   const unverified = ensurePluginMcpRuntime({ pluginRoot, dataRoot: overrideRoot, exec: variant(() => {}), env: overrideEnv });
-  assert.deepEqual(npmCalls, ["@modelcontextprotocol/server@2.0.0"]);
+  assert.deepEqual(npmCalls, ["@modelcontextprotocol/server@2.6.0"]);
   assert.equal(markerOf(unverified).sdk_verification, "unverified_override");
   const warnings = [];
   await launchPluginMcpServer({
@@ -446,6 +486,8 @@ try {
   const reverified = ensurePluginMcpRuntime({ pluginRoot, dataRoot: overrideRoot, exec: offlineNpm, env: {} });
   assert.deepEqual(npmCalls, ["ci"]);
   assert.equal(markerOf(reverified).sdk_verification, "verified");
+  assert.notEqual(reverified.root, unverified.root);
+  assert.equal(markerOf(unverified).sdk_verification, "unverified_override");
 
   // SCN-012: a refused start prints one line with stable code, cause and one recovery action.
   const failures = [];

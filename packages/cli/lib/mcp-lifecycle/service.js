@@ -1,4 +1,5 @@
 import { isRunOwnedDataPath } from '#agdf-core/control-state/run-identity.js';
+import { MCP_SDK_SERVER_VERSION } from '#agdf-core/runtime/plugin-provenance.js';
 import { execHostFileSync } from "../host-command.js";
 import { realpathSync, statSync, readFileSync, lstatSync, existsSync } from "node:fs";
 import { createHash } from 'node:crypto';
@@ -59,7 +60,7 @@ function capabilityFor({ surface, host, nodeVersion, scope, registration, runtim
     && record.node_version === nodeVersion
     && record.server_version === expectedVersion
     && record.dispatcher_version === expectedVersion
-    && record.sdk_version === "2.0.0"
+    && record.sdk_version === MCP_SDK_SERVER_VERSION
     && record.entrypoint_identity === entrypointIdentity
     && record.capability === "supported");
   return qualified ? "supported" : "unverified";

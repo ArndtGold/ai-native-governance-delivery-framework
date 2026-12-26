@@ -16,13 +16,17 @@ assert.equal(manifest.name, "@agdf/mcp-server");
 assert.equal(manifest.version, dispatcherManifest.version);
 assert.equal(manifest.engines.node, ">=22");
 assert.deepEqual(manifest.dependencies, {
-  "@modelcontextprotocol/server": "2.0.0",
+  "@modelcontextprotocol/server": "2.6.0",
   "create-agdf": dispatcherManifest.version,
+  zod: "4.6.7",
 });
-assert.deepEqual(manifest.devDependencies, { "@modelcontextprotocol/client": "2.0.0" });
+assert.deepEqual(manifest.devDependencies, { "@modelcontextprotocol/client": "2.6.0" });
 assert.equal(Object.hasOwn(manifest.dependencies, "@modelcontextprotocol/client"), false);
 assert.equal(Object.keys(manifest.dependencies).some((name) => name === "@modelcontextprotocol/sdk"), false);
-assert.equal(lock.packages["node_modules/@modelcontextprotocol/server"].version, "2.0.0");
+assert.equal(lock.packages["node_modules/@modelcontextprotocol/server"].version, "2.6.0");
+assert.equal(lock.packages["node_modules/@modelcontextprotocol/client"].version, "2.6.0");
+assert.equal(lock.packages["node_modules/cross-spawn"].version, "7.1.1");
+assert.equal(lock.packages["node_modules/cross-spawn"].dev, true);
 assert.equal(lock.packages["node_modules/@modelcontextprotocol/client"].dev, true);
 assert.equal(lock.version, manifest.version);
 assert.equal(lock.packages[""].version, manifest.version);

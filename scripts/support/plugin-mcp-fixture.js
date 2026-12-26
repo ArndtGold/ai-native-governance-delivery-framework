@@ -13,7 +13,7 @@ const sdkSource = join(packageRoot, "..", "mcp-server", "node_modules");
 assert.ok(existsSync(join(pluginRoot, "mcp", "agdf-mcp-launch.js")), "run sync-package-assets before this test");
 
 // Replaces `npm ci` against the shipped mcp/sdk lock (or, under the override, `npm install
-// @modelcontextprotocol/server@2.0.0`) by copying the pinned SDK closure.
+// @modelcontextprotocol/server@2.6.0`) by copying the pinned SDK closure.
 export const npmCalls = [];
 export const offlineNpm = (_executable, args, options) => {
   const command = args.includes("ci") ? "ci" : args.at(-1);
@@ -24,9 +24,9 @@ export const offlineNpm = (_executable, args, options) => {
     assert.equal(readFileSync(join(options.cwd, "package-lock.json"), "utf8"),
       readFileSync(join(pluginRoot, "mcp", "sdk", "package-lock.json"), "utf8"), "npm ci uses the lock shipped with the plugin");
   } else {
-    assert.equal(command, "@modelcontextprotocol/server@2.0.0", "only the pinned SDK is acquired from npm");
+    assert.equal(command, "@modelcontextprotocol/server@2.6.0", "only the pinned SDK is acquired from npm");
   }
-  for (const entry of ["@modelcontextprotocol/server", "@modelcontextprotocol/core", "zod"]) {
+  for (const entry of ["@modelcontextprotocol/server", "@modelcontextprotocol/core", "zod", "@opentelemetry/api"]) {
     cpSync(join(sdkSource, entry), join(options.cwd, "node_modules", entry), { recursive: true });
   }
   return "";

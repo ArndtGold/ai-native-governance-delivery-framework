@@ -3,7 +3,8 @@ import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, re
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import process from "node:process";
 import { createHash, randomUUID } from 'node:crypto';
-import { digestDirectory, digestPluginMcpDispatcherSource, mcpDispatcherRuntimeEntries, mcpDispatcherPackageExports } from "#agdf-core/runtime/plugin-provenance.js";
+import { digestDirectory, digestPluginMcpDispatcherSource, mcpDispatcherRuntimeEntries, mcpDispatcherPackageExports,
+  MCP_SDK_SERVER_VERSION, matchesMcpSdkInventory } from "#agdf-core/runtime/plugin-provenance.js";
 import { acquireMcpExecutableClaim, inspectMcpServerPackage, mcpPackageConstants, mcpRuntimeRetirementState, prepareMcpServerPackage, createMcpRuntimeRetirementTransaction } from "./package.js";
 import { inspectPreparedCallJournals, retirePreparedCallJournals } from './prepared-call-journal.js';
 
@@ -15,7 +16,7 @@ const EXECUTABLE_BOOT_BOUNDARY_NAME = 'executable-boot-boundary.json';
 // Claude Code passes ${CLAUDE_PLUGIN_DATA}, which it deletes on uninstall; Codex receives an absolute
 // AGDF-owned data root from the installer-written declaration. The plugin ships the server and
 // dispatcher; only the pinned MCP SDK is installed from npm, once.
-const SDK_PACKAGE_SPEC = "@modelcontextprotocol/server@2.0.0";
+const SDK_PACKAGE_SPEC = "@modelcontextprotocol/server@" + MCP_SDK_SERVER_VERSION;
 // Without the override the SDK is installed with `npm ci` from the lock the plugin ships and must match
 // the shipped digest; the override deliberately restores the unverified install and is recorded.
 export const SDK_BUNDLE = Object.freeze({ manifest: "package.json", lock: "package-lock.json", expected: "expected-sdk.json" });
@@ -67,7 +68,7 @@ function copyPluginPackages({ pluginRoot, stage, version }) {
 export function readPluginSdkBundle(pluginRoot) {
   const sdkRoot = join(pluginRoot, "mcp", "sdk");
   const expected = readJson(join(sdkRoot, SDK_BUNDLE.expected));
-  if (expected?.schema_version !== 1 || typeof expected.sdk_digest !== "string" || !Array.isArray(expected.packages)
+  if (expected?.schema_version !== 1 || typeof expected.sdk_digest !== "string" || !matchesMcpSdkInventory(expected.packages)
       || !existsSync(join(sdkRoot, SDK_BUNDLE.manifest)) || !existsSync(join(sdkRoot, SDK_BUNDLE.lock))) {
     throw new Error("AGDF_MCP_PLUGIN_RUNTIME_INVALID");
   }
@@ -120,7 +121,8 @@ export function ensurePluginMcpRuntime({
   const usable = (runtime) => runtime.status === "matched"
     && runtime.digest === sourceServerDigest
     && runtime.dispatcherDigest === sourceDispatcherDigest
-    && (override || (runtime.sdkDigest === expected.sdk_digest && runtime.sdkVerification !== SDK_VERIFICATION.override));
+    && (override ? runtime.sdkVerification === SDK_VERIFICATION.override
+      : runtime.sdkDigest === expected.sdk_digest && runtime.sdkVerification === SDK_VERIFICATION.verified);
   const replacementDeadline = publicationDeadline;
   // After a plugin update several launchers replace the same runtime at once (Claude's version probe and
   // respawn, every plugin server, reconnecting sessions); states they cause each other are retried briefly.

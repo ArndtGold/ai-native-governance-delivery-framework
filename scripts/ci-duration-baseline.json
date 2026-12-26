@@ -78,6 +78,52 @@
       "seconds": {
         "packages/mcp-server/test/package.test.js": 134.5
       }
+    },
+    {
+      "source_run": 51976062366,
+      "source_job": 160715890502,
+      "recorded_at": "2026-12-26",
+      "platform": "windows",
+      "note": "The reserved/cannot free cases took 117.0s, the remaining cases 121.4s. The full command includes fixture setup.",
+      "seconds": {
+        "packages/mcp-server/test/revision-command.test.js": 109.5,
+        "packages/core/test/revision-candidate-test.js": 250.9
+      }
+    },
+    {
+      "source_run": 51981787381,
+      "source_job": 160719833051,
+      "recorded_at": "2026-12-26",
+      "platform": "windows",
+      "seconds": {
+        "packages/core/test/run-revision-test.js": 5.3
+      }
+    },
+    {
+      "source_run": 51981787381,
+      "source_job": 160756547118,
+      "recorded_at": "2026-12-26",
+      "platform": "windows",
+      "note": "Only completed commands. The CLI late-source test exhausted the remaining 79s. Reserve the default 90s for it.",
+      "seconds": {
+        "packages/core/test/run-command-revision-test.js": 114.0,
+        "packages/core/test/large-run-revision-test.js": 17.7,
+        "packages/core/test/run-model-source-revision-test.js": 22.0,
+        "packages/core/test/run-source-revisions-test.js": 158.5
+      }
+    },
+    {
+      "source_run": 51989638668,
+      "source_job": 160744790129,
+      "recorded_at": "2026-12-26",
+      "platform": "windows",
+      "seconds": {
+        "packages/core/test/run-command-revision-test.js": 110.9,
+        "packages/core/test/large-run-revision-test.js": 17.9,
+        "packages/core/test/run-model-source-revision-test.js": 28.2,
+        "packages/core/test/run-source-revisions-test.js": 149.8,
+        "packages/cli/scripts/late-source-revision-test.js": 78.0
+      }
     }
   ],
   "files": {
@@ -128,7 +174,11 @@
     "packages/core/test/history-read-bounds-test.js": { "windows": 5, "linux": 3 },
     "packages/core/test/expanded-revision-recovery-test.js": { "windows": 174, "linux": 87 },
     "packages/core/test/large-run-revision-test.js": { "windows": 41, "linux": 21 },
-    "packages/core/test/revision-candidate-test.js": { "windows": 100, "linux": 50 },
+    "packages/core/test/revision-candidate-test.js": { "windows": 251, "linux": 50 },
+    "packages/core/test/run-command-revision-test.js": { "windows": 114 },
+    "packages/core/test/run-revision-test.js": { "windows": 6 },
+    "packages/core/test/run-source-revisions-test.js": { "windows": 159 },
+    "packages/cli/scripts/late-source-revision-test.js": { "windows": 90 },
     "packages/core/test/run-model-command-test.js": { "windows": 35, "linux": 18 },
     "packages/core/test/run-model-journey-test.js": { "windows": 23, "linux": 12 },
     "packages/core/test/run-model-source-revision-test.js": { "windows": 45, "linux": 23 },

@@ -1,9 +1,10 @@
-# AGDF 0.33.1 — Skills-only Candidate
+# AGDF 0.34.0 — Skills-only Candidate
 
-The [full 0.33.1 release notes](https://github.com/ArndtGold/ai-native-governance-delivery-framework/blob/main/docs/releases/0.33.1.md)
-describe fixes for interrupted runs, document revisions and pending decisions in PIT.
-PIT and its interactive controls belong to the runtime-bearing distributions. This Skills-only
-candidate contains the workflow guidance. Publication and native host qualification have
+The [full 0.34.0 release notes](https://github.com/ArndtGold/ai-native-governance-delivery-framework/blob/main/docs/releases/0.34.0.md)
+explain how to assign a separate reviewer for critical changes, including corrections.
+Routine edits need only a focused check. This Skills-only candidate provides the guidance.
+Delegation depends on the host. Review record validation and revision numbering belong
+to the runtime-bearing distributions. Publication and native host qualification have
 separate checks.
 
 This candidate packages the canonical AGDF workflow skills for public discovery in ChatGPT and

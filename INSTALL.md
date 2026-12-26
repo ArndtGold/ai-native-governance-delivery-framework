@@ -1,18 +1,18 @@
 # Installation and Setup
 
-## 0.33.1 support scope
+## 0.34.0 support scope
 
-The [0.33.1 release notes](docs/releases/0.33.1.md) describe the prepared source candidate.
+The [0.34.0 release notes](docs/releases/0.34.0.md) describe the prepared source candidate.
 The installation commands using `@latest` resolve the currently published npm version.
 
 The voluntary native qualification targets are Claude Code CLI on Windows and Codex CLI on macOS,
 each with five candidate-bound cases. Qualification covers the exact reviewed tuple and is
 independent of npm publication. The [0.20.0 handoff](docs/maintenance/release-0.20.0.md) records
 historical evidence and its gaps, including reported manual Desktop checks. Codex CLI on Windows
-and Linux is outside that qualification matrix. Repository checks for 0.33.1 cover the candidate
+and Linux is outside that qualification matrix. Repository checks for 0.34.0 cover the candidate
 build, packages and automated fixtures. Native host qualification requires candidate-bound evidence.
 
-GitHub Copilot and OpenCode are **experimentally supported in 0.33.1**. Both have adapters and
+GitHub Copilot and OpenCode are **experimentally supported in 0.34.0**. Both have adapters and
 automated regression tests. Native qualification for these integrations requires evidence from
 an actual host session.
 
@@ -58,9 +58,9 @@ repository-local commands inside the target Git repository, not inside this AGDF
 | Codex available in your personal environment | `npx --yes @agdf/cli@latest codex` | Installs or updates the global plugin and verifies its version through the Codex CLI. | Start a new Codex task and ask: `Run an AGDF gate check for this request.` |
 | Codex only for one repository | `npx --yes @agdf/cli@latest codex-repo` | Writes the local marketplace and plugin files; restart Codex, open `/plugins`, select **This repository**, then install `agdf`. | Start a new task in that repository and ask for a gate check. |
 | Claude Code | `npx --yes @agdf/cli@latest claude` | Installs or updates the global plugin; if the CLI cannot expose a version, check `claude plugin list` after a full restart. | Start a fresh session and use `/gate-check` for new build or change intent. |
-| GitHub Copilot plugin (**experimental in 0.33.1**) | `npx --yes @agdf/cli@latest copilot` | Installs through Copilot CLI. If `copilot` is not on `PATH`, the installer runs a pinned official `@github/copilot` package through npm and verifies the installed version. | Restart Copilot, verify Installed Plugins and the `agdf-` skills, then request an AGDF gate check. |
-| OpenCode, global discovery (**experimental in 0.33.1**) | `npx --yes @agdf/cli@latest opencode` | Installs or updates the npm plugin and global native skills. Verify with `npx --yes @agdf/cli@latest opencode-status --json`, then restart OpenCode. | Create durable control in a repository before expecting governance to be active. |
-| OpenCode, repository governance (**experimental in 0.33.1**) | `npx --yes @agdf/cli@latest opencode-repo` | Writes durable control configuration and templates without copying a runtime surface. Re-run `opencode-status --json` from that repository. | Load `agdf-global-gate-check` through OpenCode's native skill tool. |
+| GitHub Copilot plugin (**experimental in 0.34.0**) | `npx --yes @agdf/cli@latest copilot` | Installs through Copilot CLI. If `copilot` is not on `PATH`, the installer runs a pinned official `@github/copilot` package through npm and verifies the installed version. | Restart Copilot, verify Installed Plugins and the `agdf-` skills, then request an AGDF gate check. |
+| OpenCode, global discovery (**experimental in 0.34.0**) | `npx --yes @agdf/cli@latest opencode` | Installs or updates the npm plugin and global native skills. Verify with `npx --yes @agdf/cli@latest opencode-status --json`, then restart OpenCode. | Create durable control in a repository before expecting governance to be active. |
+| OpenCode, repository governance (**experimental in 0.34.0**) | `npx --yes @agdf/cli@latest opencode-repo` | Writes durable control configuration and templates without copying a runtime surface. Re-run `opencode-status --json` from that repository. | Load `agdf-global-gate-check` through OpenCode's native skill tool. |
 
 The OpenCode global layer only makes AGDF discoverable. It does **not** activate governance for every repository; use `opencode-repo` in each repository that should own valid durable control state.
 
@@ -932,7 +932,7 @@ flag, AGDF derives the preference from the local system locale.
 
 ## OpenCode
 
-**Experimental support in 0.33.1.** The adapter and automated regression tests are maintained;
+**Experimental support in 0.34.0.** The adapter and automated regression tests are maintained;
 native qualification is not currently claimed. Installation and SDK declarations do not prove
 that AGDF runs correctly in a fresh OpenCode session.
 
@@ -1349,7 +1349,7 @@ created separately with `init` when the delivery run requires it.
 
 ## GitHub Copilot
 
-**Experimental support in 0.33.1.** The adapter and automated regression tests are maintained;
+**Experimental support in 0.34.0.** The adapter and automated regression tests are maintained;
 native qualification is not currently claimed. Successful installation and skill discovery do not
 prove behavior in a fresh Copilot session or another Copilot client variant.
 

@@ -1,6 +1,6 @@
 {
   "name": "@agdf/mcp-server",
-  "version": "0.33.1",
+  "version": "0.34.0",
   "description": "Local MCP adapter for version-matched AGDF dispatch and control inspection.",
   "type": "module",
   "files": [
@@ -35,11 +35,12 @@
     "test:generation": "node ./test/owner-thread.test.js && node ./test/startup.test.js && node ./test/generation.test.js"
   },
   "dependencies": {
-    "@modelcontextprotocol/server": "2.0.0",
-    "create-agdf": "0.33.1"
+    "@modelcontextprotocol/server": "2.6.0",
+    "create-agdf": "0.34.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "@modelcontextprotocol/client": "2.0.0"
+    "@modelcontextprotocol/client": "2.6.0"
   },
   "engines": {
     "node": ">=22"

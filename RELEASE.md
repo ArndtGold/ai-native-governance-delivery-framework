@@ -3,6 +3,8 @@
 AGDF releases are coupled across the repository packages and public surfaces.
 Use one version and one release tag for the whole release.
 
+The [0.34.0 release notes](docs/releases/0.34.0.md) cover independent checks for critical changes,
+review evidence and revision numbering.
 The [0.33.1 release notes](docs/releases/0.33.1.md) cover recovery and revision review fixes.
 The [0.33.0 release notes](docs/releases/0.33.0.md) introduce Meet PIT.
 The [0.32.0 notes](docs/releases/0.32.0.md) cover work views and evidence in Cockpit and Companion.

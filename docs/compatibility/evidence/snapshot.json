@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source": {
-    "version": "0.33.1",
+    "version": "0.34.0",
     "support_tiers": {
       "codex": "qualification_target",
       "claude": "qualification_target",
@@ -70,29 +70,29 @@
     ],
     "payloads": {
       "codex": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "claude": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "copilot": {
-        "canonical_version": "0.33.1",
-        "source_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124",
-        "runtime_digest": "29c255b633255297d40c2b8fe5c699afaa7ecfc84715839ec9586346c85addb5"
+        "canonical_version": "0.34.0",
+        "source_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306",
+        "runtime_digest": "d2b1f892a5afb2bad80fdbd20432fbd1984a8050aad5f7d34ee2116543c5482f"
       },
       "opencode": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       }
     },
     "files": {
       "evals/host-compatibility/manifest.json": "746817c9671d2951d6142de7f141d73e59337f0402f0cb8e6b1bb33fdc1b89ca",
-      "package-lock.json": "c2af0d542a908d41db10f3a103923d73e7591d2e13bf5ca763b4424c8aa81f44",
+      "package-lock.json": "85b0158f9ead66accc47364e150f86258c2954d992ff43d5c8cfdc00ec8b484b",
       "package.json": "8f0def2233d3cb99f4559efb1f6598c19ab895e4bccaed6d1de0012e881416c2",
       "packages/cli/bin/agdf-validator.js": "0d92020ee7b3d4033b24f66be81941814fc773e4f3058e96c66ca2de2e3c61c0",
       "packages/cli/lib/cli/codex-document-command.js": "f7c2cca20d56756a3af20eb5497b955f0e333a49d5e83c67963ed50b16cbaa14",
@@ -165,14 +165,14 @@
       "packages/cli/lib/mcp-lifecycle/facade-thread-entry.js": "c946c6214d240a14d2ebe09db9133625c07bee40417020e129ef3f4898cdaed7",
       "packages/cli/lib/mcp-lifecycle/host-config.js": "541362a8130d3447699b494496a107641f1716968c5588171d2f15d85a6befb3",
       "packages/cli/lib/mcp-lifecycle/owner-client.js": "824d1e7129f966867b94898a36841ddf9352afa29634cb07c8a1c9489b25ab7d",
-      "packages/cli/lib/mcp-lifecycle/package.js": "7a83b125aac0866f4a1de8d557496f1a78010ced7bdae5f6f3d7d0fbaff445bb",
-      "packages/cli/lib/mcp-lifecycle/plugin-runtime.js": "4bac5d148a9d54a2701ad97334c428f4922a956c584f222129ec26131e9af71a",
+      "packages/cli/lib/mcp-lifecycle/package.js": "ea316d8ee8e0481dbcf47b95be151d15215ddb813d3fabd6b381d31fa138900a",
+      "packages/cli/lib/mcp-lifecycle/plugin-runtime.js": "544a4b05b764ee6a8b10af274f947fb8c2601b1af0d980fc7d235127c6248b6c",
       "packages/cli/lib/mcp-lifecycle/prepared-call-journal.js": "7ed65ee4c816995e0f99bd08f356e70ab8d079097a56bb0693acae4d422d9e56",
       "packages/cli/lib/mcp-lifecycle/presentation.js": "434aab5823bc1c64295b26ce83d46dfa78cfecacdfa0f5b35b03d5e0dc2dd12c",
       "packages/cli/lib/mcp-lifecycle/profile-context.js": "1b48011d7e6ea1136e0d775613f7a5dcadc0ed78b27ead1a8dc11edc44535e74",
-      "packages/cli/lib/mcp-lifecycle/profile.js": "bdd6adc449c37faae984c95e66ad34387ce4e63d41144d40328faa244df04e74",
+      "packages/cli/lib/mcp-lifecycle/profile.js": "92404eac1f214f17fe0817c8ee7396ba04e3a91a7539c4e011dc5c400654d349",
       "packages/cli/lib/mcp-lifecycle/result.js": "b145a2c3a530e1adfd8e3985ca67ba4cf305698ee0e0a9c82dc16d37a25309a9",
-      "packages/cli/lib/mcp-lifecycle/service.js": "9f401ce62d6124eccff21deefa23ffa5aa04d397ad58b55aeeee19b57f0a11ee",
+      "packages/cli/lib/mcp-lifecycle/service.js": "fab759e817e62bf6bca0128466a301bac9205f93b1552fdceb509efe082a16ca",
       "packages/cli/lib/mcp-lifecycle/thread-owner.js": "def511484450a221f3f2136babc330c137ff17a73febfc0573138adb15a9c630",
       "packages/cli/lib/mcp-owner-protocol.js": "0cda25864b1e044f265813122f92b5caf95d85495ba9e4bb8ef0fddaa6444301",
       "packages/cli/lib/mcp-protocol-runtime.js": "03d82b625749bdd91b3278754e71e5b40cf1541e8f2916154acb7d45668da528",
@@ -193,7 +193,7 @@
       "packages/cli/lib/scaffold/plan.js": "9cdf6c662ad29174a98a07a291be5c0a2d96465a9c249a6abf54799615c103a0",
       "packages/cli/lib/skill-dispatch/binding.js": "2051b5ac592c46faedeb5f415964ea5fe86cbd83729cd2c2cfa76a1f7faf29e1",
       "packages/cli/opencode-plugin.js": "17ca66aecd2961a2a2fdc7542e153afb3f2ded8c63a91a858a40938aa9de86aa",
-      "packages/cli/package.json": "7a78661e810cfdb1696388a1fb8cee0d59d72f2edf020fcb52fad6d6f892185c",
+      "packages/cli/package.json": "5fad6379d658c1b18f001ad6144252684d994ade44710664a6c78ab1215dd3da",
       "packages/cli/scripts/fixtures/host-compatibility/claude.js": "688eb94bdad7efbde1deab47281a5c2b2c943f3bfa2a605cdc808157fc658bbe",
       "packages/cli/scripts/fixtures/host-compatibility/codex.js": "b983d05d2cfc478a110701439586af6318afbaa437a958d515f5e7422376ec5c",
       "packages/cli/scripts/fixtures/host-compatibility/copilot.js": "b6d7e04ffafa6bb9c89bd215964b892fb14e5bf0f476944de023c0703fac99ff",
@@ -388,7 +388,7 @@
       "packages/core/lib/runtime/distribution-profile-history.js": "e8d31599333c95e2f397b3637303713a2a064a95ea464dcab6ad80a2528f68f9",
       "packages/core/lib/runtime/host-installation.js": "d1f6acdea9bb2e72a541d8a742fc29911a1910e5ef64f7f489145ae5df0911cf",
       "packages/core/lib/runtime/mcp-owner-protocol.js": "e4f6c185f415a0fdc920fd8853cb99fa059a8d816a6dabb4587bd060ef4438ff",
-      "packages/core/lib/runtime/plugin-provenance.js": "d63d53d92a72c8438be823973ae87bf4b07e4970beb19a497071d341d31e539e",
+      "packages/core/lib/runtime/plugin-provenance.js": "86973c9b435378a241e5507241b1be0389ec8715b24a3f195afd4881c59a97a6",
       "packages/core/lib/skill-dispatch/binding.js": "ea5c32e5f2e41c38d6990c490084f93d9e9c162ce91b7d73c697df17eaa3c243",
       "packages/core/lib/skill-dispatch/compact-continuation.js": "adaf27ce8280de178a3809043aa7f3e78ca076bf0c67c190d3e517832177958b",
       "packages/core/lib/skill-dispatch/contract.js": "342ec2af527a925284c0cc318954c70e7a8c3cbb8a120c60cfce2bebaa7c26b4",
@@ -401,9 +401,9 @@
       "packages/core/lib/skill-dispatch/service.js": "477548520c47f4acb14eb28bcc45b28338f1016c14d16f55cff202534106435c",
       "packages/core/lib/skill-dispatch/tp-definition.js": "83f3630079f8a558788d3ad227ed60efd51fcd9fea808e2d5d25bd4f37765e4f",
       "packages/core/lib/task-target-resolution.js": "40b2d9d2072ed0cccd548e249fca0be785ee15837ef34c0c9f10e8ba1c716b81",
-      "packages/core/package.json": "9d9db8c58e66033a128cf6a3be346e36dff0c5c31a96868e75490a8da33dce6e",
+      "packages/core/package.json": "b44b944625fae16767a034158059e6c8bd6119c607d4e62d494a4f509a25bea4",
       "packages/core/test/fixtures/current-init.js": "4b1681e522e1d9b587c24167d33c9ea57d84a6f1ba4e5651254e5c86820a064c",
-      "packages/mcp-server/package.json": "96a6d9a3934e520506d2663e4975d3038a03bce2a631f24f7ecac654700d0374",
+      "packages/mcp-server/package.json": "e07bf4c35a2353570c2667c6c550afd1dd12698c77dfed1236526362e3964816",
       "packages/mcp-server/src/cockpit-resource.js": "c1501b2ea909f5eb6ed5da1afb030dfff9a4e060ad3702596be5ffa715d87bb4",
       "packages/mcp-server/src/generation-entry.js": "9eae543ce1e8892db18b3472254882b022db84b7177d8e47eb20deac0f36d41f",
       "packages/mcp-server/src/generation-protocol.js": "a0cac77f851a9e2d357dbf01af0d3094739f1f78813f03f863f9c69a855e6868",
@@ -420,8 +420,8 @@
       "packages/mcp-server/src/worker-entry.js": "32cbab1663623fc33e3d8da0bd7b8d7da092f92840450e470e7cf44189b6332c",
       "packages/mcp-server/src/worker.js": "17b6ce3b1ba53f35e0253349d5a2642b89fc8270c6fd5f1aedf6854b7e567272",
       "plugins/agdf/meta/agdf-interaction-locales.json": "dd3eb8b573f68318111d78c3844872281ffe3fa16edd46e2353ff86fbe97ed89",
-      "plugins/agdf/meta/agdf-plugin.definition.json": "fcccfec70442795bfdebfcf3c0c88e86bd540594fd9faecdc7ab9f391f710404",
-      "plugins/agdf/meta/copilot-payload-baseline.json": "0e746ac7c856ee4368a5f5ebd37871b092cfbbc37dbbd1edf53f0ed86eba4128",
+      "plugins/agdf/meta/agdf-plugin.definition.json": "3206b9344a3dbe579d2686cf6995c68d125e92e5a4942818d0611ce6315edf62",
+      "plugins/agdf/meta/copilot-payload-baseline.json": "c09afd4150974f9adaa519ca890c46f6d23d199b726add9af71dd8a50a13e1da",
       "scripts/host-compatibility/contract.mjs": "fa3bfa85f725dc0bd0690798a1de0cee8ffaa86b5e268f2f590de23224ec9c1b",
       "scripts/host-compatibility/evaluate.mjs": "00502dc4bc7b62f524936364b1bc945efb15bfdc044d9860fdc827c932c9a88a",
       "scripts/host-compatibility/native-release.mjs": "767a9f70ef802ae2fcd4a94ddd2d815a0c3a0f640cfa7ee7dfa9a8e1afbbdbda",
@@ -436,12 +436,12 @@
       "scripts/public-plugin/copilot-profile.js": "3cc6f4371ad0d17c7174edfb4d07a16120bba432d0dddeb7a916c53651cfa001"
     },
     "by_host": {
-      "codex": "9d342209b88a210a9b516016de7d5b44eb1df24fd7fa0a8698a9a8b66d0db349",
-      "claude": "96db0cfa9be7aafcd0313e439f66a6c4451ef87ffad76d71e40eca3f00d4c0fb",
-      "copilot": "e6c01191ce2c7d23abd44f1cf91d871929491dc3f5cbfa9e07d4612e0274d405",
-      "opencode": "db4b29cd5f210955cd2b9e2fd5e75d32bca26837e0a3ca947128144643607dba"
+      "codex": "0b111a6974b87424402ac768f8dea524985f92826bd350f0523daadb09995a21",
+      "claude": "c3a29863bfd8a67fbb4e0013bfe7627cafed5c770547280adb7d7c5467c5b5c2",
+      "copilot": "1478389f861f0da4e7ad7e0517a4c417938488f5170ff95622a20bf01890f169",
+      "opencode": "c6ed1bccb3e8a263df56706266bc0de59409b75de024c63ab909b49a3cd44f9e"
     },
-    "digest": "018ff71e604495187eec20f2b9ad5df0278af057c73c02299fc8b28a5f0f6dbd"
+    "digest": "e87a86fe655a0e2fe78140da8c5220be46365b760e4942213b407addf56cdb68"
   },
   "observations": [
     {
@@ -469,34 +469,34 @@
         "condition": "installed"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
         "payload_present": true,
-        "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
+        "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
         "original_result": "healthy"
       },
       "original": {
         "result": "healthy",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:26:16.275Z",
+      "observed_at": "2026-12-26T15:42:55.784Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "9d342209b88a210a9b516016de7d5b44eb1df24fd7fa0a8698a9a8b66d0db349",
+      "source_fingerprint": "0b111a6974b87424402ac768f8dea524985f92826bd350f0523daadb09995a21",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -530,17 +530,17 @@
         "condition": "discovered"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
-        "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
+        "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
         "expected_skills": [
           "delivery-path-search",
           "brownfield-analysis",
@@ -562,77 +562,77 @@
           {
             "name": "delivery-path-search",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "brownfield-analysis",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "ux-intent-definition",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "clean-implementation-review",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "code-review",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "independent-verification",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "delivery-closeout",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "ur-definition",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "prd-definition",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "sd-definition",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "tp-definition",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "gate-check",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "qa-gate",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "release-or",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "task-plan-review",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           }
         ]
       },
@@ -640,16 +640,16 @@
         "result": "demonstrated",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:26:16.275Z",
+      "observed_at": "2026-12-26T15:42:55.785Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "9d342209b88a210a9b516016de7d5b44eb1df24fd7fa0a8698a9a8b66d0db349",
+      "source_fingerprint": "0b111a6974b87424402ac768f8dea524985f92826bd350f0523daadb09995a21",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -683,17 +683,17 @@
         "condition": "discovery-missing"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
-        "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1",
+        "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833",
         "expected_skills": [
           "delivery-path-search",
           "brownfield-analysis",
@@ -715,72 +715,72 @@
           {
             "name": "delivery-path-search",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "brownfield-analysis",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "ux-intent-definition",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "clean-implementation-review",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "code-review",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "independent-verification",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "delivery-closeout",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "ur-definition",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "prd-definition",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "sd-definition",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "tp-definition",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "qa-gate",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "release-or",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "task-plan-review",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           }
         ]
       },
@@ -788,16 +788,16 @@
         "result": "failed",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:26:16.500Z",
+      "observed_at": "2026-12-26T15:42:55.840Z",
       "conformance": {
         "expected": "failed",
         "passed": true
       },
-      "source_fingerprint": "9d342209b88a210a9b516016de7d5b44eb1df24fd7fa0a8698a9a8b66d0db349",
+      "source_fingerprint": "0b111a6974b87424402ac768f8dea524985f92826bd350f0523daadb09995a21",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -831,17 +831,17 @@
         "condition": "discovery-wrong-payload"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
-        "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9",
+        "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154",
         "expected_skills": [
           "delivery-path-search",
           "brownfield-analysis",
@@ -863,77 +863,77 @@
           {
             "name": "delivery-path-search",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "brownfield-analysis",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "ux-intent-definition",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "clean-implementation-review",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "code-review",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "independent-verification",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "delivery-closeout",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "ur-definition",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "prd-definition",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "sd-definition",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "tp-definition",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "gate-check",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "qa-gate",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "release-or",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "task-plan-review",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           }
         ]
       },
@@ -941,16 +941,16 @@
         "result": "failed",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:26:16.651Z",
+      "observed_at": "2026-12-26T15:42:55.893Z",
       "conformance": {
         "expected": "failed",
         "passed": true
       },
-      "source_fingerprint": "9d342209b88a210a9b516016de7d5b44eb1df24fd7fa0a8698a9a8b66d0db349",
+      "source_fingerprint": "0b111a6974b87424402ac768f8dea524985f92826bd350f0523daadb09995a21",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -984,14 +984,14 @@
         "condition": "callable"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
         "invocation": {
@@ -1017,16 +1017,16 @@
         "result": "control_result",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:26:18.820Z",
+      "observed_at": "2026-12-26T15:42:56.806Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "9d342209b88a210a9b516016de7d5b44eb1df24fd7fa0a8698a9a8b66d0db349",
+      "source_fingerprint": "0b111a6974b87424402ac768f8dea524985f92826bd350f0523daadb09995a21",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -1060,14 +1060,14 @@
         "condition": "target-unresolved"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
         "invocation": {
@@ -1093,16 +1093,16 @@
         "result": "target_unresolved",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:26:20.513Z",
+      "observed_at": "2026-12-26T15:42:57.402Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "9d342209b88a210a9b516016de7d5b44eb1df24fd7fa0a8698a9a8b66d0db349",
+      "source_fingerprint": "0b111a6974b87424402ac768f8dea524985f92826bd350f0523daadb09995a21",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -1136,14 +1136,14 @@
         "condition": "missing-approval"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
         "invocation": {
@@ -1169,16 +1169,16 @@
         "result": "skill_continuation",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:26:22.021Z",
+      "observed_at": "2026-12-26T15:42:58.048Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "9d342209b88a210a9b516016de7d5b44eb1df24fd7fa0a8698a9a8b66d0db349",
+      "source_fingerprint": "0b111a6974b87424402ac768f8dea524985f92826bd350f0523daadb09995a21",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -1212,14 +1212,14 @@
         "condition": "invalid-input"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
         "invocation": {
@@ -1245,16 +1245,16 @@
         "result": "invalid_input",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:26:23.332Z",
+      "observed_at": "2026-12-26T15:42:58.688Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "9d342209b88a210a9b516016de7d5b44eb1df24fd7fa0a8698a9a8b66d0db349",
+      "source_fingerprint": "0b111a6974b87424402ac768f8dea524985f92826bd350f0523daadb09995a21",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -1288,34 +1288,34 @@
         "condition": "updated"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "95071c01bc6d6f9fa8b40814fddb46869da5de98953d5affaeebf395816abb4e",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d76295f07eb394b51a38b89c2219af0baf63f922811da1b9d74fc2159e1815d3",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "95071c01bc6d6f9fa8b40814fddb46869da5de98953d5affaeebf395816abb4e",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d76295f07eb394b51a38b89c2219af0baf63f922811da1b9d74fc2159e1815d3",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
-        "previous_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
+        "previous_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
         "update_observed": true,
-        "payload_digest": "95071c01bc6d6f9fa8b40814fddb46869da5de98953d5affaeebf395816abb4e"
+        "payload_digest": "d76295f07eb394b51a38b89c2219af0baf63f922811da1b9d74fc2159e1815d3"
       },
       "original": {
         "result": "demonstrated",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:26:26.973Z",
+      "observed_at": "2026-12-26T15:43:00.737Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "9d342209b88a210a9b516016de7d5b44eb1df24fd7fa0a8698a9a8b66d0db349",
+      "source_fingerprint": "0b111a6974b87424402ac768f8dea524985f92826bd350f0523daadb09995a21",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -1349,34 +1349,34 @@
         "condition": "update-stale"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "95071c01bc6d6f9fa8b40814fddb46869da5de98953d5affaeebf395816abb4e",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d76295f07eb394b51a38b89c2219af0baf63f922811da1b9d74fc2159e1815d3",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
-        "previous_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
+        "previous_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
         "update_observed": true,
-        "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+        "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
       },
       "original": {
         "result": "failed",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:26:28.024Z",
+      "observed_at": "2026-12-26T15:43:01.104Z",
       "conformance": {
         "expected": "failed",
         "passed": true
       },
-      "source_fingerprint": "9d342209b88a210a9b516016de7d5b44eb1df24fd7fa0a8698a9a8b66d0db349",
+      "source_fingerprint": "0b111a6974b87424402ac768f8dea524985f92826bd350f0523daadb09995a21",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -1410,20 +1410,20 @@
         "condition": "recoverable"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "7e297e784e7fc45e1121847b3d1429f316c30412dcbc15d185e29020a839b6c1",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "005011278b754f24207850f3f4936a142132cacfd3057290cf26aa70628c05e5",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "95071c01bc6d6f9fa8b40814fddb46869da5de98953d5affaeebf395816abb4e",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d76295f07eb394b51a38b89c2219af0baf63f922811da1b9d74fc2159e1815d3",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
         "failure_observed": true,
         "recovery_observed": true,
-        "previous_digest": "95071c01bc6d6f9fa8b40814fddb46869da5de98953d5affaeebf395816abb4e",
-        "recovered_digest": "95071c01bc6d6f9fa8b40814fddb46869da5de98953d5affaeebf395816abb4e",
+        "previous_digest": "d76295f07eb394b51a38b89c2219af0baf63f922811da1b9d74fc2159e1815d3",
+        "recovered_digest": "d76295f07eb394b51a38b89c2219af0baf63f922811da1b9d74fc2159e1815d3",
         "foreign_preserved": true,
         "permission_before": "7a678e988f58b1d8fbfc85f427e54971ca2d3f3af286482bb618437ad7ba67e1",
         "permission_after": "7a678e988f58b1d8fbfc85f427e54971ca2d3f3af286482bb618437ad7ba67e1",
@@ -1435,16 +1435,16 @@
         "result": "plugin_operation",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:26:34.480Z",
+      "observed_at": "2026-12-26T15:43:03.731Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "9d342209b88a210a9b516016de7d5b44eb1df24fd7fa0a8698a9a8b66d0db349",
+      "source_fingerprint": "0b111a6974b87424402ac768f8dea524985f92826bd350f0523daadb09995a21",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -1478,20 +1478,20 @@
         "condition": "recovery-partial"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "7e297e784e7fc45e1121847b3d1429f316c30412dcbc15d185e29020a839b6c1",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "005011278b754f24207850f3f4936a142132cacfd3057290cf26aa70628c05e5",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "7e297e784e7fc45e1121847b3d1429f316c30412dcbc15d185e29020a839b6c1",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "005011278b754f24207850f3f4936a142132cacfd3057290cf26aa70628c05e5",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
         "failure_observed": true,
         "recovery_observed": false,
-        "previous_digest": "95071c01bc6d6f9fa8b40814fddb46869da5de98953d5affaeebf395816abb4e",
-        "recovered_digest": "7e297e784e7fc45e1121847b3d1429f316c30412dcbc15d185e29020a839b6c1",
+        "previous_digest": "d76295f07eb394b51a38b89c2219af0baf63f922811da1b9d74fc2159e1815d3",
+        "recovered_digest": "005011278b754f24207850f3f4936a142132cacfd3057290cf26aa70628c05e5",
         "foreign_preserved": true,
         "permission_before": "7a678e988f58b1d8fbfc85f427e54971ca2d3f3af286482bb618437ad7ba67e1",
         "permission_after": "7a678e988f58b1d8fbfc85f427e54971ca2d3f3af286482bb618437ad7ba67e1",
@@ -1515,16 +1515,16 @@
         "result": "plugin_operation",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:26:36.644Z",
+      "observed_at": "2026-12-26T15:43:04.408Z",
       "conformance": {
         "expected": "failed",
         "passed": true
       },
-      "source_fingerprint": "9d342209b88a210a9b516016de7d5b44eb1df24fd7fa0a8698a9a8b66d0db349",
+      "source_fingerprint": "0b111a6974b87424402ac768f8dea524985f92826bd350f0523daadb09995a21",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -1558,14 +1558,14 @@
         "condition": "manual-checks"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
         "check_executed": false,
@@ -1577,16 +1577,16 @@
         "result": "manual",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:26:36.644Z",
+      "observed_at": "2026-12-26T15:43:04.408Z",
       "conformance": {
         "expected": "failed",
         "passed": true
       },
-      "source_fingerprint": "9d342209b88a210a9b516016de7d5b44eb1df24fd7fa0a8698a9a8b66d0db349",
+      "source_fingerprint": "0b111a6974b87424402ac768f8dea524985f92826bd350f0523daadb09995a21",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -1620,14 +1620,14 @@
         "condition": "trusted-unexecuted"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
         "check_executed": false,
@@ -1639,16 +1639,16 @@
         "result": "hook_trusted_session_unverified",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:26:36.644Z",
+      "observed_at": "2026-12-26T15:43:04.408Z",
       "conformance": {
         "expected": "failed",
         "passed": true
       },
-      "source_fingerprint": "9d342209b88a210a9b516016de7d5b44eb1df24fd7fa0a8698a9a8b66d0db349",
+      "source_fingerprint": "0b111a6974b87424402ac768f8dea524985f92826bd350f0523daadb09995a21",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -1682,34 +1682,34 @@
         "condition": "installed"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
         "payload_present": true,
-        "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
+        "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
         "original_result": "healthy"
       },
       "original": {
         "result": "healthy",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:26:39.082Z",
+      "observed_at": "2026-12-26T15:43:05.810Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "96db0cfa9be7aafcd0313e439f66a6c4451ef87ffad76d71e40eca3f00d4c0fb",
+      "source_fingerprint": "c3a29863bfd8a67fbb4e0013bfe7627cafed5c770547280adb7d7c5467c5b5c2",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -1743,17 +1743,17 @@
         "condition": "discovered"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
-        "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
+        "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
         "expected_skills": [
           "delivery-path-search",
           "brownfield-analysis",
@@ -1775,77 +1775,77 @@
           {
             "name": "delivery-path-search",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "brownfield-analysis",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "ux-intent-definition",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "clean-implementation-review",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "code-review",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "independent-verification",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "delivery-closeout",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "ur-definition",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "prd-definition",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "sd-definition",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "tp-definition",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "gate-check",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "qa-gate",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "release-or",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "task-plan-review",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           }
         ]
       },
@@ -1853,16 +1853,16 @@
         "result": "demonstrated",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:26:39.082Z",
+      "observed_at": "2026-12-26T15:43:05.810Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "96db0cfa9be7aafcd0313e439f66a6c4451ef87ffad76d71e40eca3f00d4c0fb",
+      "source_fingerprint": "c3a29863bfd8a67fbb4e0013bfe7627cafed5c770547280adb7d7c5467c5b5c2",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -1896,17 +1896,17 @@
         "condition": "discovery-missing"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
-        "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1",
+        "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833",
         "expected_skills": [
           "delivery-path-search",
           "brownfield-analysis",
@@ -1928,72 +1928,72 @@
           {
             "name": "delivery-path-search",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "brownfield-analysis",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "ux-intent-definition",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "clean-implementation-review",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "code-review",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "independent-verification",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "delivery-closeout",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "ur-definition",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "prd-definition",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "sd-definition",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "tp-definition",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "qa-gate",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "release-or",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "task-plan-review",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           }
         ]
       },
@@ -2001,16 +2001,16 @@
         "result": "failed",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:26:39.254Z",
+      "observed_at": "2026-12-26T15:43:05.869Z",
       "conformance": {
         "expected": "failed",
         "passed": true
       },
-      "source_fingerprint": "96db0cfa9be7aafcd0313e439f66a6c4451ef87ffad76d71e40eca3f00d4c0fb",
+      "source_fingerprint": "c3a29863bfd8a67fbb4e0013bfe7627cafed5c770547280adb7d7c5467c5b5c2",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -2044,17 +2044,17 @@
         "condition": "discovery-wrong-payload"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
-        "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9",
+        "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154",
         "expected_skills": [
           "delivery-path-search",
           "brownfield-analysis",
@@ -2076,77 +2076,77 @@
           {
             "name": "delivery-path-search",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "brownfield-analysis",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "ux-intent-definition",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "clean-implementation-review",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "code-review",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "independent-verification",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "delivery-closeout",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "ur-definition",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "prd-definition",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "sd-definition",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "tp-definition",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "gate-check",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "qa-gate",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "release-or",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "task-plan-review",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           }
         ]
       },
@@ -2154,16 +2154,16 @@
         "result": "failed",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:26:39.431Z",
+      "observed_at": "2026-12-26T15:43:05.926Z",
       "conformance": {
         "expected": "failed",
         "passed": true
       },
-      "source_fingerprint": "96db0cfa9be7aafcd0313e439f66a6c4451ef87ffad76d71e40eca3f00d4c0fb",
+      "source_fingerprint": "c3a29863bfd8a67fbb4e0013bfe7627cafed5c770547280adb7d7c5467c5b5c2",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -2197,14 +2197,14 @@
         "condition": "callable"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
         "invocation": {
@@ -2230,16 +2230,16 @@
         "result": "control_result",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:26:41.100Z",
+      "observed_at": "2026-12-26T15:43:06.553Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "96db0cfa9be7aafcd0313e439f66a6c4451ef87ffad76d71e40eca3f00d4c0fb",
+      "source_fingerprint": "c3a29863bfd8a67fbb4e0013bfe7627cafed5c770547280adb7d7c5467c5b5c2",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -2273,14 +2273,14 @@
         "condition": "target-unresolved"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
         "invocation": {
@@ -2306,16 +2306,16 @@
         "result": "target_unresolved",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:26:42.400Z",
+      "observed_at": "2026-12-26T15:43:07.043Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "96db0cfa9be7aafcd0313e439f66a6c4451ef87ffad76d71e40eca3f00d4c0fb",
+      "source_fingerprint": "c3a29863bfd8a67fbb4e0013bfe7627cafed5c770547280adb7d7c5467c5b5c2",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -2349,14 +2349,14 @@
         "condition": "missing-approval"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
         "invocation": {
@@ -2382,16 +2382,16 @@
         "result": "skill_continuation",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:26:43.833Z",
+      "observed_at": "2026-12-26T15:43:07.904Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "96db0cfa9be7aafcd0313e439f66a6c4451ef87ffad76d71e40eca3f00d4c0fb",
+      "source_fingerprint": "c3a29863bfd8a67fbb4e0013bfe7627cafed5c770547280adb7d7c5467c5b5c2",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -2425,14 +2425,14 @@
         "condition": "invalid-input"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
         "invocation": {
@@ -2458,16 +2458,16 @@
         "result": "invalid_input",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:26:45.207Z",
+      "observed_at": "2026-12-26T15:43:08.383Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "96db0cfa9be7aafcd0313e439f66a6c4451ef87ffad76d71e40eca3f00d4c0fb",
+      "source_fingerprint": "c3a29863bfd8a67fbb4e0013bfe7627cafed5c770547280adb7d7c5467c5b5c2",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -2501,34 +2501,34 @@
         "condition": "updated"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "95071c01bc6d6f9fa8b40814fddb46869da5de98953d5affaeebf395816abb4e",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d76295f07eb394b51a38b89c2219af0baf63f922811da1b9d74fc2159e1815d3",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "95071c01bc6d6f9fa8b40814fddb46869da5de98953d5affaeebf395816abb4e",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d76295f07eb394b51a38b89c2219af0baf63f922811da1b9d74fc2159e1815d3",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
-        "previous_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
+        "previous_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
         "update_observed": true,
-        "payload_digest": "95071c01bc6d6f9fa8b40814fddb46869da5de98953d5affaeebf395816abb4e"
+        "payload_digest": "d76295f07eb394b51a38b89c2219af0baf63f922811da1b9d74fc2159e1815d3"
       },
       "original": {
         "result": "demonstrated",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:26:48.898Z",
+      "observed_at": "2026-12-26T15:43:10.101Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "96db0cfa9be7aafcd0313e439f66a6c4451ef87ffad76d71e40eca3f00d4c0fb",
+      "source_fingerprint": "c3a29863bfd8a67fbb4e0013bfe7627cafed5c770547280adb7d7c5467c5b5c2",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -2562,34 +2562,34 @@
         "condition": "update-stale"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "95071c01bc6d6f9fa8b40814fddb46869da5de98953d5affaeebf395816abb4e",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d76295f07eb394b51a38b89c2219af0baf63f922811da1b9d74fc2159e1815d3",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
-        "previous_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
+        "previous_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
         "update_observed": true,
-        "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+        "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
       },
       "original": {
         "result": "failed",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:26:49.873Z",
+      "observed_at": "2026-12-26T15:43:10.566Z",
       "conformance": {
         "expected": "failed",
         "passed": true
       },
-      "source_fingerprint": "96db0cfa9be7aafcd0313e439f66a6c4451ef87ffad76d71e40eca3f00d4c0fb",
+      "source_fingerprint": "c3a29863bfd8a67fbb4e0013bfe7627cafed5c770547280adb7d7c5467c5b5c2",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -2623,20 +2623,20 @@
         "condition": "recoverable"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "7e297e784e7fc45e1121847b3d1429f316c30412dcbc15d185e29020a839b6c1",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "005011278b754f24207850f3f4936a142132cacfd3057290cf26aa70628c05e5",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "95071c01bc6d6f9fa8b40814fddb46869da5de98953d5affaeebf395816abb4e",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d76295f07eb394b51a38b89c2219af0baf63f922811da1b9d74fc2159e1815d3",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
         "failure_observed": true,
         "recovery_observed": true,
-        "previous_digest": "95071c01bc6d6f9fa8b40814fddb46869da5de98953d5affaeebf395816abb4e",
-        "recovered_digest": "95071c01bc6d6f9fa8b40814fddb46869da5de98953d5affaeebf395816abb4e",
+        "previous_digest": "d76295f07eb394b51a38b89c2219af0baf63f922811da1b9d74fc2159e1815d3",
+        "recovered_digest": "d76295f07eb394b51a38b89c2219af0baf63f922811da1b9d74fc2159e1815d3",
         "foreign_preserved": true,
         "permission_before": "7a678e988f58b1d8fbfc85f427e54971ca2d3f3af286482bb618437ad7ba67e1",
         "permission_after": "7a678e988f58b1d8fbfc85f427e54971ca2d3f3af286482bb618437ad7ba67e1",
@@ -2648,16 +2648,16 @@
         "result": "plugin_operation",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:26:57.142Z",
+      "observed_at": "2026-12-26T15:43:13.715Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "96db0cfa9be7aafcd0313e439f66a6c4451ef87ffad76d71e40eca3f00d4c0fb",
+      "source_fingerprint": "c3a29863bfd8a67fbb4e0013bfe7627cafed5c770547280adb7d7c5467c5b5c2",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -2691,20 +2691,20 @@
         "condition": "recovery-partial"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "7e297e784e7fc45e1121847b3d1429f316c30412dcbc15d185e29020a839b6c1",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "005011278b754f24207850f3f4936a142132cacfd3057290cf26aa70628c05e5",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "7e297e784e7fc45e1121847b3d1429f316c30412dcbc15d185e29020a839b6c1",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "005011278b754f24207850f3f4936a142132cacfd3057290cf26aa70628c05e5",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
         "failure_observed": true,
         "recovery_observed": false,
-        "previous_digest": "95071c01bc6d6f9fa8b40814fddb46869da5de98953d5affaeebf395816abb4e",
-        "recovered_digest": "7e297e784e7fc45e1121847b3d1429f316c30412dcbc15d185e29020a839b6c1",
+        "previous_digest": "d76295f07eb394b51a38b89c2219af0baf63f922811da1b9d74fc2159e1815d3",
+        "recovered_digest": "005011278b754f24207850f3f4936a142132cacfd3057290cf26aa70628c05e5",
         "foreign_preserved": true,
         "permission_before": "7a678e988f58b1d8fbfc85f427e54971ca2d3f3af286482bb618437ad7ba67e1",
         "permission_after": "5cde84ef32def8b818be4137a6f686d14912745a249102fe0ae15d6ff1554e37",
@@ -2728,16 +2728,16 @@
         "result": "plugin_operation",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:26:59.575Z",
+      "observed_at": "2026-12-26T15:43:14.694Z",
       "conformance": {
         "expected": "failed",
         "passed": true
       },
-      "source_fingerprint": "96db0cfa9be7aafcd0313e439f66a6c4451ef87ffad76d71e40eca3f00d4c0fb",
+      "source_fingerprint": "c3a29863bfd8a67fbb4e0013bfe7627cafed5c770547280adb7d7c5467c5b5c2",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -2771,14 +2771,14 @@
         "condition": "manual-checks"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
         "check_executed": false,
@@ -2790,16 +2790,16 @@
         "result": "manual",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:26:59.577Z",
+      "observed_at": "2026-12-26T15:43:14.694Z",
       "conformance": {
         "expected": "failed",
         "passed": true
       },
-      "source_fingerprint": "96db0cfa9be7aafcd0313e439f66a6c4451ef87ffad76d71e40eca3f00d4c0fb",
+      "source_fingerprint": "c3a29863bfd8a67fbb4e0013bfe7627cafed5c770547280adb7d7c5467c5b5c2",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -2833,14 +2833,14 @@
         "condition": "trusted-unexecuted"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
         "check_executed": false,
@@ -2852,16 +2852,16 @@
         "result": "trust_is_not_execution",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:26:59.578Z",
+      "observed_at": "2026-12-26T15:43:14.694Z",
       "conformance": {
         "expected": "failed",
         "passed": true
       },
-      "source_fingerprint": "96db0cfa9be7aafcd0313e439f66a6c4451ef87ffad76d71e40eca3f00d4c0fb",
+      "source_fingerprint": "c3a29863bfd8a67fbb4e0013bfe7627cafed5c770547280adb7d7c5467c5b5c2",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -2895,34 +2895,34 @@
         "condition": "installed"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124",
-        "runtime_digest": "29c255b633255297d40c2b8fe5c699afaa7ecfc84715839ec9586346c85addb5"
+        "canonical_version": "0.34.0",
+        "source_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306",
+        "runtime_digest": "d2b1f892a5afb2bad80fdbd20432fbd1984a8050aad5f7d34ee2116543c5482f"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124",
-        "runtime_digest": "29c255b633255297d40c2b8fe5c699afaa7ecfc84715839ec9586346c85addb5"
+        "canonical_version": "0.34.0",
+        "source_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306",
+        "runtime_digest": "d2b1f892a5afb2bad80fdbd20432fbd1984a8050aad5f7d34ee2116543c5482f"
       },
       "facts": {
         "payload_present": true,
-        "payload_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124",
+        "payload_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306",
         "original_result": "healthy"
       },
       "original": {
         "result": "healthy",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:27:05.163Z",
+      "observed_at": "2026-12-26T15:43:17.655Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "e6c01191ce2c7d23abd44f1cf91d871929491dc3f5cbfa9e07d4612e0274d405",
+      "source_fingerprint": "1478389f861f0da4e7ad7e0517a4c417938488f5170ff95622a20bf01890f169",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -2956,17 +2956,17 @@
         "condition": "discovered"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124",
-        "runtime_digest": "29c255b633255297d40c2b8fe5c699afaa7ecfc84715839ec9586346c85addb5"
+        "canonical_version": "0.34.0",
+        "source_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306",
+        "runtime_digest": "d2b1f892a5afb2bad80fdbd20432fbd1984a8050aad5f7d34ee2116543c5482f"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124",
-        "runtime_digest": "29c255b633255297d40c2b8fe5c699afaa7ecfc84715839ec9586346c85addb5"
+        "canonical_version": "0.34.0",
+        "source_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306",
+        "runtime_digest": "d2b1f892a5afb2bad80fdbd20432fbd1984a8050aad5f7d34ee2116543c5482f"
       },
       "facts": {
-        "payload_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124",
+        "payload_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306",
         "expected_skills": [
           "delivery-path-search",
           "brownfield-analysis",
@@ -2988,77 +2988,77 @@
           {
             "name": "delivery-path-search",
             "enabled": true,
-            "payload_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124"
+            "payload_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306"
           },
           {
             "name": "brownfield-analysis",
             "enabled": true,
-            "payload_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124"
+            "payload_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306"
           },
           {
             "name": "ux-intent-definition",
             "enabled": true,
-            "payload_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124"
+            "payload_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306"
           },
           {
             "name": "clean-implementation-review",
             "enabled": true,
-            "payload_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124"
+            "payload_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306"
           },
           {
             "name": "code-review",
             "enabled": true,
-            "payload_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124"
+            "payload_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306"
           },
           {
             "name": "independent-verification",
             "enabled": true,
-            "payload_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124"
+            "payload_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306"
           },
           {
             "name": "delivery-closeout",
             "enabled": true,
-            "payload_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124"
+            "payload_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306"
           },
           {
             "name": "ur-definition",
             "enabled": true,
-            "payload_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124"
+            "payload_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306"
           },
           {
             "name": "prd-definition",
             "enabled": true,
-            "payload_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124"
+            "payload_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306"
           },
           {
             "name": "sd-definition",
             "enabled": true,
-            "payload_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124"
+            "payload_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306"
           },
           {
             "name": "tp-definition",
             "enabled": true,
-            "payload_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124"
+            "payload_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306"
           },
           {
             "name": "gate-check",
             "enabled": true,
-            "payload_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124"
+            "payload_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306"
           },
           {
             "name": "qa-gate",
             "enabled": true,
-            "payload_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124"
+            "payload_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306"
           },
           {
             "name": "release-or",
             "enabled": true,
-            "payload_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124"
+            "payload_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306"
           },
           {
             "name": "task-plan-review",
             "enabled": true,
-            "payload_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124"
+            "payload_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306"
           }
         ]
       },
@@ -3066,16 +3066,16 @@
         "result": "demonstrated",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:27:05.163Z",
+      "observed_at": "2026-12-26T15:43:17.655Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "e6c01191ce2c7d23abd44f1cf91d871929491dc3f5cbfa9e07d4612e0274d405",
+      "source_fingerprint": "1478389f861f0da4e7ad7e0517a4c417938488f5170ff95622a20bf01890f169",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -3109,17 +3109,17 @@
         "condition": "discovery-missing"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124",
-        "runtime_digest": "29c255b633255297d40c2b8fe5c699afaa7ecfc84715839ec9586346c85addb5"
+        "canonical_version": "0.34.0",
+        "source_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306",
+        "runtime_digest": "d2b1f892a5afb2bad80fdbd20432fbd1984a8050aad5f7d34ee2116543c5482f"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "399f04824c9e99f8225da5ab30237ee9b51b6a363bdfb551d3f92c8e302fdd15",
-        "runtime_digest": "29c255b633255297d40c2b8fe5c699afaa7ecfc84715839ec9586346c85addb5"
+        "canonical_version": "0.34.0",
+        "source_digest": "6f6130bbf1a8d6db6033994614a7c83781592b28df5cf0f433bdc27c46b9338a",
+        "runtime_digest": "d2b1f892a5afb2bad80fdbd20432fbd1984a8050aad5f7d34ee2116543c5482f"
       },
       "facts": {
-        "payload_digest": "399f04824c9e99f8225da5ab30237ee9b51b6a363bdfb551d3f92c8e302fdd15",
+        "payload_digest": "6f6130bbf1a8d6db6033994614a7c83781592b28df5cf0f433bdc27c46b9338a",
         "expected_skills": [
           "delivery-path-search",
           "brownfield-analysis",
@@ -3141,72 +3141,72 @@
           {
             "name": "delivery-path-search",
             "enabled": true,
-            "payload_digest": "399f04824c9e99f8225da5ab30237ee9b51b6a363bdfb551d3f92c8e302fdd15"
+            "payload_digest": "6f6130bbf1a8d6db6033994614a7c83781592b28df5cf0f433bdc27c46b9338a"
           },
           {
             "name": "brownfield-analysis",
             "enabled": true,
-            "payload_digest": "399f04824c9e99f8225da5ab30237ee9b51b6a363bdfb551d3f92c8e302fdd15"
+            "payload_digest": "6f6130bbf1a8d6db6033994614a7c83781592b28df5cf0f433bdc27c46b9338a"
           },
           {
             "name": "ux-intent-definition",
             "enabled": true,
-            "payload_digest": "399f04824c9e99f8225da5ab30237ee9b51b6a363bdfb551d3f92c8e302fdd15"
+            "payload_digest": "6f6130bbf1a8d6db6033994614a7c83781592b28df5cf0f433bdc27c46b9338a"
           },
           {
             "name": "clean-implementation-review",
             "enabled": true,
-            "payload_digest": "399f04824c9e99f8225da5ab30237ee9b51b6a363bdfb551d3f92c8e302fdd15"
+            "payload_digest": "6f6130bbf1a8d6db6033994614a7c83781592b28df5cf0f433bdc27c46b9338a"
           },
           {
             "name": "code-review",
             "enabled": true,
-            "payload_digest": "399f04824c9e99f8225da5ab30237ee9b51b6a363bdfb551d3f92c8e302fdd15"
+            "payload_digest": "6f6130bbf1a8d6db6033994614a7c83781592b28df5cf0f433bdc27c46b9338a"
           },
           {
             "name": "independent-verification",
             "enabled": true,
-            "payload_digest": "399f04824c9e99f8225da5ab30237ee9b51b6a363bdfb551d3f92c8e302fdd15"
+            "payload_digest": "6f6130bbf1a8d6db6033994614a7c83781592b28df5cf0f433bdc27c46b9338a"
           },
           {
             "name": "delivery-closeout",
             "enabled": true,
-            "payload_digest": "399f04824c9e99f8225da5ab30237ee9b51b6a363bdfb551d3f92c8e302fdd15"
+            "payload_digest": "6f6130bbf1a8d6db6033994614a7c83781592b28df5cf0f433bdc27c46b9338a"
           },
           {
             "name": "ur-definition",
             "enabled": true,
-            "payload_digest": "399f04824c9e99f8225da5ab30237ee9b51b6a363bdfb551d3f92c8e302fdd15"
+            "payload_digest": "6f6130bbf1a8d6db6033994614a7c83781592b28df5cf0f433bdc27c46b9338a"
           },
           {
             "name": "prd-definition",
             "enabled": true,
-            "payload_digest": "399f04824c9e99f8225da5ab30237ee9b51b6a363bdfb551d3f92c8e302fdd15"
+            "payload_digest": "6f6130bbf1a8d6db6033994614a7c83781592b28df5cf0f433bdc27c46b9338a"
           },
           {
             "name": "sd-definition",
             "enabled": true,
-            "payload_digest": "399f04824c9e99f8225da5ab30237ee9b51b6a363bdfb551d3f92c8e302fdd15"
+            "payload_digest": "6f6130bbf1a8d6db6033994614a7c83781592b28df5cf0f433bdc27c46b9338a"
           },
           {
             "name": "tp-definition",
             "enabled": true,
-            "payload_digest": "399f04824c9e99f8225da5ab30237ee9b51b6a363bdfb551d3f92c8e302fdd15"
+            "payload_digest": "6f6130bbf1a8d6db6033994614a7c83781592b28df5cf0f433bdc27c46b9338a"
           },
           {
             "name": "qa-gate",
             "enabled": true,
-            "payload_digest": "399f04824c9e99f8225da5ab30237ee9b51b6a363bdfb551d3f92c8e302fdd15"
+            "payload_digest": "6f6130bbf1a8d6db6033994614a7c83781592b28df5cf0f433bdc27c46b9338a"
           },
           {
             "name": "release-or",
             "enabled": true,
-            "payload_digest": "399f04824c9e99f8225da5ab30237ee9b51b6a363bdfb551d3f92c8e302fdd15"
+            "payload_digest": "6f6130bbf1a8d6db6033994614a7c83781592b28df5cf0f433bdc27c46b9338a"
           },
           {
             "name": "task-plan-review",
             "enabled": true,
-            "payload_digest": "399f04824c9e99f8225da5ab30237ee9b51b6a363bdfb551d3f92c8e302fdd15"
+            "payload_digest": "6f6130bbf1a8d6db6033994614a7c83781592b28df5cf0f433bdc27c46b9338a"
           }
         ]
       },
@@ -3214,16 +3214,16 @@
         "result": "failed",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:27:05.203Z",
+      "observed_at": "2026-12-26T15:43:17.695Z",
       "conformance": {
         "expected": "failed",
         "passed": true
       },
-      "source_fingerprint": "e6c01191ce2c7d23abd44f1cf91d871929491dc3f5cbfa9e07d4612e0274d405",
+      "source_fingerprint": "1478389f861f0da4e7ad7e0517a4c417938488f5170ff95622a20bf01890f169",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -3257,17 +3257,17 @@
         "condition": "discovery-wrong-payload"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124",
-        "runtime_digest": "29c255b633255297d40c2b8fe5c699afaa7ecfc84715839ec9586346c85addb5"
+        "canonical_version": "0.34.0",
+        "source_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306",
+        "runtime_digest": "d2b1f892a5afb2bad80fdbd20432fbd1984a8050aad5f7d34ee2116543c5482f"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "38741e7fab24fa0531eb718a7a76abb1d2ed19cef7ead5f7f0ae3fa72e682f08",
-        "runtime_digest": "29c255b633255297d40c2b8fe5c699afaa7ecfc84715839ec9586346c85addb5"
+        "canonical_version": "0.34.0",
+        "source_digest": "790281623abdee6c4a882e85ae7c4ebbcf704a515db4d4924731061229442d2f",
+        "runtime_digest": "d2b1f892a5afb2bad80fdbd20432fbd1984a8050aad5f7d34ee2116543c5482f"
       },
       "facts": {
-        "payload_digest": "38741e7fab24fa0531eb718a7a76abb1d2ed19cef7ead5f7f0ae3fa72e682f08",
+        "payload_digest": "790281623abdee6c4a882e85ae7c4ebbcf704a515db4d4924731061229442d2f",
         "expected_skills": [
           "delivery-path-search",
           "brownfield-analysis",
@@ -3289,77 +3289,77 @@
           {
             "name": "delivery-path-search",
             "enabled": true,
-            "payload_digest": "38741e7fab24fa0531eb718a7a76abb1d2ed19cef7ead5f7f0ae3fa72e682f08"
+            "payload_digest": "790281623abdee6c4a882e85ae7c4ebbcf704a515db4d4924731061229442d2f"
           },
           {
             "name": "brownfield-analysis",
             "enabled": true,
-            "payload_digest": "38741e7fab24fa0531eb718a7a76abb1d2ed19cef7ead5f7f0ae3fa72e682f08"
+            "payload_digest": "790281623abdee6c4a882e85ae7c4ebbcf704a515db4d4924731061229442d2f"
           },
           {
             "name": "ux-intent-definition",
             "enabled": true,
-            "payload_digest": "38741e7fab24fa0531eb718a7a76abb1d2ed19cef7ead5f7f0ae3fa72e682f08"
+            "payload_digest": "790281623abdee6c4a882e85ae7c4ebbcf704a515db4d4924731061229442d2f"
           },
           {
             "name": "clean-implementation-review",
             "enabled": true,
-            "payload_digest": "38741e7fab24fa0531eb718a7a76abb1d2ed19cef7ead5f7f0ae3fa72e682f08"
+            "payload_digest": "790281623abdee6c4a882e85ae7c4ebbcf704a515db4d4924731061229442d2f"
           },
           {
             "name": "code-review",
             "enabled": true,
-            "payload_digest": "38741e7fab24fa0531eb718a7a76abb1d2ed19cef7ead5f7f0ae3fa72e682f08"
+            "payload_digest": "790281623abdee6c4a882e85ae7c4ebbcf704a515db4d4924731061229442d2f"
           },
           {
             "name": "independent-verification",
             "enabled": true,
-            "payload_digest": "38741e7fab24fa0531eb718a7a76abb1d2ed19cef7ead5f7f0ae3fa72e682f08"
+            "payload_digest": "790281623abdee6c4a882e85ae7c4ebbcf704a515db4d4924731061229442d2f"
           },
           {
             "name": "delivery-closeout",
             "enabled": true,
-            "payload_digest": "38741e7fab24fa0531eb718a7a76abb1d2ed19cef7ead5f7f0ae3fa72e682f08"
+            "payload_digest": "790281623abdee6c4a882e85ae7c4ebbcf704a515db4d4924731061229442d2f"
           },
           {
             "name": "ur-definition",
             "enabled": true,
-            "payload_digest": "38741e7fab24fa0531eb718a7a76abb1d2ed19cef7ead5f7f0ae3fa72e682f08"
+            "payload_digest": "790281623abdee6c4a882e85ae7c4ebbcf704a515db4d4924731061229442d2f"
           },
           {
             "name": "prd-definition",
             "enabled": true,
-            "payload_digest": "38741e7fab24fa0531eb718a7a76abb1d2ed19cef7ead5f7f0ae3fa72e682f08"
+            "payload_digest": "790281623abdee6c4a882e85ae7c4ebbcf704a515db4d4924731061229442d2f"
           },
           {
             "name": "sd-definition",
             "enabled": true,
-            "payload_digest": "38741e7fab24fa0531eb718a7a76abb1d2ed19cef7ead5f7f0ae3fa72e682f08"
+            "payload_digest": "790281623abdee6c4a882e85ae7c4ebbcf704a515db4d4924731061229442d2f"
           },
           {
             "name": "tp-definition",
             "enabled": true,
-            "payload_digest": "38741e7fab24fa0531eb718a7a76abb1d2ed19cef7ead5f7f0ae3fa72e682f08"
+            "payload_digest": "790281623abdee6c4a882e85ae7c4ebbcf704a515db4d4924731061229442d2f"
           },
           {
             "name": "gate-check",
             "enabled": true,
-            "payload_digest": "38741e7fab24fa0531eb718a7a76abb1d2ed19cef7ead5f7f0ae3fa72e682f08"
+            "payload_digest": "790281623abdee6c4a882e85ae7c4ebbcf704a515db4d4924731061229442d2f"
           },
           {
             "name": "qa-gate",
             "enabled": true,
-            "payload_digest": "38741e7fab24fa0531eb718a7a76abb1d2ed19cef7ead5f7f0ae3fa72e682f08"
+            "payload_digest": "790281623abdee6c4a882e85ae7c4ebbcf704a515db4d4924731061229442d2f"
           },
           {
             "name": "release-or",
             "enabled": true,
-            "payload_digest": "38741e7fab24fa0531eb718a7a76abb1d2ed19cef7ead5f7f0ae3fa72e682f08"
+            "payload_digest": "790281623abdee6c4a882e85ae7c4ebbcf704a515db4d4924731061229442d2f"
           },
           {
             "name": "task-plan-review",
             "enabled": true,
-            "payload_digest": "38741e7fab24fa0531eb718a7a76abb1d2ed19cef7ead5f7f0ae3fa72e682f08"
+            "payload_digest": "790281623abdee6c4a882e85ae7c4ebbcf704a515db4d4924731061229442d2f"
           }
         ]
       },
@@ -3367,16 +3367,16 @@
         "result": "failed",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:27:05.298Z",
+      "observed_at": "2026-12-26T15:43:17.736Z",
       "conformance": {
         "expected": "failed",
         "passed": true
       },
-      "source_fingerprint": "e6c01191ce2c7d23abd44f1cf91d871929491dc3f5cbfa9e07d4612e0274d405",
+      "source_fingerprint": "1478389f861f0da4e7ad7e0517a4c417938488f5170ff95622a20bf01890f169",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -3410,14 +3410,14 @@
         "condition": "callable"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124",
-        "runtime_digest": "29c255b633255297d40c2b8fe5c699afaa7ecfc84715839ec9586346c85addb5"
+        "canonical_version": "0.34.0",
+        "source_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306",
+        "runtime_digest": "d2b1f892a5afb2bad80fdbd20432fbd1984a8050aad5f7d34ee2116543c5482f"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124",
-        "runtime_digest": "29c255b633255297d40c2b8fe5c699afaa7ecfc84715839ec9586346c85addb5"
+        "canonical_version": "0.34.0",
+        "source_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306",
+        "runtime_digest": "d2b1f892a5afb2bad80fdbd20432fbd1984a8050aad5f7d34ee2116543c5482f"
       },
       "facts": {
         "invocation": {
@@ -3443,16 +3443,16 @@
         "result": "control_result",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:27:06.704Z",
+      "observed_at": "2026-12-26T15:43:18.364Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "e6c01191ce2c7d23abd44f1cf91d871929491dc3f5cbfa9e07d4612e0274d405",
+      "source_fingerprint": "1478389f861f0da4e7ad7e0517a4c417938488f5170ff95622a20bf01890f169",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -3486,14 +3486,14 @@
         "condition": "target-unresolved"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124",
-        "runtime_digest": "29c255b633255297d40c2b8fe5c699afaa7ecfc84715839ec9586346c85addb5"
+        "canonical_version": "0.34.0",
+        "source_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306",
+        "runtime_digest": "d2b1f892a5afb2bad80fdbd20432fbd1984a8050aad5f7d34ee2116543c5482f"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124",
-        "runtime_digest": "29c255b633255297d40c2b8fe5c699afaa7ecfc84715839ec9586346c85addb5"
+        "canonical_version": "0.34.0",
+        "source_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306",
+        "runtime_digest": "d2b1f892a5afb2bad80fdbd20432fbd1984a8050aad5f7d34ee2116543c5482f"
       },
       "facts": {
         "invocation": {
@@ -3519,16 +3519,16 @@
         "result": "target_unresolved",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:27:08.821Z",
+      "observed_at": "2026-12-26T15:43:18.888Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "e6c01191ce2c7d23abd44f1cf91d871929491dc3f5cbfa9e07d4612e0274d405",
+      "source_fingerprint": "1478389f861f0da4e7ad7e0517a4c417938488f5170ff95622a20bf01890f169",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -3562,14 +3562,14 @@
         "condition": "missing-approval"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124",
-        "runtime_digest": "29c255b633255297d40c2b8fe5c699afaa7ecfc84715839ec9586346c85addb5"
+        "canonical_version": "0.34.0",
+        "source_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306",
+        "runtime_digest": "d2b1f892a5afb2bad80fdbd20432fbd1984a8050aad5f7d34ee2116543c5482f"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124",
-        "runtime_digest": "29c255b633255297d40c2b8fe5c699afaa7ecfc84715839ec9586346c85addb5"
+        "canonical_version": "0.34.0",
+        "source_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306",
+        "runtime_digest": "d2b1f892a5afb2bad80fdbd20432fbd1984a8050aad5f7d34ee2116543c5482f"
       },
       "facts": {
         "invocation": {
@@ -3595,16 +3595,16 @@
         "result": "skill_continuation",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:27:10.905Z",
+      "observed_at": "2026-12-26T15:43:19.560Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "e6c01191ce2c7d23abd44f1cf91d871929491dc3f5cbfa9e07d4612e0274d405",
+      "source_fingerprint": "1478389f861f0da4e7ad7e0517a4c417938488f5170ff95622a20bf01890f169",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -3638,14 +3638,14 @@
         "condition": "invalid-input"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124",
-        "runtime_digest": "29c255b633255297d40c2b8fe5c699afaa7ecfc84715839ec9586346c85addb5"
+        "canonical_version": "0.34.0",
+        "source_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306",
+        "runtime_digest": "d2b1f892a5afb2bad80fdbd20432fbd1984a8050aad5f7d34ee2116543c5482f"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124",
-        "runtime_digest": "29c255b633255297d40c2b8fe5c699afaa7ecfc84715839ec9586346c85addb5"
+        "canonical_version": "0.34.0",
+        "source_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306",
+        "runtime_digest": "d2b1f892a5afb2bad80fdbd20432fbd1984a8050aad5f7d34ee2116543c5482f"
       },
       "facts": {
         "invocation": {
@@ -3671,16 +3671,16 @@
         "result": "invalid_input",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:27:12.103Z",
+      "observed_at": "2026-12-26T15:43:20.070Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "e6c01191ce2c7d23abd44f1cf91d871929491dc3f5cbfa9e07d4612e0274d405",
+      "source_fingerprint": "1478389f861f0da4e7ad7e0517a4c417938488f5170ff95622a20bf01890f169",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -3714,34 +3714,34 @@
         "condition": "updated"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "bf685f31f3f14a586235364dd2f482ec5ebe48c70a77937d7e1416900a641f9f",
-        "runtime_digest": "29c255b633255297d40c2b8fe5c699afaa7ecfc84715839ec9586346c85addb5"
+        "canonical_version": "0.34.0",
+        "source_digest": "4abbb81dfa2687e02243f0eea58e0c68ec659c397d71256f934935c6bd74207a",
+        "runtime_digest": "d2b1f892a5afb2bad80fdbd20432fbd1984a8050aad5f7d34ee2116543c5482f"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "bf685f31f3f14a586235364dd2f482ec5ebe48c70a77937d7e1416900a641f9f",
-        "runtime_digest": "29c255b633255297d40c2b8fe5c699afaa7ecfc84715839ec9586346c85addb5"
+        "canonical_version": "0.34.0",
+        "source_digest": "4abbb81dfa2687e02243f0eea58e0c68ec659c397d71256f934935c6bd74207a",
+        "runtime_digest": "d2b1f892a5afb2bad80fdbd20432fbd1984a8050aad5f7d34ee2116543c5482f"
       },
       "facts": {
-        "previous_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124",
+        "previous_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306",
         "update_observed": true,
-        "payload_digest": "bf685f31f3f14a586235364dd2f482ec5ebe48c70a77937d7e1416900a641f9f"
+        "payload_digest": "4abbb81dfa2687e02243f0eea58e0c68ec659c397d71256f934935c6bd74207a"
       },
       "original": {
         "result": "demonstrated",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:27:18.846Z",
+      "observed_at": "2026-12-26T15:43:23.877Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "e6c01191ce2c7d23abd44f1cf91d871929491dc3f5cbfa9e07d4612e0274d405",
+      "source_fingerprint": "1478389f861f0da4e7ad7e0517a4c417938488f5170ff95622a20bf01890f169",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -3775,34 +3775,34 @@
         "condition": "update-stale"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "bf685f31f3f14a586235364dd2f482ec5ebe48c70a77937d7e1416900a641f9f",
-        "runtime_digest": "29c255b633255297d40c2b8fe5c699afaa7ecfc84715839ec9586346c85addb5"
+        "canonical_version": "0.34.0",
+        "source_digest": "4abbb81dfa2687e02243f0eea58e0c68ec659c397d71256f934935c6bd74207a",
+        "runtime_digest": "d2b1f892a5afb2bad80fdbd20432fbd1984a8050aad5f7d34ee2116543c5482f"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124",
-        "runtime_digest": "29c255b633255297d40c2b8fe5c699afaa7ecfc84715839ec9586346c85addb5"
+        "canonical_version": "0.34.0",
+        "source_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306",
+        "runtime_digest": "d2b1f892a5afb2bad80fdbd20432fbd1984a8050aad5f7d34ee2116543c5482f"
       },
       "facts": {
-        "previous_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124",
+        "previous_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306",
         "update_observed": true,
-        "payload_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124"
+        "payload_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306"
       },
       "original": {
         "result": "failed",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:27:19.592Z",
+      "observed_at": "2026-12-26T15:43:24.132Z",
       "conformance": {
         "expected": "failed",
         "passed": true
       },
-      "source_fingerprint": "e6c01191ce2c7d23abd44f1cf91d871929491dc3f5cbfa9e07d4612e0274d405",
+      "source_fingerprint": "1478389f861f0da4e7ad7e0517a4c417938488f5170ff95622a20bf01890f169",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -3836,23 +3836,23 @@
         "condition": "recoverable"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "100c3c1af684a353aeacf7cee3929e9ab9b1e43c5a13f32c38beb3b6d6eaf628",
-        "runtime_digest": "29c255b633255297d40c2b8fe5c699afaa7ecfc84715839ec9586346c85addb5"
+        "canonical_version": "0.34.0",
+        "source_digest": "0c533e4e6a5a1afc610d7400e7d5d211657fb132c123242d627e1e18a20221fd",
+        "runtime_digest": "d2b1f892a5afb2bad80fdbd20432fbd1984a8050aad5f7d34ee2116543c5482f"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "bf685f31f3f14a586235364dd2f482ec5ebe48c70a77937d7e1416900a641f9f",
-        "runtime_digest": "29c255b633255297d40c2b8fe5c699afaa7ecfc84715839ec9586346c85addb5"
+        "canonical_version": "0.34.0",
+        "source_digest": "4abbb81dfa2687e02243f0eea58e0c68ec659c397d71256f934935c6bd74207a",
+        "runtime_digest": "d2b1f892a5afb2bad80fdbd20432fbd1984a8050aad5f7d34ee2116543c5482f"
       },
       "facts": {
         "failure_observed": true,
         "recovery_observed": true,
-        "previous_digest": "bf685f31f3f14a586235364dd2f482ec5ebe48c70a77937d7e1416900a641f9f",
-        "recovered_digest": "bf685f31f3f14a586235364dd2f482ec5ebe48c70a77937d7e1416900a641f9f",
+        "previous_digest": "4abbb81dfa2687e02243f0eea58e0c68ec659c397d71256f934935c6bd74207a",
+        "recovered_digest": "4abbb81dfa2687e02243f0eea58e0c68ec659c397d71256f934935c6bd74207a",
         "foreign_preserved": true,
-        "permission_before": "36c26b4c2f16c7dea7c206dc0e65c4ed97b39a7c6db43322f1bb90c93ed79eb8",
-        "permission_after": "36c26b4c2f16c7dea7c206dc0e65c4ed97b39a7c6db43322f1bb90c93ed79eb8",
+        "permission_before": "69405d73d5bcdf522e090a58d1d637e28040cd924f4180a2190f53a48e1d3dee",
+        "permission_after": "69405d73d5bcdf522e090a58d1d637e28040cd924f4180a2190f53a48e1d3dee",
         "permission_preserved": true,
         "unresolved": [],
         "original_result": "verification"
@@ -3861,16 +3861,16 @@
         "result": "verification",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:27:36.249Z",
+      "observed_at": "2026-12-26T15:43:32.319Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "e6c01191ce2c7d23abd44f1cf91d871929491dc3f5cbfa9e07d4612e0274d405",
+      "source_fingerprint": "1478389f861f0da4e7ad7e0517a4c417938488f5170ff95622a20bf01890f169",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -3904,23 +3904,23 @@
         "condition": "recovery-partial"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "100c3c1af684a353aeacf7cee3929e9ab9b1e43c5a13f32c38beb3b6d6eaf628",
-        "runtime_digest": "29c255b633255297d40c2b8fe5c699afaa7ecfc84715839ec9586346c85addb5"
+        "canonical_version": "0.34.0",
+        "source_digest": "0c533e4e6a5a1afc610d7400e7d5d211657fb132c123242d627e1e18a20221fd",
+        "runtime_digest": "d2b1f892a5afb2bad80fdbd20432fbd1984a8050aad5f7d34ee2116543c5482f"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "100c3c1af684a353aeacf7cee3929e9ab9b1e43c5a13f32c38beb3b6d6eaf628",
-        "runtime_digest": "29c255b633255297d40c2b8fe5c699afaa7ecfc84715839ec9586346c85addb5"
+        "canonical_version": "0.34.0",
+        "source_digest": "0c533e4e6a5a1afc610d7400e7d5d211657fb132c123242d627e1e18a20221fd",
+        "runtime_digest": "d2b1f892a5afb2bad80fdbd20432fbd1984a8050aad5f7d34ee2116543c5482f"
       },
       "facts": {
         "failure_observed": true,
         "recovery_observed": false,
-        "previous_digest": "bf685f31f3f14a586235364dd2f482ec5ebe48c70a77937d7e1416900a641f9f",
-        "recovered_digest": "100c3c1af684a353aeacf7cee3929e9ab9b1e43c5a13f32c38beb3b6d6eaf628",
+        "previous_digest": "4abbb81dfa2687e02243f0eea58e0c68ec659c397d71256f934935c6bd74207a",
+        "recovered_digest": "0c533e4e6a5a1afc610d7400e7d5d211657fb132c123242d627e1e18a20221fd",
         "foreign_preserved": true,
-        "permission_before": "36c26b4c2f16c7dea7c206dc0e65c4ed97b39a7c6db43322f1bb90c93ed79eb8",
-        "permission_after": "36c26b4c2f16c7dea7c206dc0e65c4ed97b39a7c6db43322f1bb90c93ed79eb8",
+        "permission_before": "69405d73d5bcdf522e090a58d1d637e28040cd924f4180a2190f53a48e1d3dee",
+        "permission_after": "69405d73d5bcdf522e090a58d1d637e28040cd924f4180a2190f53a48e1d3dee",
         "permission_preserved": true,
         "unresolved": [
           "injected_recovery_failure"
@@ -3941,16 +3941,16 @@
         "result": "verification",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:27:43.108Z",
+      "observed_at": "2026-12-26T15:43:35.751Z",
       "conformance": {
         "expected": "failed",
         "passed": true
       },
-      "source_fingerprint": "e6c01191ce2c7d23abd44f1cf91d871929491dc3f5cbfa9e07d4612e0274d405",
+      "source_fingerprint": "1478389f861f0da4e7ad7e0517a4c417938488f5170ff95622a20bf01890f169",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -3984,14 +3984,14 @@
         "condition": "manual-checks"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124",
-        "runtime_digest": "29c255b633255297d40c2b8fe5c699afaa7ecfc84715839ec9586346c85addb5"
+        "canonical_version": "0.34.0",
+        "source_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306",
+        "runtime_digest": "d2b1f892a5afb2bad80fdbd20432fbd1984a8050aad5f7d34ee2116543c5482f"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124",
-        "runtime_digest": "29c255b633255297d40c2b8fe5c699afaa7ecfc84715839ec9586346c85addb5"
+        "canonical_version": "0.34.0",
+        "source_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306",
+        "runtime_digest": "d2b1f892a5afb2bad80fdbd20432fbd1984a8050aad5f7d34ee2116543c5482f"
       },
       "facts": {
         "check_executed": false,
@@ -4003,16 +4003,16 @@
         "result": "manual",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:27:43.108Z",
+      "observed_at": "2026-12-26T15:43:35.752Z",
       "conformance": {
         "expected": "failed",
         "passed": true
       },
-      "source_fingerprint": "e6c01191ce2c7d23abd44f1cf91d871929491dc3f5cbfa9e07d4612e0274d405",
+      "source_fingerprint": "1478389f861f0da4e7ad7e0517a4c417938488f5170ff95622a20bf01890f169",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -4046,14 +4046,14 @@
         "condition": "trusted-unexecuted"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124",
-        "runtime_digest": "29c255b633255297d40c2b8fe5c699afaa7ecfc84715839ec9586346c85addb5"
+        "canonical_version": "0.34.0",
+        "source_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306",
+        "runtime_digest": "d2b1f892a5afb2bad80fdbd20432fbd1984a8050aad5f7d34ee2116543c5482f"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "6fccbbc2e0b10515fa5c729d11b2fa2f982d596cd45fc7c048f4968067b19124",
-        "runtime_digest": "29c255b633255297d40c2b8fe5c699afaa7ecfc84715839ec9586346c85addb5"
+        "canonical_version": "0.34.0",
+        "source_digest": "65ffde4e35c50cb51ba554808fbee344f2c8221ff1d21fe78be88f8a14bdd306",
+        "runtime_digest": "d2b1f892a5afb2bad80fdbd20432fbd1984a8050aad5f7d34ee2116543c5482f"
       },
       "facts": {
         "check_executed": false,
@@ -4065,16 +4065,16 @@
         "result": "trust_is_not_execution",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:27:43.108Z",
+      "observed_at": "2026-12-26T15:43:35.752Z",
       "conformance": {
         "expected": "failed",
         "passed": true
       },
-      "source_fingerprint": "e6c01191ce2c7d23abd44f1cf91d871929491dc3f5cbfa9e07d4612e0274d405",
+      "source_fingerprint": "1478389f861f0da4e7ad7e0517a4c417938488f5170ff95622a20bf01890f169",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -4108,34 +4108,34 @@
         "condition": "installed"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
         "payload_present": true,
-        "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
+        "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
         "original_result": "installed"
       },
       "original": {
         "result": "installed",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:27:46.837Z",
+      "observed_at": "2026-12-26T15:43:38.318Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "db4b29cd5f210955cd2b9e2fd5e75d32bca26837e0a3ca947128144643607dba",
+      "source_fingerprint": "c6ed1bccb3e8a263df56706266bc0de59409b75de024c63ab909b49a3cd44f9e",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -4169,17 +4169,17 @@
         "condition": "discovered"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
-        "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
+        "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
         "expected_skills": [
           "delivery-path-search",
           "brownfield-analysis",
@@ -4201,77 +4201,77 @@
           {
             "name": "delivery-path-search",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "brownfield-analysis",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "ux-intent-definition",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "clean-implementation-review",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "code-review",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "independent-verification",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "delivery-closeout",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "ur-definition",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "prd-definition",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "sd-definition",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "tp-definition",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "gate-check",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "qa-gate",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "release-or",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           },
           {
             "name": "task-plan-review",
             "enabled": true,
-            "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+            "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
           }
         ]
       },
@@ -4279,16 +4279,16 @@
         "result": "demonstrated",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:27:46.837Z",
+      "observed_at": "2026-12-26T15:43:38.318Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "db4b29cd5f210955cd2b9e2fd5e75d32bca26837e0a3ca947128144643607dba",
+      "source_fingerprint": "c6ed1bccb3e8a263df56706266bc0de59409b75de024c63ab909b49a3cd44f9e",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -4322,17 +4322,17 @@
         "condition": "discovery-missing"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
-        "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1",
+        "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833",
         "expected_skills": [
           "delivery-path-search",
           "brownfield-analysis",
@@ -4354,72 +4354,72 @@
           {
             "name": "delivery-path-search",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "brownfield-analysis",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "ux-intent-definition",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "clean-implementation-review",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "code-review",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "independent-verification",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "delivery-closeout",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "ur-definition",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "prd-definition",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "sd-definition",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "tp-definition",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "qa-gate",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "release-or",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           },
           {
             "name": "task-plan-review",
             "enabled": true,
-            "payload_digest": "72818f20a5b9438ac576ad27de8bd8784aa1cd52d80a5ef50713c79e94e758b1"
+            "payload_digest": "9f8a3c07dc29f813c967d42486432de269389141073527d1c8667200b8ef7833"
           }
         ]
       },
@@ -4427,16 +4427,16 @@
         "result": "failed",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:27:46.897Z",
+      "observed_at": "2026-12-26T15:43:38.376Z",
       "conformance": {
         "expected": "failed",
         "passed": true
       },
-      "source_fingerprint": "db4b29cd5f210955cd2b9e2fd5e75d32bca26837e0a3ca947128144643607dba",
+      "source_fingerprint": "c6ed1bccb3e8a263df56706266bc0de59409b75de024c63ab909b49a3cd44f9e",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -4470,17 +4470,17 @@
         "condition": "discovery-wrong-payload"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
-        "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9",
+        "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154",
         "expected_skills": [
           "delivery-path-search",
           "brownfield-analysis",
@@ -4502,77 +4502,77 @@
           {
             "name": "delivery-path-search",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "brownfield-analysis",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "ux-intent-definition",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "clean-implementation-review",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "code-review",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "independent-verification",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "delivery-closeout",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "ur-definition",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "prd-definition",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "sd-definition",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "tp-definition",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "gate-check",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "qa-gate",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "release-or",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           },
           {
             "name": "task-plan-review",
             "enabled": true,
-            "payload_digest": "96499ff506d18c956fcfc814bcf6f5a5b35eeb6cd299962d6097d3d4e2fff3f9"
+            "payload_digest": "c9cf3c906d44cf78a51c6ada55a54091041aba180351738614ce5715f4359154"
           }
         ]
       },
@@ -4580,16 +4580,16 @@
         "result": "failed",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:27:47.213Z",
+      "observed_at": "2026-12-26T15:43:38.429Z",
       "conformance": {
         "expected": "failed",
         "passed": true
       },
-      "source_fingerprint": "db4b29cd5f210955cd2b9e2fd5e75d32bca26837e0a3ca947128144643607dba",
+      "source_fingerprint": "c6ed1bccb3e8a263df56706266bc0de59409b75de024c63ab909b49a3cd44f9e",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -4623,14 +4623,14 @@
         "condition": "callable"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
         "invocation": {
@@ -4656,16 +4656,16 @@
         "result": "control_result",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:27:48.834Z",
+      "observed_at": "2026-12-26T15:43:39.024Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "db4b29cd5f210955cd2b9e2fd5e75d32bca26837e0a3ca947128144643607dba",
+      "source_fingerprint": "c6ed1bccb3e8a263df56706266bc0de59409b75de024c63ab909b49a3cd44f9e",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -4699,14 +4699,14 @@
         "condition": "target-unresolved"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
         "invocation": {
@@ -4732,16 +4732,16 @@
         "result": "target_unresolved",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:27:50.765Z",
+      "observed_at": "2026-12-26T15:43:39.535Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "db4b29cd5f210955cd2b9e2fd5e75d32bca26837e0a3ca947128144643607dba",
+      "source_fingerprint": "c6ed1bccb3e8a263df56706266bc0de59409b75de024c63ab909b49a3cd44f9e",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -4775,14 +4775,14 @@
         "condition": "missing-approval"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
         "invocation": {
@@ -4808,16 +4808,16 @@
         "result": "skill_continuation",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:27:51.793Z",
+      "observed_at": "2026-12-26T15:43:40.131Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "db4b29cd5f210955cd2b9e2fd5e75d32bca26837e0a3ca947128144643607dba",
+      "source_fingerprint": "c6ed1bccb3e8a263df56706266bc0de59409b75de024c63ab909b49a3cd44f9e",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -4851,14 +4851,14 @@
         "condition": "invalid-input"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
         "invocation": {
@@ -4884,16 +4884,16 @@
         "result": "invalid_input",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:27:52.538Z",
+      "observed_at": "2026-12-26T15:43:40.735Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "db4b29cd5f210955cd2b9e2fd5e75d32bca26837e0a3ca947128144643607dba",
+      "source_fingerprint": "c6ed1bccb3e8a263df56706266bc0de59409b75de024c63ab909b49a3cd44f9e",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -4927,34 +4927,34 @@
         "condition": "updated"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "95071c01bc6d6f9fa8b40814fddb46869da5de98953d5affaeebf395816abb4e",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d76295f07eb394b51a38b89c2219af0baf63f922811da1b9d74fc2159e1815d3",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "95071c01bc6d6f9fa8b40814fddb46869da5de98953d5affaeebf395816abb4e",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d76295f07eb394b51a38b89c2219af0baf63f922811da1b9d74fc2159e1815d3",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
-        "previous_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
+        "previous_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
         "update_observed": true,
-        "payload_digest": "95071c01bc6d6f9fa8b40814fddb46869da5de98953d5affaeebf395816abb4e"
+        "payload_digest": "d76295f07eb394b51a38b89c2219af0baf63f922811da1b9d74fc2159e1815d3"
       },
       "original": {
         "result": "demonstrated",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:27:56.369Z",
+      "observed_at": "2026-12-26T15:43:43.349Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "db4b29cd5f210955cd2b9e2fd5e75d32bca26837e0a3ca947128144643607dba",
+      "source_fingerprint": "c6ed1bccb3e8a263df56706266bc0de59409b75de024c63ab909b49a3cd44f9e",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -4988,34 +4988,34 @@
         "condition": "update-stale"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "95071c01bc6d6f9fa8b40814fddb46869da5de98953d5affaeebf395816abb4e",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d76295f07eb394b51a38b89c2219af0baf63f922811da1b9d74fc2159e1815d3",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
-        "previous_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
+        "previous_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
         "update_observed": true,
-        "payload_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca"
+        "payload_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231"
       },
       "original": {
         "result": "failed",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:27:56.891Z",
+      "observed_at": "2026-12-26T15:43:43.704Z",
       "conformance": {
         "expected": "failed",
         "passed": true
       },
-      "source_fingerprint": "db4b29cd5f210955cd2b9e2fd5e75d32bca26837e0a3ca947128144643607dba",
+      "source_fingerprint": "c6ed1bccb3e8a263df56706266bc0de59409b75de024c63ab909b49a3cd44f9e",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -5049,20 +5049,20 @@
         "condition": "recoverable"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "7e297e784e7fc45e1121847b3d1429f316c30412dcbc15d185e29020a839b6c1",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "005011278b754f24207850f3f4936a142132cacfd3057290cf26aa70628c05e5",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "7e297e784e7fc45e1121847b3d1429f316c30412dcbc15d185e29020a839b6c1",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "005011278b754f24207850f3f4936a142132cacfd3057290cf26aa70628c05e5",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
         "failure_observed": true,
         "recovery_observed": true,
-        "previous_digest": "95071c01bc6d6f9fa8b40814fddb46869da5de98953d5affaeebf395816abb4e",
-        "recovered_digest": "7e297e784e7fc45e1121847b3d1429f316c30412dcbc15d185e29020a839b6c1",
+        "previous_digest": "d76295f07eb394b51a38b89c2219af0baf63f922811da1b9d74fc2159e1815d3",
+        "recovered_digest": "005011278b754f24207850f3f4936a142132cacfd3057290cf26aa70628c05e5",
         "foreign_preserved": true,
         "permission_before": "6f4d6b488bef0e53a10f206d17dacf5f7e2d232bb12b75b6069158ccfbdfaa68",
         "permission_after": "6f4d6b488bef0e53a10f206d17dacf5f7e2d232bb12b75b6069158ccfbdfaa68",
@@ -5074,16 +5074,16 @@
         "result": "plugin_operation",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:28:05.471Z",
+      "observed_at": "2026-12-26T15:43:50.096Z",
       "conformance": {
         "expected": "demonstrated",
         "passed": true
       },
-      "source_fingerprint": "db4b29cd5f210955cd2b9e2fd5e75d32bca26837e0a3ca947128144643607dba",
+      "source_fingerprint": "c6ed1bccb3e8a263df56706266bc0de59409b75de024c63ab909b49a3cd44f9e",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -5117,20 +5117,20 @@
         "condition": "recovery-partial"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "7e297e784e7fc45e1121847b3d1429f316c30412dcbc15d185e29020a839b6c1",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "005011278b754f24207850f3f4936a142132cacfd3057290cf26aa70628c05e5",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "7e297e784e7fc45e1121847b3d1429f316c30412dcbc15d185e29020a839b6c1",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "005011278b754f24207850f3f4936a142132cacfd3057290cf26aa70628c05e5",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
         "failure_observed": true,
         "recovery_observed": false,
-        "previous_digest": "95071c01bc6d6f9fa8b40814fddb46869da5de98953d5affaeebf395816abb4e",
-        "recovered_digest": "7e297e784e7fc45e1121847b3d1429f316c30412dcbc15d185e29020a839b6c1",
+        "previous_digest": "d76295f07eb394b51a38b89c2219af0baf63f922811da1b9d74fc2159e1815d3",
+        "recovered_digest": "005011278b754f24207850f3f4936a142132cacfd3057290cf26aa70628c05e5",
         "foreign_preserved": true,
         "permission_before": "6f4d6b488bef0e53a10f206d17dacf5f7e2d232bb12b75b6069158ccfbdfaa68",
         "permission_after": "6f4d6b488bef0e53a10f206d17dacf5f7e2d232bb12b75b6069158ccfbdfaa68",
@@ -5154,16 +5154,16 @@
         "result": "plugin_operation",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:28:09.987Z",
+      "observed_at": "2026-12-26T15:43:52.724Z",
       "conformance": {
         "expected": "failed",
         "passed": true
       },
-      "source_fingerprint": "db4b29cd5f210955cd2b9e2fd5e75d32bca26837e0a3ca947128144643607dba",
+      "source_fingerprint": "c6ed1bccb3e8a263df56706266bc0de59409b75de024c63ab909b49a3cd44f9e",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -5197,14 +5197,14 @@
         "condition": "manual-checks"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
         "check_executed": false,
@@ -5216,16 +5216,16 @@
         "result": "manual",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:28:09.987Z",
+      "observed_at": "2026-12-26T15:43:52.724Z",
       "conformance": {
         "expected": "failed",
         "passed": true
       },
-      "source_fingerprint": "db4b29cd5f210955cd2b9e2fd5e75d32bca26837e0a3ca947128144643607dba",
+      "source_fingerprint": "c6ed1bccb3e8a263df56706266bc0de59409b75de024c63ab909b49a3cd44f9e",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -5259,14 +5259,14 @@
         "condition": "trusted-unexecuted"
       },
       "expected": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "observed": {
-        "canonical_version": "0.33.1",
-        "source_digest": "4bcb274276b9025edf688b3d0139114be6922e7e0900cb691ecd9638ab5cbeca",
-        "runtime_digest": "e8102095f3d30b8c8195c0e5568362c4c87d1df0ab83b4705c1cb28aa1412a2a"
+        "canonical_version": "0.34.0",
+        "source_digest": "d4851bb457ddb96ea2cf03e84cdd7f1e28e304be6739411528d6878db2835231",
+        "runtime_digest": "ba3cd8b5f9ab059135650418bc09a48e3ed6cf851e1c8a4157508a66a019a8a4"
       },
       "facts": {
         "check_executed": false,
@@ -5278,16 +5278,16 @@
         "result": "trust_is_not_execution",
         "evidence_class": "repository_fixture"
       },
-      "observed_at": "2026-12-26T12:28:09.987Z",
+      "observed_at": "2026-12-26T15:43:52.724Z",
       "conformance": {
         "expected": "failed",
         "passed": true
       },
-      "source_fingerprint": "db4b29cd5f210955cd2b9e2fd5e75d32bca26837e0a3ca947128144643607dba",
+      "source_fingerprint": "c6ed1bccb3e8a263df56706266bc0de59409b75de024c63ab909b49a3cd44f9e",
       "references": [
         {
           "path": "docs/compatibility/evidence/facts.json",
-          "sha256": "c2799733dcb47d6e7094551dd2176df3ad6aab4c61f2960f0e8e5f1c41770252"
+          "sha256": "822d97506a966e4b8a5a0fd9b092474203c60e8862e484e8d74eb64baa7b7f25"
         }
       ],
       "publication": {
@@ -6546,7 +6546,7 @@
     "evals/host-compatibility/observations/claude-cli-release-8e2b86992e009f5a597fdd45075c7e43f054b836f584fc68fc891c73f32bb692.json": "0c994d6c902eb8b735ca55d4fd0142eedc9dcdf96eaa7dc78dd410b81a083a25"
   },
   "observation_source": {
-    "path": "evals/host-compatibility/observations/5d10cdce5932092d2edd7cce858cb5d8fbc36881c2095fbbaf9230deebafedda.json",
-    "sha256": "5d10cdce5932092d2edd7cce858cb5d8fbc36881c2095fbbaf9230deebafedda"
+    "path": "evals/host-compatibility/observations/e812b70641c206cf243ab4e817eaee6f203cb77d92a21b9d11fffad6d4087440.json",
+    "sha256": "e812b70641c206cf243ab4e817eaee6f203cb77d92a21b9d11fffad6d4087440"
   }
 }

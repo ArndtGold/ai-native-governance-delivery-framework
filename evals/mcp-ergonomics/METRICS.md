@@ -55,7 +55,7 @@ Each call or native tool result has exactly one `class`:
 | Class | Rule |
 |---|---|
 | `protocol_error` | The request ended with a JSON-RPC error (no tool result). |
-| `sdk_validation` | `isError` is true and the text starts with `Input validation error:` (MCP server SDK 2.0.0). |
+| `sdk_validation` | `isError` is true and the text starts with `Input validation error:` (MCP server SDK 2.6.0). |
 | `agdf_failure` | The outcome is one of `invalid_input`, `evaluator_error`, `target_unresolved`, `rejected`, `effect_unknown`, or a cockpit `blocked:<code>`. |
 | `tool_error_other` | `isError` is true and none of the rules above applies. |
 | `ok` | Everything else. |

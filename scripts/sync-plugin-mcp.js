@@ -1,7 +1,8 @@
 import { chmodSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CODEX_PLUGIN_MCP_FILE, renderCodexPluginMcpConfig, renderCopilotPluginMcpConfig } from "../packages/core/lib/runtime/plugin-provenance.js";
+import { CODEX_PLUGIN_MCP_FILE, renderCodexPluginMcpConfig, renderCopilotPluginMcpConfig,
+  matchesMcpSdkInventory } from "../packages/core/lib/runtime/plugin-provenance.js";
 
 const scriptsRoot = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(scriptsRoot, "..");
@@ -41,6 +42,9 @@ export function runtimeSdkClosure(lock = JSON.parse(readFileSync(join(serverSour
     }
     closure.set(name, entry);
     pending.push(...Object.keys(entry.dependencies ?? {}));
+  }
+  if (!matchesMcpSdkInventory([...closure].map(([name, entry]) => ({ name, version: entry.version })))) {
+    throw new Error('AGDF_MCP_SDK_PACKAGE_SET_MISMATCH');
   }
   const dependencies = Object.fromEntries(roots.map((name) => [name, lock.packages[""].dependencies[name]]));
   return { dependencies, entries: [...closure].sort(([left], [right]) => (left < right ? -1 : 1)) };

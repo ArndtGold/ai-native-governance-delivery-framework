@@ -3,16 +3,18 @@
 # AI native Governance and Delivery Framework
 
 AGDF ist ein installierbares, kontrollorientiertes Plugin für Codex und Claude Code.
-GitHub Copilot und OpenCode werden in **0.33.1 experimentell unterstützt**.
+GitHub Copilot und OpenCode werden in **0.34.0 experimentell unterstützt**.
 Für beide sind Adapter und automatisierte Regressionstests vorhanden; eine native Qualifizierung
 wird derzeit nicht beansprucht. Automatisierte Tests mit simulierten Hosts belegen keine Funktion
 in einer tatsächlichen Copilot- oder OpenCode-Sitzung.
 Zugleich ist AGDF ein deutschsprachiger Diskussionsentwurf für kontrollierbare Softwareentwicklung mit KI Agenten.
 
-**AGDF 0.33.1** liegt als Quellkandidat vor. Der Patch verbessert die Wiederherstellung
-unterbrochener Runs und die Anzeige überarbeiteter Dokumente. PIT zeigt dir in Codex
-und Claude Code, welche Fassung auf deine Entscheidung wartet.
-Die [Release Notes](docs/releases/0.33.1.md) beschreiben die Änderungen seit 0.33.0.
+**AGDF 0.34.0** liegt als Release-Kandidat vor. Bei kritischen Änderungen sieht das
+Code Review einen eigenen Prüfagenten vor. Er sucht gezielt nach Gegenbeispielen
+und prüft nach einer Korrektur den ursprünglichen Fehlerfall erneut. Ob sich ein
+eigener Agent starten lässt, hängt vom Host ab. Bei Routineänderungen genügt eine
+gezielte Kontrolle.
+Die [Release Notes](docs/releases/0.34.0.md) beschreiben die Änderungen seit 0.33.1.
 
 Native Qualifizierung ist freiwillig und bezieht sich auf den jeweils geprüften Kandidaten.
 Die historischen 0.20.0-Belege und Desktop-Handprüfungen behalten ihren ursprünglichen Umfang.
@@ -53,7 +55,7 @@ Für Claude Code:
 npx --yes @agdf/cli@latest claude
 ```
 
-Für GitHub Copilot und OpenCode (**experimentelle Unterstützung in 0.33.1**):
+Für GitHub Copilot und OpenCode (**experimentelle Unterstützung in 0.34.0**):
 
 ```bash
 npx --yes @agdf/cli@latest copilot
@@ -72,7 +74,7 @@ Nachweise. Produktive Klickaktionen der Gate-Entscheidungsansicht sind bis zur Q
 deaktiviert. Details: [MCP und UI je Host](INSTALL.md#claude-code-and-codex-mcp-and-ui).
 
 GitHub Copilot erhält MCP ebenfalls über sein Runtime-Plugin. Für OpenCode kann der lokale
-MCP-Server separat registriert werden; beide Integrationen bleiben experimentell in 0.33.1.
+MCP-Server separat registriert werden. Beide Integrationen bleiben experimentell in 0.34.0.
 MCP-Werkzeuge: `agdf_dispatch`, `agdf_inspect`, `agdf_project`, `agdf_run`, `agdf_prepare`, `agdf_record`, `agdf_approve`, `agdf_revise`, `agdf_closeout`.
 `agdf_dispatch` verwendet dieselbe kanonische
 Funktionsbeschreibung und Gate-Auswertung wie die CLI; `agdf_inspect` bietet lesenden Zugriff auf

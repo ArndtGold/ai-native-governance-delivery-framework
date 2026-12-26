@@ -18,7 +18,8 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 try {
   for (const [archive, target, expected] of [
     [`create-agdf-${version}.tgz`, fixture.dispatcherRoot, 'create-agdf'],
-    [`agdf-cli-${version}.tgz`, join(fixture.root, 'node_modules/@agdf/cli'), '@agdf/cli'],
+    // The CLI is a consumer, never a package inside the managed MCP image.
+    [`agdf-cli-${version}.tgz`, join(fixture.root, 'cli/node_modules/@agdf/cli'), '@agdf/cli'],
     [`agdf-mcp-server-${version}.tgz`, fixture.serverRoot, '@agdf/mcp-server'],
   ]) {
     const archivePath = join(repoRoot, 'dist/tarballs', archive);
@@ -45,7 +46,7 @@ try {
     const result = spawnSync(process.execPath, args, { cwd: fixture.root, env, encoding: 'utf8', timeout: 20000 });
     assert.equal(result.status, expected, `${args.join(' ')}\n${result.stdout}\n${result.stderr}`); return result.stdout;
   }
-  for (const [name, bin] of [['create-agdf', join(fixture.dispatcherRoot, 'bin/create-agdf.js')], ['agdf', join(fixture.root, 'node_modules/@agdf/cli/bin/agdf.js')]]) {
+  for (const [name, bin] of [['create-agdf', join(fixture.dispatcherRoot, 'bin/create-agdf.js')], ['agdf', join(fixture.root, 'cli/node_modules/@agdf/cli/bin/agdf.js')]]) {
     assert.match(node([bin, '--version']), new RegExp(version.replaceAll('.', '\\.'))); assert.match(node([bin, '--help']), /Bootstrap and lifecycle commands/u);
     evidence.cli.push({ name, version: 'pass', help: 'pass' });
   }

@@ -1,6 +1,6 @@
 # Availability Decision Record
 
-- release: `0.33.1`
+- release: `0.34.0`
 - decision_state: `pending`
 - decision_owner: verified publisher
 - countries: not selected

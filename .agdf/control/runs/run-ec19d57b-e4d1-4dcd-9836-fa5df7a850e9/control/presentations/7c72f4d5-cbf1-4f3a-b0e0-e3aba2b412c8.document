@@ -1,0 +1,32 @@
+## Nutzeranforderungen prüfen und entscheiden
+
+UR: Keep a shown revision number reserved when its stored files are lost
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Ziel: Eine einmal vergebene Versionsnummer wird nie für anderen Inhalt wiederverwendet, solange noch eine gespeicherte Datei dieser Fassung vorhanden ist.
+- Problem: Fehlt der Datensatz einer gezeigten Fassung oder sind Datensatz und Snapshot beschädigt, erhält neuer Inhalt dieselbe Nummer. Freigabe, Beleg und Siegel melden den Konflikt nicht.
+- Betroffene: Personen, die überarbeitete Dokumente freigeben, und Maintainer, die Belege später nachvollziehen.
+- Umfang: Die Nummernvergabe in `run-presentation.js` erkennt verlorene Fassungen an ihren übrigen Dateien. Ist die Nummer lesbar, bleibt sie reserviert. Ist sie unbekannt, wird vorsichtshalber eine Nummer übersprungen. Dazu kommen Regressionstests. Umsetzung im Branch `codex/quality-0.34.0` von MR #104.
+- Nicht enthalten: Reparatur beschädigter Dateien, der Fall, dass alle Dateien einer Fassung gelöscht sind, Änderungen an Belegen, Siegel oder bestehenden Runs sowie Merge und Release.
+- Erfolg: Nach verlorener Version 3 erhalten neuer Inhalt und die Rückkehr zu Version 2 die Nummer 4. Wiederholung und Beleg nennen ebenfalls 4, danach folgt 5. Andere Dokumente und unbeschädigte Runs behalten ihre Nummern.
+- Maßgebliche Quellen: `run-presentation.js`, `revision-presentation.js`, `revision-candidate-test.js` und das SD von `run-ba8f2abe`.
+- Risiken: Auch eine abgebrochene, nie gezeigte Fassung kann eine Nummer überspringen. Die Änderung ist kritisch und braucht eine unabhängige Prüfung. Der Stand von MR #104 ändert sich, CI und Beschreibung müssen danach neu geprüft werden.
+- Nächster Schritt: Nach der Freigabe folgen Brownfield Review und die Wahl des Lieferwegs.
+
+Als Nächstes klären wir, wer für die betroffenen Teile zuständig ist und welche Änderungen nötig sind. Die Umsetzung folgt später.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: UR.
+
+Nutzeranforderungen · Fassung 1
+
+<details><summary>Technische Details</summary>
+
+Run-ID: `run-ec19d57b-e4d1-4dcd-9836-fa5df7a850e9`
+
+Revision: `1e347595-afa7-4e3f-8d01-d54517c2c655`
+
+SHA-256: `sha256:720bdd5b7427dcdd521cade4b0db6371a1b7d0accbceafab189ba12b4cd7665d`
+
+</details>

@@ -52,12 +52,13 @@ function binding(root, input, evaluateGateCheck) {
   const seal = runSealState(root, run.content);
   if (seal.status !== "valid") throw new Error("presentation_state_changed");
   if (input.candidateRevision) return buildRevisionPresentation(root, input, run, (base, contentDigest) => {
-    const { latest, damaged, reserved } = candidatePresentations(root, runId, gate, presentationId);
+    const { latest, damaged, highestUsed } = candidatePresentations(root, runId, gate, presentationId);
     const prior = latest?.record.candidate_revision;
-    // A damaged later record can still have a higher version that was shown.
+    // A lost later version can still have a higher number that was shown.
+    const highest = highestUsed(base ?? 0);
     const same = latest?.record.revision_id === revisionId && prior.content_digest === contentDigest
-      && prior.document_version >= reserved;
-    return { document_version: same ? prior.document_version : Math.max(base ?? 0, prior?.document_version ?? 0, reserved) + 1,
+      && prior.document_version >= highest;
+    return { document_version: same ? prior.document_version : highest + 1,
       sequence: (prior?.sequence ?? 0) + damaged + 1 };
   });
   const report = evaluateGateCheck(root, { runId, ...(language ? { presentationLanguage: language } : {}) });
@@ -227,59 +228,118 @@ export function validateRunPresentationRecord(root, { runId, gate, revisionId, p
 
 export const PRESENTATION_CATALOG_LIMITS = Object.freeze({ page_candidates: 16, record_files: 256, record_bytes: 1048576, directory_entries: 1024 });
 
-// The document stored beside a damaged record may already have been shown.
+// The document of a damaged or missing record may already have been shown.
 function storedRevisionHeading(path, id) {
   const file = join(path, id + '.document');
   if (!lstatSync(file, { throwIfNoEntry: false })?.isFile()) return null;
   const fd = openSync(file, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
   try {
     const head = Buffer.alloc(64);
-    return revisionHeading(head.toString('utf8', 0, readSync(fd, head, 0, head.length, 0)));
+    // A changed encoding mark or line end leaves the stated number readable.
+    return revisionHeading(head.toString('utf8', 0, readSync(fd, head, 0, head.length, 0)).replace(/^\uFEFF/u, '').replace('\r\n', '\n'));
   } finally { closeSync(fd); }
+}
+
+const REVISION_GATES = ['UR', 'PRD', 'SD', 'TP'];
+
+function storedText(path, id, kind, limit) {
+  const file = join(path, id + '.' + kind), stat = lstatSync(file, { throwIfNoEntry: false });
+  if (!stat?.isFile() || stat.size > limit) return null;
+  const fd = openSync(file, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
+  try { return readBoundedSnapshot(fd, fstatSync(fd), limit).toString('utf8'); } finally { closeSync(fd); }
+}
+
+// The proposal stored for a revision names its gate even without a record.
+function storedProposalGate(path, id) {
+  try {
+    const gate = JSON.parse(storedText(path, id, 'candidate', 1048576))?.sourceGate;
+    return REVISION_GATES.includes(gate) ? gate : null;
+  } catch (error) {
+    if (error instanceof SyntaxError) return null;
+    throw error;
+  }
+}
+
+// A changed or cut record proves nothing, but it can still show that it belongs
+// to a revision, and a number it still states may have been used.
+function storedRecordStatement(path, id) {
+  const text = storedText(path, id, 'json', 262144) ?? '';
+  const version = /"document_version"\s*:\s*([1-9][0-9]{0,5})(?=[\s,}])/u.exec(text);
+  return version || text.includes('"candidate_revision"')
+    ? { gate: /"gate"\s*:\s*"(UR|PRD|SD|TP)"/u.exec(text)?.[1], document_version: Number(version?.[1] ?? 0) } : null;
+}
+
+// The earliest time among the remaining files. Copying or damaging a file
+// normally makes it later, so an early time shows when the revision existed.
+function storedSince(path, id, kinds) {
+  return Math.min(...[...kinds].map(kind => Math.floor(lstatSync(join(path, id + '.' + kind)).mtimeMs)));
 }
 
 // The published envelope owns this ordinal, including after an abandoned edit.
 // The caller holds the Run lock when allocating the next occurrence.
-// A damaged record proves nothing and blocks nothing: it is skipped, but its
-// place and the version of its document are never given out again.
+// A damaged or missing record proves nothing and blocks nothing: it is skipped,
+// but its place and its version are never given out again while any file of that
+// revision remains. Every new version is higher than all before it. A revision
+// with an unreadable number is therefore covered by any later intact record. This
+// relies on the clock: a wrong time can hide a loss or skip further numbers.
+// Without one it is counted, as it can have used the next higher number.
 function candidatePresentations(root, runId, gate, excludeId) {
   const path = join(checkedRunDirectory(root, runId), 'control', 'presentations');
-  if (!existsSync(path)) return { latest: null, damaged: 0, reserved: 0 };
+  let latest = null, damaged = 0, known = 0, recorded = 0, entries = 0, bytes = 0, entry;
+  const sequences = new Set(), stored = new Map(), lost = [];
+  // A damaged record explains its own number only if no other version has that
+  // number and none is higher. Every other uncovered loss is counted.
+  const highestUsed = base => {
+    const floor = Math.max(base, known), open = lost.filter(row => row.since > recorded);
+    const explained = new Set(open.map(row => row.stated).filter(version => version > floor));
+    return Math.max(floor, ...lost.map(row => row.stated)) + open.length - explained.size;
+  };
+  const result = () => ({ latest, damaged, highestUsed });
+  if (!existsSync(path)) return result();
   directory(path);
   const dir = opendirSync(path);
-  let latest = null, damaged = 0, reserved = 0, entries = 0, bytes = 0, entry;
-  const sequences = new Set();
   try {
     while ((entry = dir.readSync())) {
       if (++entries > PRESENTATION_CATALOG_LIMITS.directory_entries) throw Error('presentation_catalog_directory_limit');
-      if (!entry.name.endsWith('.json')) continue;
-      const id = entry.name.slice(0, -5);
-      if (!UUID.test(id) || id === excludeId) continue;
-      bytes += lstatSync(join(path, entry.name)).size;
+      const [, id, kind] = /^(.+)\.(json|document|candidate|chat)$/u.exec(entry.name) ?? [];
+      if (!UUID.test(id ?? '') || id === excludeId) continue;
+      if (!stored.has(id)) stored.set(id, new Set());
+      stored.get(id).add(kind);
+    }
+  } finally { dir.closeSync(); }
+  for (const [id, kinds] of stored) {
+    let envelope;
+    if (kinds.has('json')) {
+      bytes += lstatSync(join(path, id + '.json')).size;
       if (bytes > PRESENTATION_CATALOG_LIMITS.record_bytes) throw Error('presentation_catalog_byte_limit');
-      let envelope;
       try { envelope = readPresentationEnvelope(root, runId, id); }
       catch (error) {
         // Only the content can be damaged. A failed or concurrent read is reported.
         if (error.syscall || error.message === 'presentation_state_changed') throw error;
       }
-      const record = envelope?.record;
-      if (validateRunPresentationEnvelope(envelope, { runId, gate: record?.gate, presentationId: id, revisionId: record?.revision_id }).reason) {
-        const heading = storedRevisionHeading(path, id);
-        // Without a readable document only a record that may belong to this gate counts.
-        if (heading ? heading.gate === gate : !record || record.candidate_revision && record.gate === gate) {
-          damaged++;
-          reserved = Math.max(reserved, heading?.document_version ?? 0);
-        }
-        continue;
-      }
-      if (!record.candidate_revision || record.gate !== gate) continue;
-      if (sequences.has(record.candidate_revision.sequence)) throw Error('presentation_binding_invalid');
-      sequences.add(record.candidate_revision.sequence);
-      if (!latest || latest.record.candidate_revision.sequence < record.candidate_revision.sequence) latest = envelope;
     }
-  } finally { dir.closeSync(); }
-  return { latest, damaged, reserved };
+    const record = envelope?.record;
+    if (validateRunPresentationEnvelope(envelope, { runId, gate: record?.gate, presentationId: id, revisionId: record?.revision_id }).reason) {
+      const heading = storedRevisionHeading(path, id), stated = heading ? null : storedRecordStatement(path, id);
+      // Ordinary decision cards have neither a proposal nor a delivery mark.
+      const revision = heading || stated || record?.candidate_revision || kinds.has('candidate') || kinds.has('chat');
+      if (!revision && !kinds.has('json')) continue;
+      // Without a readable gate the remains may belong to this gate and count.
+      const owner = heading?.gate ?? storedProposalGate(path, id) ?? stated?.gate ?? REVISION_GATES.find(name => name === record?.gate);
+      if (owner && owner !== gate || record && !revision) continue;
+      damaged++;
+      if (heading) known = Math.max(known, heading.document_version);
+      else if (revision) lost.push({ since: storedSince(path, id, kinds), stated: stated?.document_version ?? 0 });
+      continue;
+    }
+    if (!record.candidate_revision || record.gate !== gate) continue;
+    if (sequences.has(record.candidate_revision.sequence)) throw Error('presentation_binding_invalid');
+    sequences.add(record.candidate_revision.sequence);
+    known = Math.max(known, record.candidate_revision.document_version);
+    recorded = Math.max(recorded, Date.parse(record.created_at));
+    if (!latest || latest.record.candidate_revision.sequence < record.candidate_revision.sequence) latest = envelope;
+  }
+  return result();
 }
 export const latestCandidatePresentation = (root, runId, gate) => candidatePresentations(root, runId, gate).latest;
 

@@ -1,0 +1,26 @@
+## Nutzeranforderungen prüfen und entscheiden
+
+UR: Restore docs/01-framework-ueberblick.md to the AGDF framework overview
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Problem: `docs/01-framework-ueberblick.md` enthält seit Commit `f594e63f` vom 26.09.2026 ein Diskussionspapier zu MGDF und Baufinanzierung statt des AGDF-Überblicks. README, Manifest und beide Handbücher verlinken die Seite weiter als Framework-Überblick.
+- Ziel: Wer den bestehenden Links folgt, findet wieder den AGDF-Framework-Überblick, mit sichtbaren Bildern.
+- Betroffene Nutzer: Leser der AGDF-Dokumentation und alle, die sie pflegen.
+- Umfang: Text aus Commit `6593d25c` vom 07.09.2026 wiederherstellen und darin sechs Bildpfade von `../assets/` auf `assets/` korrigieren. Es ändert sich nur diese eine Datei.
+- Nicht enthalten: keine inhaltliche Aktualisierung des alten Textes, keine Reparatur der übrigen defekten Links, kein Umzug des MGDF-Papiers, kein Commit und kein Push.
+- Abnahmesignale: Titel „Framework-Überblick“, kein „MGDF“ mehr im Text, gegenüber `6593d25c` weichen nur die sechs Bildpfade ab, alle Links und Bilder der Seite lösen auf, der bestehende Doku-Test läuft durch.
+- Maßgebliche Quellen: Git-Commit `6593d25c`, die Bilder unter `docs/assets/` und die Seiten, die auf den Überblick verweisen.
+- Risiken und offene Punkte: Dass die Ersetzung ein Versehen war, ist eine Annahme. Der alte Text kann in Details überholt sein; er nennt zum Beispiel sechs Architekturdiagramme, heute sind es zehn. Das MGDF-Papier bleibt in der Git-Historie und als Kopie in einem archivierten Run erhalten.
+- Nächster Schritt: Nach der Freigabe wird der kleinste ausreichende Umsetzungsweg gewählt und die Datei wiederhergestellt.
+
+Bestehende Owner prüfen und den angemessenen Lieferweg wählen; die Implementierung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: UR.
+
+### Fassung und Quellen
+
+Run: `run-b1da99ca-69a5-4aca-b86c-3d5d7cded1f3` · Nutzeranforderungen · Revision: `40b9d091-a43b-4464-8b6d-64d8f5b1583a`
+
+SHA-256: `sha256:a099dcfb33896bd7d76b0ea655dcbb6671a8443bc658b5a04a7a364c6a774fb4`

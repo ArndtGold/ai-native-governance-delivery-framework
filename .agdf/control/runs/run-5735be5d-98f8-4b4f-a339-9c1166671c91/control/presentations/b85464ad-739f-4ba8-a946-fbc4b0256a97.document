@@ -1,0 +1,26 @@
+## Lösungsdesign prüfen und entscheiden
+
+SD: Companion activity structure slice
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Ziel: Die vier Strukturen des Slices existieren jeweils genau einmal, ohne dass sich Verhalten, Speicherformat oder Hook-Ereignisse ändern.
+- Umfang: Aktivitätsregeln wandern nach packages/core/lib/companion/activity.js und werden statisch importiert; die Claude-Companion behält eine byte-identische, geprüfte Kopie; die Control-UI importiert das Core-Modul; das Codex-Hook-Profil entsteht aus plugins/agdf/scripts/codex-companion-hooks.mjs für Paketbau und Integritätsprüfung; ein gemeinsamer Warte-Helfer in owned-file-lock.js bedient Journal und Aktivitätsspeicher; das Lesen des Aktivitätsspeichers weist Links auf allen Plattformen zurück.
+- Entscheidungen: Ort der Aktivitätsregeln und des Hook-Profils sind festgelegt; Branch und Reihenfolge der abgeleiteten Aktualisierungen entscheidet der TP.
+- SDD-001: Kanonische Aktivitätsregeln im Core mit statischem Import; Bindung companionActivityURL, Sonderkopie, Manifest-Eintrag für den dynamischen Import und die Copilot-Kopie entfallen.
+- SDD-002: Die Companion-Kopie bleibt byte-identisch und wird im Integritätstest und in der Laufzeitprüfung gegen die Core-Datei verglichen.
+- SDD-003: Die Control-UI importiert das Core-Modul; Typdeklaration und UI-Digest folgen dem neuen Pfad.
+- SDD-004: Ein ausgeliefertes Modul neben der Integritätsprüfung liefert die vollständige Codex-Hook-Konfiguration für Paketbau und Prüfung.
+- SDD-005: withOwnedFileLockWait wartet begrenzt auf einen lebenden Sperrinhaber; Journal und Aktivitätsspeicher behalten ihr jeweiliges Fehlerergebnis; die exakte Copilot-Baseline wird begründet angehoben.
+- SDD-006: Der Aktivitätsspeicher wird vor dem Öffnen auf Links geprüft und nach dem Öffnen über die Dateiidentität abgeglichen; ein Link wird weder gelesen noch überschrieben.
+
+Den Aufgaben- und Testplan entwerfen; die Implementierung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: SD.
+
+### Fassung und Quellen
+
+Run: `run-5735be5d-98f8-4b4f-a339-9c1166671c91` · Lösungsdesign · Revision: `eb690492-13f7-4ae4-9073-f9ad4cdafa76`
+
+SHA-256: `sha256:1995d8e06c23ae7ae21ff4e9e9a7f4069504a0c2d2c58e4c96e9ca1274dbe909`

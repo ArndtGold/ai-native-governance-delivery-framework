@@ -1,0 +1,34 @@
+## Aufgaben- und Testplan prüfen und entscheiden
+
+TP: Independent verification of critical changes across a pull request
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Ziel: Kritische Änderungen unabhängig prüfen und den Aufwand für unkritische Änderungen klein halten.
+- Umfang: Acht Aufgaben verbinden die gemeinsamen Prüfregeln, den Skill `independent-verification`, die Prüfung der Nachweise beim Speichern, QA, Paketierung und die Beurteilung des gesamten MR. Die 23 Szenarien nutzen gemeinsame Testläufe.
+- AC-001: Ein Gegenbeispiel muss zeigen, warum ein gültiger Anfang des Archivindex keine Aussage über spätere Einträge erlaubt.
+- AC-002: Unterbrochene Wiederherstellung, erneuter Versuch, widersprüchliche Eigentumsnachweise und ein echter Teilschreibvorgang werden an getrennten Testdaten geprüft.
+- AC-003: Anzeige und gespeicherter Freigabebeleg müssen Version 4 zeigen. Im gerenderten Dokument müssen beide Überschriften außerhalb des Codeblocks stehen.
+- AC-004: Der Prüfagent leitet das Soll vor der Bewertung des Autors ab. Er prüft präventiv ein Gegenbeispiel und nach einer Korrektur den ursprünglichen Fehlerfall. Geprüfter Stand, Unabhängigkeit und Nebenwirkungen müssen belegt sein. Ein weiterer Versuch ist nur nach einer bestätigten vorübergehenden Störung erlaubt.
+- AC-005: Die Übergabe prüft alle Beiträge und ihre Wechselwirkungen gegen den tatsächlichen Zielbranch, den aktuellen Stand und die erforderlichen CI-Ergebnisse.
+- AC-006: Die MR-Beschreibung wird auch nach reinen Textänderungen geprüft. Bei `ino = 0` müssen die Schreibverweigerung, das unveränderte Ziel und die Bereinigung belegt sein.
+- AC-007: Unkritische Änderungen erhalten keinen zusätzlichen Prüfagenten und keine zusätzliche Testsuite. Zusammenhängende kritische Fälle werden gebündelt. Pflichtprüfungen bleiben bestehen.
+- Entscheidungen: Zur Einführung prüfen wir die vier Fehler aus MR #101 jeweils vor und nach ihrer Korrektur. Den Versionsfall delegieren wir einmal in Codex und einmal in Claude Code. Diese Erprobung wird bei späteren Routineänderungen nicht wiederholt.
+- Risiken: Ohne ausreichenden Nachweis bleibt die betroffene Aussage offen. Die Tests und die echten Agentenaufträge stehen noch aus. Die Freigabe betrifft den Aufgaben- und Testplan. Sie erteilt keine Merge- oder Release-Freigabe.
+
+Die Brownfield-Analyse vor der Implementierung durchführen; die Implementierung startet nur nach bestandenem Ergebnis.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: TP.
+
+Aufgaben- und Testplan · Fassung 1
+
+<details><summary>Technische Details</summary>
+
+Run-ID: `run-6bfe6b00-a185-4d8f-9dc7-9da5a2f5dd25`
+
+Revision: `47454fa2-3e89-4952-a6cc-af5f63033adc`
+
+SHA-256: `sha256:829ccfe3373f7128b2ae3f83ff04667bc15d057c229d630f62d528907550416d`
+
+</details>

@@ -1,0 +1,34 @@
+## Lösungsdesign prüfen und entscheiden
+
+SD: Independent verification of critical changes across a pull request
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Ziel: `independent-verification` soll kritische Änderungen präventiv auf Fehler prüfen und nach einer Korrektur den ursprünglichen Fehlerfall erneut testen.
+- Umfang: Nur bei einer kritischen Änderung beauftragt `code-review` einen separaten, unbeteiligten Agenten. Für Codex und Claude Code gelten dieselben Regeln. `code-review` bewertet die Beobachtungen. Die technische QA-Entscheidung bleibt bei `qa-gate`.
+- Entscheidungen: SDD-001 bis SDD-004 regeln Gegenbeispiele, unabhängige Prüfung, Nachweise und die nächste Aktion. SDD-005 bindet die Empfehlung an den MR. SDD-006 begrenzt Aufwand und Wiederholung. SDD-007 verankert den Skill in beiden Paketen.
+- AC-001: Entwurf und Aufgabenplan zeigen, welcher konkrete Fall eine Annahme widerlegen würde und woran man den Fehler erkennt.
+- AC-002: Bei zusammenhängenden Fehlern prüfen wir auch den Abbruch während der Wiederherstellung, den nächsten Versuch und den Zustand der Daten.
+- AC-003: QA vergleicht jede kritische Testaussage mit dem tatsächlichen Ergebnis. Eine korrekte Anzeige allein belegt zum Beispiel noch keinen korrekten Freigabebeleg.
+- AC-004: Der Prüfagent startet mit frischem Kontext. Er leitet das Soll aus der Anforderung ab, bevor er die Einschätzung des Autors erhält. Präventiv prüft er ein Gegenbeispiel, korrektiv wiederholt er den Fehlerfall. Er beobachtet Ergebnis und betroffene Nebenwirkungen und gleicht den Stand vor und nach der Prüfung ab.
+- AC-005: Vor einer Merge-Empfehlung prüfen wir alle Änderungen zusammen gegen den tatsächlichen Zielbranch. Ändert sich der Stand, prüfen wir erneut, welche Aussagen betroffen sind.
+- AC-006: Ändert sich nur die MR-Beschreibung, gleichen wir die Aussagen mit den gültigen Nachweisen ab. Ein Widerspruch wie das Schreibversprechen bei `ino = 0` verhindert die Empfehlung.
+- AC-007: Fünf Fragen betreffen Daten, Wiederherstellung, Berechtigungen und Entscheidungen, Akzeptanzkriterien sowie tragende Nachweise. QA hinterfragt die Einstufung. Zusammenhängende kritische Fälle werden gebündelt. Unkritische Änderungen lösen keinen Zusatzauftrag und keine zusätzliche Testsuite aus. Pflichtprüfungen bleiben bestehen.
+- Risiken: Vor dem Auftrag werden Agent, Skill, Zugriff und Berechtigungen geprüft. Nur bei einer bestätigten vorübergehenden Störung ist ein weiterer Versuch zulässig. Fehlt der Nachweis, bleibt die betroffene Aussage offen. Unabhängige Arbeiten laufen weiter. Zur Einführung sind die vier Fehler aus MR #101 samt Korrekturen und je eine echte Delegation in Codex und Claude Code vorgesehen. Umsetzung und Erprobung stehen aus.
+
+Den Aufgaben- und Testplan entwerfen; die Implementierung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: SD.
+
+Lösungsdesign · Fassung 5
+
+<details><summary>Technische Details</summary>
+
+Run-ID: `run-6bfe6b00-a185-4d8f-9dc7-9da5a2f5dd25`
+
+Revision: `b328d46f-6241-4ffa-af7a-1173594489b0`
+
+SHA-256: `sha256:a17ecb3456d12d8f59926dfb8a6c5d87497b36176e1577ce8a7a27194c74a665`
+
+</details>

@@ -1,6 +1,6 @@
 ---
 name: delivery-path-search
-description: "Use this skill for this scope: high-impact planning decisions with several plausible next delivery steps before implementation. Boundary: read-only advisory search; never grants gate permission or replaces gate-check. The requested effect, not discovery, decides AGDF activation."
+description: "Use this skill: high-impact planning decisions with several plausible next delivery steps before implementation (read-only advisory search; never grants gate permission or replaces gate-check). The requested effect, not discovery, decides AGDF activation."
 ---
 
 # Delivery Path Search

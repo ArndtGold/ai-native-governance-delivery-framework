@@ -1,0 +1,33 @@
+## Produktanforderungen prüfen und entscheiden
+
+PRD: Independent verification of critical fixes across a pull request
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Ziel: Vor dem Merge erkennen, welche Aussagen belegt sind, wer wesentliche Korrekturen geprüft hat und welche Risiken im gesamten MR offenbleiben.
+- Umfang: Die bestehenden Prüfungen vom Entwurf bis zur Übergabe schärfen. Die vier Fälle aus MR #101 dienen als Maßstab. Kein neues Gate, keine Änderung an 0.33.1 und kein pauschaler Kompletttest.
+- AC-001: Für jede folgenreiche Annahme prüfen Entwurf und Aufgabenplan ein Gegenbeispiel anhand der Anforderung.
+- AC-002: Nach Abbruch und einmaligem `EBUSY` muss der nächste Wiederherstellungsversuch gelingen. Widersprüchliche Archivdaten dürfen keine Löschung auslösen. Ein unvollständiger Schreibvorgang bleibt behebbar.
+- AC-003: QA prüft das tatsächliche Ergebnis. Anzeige und Freigabebeleg müssen beide Version 4 zeigen. Nach dem Seitenumbruch müssen beide Überschriften außerhalb des Codeblocks erscheinen.
+- AC-004: Eine andere Person oder ein separat beauftragter Agent prüft den genauen Änderungsstand, den ursprünglichen Fehler und Nebenwirkungen. Wer an der Korrektur oder am entscheidenden Nachweis mitgeschrieben hat, zählt dafür nicht.
+- AC-005: Den gesamten MR über alle Runs gegen den tatsächlichen Zielbranch prüfen. Ändert sich einer der beiden Stände, die betroffenen Aussagen neu bewerten.
+- AC-006: Die MR-Beschreibung mit Verhalten, Tests und Grenzen abgleichen. Bei `ino = 0` verweigert AGDF das Schreiben und hinterlässt keine temporären Dateien. Ein gegenteiliges Versprechen verhindert die Merge-Empfehlung.
+- AC-007: Ein Tippfehler ohne Bedeutungsänderung erfordert keine unabhängige Nachprüfung. Eine geänderte Testaussage, die einen kritischen Befund abschließen soll, schon. Weiter gültige Nachweise bleiben nutzbar.
+- Entscheidungen: Wesentlich sind Auswirkungen auf Abnahme, Daten, Wiederherstellung, Berechtigungen, Nutzerentscheidungen oder deren Nachweis. Ohne unabhängige Prüfung bleibt der Befund mit nächstem Schritt offen. QA kann dann kein positives technisches Urteil abgeben. Eine uneingeschränkte Merge-Empfehlung entfällt. Umsetzung und Release bleiben offen.
+
+Das Lösungsdesign entwerfen; die Implementierung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: PRD.
+
+Produktanforderungen · Fassung 1
+
+<details><summary>Technische Details</summary>
+
+Run-ID: `run-6bfe6b00-a185-4d8f-9dc7-9da5a2f5dd25`
+
+Revision: `0bbf64dc-6983-449a-a5cf-22997b2a7d1f`
+
+SHA-256: `sha256:dbab73b0626edb137e5c90fe6c50e3d555b38e35a4c31f2acbef85da2cc99306`
+
+</details>

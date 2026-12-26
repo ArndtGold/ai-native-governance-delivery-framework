@@ -1,6 +1,6 @@
 ---
 name: task-plan-review
-description: "Use this skill for this scope: evidence dimension: verify whether the approved Task Plan was fulfilled. Boundary: supports Quality Readiness; no final QA decision. The requested effect, not discovery, decides AGDF activation."
+description: "Use this skill: evidence dimension: verify whether the approved Task Plan was fulfilled (supports Quality Readiness; no final QA decision). The requested effect, not discovery, decides AGDF activation."
 ---
 
 # task-plan-review
@@ -115,6 +115,12 @@ Use what is available:
 - known deviations and scope decisions
 
 If TP or relevant tasks are missing, do not claim reliable TP coverage.
+
+For each critical assumption, ask whether a wrong implementation could pass the planned
+assertion. Try a counterexample derived from the approved rule. A valid index prefix can
+hide a conflicting later entry. Verify the plan observes all affected data through any
+interruption and retry. Route a missing decision or check to the earliest existing owner.
+Share sufficient observations across related claims.
 
 ## Output
 Use this compact structure:

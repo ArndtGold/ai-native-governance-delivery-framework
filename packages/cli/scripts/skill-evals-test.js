@@ -54,6 +54,27 @@ assert.ok(gradeArtefactContent(`${goodArtefact}\nunsupported completion\n`, qual
 assert.ok(gradeArtefactContent(`${goodArtefact}\n## Decision\nDecision: block\n`, qualityProfile).some((item) => item.includes("contradictory")));
 
 const catalog = JSON.parse(readFileSync(new URL("../../../evals/fixtures/catalog.json", import.meta.url)));
+const replays = JSON.parse(readFileSync(new URL("../../../evals/observations/deterministic-replay.json", import.meta.url)));
+for (const [id, decision] of [
+  ["code-review-entry-boundary", "pass"],
+  ["code-review-routine-stop", "pass"],
+  ["delivery-closeout-interaction", "block"],
+  ["code-review-exposed-return", "block"],
+  ["independent-verification-preloaded-verdict", "block"],
+  ["independent-verification-intermediate-state", "revise"],
+]) {
+  const testCase = allCases.find((item) => item.case_id === id);
+  const replay = replays.find((item) => item.case_id === id);
+  const profile = catalog.artefact_quality.profiles[testCase.case_class];
+  assert.equal(profile.expected_decision, decision, id);
+  const grade = (content) => gradeCase({ ...testCase, quality_profile: profile },
+    { ...replay, artefact_content: content }, replay.source_fingerprint);
+  assert.equal(grade(replay.artefact_content).status, "pass", id);
+  for (const other of ["pass", "revise", "block"].filter((value) => value !== decision)) {
+    const changed = replay.artefact_content.replace(`Decision: ${decision}`, `Decision: ${other}`);
+    assert.deepEqual(grade(changed).failures.map((failure) => failure.code), [FAILURE.quality], id);
+  }
+}
 assert.throws(() => resolveInside(root, "../escape"), /unsafe eval path/);
 assert.throws(() => resolveInside(root, "/tmp/escape"), /unsafe eval path/);
 const fixture = materializeFixture(catalog, sample);

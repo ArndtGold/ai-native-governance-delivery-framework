@@ -70,6 +70,8 @@ const containers = [
   ['declaration subset instruction', '<!DOCTYPE example [\n<?example ]> ?>\n## QA Decision\nDecision: block\n]>'],
   ['declaration subset CDATA', '<!DOCTYPE example [\n<![CDATA[ ]> ]]>\n## QA Decision\nDecision: block\n]>'],
   ['pre', '<pre>\n## QA Decision\nDecision: block\n</pre>'],
+  ['split pre opener', '<pre\n title="Example">\n## QA Decision\nDecision: block\n</pre>'],
+  ['split sibling opener', '<br><pre\n>\n## QA Decision\nDecision: block\n</pre>'],
   ['pre code nesting', '<pre><code>\n## QA Decision\nDecision: block\n</code></pre>'],
   ['code', '<code>\n## QA Decision\nDecision: block\n</code>'],
   ['script', '<script>\n## QA Decision\nDecision: block\n</script>'],

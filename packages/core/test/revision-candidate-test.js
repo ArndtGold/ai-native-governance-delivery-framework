@@ -14,6 +14,7 @@ import { createRunMaterialStore } from '../lib/control-state/run-material.js';
 import { observeDecisionContent } from '../lib/control-evaluation/decision-content-readiness.js';
 import { readArtefactHeading } from '../lib/control-evaluation/run-state.js';
 import { readSourceRevisions } from '../lib/control-state/run-source-revisions.js';
+import { revisionHeading } from '../lib/control-state/revision-presentation.js';
 import { validateRevisionHistory } from '../lib/control-state/run-revision-history.js';
 import { runSealState } from '../lib/control-state/run-seal.js';
 
@@ -238,10 +239,271 @@ test('returning to older content after a damaged record keeps the higher number 
   const repeated = prepared('SD', edited('SD'));
   assert.equal(repeated.record.document_version, 4);
   (await deliver(repeated)).delivery.close();
-  const result = approve(approval(repeated));
+  const command = approval(repeated);
+  const result = approve(command);
   assert.equal(result.outcome, 'accepted', JSON.stringify(result));
   assert.equal(result.family_result.document_version, 4);
+  const history = readSourceRevisions(runText());
+  assert.equal(history.valid, true);
+  const receipts = history.receipts.filter(row => row.replacement?.approval_id === command.operation_id);
+  assert.equal(receipts.length, 1);
+  assert.equal(receipts[0].replacement.presentation_id, repeated.id);
+  assert.equal(receipts[0].replacement.document_version, 4);
   assert.equal(runSealState(root, runText()).status, 'valid');
+});
+
+// Every way to lose the record of a shown version while some of its files remain.
+const stored = (item, kind) => join(presentations(), item.id + '.' + kind);
+const LOSSES = {
+  'record deleted': item => fs.rmSync(stored(item, 'json')),
+  'record and document deleted': item => { for (const kind of ['json', 'document']) fs.rmSync(stored(item, kind)); },
+  'record emptied, document deleted': item => { fs.writeFileSync(stored(item, 'json'), ''); fs.rmSync(stored(item, 'document')); },
+  'record and document emptied': item => { for (const kind of ['json', 'document']) fs.writeFileSync(stored(item, kind), ''); },
+  'only the proposal left': item => { for (const kind of ['json', 'document', 'chat']) fs.rmSync(stored(item, kind)); },
+  'only the delivery mark left': item => { for (const kind of ['json', 'document', 'candidate']) fs.rmSync(stored(item, kind)); },
+  'unbound record, damaged proposal, no document': item => { fs.writeFileSync(stored(item, 'json'), '{"record":{}}');
+    fs.writeFileSync(stored(item, 'candidate'), '{'); fs.rmSync(stored(item, 'document')); },
+};
+for (const [loss, lose] of Object.entries(LOSSES)) test('the number of a shown version stays reserved: ' + loss, async () => {
+  const show = async item => { const { delivery, pages } = await deliver(item); delivery.close(); return pages[0].text.split('\n')[0]; };
+  for (const next of ['\nNew content.\n', '']) {
+    run.restore(PHASE);
+    assert.equal(await show(prepared('SD', edited('SD'))), '# SD · Version 2');
+    const lost = prepared('SD', edited('SD') + '\nLater version.\n');
+    assert.equal(await show(lost), '# SD · Version 3');
+    lose(lost);
+    const left = fs.readdirSync(presentations()).filter(name => name.startsWith(lost.id)).sort();
+    // An empty addition returns to the content of version 2.
+    const following = prepared('SD', edited('SD') + next);
+    assert.equal(await show(following), '# SD · Version 4');
+    const repeated = prepared('SD', edited('SD') + next);
+    assert.equal(await show(repeated), '# SD · Version 4');
+    // One loss is skipped once, not again at every following version.
+    if (next) assert.equal(prepared('SD', edited('SD') + '\nFurther content.\n').record.document_version, 5);
+    else {
+      const command = approval(repeated), result = approve(command);
+      assert.equal(result.outcome, 'accepted', JSON.stringify(result));
+      const history = readSourceRevisions(runText());
+      assert.equal(history.valid, true);
+      assert.deepEqual(history.receipts.filter(row => row.replacement?.approval_id === command.operation_id)
+        .map(row => [row.replacement.presentation_id, row.replacement.document_version]), [[repeated.id, 4]]);
+      assert.equal(runSealState(root, runText()).status, 'valid');
+    }
+    assert.deepEqual(fs.readdirSync(presentations()).filter(name => name.startsWith(lost.id)).sort(), left, 'Nothing lost is restored or removed');
+  }
+});
+
+test('several lost versions are all skipped, also after a skipped number', () => {
+  run.restore(PHASE);
+  const version = text => prepared('SD', edited('SD') + '\n' + text + '\n'), lose = LOSSES['record and document deleted'];
+  assert.equal(version('A').record.document_version, 2);
+  const lost = [version('B'), version('C')];
+  assert.deepEqual(lost.map(item => item.record.document_version), [3, 4]);
+  lost.forEach(lose);
+  const next = version('D');
+  assert.equal(next.record.document_version, 5);
+  lose(next);
+  assert.equal(version('E').record.document_version, 6);
+  assert.equal(version('F').record.document_version, 7);
+});
+
+test('a remaining revision heading ends at a line break or EOF, never inside another field', () => {
+  for (const ending of ['', ' ', '\r', '\n', ' \t\r\nbody']) {
+    assert.deepEqual(revisionHeading('# SD · Fassung 13' + ending), { gate: 'SD', document_version: 13 });
+  }
+  for (const value of ['0', '01', '1234567', '3.2', '3 text', '']) {
+    assert.equal(revisionHeading('# SD · Version ' + value), null);
+  }
+});
+
+test('later loss of a surviving heading cannot free a number allocated across earlier losses', async () => {
+  const show = async text => {
+    const item = prepared('SD', edited('SD') + '\n' + text + '\n');
+    const { pages, delivery } = await deliver(item);
+    delivery.close();
+    assert.equal(pages[0].text.split('\n')[0], '# SD · Version ' + item.record.document_version);
+    return item;
+  };
+  for (const variant of ['return', 'new', 'truncated', 'delayed', 'heading', 'heading-only']) {
+    const keepFirst = variant !== 'new';
+    const delayed = variant === 'delayed' || variant === 'heading';
+    run.restore(PHASE);
+    if (keepFirst) await show('A');
+    const b = await show('B'), c = await show('C');
+    if (variant === 'heading' || variant === 'heading-only') {
+      for (const kind of ['json', 'candidate', 'chat']) fs.unlinkSync(stored(b, kind));
+      const path = stored(b, 'document'), heading = '# SD · Version 3';
+      fs.truncateSync(path, variant === 'heading-only' ? Buffer.byteLength(heading) : fs.statSync(path).size - 17);
+      assert.equal(fs.readFileSync(path, 'utf8').split('\n')[0], heading);
+    } else if (variant === 'truncated' || variant === 'delayed') {
+      // The last B file now looks newer than C, but still identifies a revision.
+      for (const kind of ['document', 'candidate', 'chat']) fs.unlinkSync(stored(b, kind));
+      const path = stored(b, 'json'), original = fs.readFileSync(path, 'utf8');
+      const cut = original.slice(0, original.indexOf('"candidate_revision"') + 40);
+      assert.match(cut, /"candidate_revision"/u);
+      assert.doesNotMatch(cut, /"document_version"/u);
+      fs.writeFileSync(path, cut);
+    } else LOSSES['record and document deleted'](b);
+    if (!delayed) LOSSES['record deleted'](c);
+    const d = await show('D');
+    assert.ok(d.record.document_version > c.record.document_version);
+    if (delayed) LOSSES['record deleted'](c);
+    fs.unlinkSync(stored(c, 'document'));
+    LOSSES['record and document deleted'](d);
+    for (const item of variant === 'return' || variant === 'new' ? [b, c, d] : [c, d]) {
+      assert.equal(JSON.parse(fs.readFileSync(stored(item, 'candidate'), 'utf8')).sourceGate, 'SD');
+      assert.equal(JSON.parse(fs.readFileSync(stored(item, 'chat'), 'utf8')).presentation_id, item.id);
+    }
+    const text = keepFirst ? 'A' : 'E';
+    const next = await show(text), version = next.record.document_version;
+    assert.ok(version > d.record.document_version, 'a different proposal needs a fresh number');
+    const repeat = await show(text);
+    assert.equal(repeat.record.document_version, version);
+    const command = approval(repeat);
+    assert.equal(approve(command).outcome, 'accepted');
+    const history = readSourceRevisions(runText());
+    assert.equal(history.valid, true);
+    assert.deepEqual(history.receipts.filter(row => row.replacement?.approval_id === command.operation_id)
+      .map(row => [row.replacement.presentation_id, row.replacement.document_version]), [[repeat.id, version]]);
+    assert.equal(runSealState(root, runText()).status, 'valid');
+    assert.equal((await show('F')).record.document_version, version + 1);
+  }
+});
+
+test('a lost first version is skipped and other documents keep their numbers', () => {
+  run.restore(PHASE);
+  const lost = prepared('SD', edited('SD'));
+  assert.equal(lost.record.document_version, 2);
+  LOSSES['record and document deleted'](lost);
+  assert.equal(prepared('TP', edited('TP')).record.document_version, 2);
+  assert.equal(prepared('SD', edited('SD')).record.document_version, 3);
+  assert.equal(prepared('SD', edited('SD') + '\nLater version.\n').record.document_version, 4);
+});
+
+test('a number left free by a completely deleted version hides no other loss', () => {
+  const version = text => prepared('SD', edited('SD') + '\n' + text + '\n'), number = item => item.record.document_version;
+  const erase = item => fs.readdirSync(presentations()).filter(name => name.startsWith(item.id)).forEach(name => fs.rmSync(join(presentations(), name)));
+  const lose = LOSSES['record and document deleted'];
+  run.restore(PHASE);
+  const [first, , third] = [version('A'), version('B'), version('C')];
+  assert.equal(number(third), 4);
+  erase(first); lose(third);
+  assert.equal(number(version('D')), 5);
+  assert.equal(number(version('E')), 6);
+  run.restore(PHASE);
+  version('A');
+  const second = version('B'); lose(second);
+  assert.equal(number(version('C')), 4);
+  erase(second);
+  const fourth = version('D');
+  assert.equal(number(fourth), 5);
+  lose(fourth);
+  assert.equal(number(version('E')), 6);
+});
+
+test('a number that a damaged file still states stays reserved', () => {
+  const version = text => prepared('SD', edited('SD') + '\n' + text + '\n'), number = item => item.record.document_version;
+  const alone = item => { for (const kind of ['document', 'candidate', 'chat']) fs.rmSync(stored(item, kind), { force: true }); };
+  const change = edit => item => { alone(item); fs.writeFileSync(stored(item, 'json'), edit(fs.readFileSync(stored(item, 'json'), 'utf8'))); };
+  // Nothing remains of version 3, so only the stated number leads to 5.
+  for (const damage of [change(text => text.replace(/"digest": "sha256:./u, '$&0')), change(text => text.slice(0, -20)),
+    item => fs.rmSync(stored(item, 'json'))]) {
+    run.restore(PHASE);
+    version('A');
+    const second = version('B'), third = version('C');
+    assert.equal(number(third), 4);
+    for (const kind of ['json', 'document', 'candidate', 'chat']) fs.rmSync(stored(second, kind), { force: true });
+    damage(third);
+    assert.equal(prepared('TP', edited('TP')).record.document_version, 2);
+    assert.equal(number(version('D')), 5);
+    assert.equal(number(version('E')), 6);
+  }
+});
+
+test('a wrong statement in a damaged file never frees a shown number', () => {
+  const version = text => prepared('SD', edited('SD') + '\n' + text + '\n'), number = item => item.record.document_version;
+  const record = item => fs.readFileSync(stored(item, 'json'), 'utf8');
+  const alone = item => { for (const kind of ['document', 'candidate', 'chat']) fs.rmSync(stored(item, kind), { force: true }); };
+  // The gate is unreadable, the stated number is too low, or another record took its place.
+  for (const damage of [(first, item) => record(item).replace('"gate": "SD"', '"gate": "SX"'),
+    (first, item) => record(item).replace('"document_version": 3', '"document_version": 2'), first => record(first)]) {
+    run.restore(PHASE);
+    const first = version('A'), lost = version('B');
+    assert.equal(number(lost), 3);
+    const text = damage(first, lost);
+    assert.notEqual(text, record(lost));
+    alone(lost); fs.writeFileSync(stored(lost, 'json'), text);
+    assert.equal(number(version('C')), 4);
+    assert.equal(number(version('D')), 5);
+  }
+  // A record that no longer states its number still shows that a version was lost.
+  for (const damage of [text => text.slice(0, text.indexOf('"candidate_revision"') + 40),
+    text => text.slice(0, text.indexOf('"document_version": 3') + 21), text => text.replace('"document_version": 3', '"document_version": x')]) {
+    run.restore(PHASE);
+    version('A');
+    const lost = version('B'), text = record(lost);
+    alone(lost); fs.writeFileSync(stored(lost, 'json'), damage(text));
+    assert.equal(prepared('TP', edited('TP')).record.document_version, 2);
+    assert.equal(number(version('C')), 4);
+    assert.equal(number(version('D')), 5);
+  }
+  // Two damaged records that state the same number are still two versions.
+  run.restore(PHASE);
+  version('A');
+  const pair = [version('B'), version('C')], same = record(pair[0]).slice(0, -20);
+  for (const item of pair) { alone(item); fs.writeFileSync(stored(item, 'json'), same); }
+  assert.equal(number(version('D')), 5);
+  // The document alone still names its version after a change of its encoding.
+  for (const change of [text => text.replaceAll('\n', '\r\n'), text => String.fromCharCode(0xFEFF) + text]) {
+    run.restore(PHASE);
+    version('A');
+    const lost = version('B'), text = fs.readFileSync(stored(lost, 'document'), 'utf8');
+    for (const kind of ['json', 'candidate', 'chat']) fs.rmSync(stored(lost, kind), { force: true });
+    fs.writeFileSync(stored(lost, 'document'), change(text));
+    assert.equal(number(version('C')), 4);
+  }
+  // An intact document names its version, whatever the damaged record states.
+  run.restore(PHASE);
+  version('A');
+  const kept = version('B');
+  fs.writeFileSync(stored(kept, 'json'), record(kept).replace('"document_version": 3', '"document_version": 999'));
+  assert.equal(number(version('C')), 4);
+});
+
+test('a later change to a remaining file does not skip a covered number again', () => {
+  run.restore(PHASE);
+  const version = text => prepared('SD', edited('SD') + '\n' + text + '\n');
+  const lost = version('A'); LOSSES['record emptied, document deleted'](lost);
+  assert.equal(version('B').record.document_version, 3);
+  const later = new Date(Date.now() + 60000);
+  fs.utimesSync(stored(lost, 'json'), later, later);
+  assert.equal(version('C').record.document_version, 4);
+});
+
+test('one lost version is not skipped again after each approval', async () => {
+  run.restore(PHASE);
+  LOSSES['record and document deleted'](prepared('SD', edited('SD') + '\nLost.\n'));
+  const numbers = [];
+  for (const text of ['One', 'Two', 'Three']) {
+    const item = prepared('SD', edited('SD') + '\n' + text + '\n');
+    const { delivery } = await deliver(item); delivery.close();
+    const result = approve(approval(item));
+    assert.equal(result.outcome, 'accepted', JSON.stringify(result));
+    numbers.push(item.record.document_version);
+  }
+  assert.deepEqual(numbers, [3, 4, 5]);
+});
+
+test('files restored with a later time cost one number at most', () => {
+  run.restore(PHASE);
+  const version = text => prepared('SD', edited('SD') + '\n' + text + '\n');
+  const lost = version('A'); LOSSES['record and document deleted'](lost);
+  assert.equal(version('B').record.document_version, 3);
+  // A fresh copy of the repository gives every file the time of the copy.
+  const copied = new Date();
+  fs.readdirSync(presentations()).forEach(name => fs.utimesSync(join(presentations(), name), copied, copied));
+  assert.equal(version('C').record.document_version, 5);
+  assert.equal(version('D').record.document_version, 6);
 });
 
 test('two readable versions with the same place are still refused', () => {

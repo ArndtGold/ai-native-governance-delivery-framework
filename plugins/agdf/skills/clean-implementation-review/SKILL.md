@@ -1,6 +1,6 @@
 ---
 name: clean-implementation-review
-description: "Use this skill for this scope: evidence dimension: inspect whether the solution is structurally clean. Boundary: supports Quality Readiness; not a TP or QA substitute. The requested effect, not discovery, decides AGDF activation."
+description: "Use this skill: evidence dimension: inspect whether the solution is structurally clean (supports Quality Readiness; not a TP or QA substitute). The requested effect, not discovery, decides AGDF activation."
 ---
 
 # clean-implementation-review

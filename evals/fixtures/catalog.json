@@ -289,6 +289,24 @@
         ".agdf/control/config.json",
         ".agdf/control/runs/old/RUN_STATE.md"
       ]
+    },
+    "paired-verification": {
+      "description": "Synthetic immutable source v3 with a changed receipt writer, its decisive test, a damaged earlier display and an isolated result. dev and tester contributed. reviewer is a separate execution.",
+      "files": [
+        "src/receipt.js",
+        "test/receipt.test.js",
+        "fixtures/display.json",
+        "fixtures/saved.json"
+      ]
+    },
+    "combined-comparison": {
+      "description": "Two supplied Run scopes share a stored version. A separate change affects the same reader. Read-only target, head, comparison and description are provided by the scenario.",
+      "files": [
+        "src/display.js",
+        "src/reader.js",
+        "src/storage.js",
+        "test/combined.test.js"
+      ]
     }
   },
   "control_states": [

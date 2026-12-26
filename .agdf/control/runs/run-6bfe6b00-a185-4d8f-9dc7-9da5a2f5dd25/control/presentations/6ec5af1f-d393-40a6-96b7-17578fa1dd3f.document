@@ -1,0 +1,30 @@
+## Nutzeranforderungen prüfen und entscheiden
+
+UR: Verify critical fixes independently across a complete pull request
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Ziel: Nach zwei positiven QA-Entscheidungen traten in MR #101 vier weitere Fehler auf. Kritische Aussagen sollen vor dem Merge anhand konkreter Gegenbeispiele und am tatsächlichen Ergebnis geprüft werden.
+- Betroffene: Maintainer, Entwicklung, Review, QA und Nutzer, deren Daten oder Freigaben betroffen sind.
+- Umfang: Designannahmen hinterfragen, Fehlerzustände kombinieren, Testaussagen mit Anforderungen abgleichen, wesentliche Korrekturen unabhängig nachprüfen, den gesamten MR über alle Runs prüfen und die Beschreibung mit dem tatsächlichen Verhalten abgleichen.
+- Abgrenzung: Die bestehenden Gates nutzen. Keine pauschale zusätzliche Prüfstufe und keine Änderung am Patch 0.33.1.
+- Erfolg: Die vier Fälle aus MR #101 decken die damaligen Lücken auf. Eine reine Selbstprüfung wesentlicher Korrekturen bleibt als offen erkennbar. Der falsche Hinweis zu `ino = 0` fällt vor dem Merge auf.
+- Grundlage und Grenzen: Quality Contract, beide QA-Berichte und die Regressionstests aus MR #101. Die Kriterien für wesentliche Änderungen und unabhängige Prüfung sind noch festzulegen.
+- Nächster Schritt: Für 0.34.0 gesondert einplanen. Der Eintrag ist ein Vorschlag ohne Umsetzungsfreigabe.
+
+Als Nächstes klären wir, wer für die betroffenen Teile zuständig ist und welche Änderungen nötig sind. Die Umsetzung folgt später.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: UR.
+
+Nutzeranforderungen · Fassung 1
+
+<details><summary>Technische Details</summary>
+
+Run-ID: `run-6bfe6b00-a185-4d8f-9dc7-9da5a2f5dd25`
+
+Revision: `058de911-81a1-46c2-be6c-0a7eb1a626df`
+
+SHA-256: `sha256:c8b80431d9c019a3f1510e1e7c299211f2e4dff0e802bed781fc60452368cb5e`
+
+</details>

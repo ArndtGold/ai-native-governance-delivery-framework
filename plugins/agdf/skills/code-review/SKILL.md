@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: "Use this skill for this scope: evidence dimension: review the actual diff for defects, regression and security findings. Boundary: supports Quality Readiness; does not replace QA. The requested effect, not discovery, decides AGDF activation."
+description: "Use this skill: evidence dimension: review the actual diff for defects, regression and security findings (supports Quality Readiness; does not replace QA). The requested effect, not discovery, decides AGDF activation."
 ---
 
 # code-review
@@ -95,18 +95,58 @@ Use what is available:
 
 If no code changes are present, do not invent a CR result.
 
+## Assign independent verification
+
+Apply quality.md Independent verification of critical changes against the diff. Handle
+routine changes with the smallest sufficient check and stop. An unresolved dependency
+needs scoped investigation. For critical behavior or decisive proof only, group related
+claims on the exact candidate. Check availability of a native agent, fresh context,
+matching `independent-verification` skill and quality contract, eligible reviewer, source
+and permissions first. Confirm execution-only capabilities within the assignment.
+Do not launch a probe agent.
+
+- In Codex explicitly start a separate subagent in a fresh context for the bounded
+  verification and wait for its result. Do not fork the author's conversation.
+- In Claude Code explicitly delegate to a separate subagent using the native `Agent`
+  tool and inspect the actual completion. Use the same brief and evidence rules.
+
+Use the active host only. No model switch is required. Supply the matching verifier
+instructions and quality rules directly or by exact package reference. Bind the target,
+Run, revision, approved rule, purpose, scenario, scoped diff and dependencies, contributors
+and clean commit or immutable snapshot including relevant untracked inputs. For corrections
+include finding ID and original steps. Withhold the author's verdict, explanation and pass
+summary. Never pass prepared control writes or approvals. Restrict writes to disposable
+fixtures. No repairs, real Run mutation or nested delegation.
+
+Associate the actual thread or invocation with the return, using a local reference if the
+host exposes no ID. Compare prediction and observation against the rule, before/after inputs,
+current candidate and neighboring risks. Check for prior verdicts in the actual starting
+context, including host memory. Separate useful observations from independent proof.
+Account for each critical discrepancy, including intermediate failures. Confirm the
+affected boundary before reporting user impact. Preserve any narrower proven defect.
+An observed failure opens or retains a finding. Recheck a critical correction on its own
+revision. Record the evidence under quality.md Code Review evidence. Check for omissions
+even when all declared fields are valid.
+
+Allow at most one retry per assignment on the same candidate, only for a transient failure
+confirmed to have ended without usable evidence. Check the original task first. Never
+duplicate a running or unknown task. Missing prerequisites, conflicts, denied access and
+product failures get no automatic retry. Record the cause and attempts, retain the gap
+and give one recovery action. Continue unaffected work.
+
 ## Workflow
 1. Inspect the changed files and directly impacted neighbours.
 2. Check correctness, edge cases, and error paths.
 3. Check security, data handling, and state ownership risks.
 4. Check regression and compatibility risks.
 5. Check maintainability only where it creates real defect or change-risk exposure.
-6. Classify the overall result:
+6. Apply the assignment and evidence rules above before deciding.
+7. Classify the overall result:
    - `pass`
    - `revise`
    - `block`
    - `not_applicable`
-7. Set exactly one required next step.
+8. Set exactly one required next step.
 
 ## Output
 Use this compact structure:
@@ -122,6 +162,10 @@ If that MCP group is unavailable, use the supplied validator's `run-step --step 
 - missing_evidence:
 - risks:
 - required_next_step:
+
+## Evidence
+State the impact and observation. Include the Quality Contract's preventive lines only
+for declared critical claims. Link the bounded return and its limits here.
 ```
 
 When findings exist, append:

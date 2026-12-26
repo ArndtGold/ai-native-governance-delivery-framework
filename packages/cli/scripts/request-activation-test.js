@@ -302,7 +302,7 @@ for (const skill of definition.skillSet) {
   );
   assert.ok(skillContent.indexOf(REQUEST_ACTIVATION_MARKERS.guardEnd) < skillContent.indexOf("## Executable Dispatch"));
   const descriptionLine = skillContent.match(/^description:.*$/m)?.[0];
-  assert.ok(descriptionLine?.startsWith(`description: ${JSON.stringify(`Use this skill for this scope: ${skill.useFor}. Boundary: ${skill.boundary}. `).slice(0, -1)}`));
+  assert.ok(descriptionLine?.startsWith(`description: ${JSON.stringify(`Use this skill: ${skill.useFor} (${skill.boundary}). `).slice(0, -1)}`));
 }
 
 {

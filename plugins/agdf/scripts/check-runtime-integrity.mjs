@@ -498,7 +498,7 @@ function runtimeModuleIndex(modulePaths) {
 }
 
 function expectedSkillDescription(skill, suffix) {
-  return `Use this skill for this scope: ${skill.useFor}. Boundary: ${skill.boundary}. ${suffix}`;
+  return `Use this skill: ${skill.useFor} (${skill.boundary}). ${suffix}`;
 }
 
 // Mirrors packages/core/lib/runtime/plugin-provenance.js: the installer writes absolute paths into the

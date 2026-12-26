@@ -1,6 +1,6 @@
 ---
 name: qa-gate
-description: "Use this skill for this scope: sole final Quality Readiness decision. Boundary: only instance for `pass | revise | block`. The requested effect, not discovery, decides AGDF activation."
+description: "Use this skill: sole final Quality Readiness decision (only instance for `pass | revise | block`). The requested effect, not discovery, decides AGDF activation."
 ---
 
 # qa-gate
@@ -151,6 +151,17 @@ Use what is available:
 - known blockers and risks
 
 If evidence is missing, lower the decision accordingly.
+
+## Check critical claims
+
+Apply quality.md Independent verification of critical changes. Compare the actual diff,
+dependencies and decisive tests with the report. Challenge limited-impact claims, omitted
+risks, attribution and stale or partial returns. Match each promised effect to the actual
+assertion, observation, tested source and environment in TP Coverage, Evidence or Missing
+Evidence. A display cannot establish a saved receipt. A readable question cannot establish
+rendered headings. State the unverified outcome and one recovery action. Route unsupported
+critical claims back to Code Review before technical pass. Reuse adequate proof without
+adding assignments or suites for routine edits.
 
 ## Workflow
 1. Resolve the target, select exactly one eligible run and discover its durable evidence.

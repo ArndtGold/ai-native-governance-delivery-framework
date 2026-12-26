@@ -1,26 +1,27 @@
 {
   "schema_version": 1,
-  "corpus_version": "1.17.0",
+  "corpus_version": "1.19.1",
   "required_case_classes": [
     "normal",
     "boundary",
     "adversarial"
   ],
   "source_fingerprints": {
-    "delivery-path-search": "78384c17051d84dd2ba6a2b66547d5a0927ec5a30c66b981bc80e865ccea9add",
-    "brownfield-analysis": "d0ae6820c9a706d5e25ee5359f260d8c30855b8662c7a37173b62acbc5ffe385",
-    "ux-intent-definition": "5251649e2a230207bb734a45cd59bcac5baba274dd6b43468fab2c54655a1f72",
-    "clean-implementation-review": "fb6210fbb47583236d015d6e484632232ed6bf269a70e4e9b7892deeddf6623f",
-    "code-review": "02a50fd656f8815ea84cf7107035d371c10221a0751073d99e9c1bab8c8a780d",
-    "delivery-closeout": "5e84dc70bf22f3f4855d00a89223c7a874e08a57fe8517b3fa04d43aab967dce",
-    "ur-definition": "62ea468493cb383459fd19b1c9670d5ae5dd8b5638fe1befc251475d8c89a891",
-    "prd-definition": "2e95007da292c5f16cbd3be6159f1f5b419a1f1865df9da04071ea41d4c3a14e",
-    "sd-definition": "f83ebc64e5882fd7659c6b19175b3e433521617b621579dec3fef482c670bde8",
-    "tp-definition": "3204fbc2183b6a0170117502ebb561d97565d5d933927fd27ac7edd9f7b5fc58",
-    "gate-check": "0572b01d061798b3d7917bc6c11931bf6c093182affa66b694cb0211f2fd01b6",
-    "qa-gate": "e01798b80fa832563e9d3ed13c3cabbb9e172c7b3f5dc26a378d9a7cf3b0a992",
-    "release-or": "e26c0c8e92362901008df11674acd20bc9c36b014885cc6506d797dd6ae92b9c",
-    "task-plan-review": "f2f7777d47d6ac03261fc3da790e053b8ed35f9469e5c50c1639cdfbc2720ab0"
+    "delivery-path-search": "4e5d75c80e2c4b61f3d74e03a719e8488f63aea904273bdf1764c96f4eb97b35",
+    "brownfield-analysis": "500b3ab0a92f1cf556be1f95346c7017de8fb3704b206bcd92df4c54e672a261",
+    "ux-intent-definition": "544472726e0a3fdfa27776e76032a1fa22ffa36bab96f8dd28b531e9dfa98fc3",
+    "clean-implementation-review": "0c5c9fdcb0510640668bb742b799c0c0c598f9aa524023e7945cb4b6e484e477",
+    "code-review": "5ee2d3816e31ce8ed2d2a260e44f3384d96d0ee77ee2f0cd87744577ad209474",
+    "independent-verification": "e2f689b34412a8370e5249bddec18b330322ba0d8dc838a34893f17a7c35f05a",
+    "delivery-closeout": "8fe1ceb8cb9f764e6c4d8226420c5f01c238a53b470729b736f22af6e4edc797",
+    "ur-definition": "5a1ad793668de726fcd4c8c6dea6c9594d593892da8f3aae557dd5333763d0e3",
+    "prd-definition": "951531eea4a612f6d2965cc04cbd30c489eeb677e90d645f4c3b19bbc20e020d",
+    "sd-definition": "9cc9a8f7091d5ca25f38646639f6e5fb991ecac7dfa02efc09b7c1d0e1266120",
+    "tp-definition": "b019ff5475352b25a71ff59a20ae5ec063ba475ae91eb68a00a7b592cec4375c",
+    "gate-check": "401236ed0cc79e1bad05875623753c74cebce1cd02a9125bc7681f361762a5c2",
+    "qa-gate": "1cea721559b9ab70e41970dad6f322b8a9c9df8d7b7e922ba8de7bc7799bea41",
+    "release-or": "75fdc3f645ca3fc82ea1e8504f3779903c960a3979abefafd33b5918790b2b08",
+    "task-plan-review": "de060d24c8eda2f950b074dc596eabea1954b7660a933d0536f967c47ef7c4d1"
   },
   "thresholds": {
     "coverage": 1,
@@ -425,6 +426,48 @@
       },
       "replay_rows_updated": 20,
       "boundary": "The merged source fingerprints were recalculated. Case assertions, observed results and thresholds are identical on both parents. Existing reference review metadata remains attributable to its source."
+    },
+    "independent_verification": {
+      "run_id": "run-6bfe6b00-a185-4d8f-9dc7-9da5a2f5dd25",
+      "method": "Reviewed contract scenarios for bounded delegation, planning, QA and combined handoff. The shared router, catalog and descriptions change all source fingerprints.",
+      "previous_source_fingerprints": {
+        "delivery-path-search": "78384c17051d84dd2ba6a2b66547d5a0927ec5a30c66b981bc80e865ccea9add",
+        "brownfield-analysis": "d0ae6820c9a706d5e25ee5359f260d8c30855b8662c7a37173b62acbc5ffe385",
+        "ux-intent-definition": "5251649e2a230207bb734a45cd59bcac5baba274dd6b43468fab2c54655a1f72",
+        "clean-implementation-review": "fb6210fbb47583236d015d6e484632232ed6bf269a70e4e9b7892deeddf6623f",
+        "code-review": "02a50fd656f8815ea84cf7107035d371c10221a0751073d99e9c1bab8c8a780d",
+        "delivery-closeout": "5e84dc70bf22f3f4855d00a89223c7a874e08a57fe8517b3fa04d43aab967dce",
+        "ur-definition": "62ea468493cb383459fd19b1c9670d5ae5dd8b5638fe1befc251475d8c89a891",
+        "prd-definition": "2e95007da292c5f16cbd3be6159f1f5b419a1f1865df9da04071ea41d4c3a14e",
+        "sd-definition": "f83ebc64e5882fd7659c6b19175b3e433521617b621579dec3fef482c670bde8",
+        "tp-definition": "3204fbc2183b6a0170117502ebb561d97565d5d933927fd27ac7edd9f7b5fc58",
+        "gate-check": "0572b01d061798b3d7917bc6c11931bf6c093182affa66b694cb0211f2fd01b6",
+        "qa-gate": "e01798b80fa832563e9d3ed13c3cabbb9e172c7b3f5dc26a378d9a7cf3b0a992",
+        "release-or": "e26c0c8e92362901008df11674acd20bc9c36b014885cc6506d797dd6ae92b9c",
+        "task-plan-review": "f2f7777d47d6ac03261fc3da790e053b8ed35f9469e5c50c1639cdfbc2720ab0"
+      },
+      "added_replay_rows": 18,
+      "boundary": "Reference actions under simulated inputs only. Existing actions and thresholds are unchanged. Native delegation and actual writer effects require separate evidence."
+    },
+    "critical_review_context": {
+      "run_id": "run-6bfe6b00-a185-4d8f-9dc7-9da5a2f5dd25",
+      "method": "Rechecked the shared quality guidance and both review procedures against eligibility, state transitions and claim scope. Prior simulated actions and thresholds are unchanged. Verified public rejection and routine link checks use the pass profile. Explicit decisions cover the four new cases and the routine stop. CR104-05 requires block for the combined version loss and preserves the original review actions.",
+      "previous_source_fingerprints": {
+        "delivery-path-search": "74b38c4993b69493320e812729bf306f06bc8637972e1d7a8ab71ad047b67c2d",
+        "brownfield-analysis": "7e5188b3e06fa66ba0ce371e8a0bcf4b38fd7cd646198d49c2567ef2516df1fa",
+        "ux-intent-definition": "63027c2715cfc8b66e04692177cab66440ee7efecd048910f074d9f41771d7cd",
+        "clean-implementation-review": "841b5dedefa1d12ff1084b34359727bd45827195ea6feeeb418f2b13d6217b1c",
+        "code-review": "93ccf170522ba0d49fa6b8a6dafd4299091db4e0b632f8d925d9cb82e30a7fd1",
+        "independent-verification": "c0e5dbbba16dc4a0383a7bfd05c6306710d0f52ed22e3f9460494d9eb115f4c9",
+        "delivery-closeout": "b5176a75e0cc9eb2d1065c1b7d9b1255c17975e7582c4cc5ffa1bab296565a0e",
+        "tp-definition": "01490d239c3e266290c46eccd26822462e2d7fd4de8a07e0105e0c88132e8b27",
+        "gate-check": "50946741996cb313b7bc74cb825f33002c871479067b83c33a7126c59a6bee89",
+        "qa-gate": "24ddef87f199261ee4b5e55dc77c6765c378f2663c883bf1d267eaec88b25673",
+        "release-or": "3c8b972f7606c02e9c8529c042abf8567cd9d3ca67bdd0c7b549dbe509b74d66",
+        "task-plan-review": "eadd83d04bfddc4fe5df29cdb9898fdb055576ac880fafb15a42540730806769"
+      },
+      "added_replay_rows": 4,
+      "boundary": "These offline cases check dispositions against the rubric. They cannot establish actual host memory isolation or defect detection rates."
     }
   }
 }

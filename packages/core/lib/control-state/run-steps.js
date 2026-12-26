@@ -11,7 +11,7 @@ import { pendingRunStepPath } from "./run-step-pending.js";
 import { appendRunOperation, readRunOperations, closureSuccessorText } from "./run-operations.js";
 import { readOperationSource, operationSourceSetDigest, operationSources, operationReceipt, internalStepEligibility, reviewCorrectionRefusal, reviewCorrectionAvailable } from "./run-operation-proof.js";
 import { appendEvidenceBinding, evidenceSourceSetDigest, CORRECTABLE_REVIEWS } from './evidence-bindings.js';
-import { reviewFindingDiagnostics } from '../control-evaluation/normalized-gaps.js';
+import { reviewFindingDiagnostics, codeReviewSubmissionDiagnostics } from '../control-evaluation/normalized-gaps.js';
 import { qaReportReferences } from '../control-evaluation/qa-follow-up.js';
 import { COOPERATIVE_ASSURANCE } from './approval-command-contract.js';
 import { INTERNAL_STEP_FILES, prepareOwnedOutput } from "./run-owned-outputs.js";
@@ -159,6 +159,16 @@ function recordRunStepLocked(root, input, { policy, date, afterWrite, operationC
   let text = canonicalRunText(run.content);
   const control = { ...prepareRunContentState(root, text, run.path), meta: run.meta };
   const approved = (gate) => control.approvals.get(gate)?.status === "approved";
+  const reviewDiagnostics = (step, content) => {
+    const recorded = control.artefacts.get(step);
+    // Approved evidence at OR is subject to the narrower cell-only correction below.
+    if (step !== 'CR' || approved('QA') && recorded?.path) {
+      return reviewFindingDiagnostics(step, content, { decision: input.decision });
+    }
+    const priorPath = recorded?.path || control.artefacts.get('Code Review')?.path;
+    const prior = priorPath ? readRunArtefact(root, runId, priorPath, REVIEW_REPORT_LIMIT) : null;
+    return codeReviewSubmissionDiagnostics(content, input.decision, prior);
+  };
   const route = control.mode_slice_decision.decision;
   const before = policy(root, text, run.path);
   if (operationContext?.kind === 'ur_draft.replace' && (before.current_gate !== 'UR'
@@ -185,7 +195,7 @@ function recordRunStepLocked(root, input, { policy, date, afterWrite, operationC
       if (!['CR', 'Quick Task Execution'].includes(before.current_gate)
           || !['pass', 'revise', 'block'].includes(input.decision)) return rejected(runId, "review_step_not_ready");
       if (readReportDecision(operationSource.text) !== input.decision) return unconfirmedDecision(runId);
-      const diagnostics = reviewFindingDiagnostics('CR', operationSource.text, { decision: input.decision });
+      const diagnostics = reviewDiagnostics('CR', operationSource.text);
       if (diagnostics.length) return findingsRefusal(runId, diagnostics);
     }
     operationRecord = { step, source: { path: canonicalFile ? artefactPath(key, canonicalFile) : input.sourceBinding.path, digest: input.sourceBinding.digest },
@@ -227,7 +237,7 @@ function recordRunStepLocked(root, input, { policy, date, afterWrite, operationC
       if (readReportDecision(operationSource.text, { allowNotApplicable: true }) !== input.decision) return unconfirmedDecision(runId);
     }
     if (CORRECTABLE_REVIEWS.includes(input.internalStep)) {
-      const diagnostics = reviewFindingDiagnostics(input.internalStep, operationSource.text, { decision: input.decision });
+      const diagnostics = reviewDiagnostics(input.internalStep, operationSource.text);
       if (diagnostics.length) return findingsRefusal(runId, diagnostics);
       // After the QA approval only the OR correction path reaches an already recorded review.
       const recorded = control.artefacts.get(input.internalStep);

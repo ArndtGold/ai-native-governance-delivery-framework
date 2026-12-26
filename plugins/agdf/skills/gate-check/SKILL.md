@@ -1,6 +1,6 @@
 ---
 name: gate-check
-description: "Use this skill for this scope: delivery control and gate readiness. Boundary: delegates drafts; never approves or skips gates. The requested effect, not discovery, decides AGDF activation."
+description: "Use this skill: delivery control and gate readiness (delegates drafts; never approves or skips gates). The requested effect, not discovery, decides AGDF activation."
 ---
 
 # gate-check

@@ -1,6 +1,6 @@
 ---
 name: brownfield-analysis
-description: "Use this skill for this scope: permitted Brownfield Review or preparation before non-trivial existing-system changes. Boundary: clarifies reuse, owners, risks and Mode/Slice; never bypasses control or grants implementation. The requested effect, not discovery, decides AGDF activation."
+description: "Use this skill: permitted Brownfield Review or preparation before non-trivial existing-system changes (clarifies reuse, owners, risks and Mode/Slice; never bypasses control or grants implementation). The requested effect, not discovery, decides AGDF activation."
 ---
 
 # brownfield-analysis

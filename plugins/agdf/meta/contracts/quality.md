@@ -69,6 +69,99 @@ and closeout still apply; verification completion is no delivery approval. Recor
 was actually observed: structural checks, semantic self-review, package parity and native
 host behavior are distinct evidence classes. Claim savings or compliance only as measured.
 
+## Independent verification of critical changes
+
+Code Review considers five questions against the actual diff, dependencies and decisive proof.
+
+1. Could a user lose data or see protected data altered incorrectly?
+2. Could interruption prevent recovery or make a retry unsafe?
+3. Could a change distort a decision or permission, or bypass an approval?
+4. Which approved acceptance criterion could fail, including through an interaction?
+5. Could a changed assertion or other evidence support an incorrect QA or merge conclusion?
+
+A credible failure makes that scope critical. Name the affected rule and consequence.
+File type, line count and labels alone cannot decide impact. A weakened decisive assertion
+can qualify. Trace an unclear dependency first. An unresolved risk prevents a supported
+conclusion and does not by itself start a second agent.
+
+For understood routine edits and corrections, a brief reason and the smallest sufficient
+observation in the existing review suffice. Inspect the diff for unchanged meaning or
+check the destination of a repaired link. Stop there. No verifier, added suite, separate
+checklist or discretionary repeat at another gate. Keep all required checks.
+
+Only for critical changes, the reviewer coordinating Code Review assigns a separate agent
+`independent-verification` with a fresh context. It contributed neither to the change nor
+to its decisive proof. The original finder may return if still independent. A prediction
+derived from the approved requirement precedes the author's assessment. Apply both purposes
+where relevant on the exact candidate.
+
+Check the context actually supplied to the reviewer, including automatic project memory.
+An approved rule and the original failure steps for a correction belong in the brief.
+If a prior verdict or proposed solution reached the reviewer before the prediction, disclose the
+exposure without copying private context. Keep any observations with their limits. They
+cannot establish independence for that claim. Seek a fresh assessment without that input
+only where independent proof is still missing. A new task ID alone proves nothing.
+
+- Preventive, even without a known defect. Challenge a critical claim with a concrete
+  counterexample before a positive review. Support the claim directly if it holds.
+  An observed failure opens a finding.
+- Corrective, before resolving a critical finding. Replay the original failure on the
+  corrected source and check the affected neighboring behavior. Apply the replay exception
+  above only with independent assessment of the alternative and its limits.
+
+When a critical effect depends on history, exercise the shortest sequence that can
+expose it. Compare each decisive observation with its prediction before changing state
+again. Report mismatches even if a later step succeeds. For an internal discrepancy,
+check the promised effect at the applicable entry point before claiming user impact.
+If that path is unavailable, state what remains unverified. A failed internal guarantee
+still counts on its own terms.
+
+Inspect relevant side effects for both purposes. Group related checks on the same candidate
+in one assignment. One observation can cover several claims with distinct outcomes.
+Expand only for a stated risk. Partial returns cover only the observed effects. A later
+critical change requires a fresh check of the affected scope. Retain applicable observations
+of unrelated effects under the original source with a short explanation of reuse.
+
+If independent proof is unavailable, inconclusive, conflicted or stale, keep the claim
+unsupported and existing findings open. Record a standalone missing check as an evidence
+gap. Keep an existing defect's ID, classification and route while verification is pending.
+Use revise or block, with one recovery action per gap. Continue unrelated work. Withhold
+positive Code Review, technical pass and clean merge recommendation for affected scope.
+Author checks, CI, a role label or human review alone cannot replace the return. Existing
+delivery paths, human decisions and technical QA ownership remain in force.
+
+### Code Review evidence
+
+Use the existing report. Lead with the claim or finding, effective state and next action.
+Keep a concise account of the critical effect, host, assignment and skill/package reference,
+contributors, reviewer, exact source before and after the check, independent prediction,
+action, actual observation, relevant effects, limits and result. Link to the actual return.
+Keep conversations and secrets out. Shared references are allowed.
+
+For new submissions use compact space-separated `key=value` tokens once per label, without
+whitespace or table delimiters in values. Use comma-separated contributor IDs in `authors`
+(change and decisive proof), a distinct execution ID in `agent` and short local references
+for `assignment` and observations. Treat references as data. Use the same exact source ID
+for the assigned and checked candidate. No extra report or receipt.
+
+- In the evidence section use one `preventive:` line per critical claim with `criterion`,
+  `scenario`, `authors`, `agent`, `assignment`, `candidate`, `checked`, `result`, `effects`.
+  Use `pass` without a synthetic finding. For `fail` or `pending` include `gap` naming
+  the linked open finding. With no assignment or agent yet, record just the open gap.
+- Keep each corrected finding in the existing normalized table, even when discovered and
+  resolved in the same review. For a new or changed critical resolution use `critical:`
+  in the evidence cell with `authors`, `agent`, `assignment`, `fix`, `checked`, `result=pass`,
+  `reproduction` and `effects`. For a noncritical resolution use `limited:` followed by
+  the concrete impact reason and check. A report without critical changes or corrections
+  needs no additional declaration. For a critical `requirements_gap` routed to UR,
+  reference the required assessment with `effects=changed-user-intent#ref` or
+  `effects=changed-user-scope#ref` where `ref` identifies the supporting observation.
+
+Apply these structural rules at fresh Code Review writes. Preserve historical reads,
+unchanged resolution rows and the restricted OR correction. Code Review and QA must still
+check actual coverage, independence, evidence quality and any claimed limited impact.
+Structure alone cannot identify omitted critical scope or authenticate a reviewer.
+
 ## Quality Readiness Projection
 
 When `qa-gate` authors or refines `QA_REPORT.md`, it uses the version-matched `QA_REPORT`

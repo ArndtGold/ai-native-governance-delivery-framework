@@ -5,7 +5,7 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const scriptPath = fileURLToPath(import.meta.url);
-const defaultRepoRoot = resolve(dirname(scriptPath), "../..");
+const defaultRepoRoot = resolve(dirname(scriptPath), "..");
 
 export const REQUEST_ACTIVATION_MARKERS = Object.freeze({
   guardStart: "<!-- AGDF-REQUEST-ACTIVATION-GUARD:START -->",
@@ -477,7 +477,7 @@ function renderSkillRouting(definition) {
 }
 
 function renderDescription(skill, discoverySuffix) {
-  return `Use this skill for this scope: ${skill.useFor}. Boundary: ${skill.boundary}. ${discoverySuffix}`;
+  return `Use this skill: ${skill.useFor} (${skill.boundary}). ${discoverySuffix}`;
 }
 
 function validateDiscoveryDescriptionBudgets(definition, discoverySuffix, budgets) {
@@ -687,7 +687,7 @@ export function syncRequestActivationProjections({ repoRoot = defaultRepoRoot, m
 
 function parseCliMode(argv) {
   if (argv.length !== 1 || !["--write", "--check"].includes(argv[0])) {
-    throw new Error("usage: node packages/cli/scripts/sync-request-activation-projections.js <--write|--check>");
+    throw new Error("usage: node scripts/sync-request-activation-projections.js <--write|--check>");
   }
   return argv[0].slice(2);
 }

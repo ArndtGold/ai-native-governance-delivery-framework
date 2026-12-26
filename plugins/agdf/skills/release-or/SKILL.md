@@ -1,6 +1,6 @@
 ---
 name: release-or
-description: "Use this skill for this scope: auditable closeout for every relevant run. Boundary: not a QA substitute. The requested effect, not discovery, decides AGDF activation."
+description: "Use this skill: auditable closeout for every relevant run (not a QA substitute). The requested effect, not discovery, decides AGDF activation."
 ---
 
 # release-or
@@ -129,6 +129,9 @@ Use what is available:
 - test/build status and relevant metrics
 
 If information is missing, state the gap instead of guessing.
+
+Keep the OR result scoped to this Run. A recommendation for the combined PR belongs
+to delivery-closeout under the shared closeout contract, including after OR.
 
 ## Workflow
 1. Determine the current gate and earliest blocker.

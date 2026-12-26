@@ -8,7 +8,7 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } 
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { normalizedGapProblems, readNormalizedFindings, reviewFindingDiagnostics, declaredRoutes } from '../lib/control-evaluation/normalized-gaps.js';
+import { normalizedGapProblems, readNormalizedFindings, reviewFindingDiagnostics, codeReviewSubmissionDiagnostics, declaredRoutes } from '../lib/control-evaluation/normalized-gaps.js';
 import { inspectQaReports } from '../lib/control-evaluation/qa-follow-up.js';
 import { evaluateGateCheck } from '../lib/control-evaluation/gate-check.js';
 import { readRunState } from '../lib/control-evaluation/run-state.js';
@@ -167,10 +167,10 @@ function createRun(name) {
     writeFileSync(join(root, path), text);
     return { path, digest: artefactFileDigest(root, path) };
   };
-  const internal = (step, decision = 'pass', rows = null, run = service) => run('agdf_record', { ...bound(), command: { kind: 'step.record',
-    payload: { step: 'internal', internal_step: step, decision, source: source(step, reviewText(step, decision, rows)) } } });
-  const reviewStep = (decision, rows, run = service) => run('agdf_record', { ...bound(), command: { kind: 'step.record',
-    payload: { step: 'review', decision, source: source('Review', reviewText('CR', decision, rows)) } } });
+  const internal = (step, decision = 'pass', rows = null, run = service, evidence = '') => run('agdf_record', { ...bound(), command: { kind: 'step.record',
+    payload: { step: 'internal', internal_step: step, decision, source: source(step, reviewText(step, decision, rows) + evidence) } } });
+  const reviewStep = (decision, rows, run = service, evidence = '') => run('agdf_record', { ...bound(), command: { kind: 'step.record',
+    payload: { step: 'review', decision, source: source('Review', reviewText('CR', decision, rows) + evidence) } } });
   const recordQa = (rows = null, run = service, extra = '') => {
     const qaPath = f.prefix + 'QA_REPORT.md', proof = f.prefix + `QA_MAPPING-${++counter}.json`, request = f.prefix + `QA_RECORD-${counter}.json`;
     writeFileSync(join(root, qaPath), withSyntheticQaContent('# QA: Synthetic correction\nStatus: pass\n\n## 1. QA Decision\nDecision: pass\n\n## Scope\nApproved synthetic task fulfilled.\n\n## Evidence\nExact tests recorded.\n\n## Risks\nNo applicable open required finding.\n') + extra + (rows ? '\n' + table(rows) : ''));
@@ -197,6 +197,83 @@ function createRun(name) {
 }
 
 try {
+  const preventive = 'preventive: criterion=AC-4 scenario=S1 authors=dev,tester agent=other assignment=brief candidate=v3 checked=v3 result=pass effects=seal';
+  const critical = 'critical: authors=dev,tester agent=other assignment=brief fix=v3 checked=v3 result=pass reproduction=replay effects=seal';
+  const resolved = (evidence, id = 'F-01') => [id, 'implementation_gap', 'CD+Tests', 'resolved', evidence, 'none'];
+  const open = ['F-01', 'implementation_gap', 'CD+Tests', 'open', 'Saved version differs', 'Replay the saved version on the correction'];
+  const missing = ['P-01', 'evidence_gap', 'evidence_obligation', 'open', 'No separate assignment yet', 'Assign an eligible verifier'];
+  const record = (decision, rows, line = '') => reviewText('CR', decision, rows) + '\n## Evidence\n' + line;
+  const legacyReport = record('pass', validRows);
+  assert.deepEqual(codeReviewSubmissionDiagnostics(legacyReport, 'pass', legacyReport), []);
+  const changedLegacy = legacyReport.replace(fixed, 'Different resolution');
+  assert.equal(codeReviewSubmissionDiagnostics(changedLegacy, 'pass', legacyReport)[0].rule, 'resolution_evidence');
+  const requirement = evidence => record('pass', [['R-1', 'requirements_gap', 'UR', 'resolved', evidence, 'none']]);
+  assert.equal(codeReviewSubmissionDiagnostics(requirement(critical), 'pass', null)[0].rule, 'requirements_gap_ur');
+  assert.deepEqual(codeReviewSubmissionDiagnostics(requirement(critical.replace('seal', 'changed-user-intent#review')), 'pass', null), []);
+  assert.equal(codeReviewSubmissionDiagnostics(legacyReport, 'pass', undefined)[0].rule, 'prior_review_unavailable');
+  assert.deepEqual(codeReviewSubmissionDiagnostics(record('pass', null, '```\npreventive: example\n```'), 'pass', null), []);
+  for (const prefix of ['3 ms < 10 ms', '3<10', '<div>3 < 10</div>', '3 < 10 <!-- example -->',
+    'See <https://example.org/fixture>.', '<div>See <http://example.org/></div>']) {
+    const text = prefix + '\n\n' + preventive;
+    assert.deepEqual(codeReviewSubmissionDiagnostics(record('pass', null, text), 'pass', null), []);
+    assert.equal(codeReviewSubmissionDiagnostics(record('pass', null, text.replace('agent=other', 'agent=dev')), 'pass', null)[0].rule,
+      'verification_independence', prefix);
+  }
+  for (const marker of ['- ', ' * ', '+ ', '1. ', '2) ', '- 1. ', '- [x] ', '* [ ] ', '1. [X] ']) {
+    assert.equal(codeReviewSubmissionDiagnostics(record('pass', null, marker + preventive), 'pass', null)[0].rule, 'verification_section');
+  }
+  assert.deepEqual(codeReviewSubmissionDiagnostics(record('revise', [missing]), 'revise', null), []);
+  assert.deepEqual(codeReviewSubmissionDiagnostics(record('revise', [open], preventive.replace('pass', 'fail gap=F-01')), 'revise', null), []);
+  for (const writer of ['review', 'internal']) {
+    const r = createRun('verification-' + writer);
+    for (const step of ['Brownfield Analysis', 'CD+Tests']) assert.equal(r.internal(step).outcome, 'accepted', step);
+    const submit = (decision, rows, line = '') => {
+      const evidence = '\n## Evidence\n' + line + '\n';
+      return writer === 'review' ? r.reviewStep(decision, rows, service, evidence) : r.internal('CR', decision, rows, service, evidence);
+    };
+    const path = join(r.root, r.f.prefix + 'CODE_REVIEW.md');
+    const snapshot = () => [readFileSync(r.f.state), existsSync(path) && readFileSync(path), [...r.state().approvals]];
+    const refused = (rule, rows, line, decision = 'pass') => {
+      const before = snapshot(), result = submit(decision, rows, line);
+      assert.equal(result.reason, 'review_findings_invalid', JSON.stringify(result));
+      const problems = detail(result, 'diagnostics');
+      assert.ok(problems.some(item => item.rule === rule), rule + ': ' + JSON.stringify(problems));
+      assert.deepEqual(snapshot(), before, 'No Run, approval or published report change on ' + rule);
+    };
+    refused('resolution_evidence', validRows);
+    refused('resolution_evidence', [resolved('limited: TBD')]);
+    refused('open_on_pass', [open]);
+    refused('verification_duplicate', null, preventive + '\n' + preventive);
+    refused('verification_missing', null, preventive.replace(' effects=seal', ''));
+    refused('verification_gap', [open], preventive.replace('pass', 'pending gap=unknown-id'), 'revise');
+    refused('verification_gap', [open], preventive.replace('pass', 'fail'), 'revise');
+    refused('verification_source', null, preventive.replace('v3', 'v1'));
+    refused('verification_independence', null, preventive.replace('other', 'tester'));
+    for (const [from, to, rule] of [
+      ['other', 'dev', 'independence'], ['other', 'tester', 'independence'], ['pass', 'fail', 'result'],
+      ['v3', 'v2', 'source'], ['brief', 'none', 'value'], ['brief', '', 'token'], ['seal', 'seal extra=foo', 'token'],
+      ['seal', 'seal agent=other', 'value'], [' reproduction=replay', '', 'missing'], ['dev,tester', 'dev,', 'authors'],
+    ]) refused('verification_' + rule, [resolved(critical.replace(from, to))]);
+    const pending = submit('revise', [open, missing], preventive.replace('pass', 'pending gap=P-01'));
+    assert.equal(pending.outcome, 'accepted', JSON.stringify(pending));
+    assert.ok(existsSync(path));
+    if (evaluateGateCheck(r.root, { runId: r.f.runId }).current_gate === 'CD+Tests') assert.equal(r.internal('CD+Tests').outcome, 'accepted');
+    refused('prior_missing', null, preventive);
+    refused('prior_classification', [['F-01', ...missing.slice(1)], missing], '', 'revise');
+    const resolutions = [resolved(critical), ['P-01', ...missing.slice(1, 3), 'resolved', critical, 'none'],
+      resolved('limited: heading spelling only, compared the rendered text', 'F-02')];
+    refused('verification_independence', resolutions, 'Observed response time 3 ms < 10 ms.\n\n' + preventive.replace('other', 'tester'));
+    refused('verification_independence', resolutions, 'See <https://example.org/fixture>.\n\n' + preventive.replace('other', 'tester'));
+    refused('verification_section', resolutions, '- ' + preventive.replace('pass', 'fail gap=F-01'));
+    refused('verification_section', resolutions, '- [x] ' + preventive.replace('pass', 'fail gap=F-01'));
+    for (const [start, end] of [['```markdown', '```'], ['~~~', '~~~'], ['<!--', '-->'],
+      ['<pre>', '</pre>'], ['<pre\n title="Example">', '</pre>']]) {
+      refused('finding_context', null, start + '\n' + table(resolutions) + end);
+    }
+    const final = submit('pass', resolutions, preventive);
+    assert.equal(final.outcome, 'accepted', JSON.stringify(final));
+    assert.ok(readFileSync(path, 'utf8').includes(critical));
+  }
   // Case A, shaped like core-approval-lock-defects-20261017-01: all three reviews recorded with
   // an invalid next step (`tbd`; that run had `none`, which resolved rows may now state) before the QA report, then QA and UAT approved with them in their material.
   const a = createRun('review-correction-a');

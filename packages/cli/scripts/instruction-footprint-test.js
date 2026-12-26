@@ -235,7 +235,7 @@ async function collectProfile() {
   const suffix = discoverySuffix(activationContract);
   const expectedDescriptions = Object.fromEntries(sourceDefinition.skillSet.map((skill) => [
     skill.slug,
-    JSON.stringify(`Use this skill for this scope: ${skill.useFor}. Boundary: ${skill.boundary}. ${suffix}`),
+    JSON.stringify(`Use this skill: ${skill.useFor} (${skill.boundary}). ${suffix}`),
   ]));
   const discoveryRecords = sourceDefinition.skillSet.map((skill) => ({
     id: skill.slug,

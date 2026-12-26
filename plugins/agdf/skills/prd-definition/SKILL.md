@@ -1,6 +1,6 @@
 ---
 name: prd-definition
-description: "Use this skill for this scope: bound PRD drafting, clarification or revision. Boundary: content only; preserves approved intent. The requested effect, not discovery, decides AGDF activation."
+description: "Use this skill: bound PRD drafting, clarification or revision (content only; preserves approved intent). The requested effect, not discovery, decides AGDF activation."
 ---
 
 # prd-definition

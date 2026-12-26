@@ -425,6 +425,19 @@
       }
     },
     {
+      "slug": "independent-verification",
+      "runtimeContractModules": [
+        "quality"
+      ],
+      "discovery": "optional",
+      "useFor": "independently challenge assigned critical changes or replay a critical failure after correction",
+      "boundary": "evidence only, no repair, delegation or gate decision",
+      "dispatch": {
+        "mode": "judgement_required",
+        "requiresControlSnapshot": true
+      }
+    },
+    {
       "slug": "delivery-closeout",
       "runtimeContractModules": [
         "closeout",

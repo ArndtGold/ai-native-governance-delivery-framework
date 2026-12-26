@@ -1,6 +1,6 @@
 ---
 name: delivery-closeout
-description: "Use this skill for this scope: commit/PR-near handoff after QA/OR/UAT. Boundary: never performs VCS actions automatically. The requested effect, not discovery, decides AGDF activation."
+description: "Use this skill: commit/PR-near handoff after QA/OR/UAT (never performs VCS actions automatically). The requested effect, not discovery, decides AGDF activation."
 ---
 
 # delivery-closeout
@@ -126,6 +126,11 @@ If code-change status is unclear, do not claim a commit handoff.
    Child gate failure.
 9. Consume Parent reconciliation from the OR only. Do not inspect sibling runs, infer Parentage,
    reevaluate evidence or mutate a Parent.
+
+For a PR conclusion apply closeout.md Combined pull request. Show the effective result
+first, then the comparison, interactions, applicable evidence, unresolved risk and next
+action. Recheck changed description claims even at the same head. Keep this assessment
+in the handoff, separate from individual Run outcomes and any permission to publish.
 
 ## Output
 For code-changing runs:

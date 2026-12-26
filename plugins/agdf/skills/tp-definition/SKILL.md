@@ -1,6 +1,6 @@
 ---
 name: tp-definition
-description: "Use this skill for this scope: bound TP content. Boundary: content only; preserves approved sources. The requested effect, not discovery, decides AGDF activation."
+description: "Use this skill: bound TP content (content only; preserves approved sources). The requested effect, not discovery, decides AGDF activation."
 ---
 
 # tp-definition

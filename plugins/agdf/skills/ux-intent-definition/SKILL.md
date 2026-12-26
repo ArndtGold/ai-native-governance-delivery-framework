@@ -1,6 +1,6 @@
 ---
 name: ux-intent-definition
-description: "Use this skill for this scope: approved UR with routed medium/high UX impact or ambiguous low-impact semantics before PRD. Boundary: analytical PRD input only; no intent, gate, design or parallel product authority. The requested effect, not discovery, decides AGDF activation."
+description: "Use this skill: approved UR with routed medium/high UX impact or ambiguous low-impact semantics before PRD (analytical PRD input only; no intent, gate, design or parallel product authority). The requested effect, not discovery, decides AGDF activation."
 ---
 
 # ux-intent-definition

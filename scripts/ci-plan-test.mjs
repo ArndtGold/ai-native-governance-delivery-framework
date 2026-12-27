@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, readdirSync } from 'node:fs';
+import { cpSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -315,6 +315,49 @@ test('measured packed control-command parts run in separate Windows partitions',
   assert.ok(owners.every(Boolean));
   assert.equal(new Set(owners.map(row => row.id)).size, owners.length, 'run 39600811858 exhausted its budget when all parts shared one job');
   assert.ok(owners.every(row => row.seconds <= CI_TEST_BUDGET_SECONDS));
+});
+
+test('PR and main CI require the full Core boundary check once after generation', () => {
+  const caller = parse(readFileSync(new URL('../.github/workflows/agdf-guardrails.yml', import.meta.url), 'utf8'));
+  const workflow = parse(readFileSync(new URL('../.github/workflows/verify-agdf.yml', import.meta.url), 'utf8'));
+  assert.equal(caller.on.pull_request, null);
+  assert.deepEqual(caller.on.push, { branches: ['main'] });
+  const verify = caller.jobs.verify, inputs = workflow.on.workflow_call.inputs;
+  assert.equal(verify.if, undefined);
+  const suite = verify.with?.suite ?? inputs.suite.default;
+  const scope = verify.with?.scope ?? inputs.scope.default;
+  const owners = ciJobs({ suite, scope }).filter(job => ciJobPlan(job, { suite })
+    .some(stage => stage.commands.some(c => c.args.includes('scripts/check-package-boundaries.mjs'))));
+  assert.deepEqual(owners.map(job => job.id), ['linux-22-checks-architecture']);
+  const plan = ciJobPlan(owners[0], { suite });
+  const generate = plan.findIndex(s => s.id === 'generate');
+  const stage = plan.findIndex(s => s.id === 'package-boundaries');
+  assert.ok(generate >= 0 && stage > generate);
+  assert.deepEqual(plan[stage].commands, [{ tool: 'node', args: ['scripts/check-package-boundaries.mjs'] }]);
+  const checks = workflow.jobs['Repository-Checks'];
+  const step = checks.steps.find(s => s.run?.startsWith('node scripts/ci-plan.mjs --job '));
+  assert.equal(step.run, 'node scripts/ci-plan.mjs --job "$CI_JOB" --scope "$CI_SCOPE" --suite "$CI_SUITE" --published "$CI_PUBLISHED"');
+  assert.equal(step.env.CI_JOB, '${{ matrix.id }}');
+  assert.equal(step.if, undefined);
+  for (const owner of [verify, checks, step]) assert.ok(!owner['continue-on-error']);
+});
+
+test('a cycle in an isolated Core fails the actual package-boundaries stage', t => {
+  const root = mkdtempSync(join(tmpdir(), 'agdf-cycle-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  for (const file of ['package.json', 'scripts/verify-ci.mjs', 'scripts/check-package-boundaries.mjs',
+    'scripts/core-projection.mjs', 'packages/cli/lib/npm-invocation.js', 'node_modules/acorn']) {
+    cpSync(new URL('../' + file, import.meta.url), join(root, file), { recursive: true });
+  }
+  const lib = join(root, 'packages/core/lib');
+  mkdirSync(lib, { recursive: true });
+  writeFileSync(join(lib, 'a.js'), "import './b.js';\n");
+  writeFileSync(join(lib, 'b.js'), "export * from './a.js';\n");
+  const result = spawnSync(process.execPath, ['scripts/verify-ci.mjs', '--stage', 'package-boundaries'],
+    { cwd: root, encoding: 'utf8' });
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /Error: Core cycle .*[/\\][ab]\.js/u);
+  assert.match(result.stderr, /Verification failed at package-boundaries/u);
 });
 
 test('graph matrices route every existing partition exactly once for every caller', () => {

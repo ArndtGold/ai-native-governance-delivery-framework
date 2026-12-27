@@ -7,7 +7,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parse } from 'acorn';
 import { coreRoot, repoRoot, projectCoreDependencies } from './core-projection.mjs';
-const previewParserDependencies = { parse5: '7.3.0', postcss: '8.5.29' };
+const previewParserDependencies = { parse5: '8.1.1', postcss: '8.5.29' };
 const files = root => readdirSync(root, { withFileTypes: true }).flatMap(entry => entry.isDirectory() ? files(join(root, entry.name)) : [join(root, entry.name)]);
 const graph = new Map();
 for (const file of files(join(coreRoot, 'lib')).filter(file => file.endsWith('.js'))) {

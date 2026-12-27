@@ -140,7 +140,7 @@ Installing AGDF in another project does not create a general index of its code.
 
 | Check | What it covers |
 |---|---|
-| [Package boundaries](../../scripts/check-package-boundaries.mjs#L12) | Acorn reads imports and re-exports in JavaScript modules under `packages/core/lib/`. The script checks allowed dependencies, missing targets and cycles. The [clean checkout test](../../scripts/test-clean-checkout.mjs#L20) invokes it. |
+| [Package boundaries](../../scripts/check-package-boundaries.mjs#L12) | Acorn reads imports and re-exports in JavaScript modules under `packages/core/lib/`. The script checks allowed dependencies, missing targets and cycles. The [architecture job](../development/verification.md#inspect-or-reproduce-ci-work) runs it on pull requests and pushes to `main`, as does the [clean checkout test](../../scripts/test-clean-checkout.mjs#L20). |
 | [Host check dependencies](../../scripts/host-compatibility/run.mjs#L79) | `sourceClosure` follows local files from selected entry points and resolves `#agdf-core`. Computed imports require a mapping in the [manifest](../../evals/host-compatibility/manifest.json#L44). [Tests](../../scripts/host-compatibility/test.mjs#L181) cover cycles and missing mappings. |
 
 Starting at the [MCP dispatcher](../../packages/cli/lib/mcp-dispatch-runtime.js#L51),

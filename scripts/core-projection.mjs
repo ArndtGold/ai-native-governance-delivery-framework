@@ -2,6 +2,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writ
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
 export const repoRoot = fileURLToPath(new URL('../', import.meta.url));
 export const cliRoot = join(repoRoot, 'packages', 'cli');
 export const coreRoot = join(repoRoot, 'packages', 'core');
@@ -37,6 +38,12 @@ export function projectCoreDependencies(target) {
   for (const [name, version] of Object.entries(manifest.dependencies ?? {})) {
     copy(name, coreRoot); if (seen.get(name) !== version) throw Error('AGDF_CORE_DEPENDENCY_VERSION_MISMATCH');
   }
+  // Compile only the already verified dependency copies, never a UI or ambient parser.
+  const parser = execFileSync(process.execPath, [join(repoRoot, 'scripts/compile-preview-parser.mjs')], {
+    cwd: target, timeout: 30_000, maxBuffer: 1024 * 1024,
+  });
+  mkdirSync(join(target, 'generated'), { recursive: true });
+  writeFileSync(join(target, 'generated/parse5.cjs'), parser);
   return Object.fromEntries(seen);
 }
 export function projectCore(packageRoot, { copilot = false } = {}) {
@@ -104,9 +111,10 @@ export function renderProjectedBinding({ copilot = false } = {}) {
     '',
   ].join('\n');
 }
-export function projectPrivateCoreResources() {
+export function projectPrivateCoreResources(projectedCore) {
   const target = join(coreRoot, 'generated', 'plugins', 'agdf', 'meta');
   mkdirSync(target, { recursive: true });
+  cpSync(join(projectedCore, 'generated/parse5.cjs'), join(coreRoot, 'generated/parse5.cjs'));
   for (const name of ['agdf-plugin.definition.json', 'agdf-interaction-locales.json', 'agdf-defaults.json', 'agdf-defaults.schema.json']) cpSync(join(repoRoot, 'plugins', 'agdf', 'meta', name), join(target, name));
   rmSync(join(target, 'contracts'), { recursive: true, force: true });
   cpSync(join(repoRoot, 'plugins', 'agdf', 'meta', 'contracts'), join(target, 'contracts'), { recursive: true });

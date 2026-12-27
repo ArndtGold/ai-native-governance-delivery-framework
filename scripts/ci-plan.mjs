@@ -21,6 +21,7 @@ export const CI_EXECUTION_BUDGET_MS = 8 * 60 * 1000;
 
 const prerequisites = new Set(['dependencies', 'ui-dependencies', 'ui-build', 'generate', 'build-contracts', 'evals', 'assemble', 'prepare', 'mcp-dependencies']);
 const checkAreas = {
+  architecture: { label: 'Core architecture', shortLabel: 'Architecture', stages: ['package-boundaries'] },
   contracts: { label: 'Repository contracts', shortLabel: 'Contracts', stages: ['maintenance', 'shell'] },
   ui: { label: 'Cockpit UI', shortLabel: 'Cockpit UI', stages: ['ui-tests'] },
   compatibility: { label: 'Runtime & host compatibility', shortLabel: 'Compat', stages: ['compatibility-freshness', 'runtime', 'built-runtime', 'host-compatibility', 'mcp-ergonomics'] },

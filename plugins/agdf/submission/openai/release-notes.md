@@ -1,6 +1,10 @@
-# AGDF 0.34.0 — Skills-only Candidate
+# AGDF 0.34.1 — Skills-only Candidate
 
-The [full 0.34.0 release notes](https://github.com/ArndtGold/ai-native-governance-delivery-framework/blob/main/docs/releases/0.34.0.md)
+The [0.34.1 release notes](https://github.com/ArndtGold/ai-native-governance-delivery-framework/blob/main/docs/releases/0.34.1.md)
+describe corrected startup and Codex hook status reporting in runtime-bearing
+distributions. This Skills-only candidate includes no session hook.
+
+The [0.34.0 release notes](https://github.com/ArndtGold/ai-native-governance-delivery-framework/blob/main/docs/releases/0.34.0.md)
 explain how to assign a separate reviewer for critical changes, including corrections.
 Routine edits need only a focused check. This Skills-only candidate provides the guidance.
 Delegation depends on the host. Review record validation and revision numbering belong

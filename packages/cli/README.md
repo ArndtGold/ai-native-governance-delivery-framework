@@ -31,8 +31,11 @@ settings/provenance remain unknown. Explicit catalog observation uses the existi
 startup wait override and stays within 45 seconds including cleanup; configuration observation has a
 15-second ceiling. It changes no global settings or server timeout. This is no general speed guarantee.
 
-An empty Doctor inventory explains `allow_no_active_runs`: default revise with zero findings;
-explicit true preserves pass. Project health and delivery readiness remain separate. Preserve
+When project control is current and Doctor confirms a complete inventory with no active Runs
+or findings, the automatic startup check reports `no_active_runs`. A missing Run store gives
+`unknown` with a separate repair notice. Completed Runs can remain in the history. The direct
+`doctor --all-active` command still evaluates delivery readiness against `allow_no_active_runs`.
+It returns `revise` by default and `pass` when the setting is explicitly true. Preserve
 specific missing-source, stale-revision and runtime causes, deleted state and original identity.
 
 Run `npm run native:codex-project-setup -- --out /absolute/unused/report-directory` from the source
@@ -152,7 +155,9 @@ For Codex, the installer and `runtime-checks status --surface codex` read native
 metadata through the local Codex CLI. A modified or untrusted AGDF session hook requires review
 in `/hooks`. An enabled, trusted hook instead reports that verification in a fresh session is
 pending; it does not ask you to grant the same trust again. Missing, ambiguous or unsupported
-native metadata stays unverified. AGDF never writes Codex trust hashes, and native trust alone
+native metadata stays unverified. The observer accepts a single SHA-256 digest or two complete
+SHA-256 digests separated by a slash. Codex supplies the trust decision in both cases.
+AGDF never writes Codex trust hashes, and native trust alone
 does not prove that a session hook ran. After an update, fully restart Codex and open a fresh task.
 
 For prerequisites, all surface-specific flows and operational boundaries, use the authoritative [installation guide](../../INSTALL.md). Do not run `init` merely to ask a fresh question: an agent can first clarify the request and ask for `Approval: UR` when durable control state is needed.

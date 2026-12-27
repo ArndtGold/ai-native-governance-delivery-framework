@@ -3,6 +3,9 @@
 AGDF releases are coupled across the repository packages and public surfaces.
 Use one version and one release tag for the whole release.
 
+The [0.34.1 release notes](docs/releases/0.34.1.md) cover idle startup checks, missing
+Run storage and recognition of trusted Codex SessionStart hooks.
+
 The [0.34.0 release notes](docs/releases/0.34.0.md) cover independent checks for critical changes,
 review evidence and revision numbering.
 The [0.33.1 release notes](docs/releases/0.33.1.md) cover recovery and revision review fixes.

@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, copyFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, copyFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { renderPreview, PREVIEW_CSP } from '../lib/control-state/preview-render.js';
 import { previewFixture } from './fixtures/preview-review.js';
 import { projectCoreDependencies } from '../../../scripts/core-projection.mjs';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { inspectPreviewReview, PREVIEW_LIMITS } from '../lib/control-state/preview-review.js';
 import { digest } from '../lib/control-state/approval-command-contract.js';
 
@@ -30,10 +32,22 @@ try {
   assert.throws(() => renderPreview(f.descriptor, badUtf8), /preview_encoding_invalid/);
   const imageCss = render('<style>p{background-image:url("pixel.png")}</style><p>Offline image</p>');
   assert.ok(imageCss.includes('data:image/png;base64,'));
-  const standalone=join(root,'standalone'), dependencies=projectCoreDependencies(standalone);
-  copyFileSync(new URL('../lib/control-state/preview-render.js',import.meta.url),join(standalone,'renderer.mjs'));
-  const isolated=await import(pathToFileURL(join(standalone,'renderer.mjs')).href);
-  assert.equal(isolated.renderPreview(f.descriptor,bytes),valid); assert.equal(dependencies.parse5,'7.3.0');assert.equal(dependencies.postcss,'8.5.29');
+  const standalone = join(root, 'standalone'), dependencies = projectCoreDependencies(standalone);
+  assert.equal(dependencies.parse5, '8.1.1');
+  assert.equal(dependencies.postcss, '8.5.29');
+  const directory = join(standalone, 'lib/control-state'), renderer = join(directory, 'preview-render.mjs');
+  mkdirSync(directory, { recursive: true });
+  copyFileSync(new URL('../lib/control-state/preview-render.js', import.meta.url), renderer);
+  const isolated = await import(pathToFileURL(renderer).href);
+  const local = createRequire(renderer);
+  const parser = local.resolve(process.features.require_module ? 'parse5' : '../../generated/parse5.cjs');
+  assert.equal(local.cache[parser], undefined, 'Importing the renderer must not load the parser');
+  assert.equal(isolated.renderPreview(f.descriptor, bytes), valid);
+  assert.ok(local.cache[parser], 'Rendering must load the projected parser');
+  // Exercise early Node 22 semantics on CI versions that already support require(ESM).
+  if (process.features.require_module && process.allowedNodeEnvironmentFlags.has('--no-experimental-require-module')) {
+    execFileSync(process.execPath, ['--no-experimental-require-module', fileURLToPath(import.meta.url)], { stdio: 'pipe' });
+  }
   const nestedFiles = bytes.map(file => file.path.endsWith('style.css')
     ? { ...file, data: Buffer.from('@import "styles/image.css";') } : file);
   nestedFiles.push({ path: f.descriptor.entry.replace('index.html', 'styles/image.css'), media_type: 'text/css',

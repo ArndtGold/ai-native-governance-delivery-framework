@@ -117,8 +117,15 @@ platform/Node lane. Local success does not establish other lanes.
 node scripts/ci-plan.mjs --matrix true
 node scripts/ci-plan.mjs --job linux-22-activation
 node scripts/ci-plan.mjs --job linux-22-revision-ur-during-qa
+node scripts/ci-plan.mjs --job linux-22-checks-architecture
 node scripts/ci-plan.mjs --job linux-22-checks-distribution
 ```
+
+On pull requests and pushes to `main`, **CI / Architecture · Linux22** runs the
+[Core package checks](../../scripts/check-package-boundaries.mjs) once after resource
+generation. An import cycle, an invalid dependency or a failed isolation assertion
+fails the job. To repeat just this stage after generation, run
+`node scripts/verify-ci.mjs --stage package-boundaries`.
 
 Choose the affected partition from the current planner output. Tests within each group retain
 their canonical order and prepare their own platform-specific payloads. The planner expands

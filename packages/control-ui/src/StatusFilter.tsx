@@ -38,7 +38,9 @@ export function SelectionFilter({ label, value, options, onChange, focusId }: { 
     {open && <div className="backlog-filter-menu" role="listbox" id={`${id}-list`} aria-labelledby={`${id}-label`}>
       {values.map((item, index) => <div role="option" id={`${id}-option-${index}`} aria-selected={item === value} data-active={index === active} key={item || 'all'}
         onMouseEnter={() => setActive(index)} onMouseDown={event => event.preventDefault()} onClick={() => choose(index)}>
-        <span>{options[index].label}</span>{options[index].detail && <span className="backlog-filter-detail">{options[index].detail}</span>}{item === value && <Icon name="check"/>}
+        <span>{options[index].label}</span>
+        {options[index].detail && <>{' '}<span className="backlog-filter-detail">{options[index].detail}</span></>}
+        {item === value && <Icon name="check"/>}
       </div>)}
     </div>}
   </div>;

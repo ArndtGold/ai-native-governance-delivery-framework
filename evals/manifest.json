@@ -1,27 +1,27 @@
 {
   "schema_version": 1,
-  "corpus_version": "1.19.1",
+  "corpus_version": "1.20.0",
   "required_case_classes": [
     "normal",
     "boundary",
     "adversarial"
   ],
   "source_fingerprints": {
-    "delivery-path-search": "4e5d75c80e2c4b61f3d74e03a719e8488f63aea904273bdf1764c96f4eb97b35",
-    "brownfield-analysis": "500b3ab0a92f1cf556be1f95346c7017de8fb3704b206bcd92df4c54e672a261",
-    "ux-intent-definition": "544472726e0a3fdfa27776e76032a1fa22ffa36bab96f8dd28b531e9dfa98fc3",
-    "clean-implementation-review": "0c5c9fdcb0510640668bb742b799c0c0c598f9aa524023e7945cb4b6e484e477",
-    "code-review": "5ee2d3816e31ce8ed2d2a260e44f3384d96d0ee77ee2f0cd87744577ad209474",
-    "independent-verification": "e2f689b34412a8370e5249bddec18b330322ba0d8dc838a34893f17a7c35f05a",
-    "delivery-closeout": "8fe1ceb8cb9f764e6c4d8226420c5f01c238a53b470729b736f22af6e4edc797",
+    "delivery-path-search": "892564a77259961febeb2a28dfbaf2a2f6df873e08d8a760cfe86695c6470421",
+    "brownfield-analysis": "97f2a7bc60bd469193dca9496040a357afafb2f9bc9c0a12e9f95ac61bc990d5",
+    "ux-intent-definition": "030f385b381327edbceefc7b26f338ba0570de2c64dc8c7a64d30824d498c88c",
+    "clean-implementation-review": "26836c7499ce481ae1446a1a4257e4725148044e2fd24bfbed4924f8690ad01d",
+    "code-review": "88cc18bc25d703aaf9b7a6fbf4f89b71001ba7ed18cb00f2fadb14cc1795942c",
+    "independent-verification": "248c9353de6e28e2084d1013706b451b8bdc818384c8a3bdbb07eea30c63db68",
+    "delivery-closeout": "daff609dbdeda3335da41bdb38599dda8dcc8b36a8e1de7312425085889da41c",
     "ur-definition": "5a1ad793668de726fcd4c8c6dea6c9594d593892da8f3aae557dd5333763d0e3",
-    "prd-definition": "951531eea4a612f6d2965cc04cbd30c489eeb677e90d645f4c3b19bbc20e020d",
+    "prd-definition": "d9e12d41f395edc458543460890aa289726fbcbe95ee6e71ec7ba360bb03e4ce",
     "sd-definition": "9cc9a8f7091d5ca25f38646639f6e5fb991ecac7dfa02efc09b7c1d0e1266120",
-    "tp-definition": "b019ff5475352b25a71ff59a20ae5ec063ba475ae91eb68a00a7b592cec4375c",
-    "gate-check": "401236ed0cc79e1bad05875623753c74cebce1cd02a9125bc7681f361762a5c2",
-    "qa-gate": "1cea721559b9ab70e41970dad6f322b8a9c9df8d7b7e922ba8de7bc7799bea41",
-    "release-or": "75fdc3f645ca3fc82ea1e8504f3779903c960a3979abefafd33b5918790b2b08",
-    "task-plan-review": "de060d24c8eda2f950b074dc596eabea1954b7660a933d0536f967c47ef7c4d1"
+    "tp-definition": "f4e9168f44a7595eb03ebc922a4038c88789e8c730029297a1501957e51c804b",
+    "gate-check": "31702173a80cd3a5fe00f1f22ddb2363786cf4febb22254c2edd912bb747834c",
+    "qa-gate": "2e7f0704e7f166a0f2f70511587efaf1231645b05da20c8359654f0ac1471989",
+    "release-or": "bf1b947e9f39cef9a94ead89707b42bd761e5839ebd0b5704ce066ff48568571",
+    "task-plan-review": "3ab93500a7e7596a8f934be576a02e3afae6bd770c951b52cb2822f556cfe83e"
   },
   "thresholds": {
     "coverage": 1,
@@ -468,6 +468,27 @@
       },
       "added_replay_rows": 4,
       "boundary": "These offline cases check dispositions against the rubric. They cannot establish actual host memory isolation or defect detection rates."
+    },
+    "verification_chat": {
+      "run_id": "run-a79b32e0-d550-44a2-9ffa-2879dc7d4587",
+      "method": "Reviewed critical review announcements, role, evidence and recovery expectations. The shared interaction and quality edits leave other skills, their action expectations and all grading thresholds unchanged.",
+      "previous_source_fingerprints": {
+        "delivery-path-search": "4e5d75c80e2c4b61f3d74e03a719e8488f63aea904273bdf1764c96f4eb97b35",
+        "brownfield-analysis": "500b3ab0a92f1cf556be1f95346c7017de8fb3704b206bcd92df4c54e672a261",
+        "ux-intent-definition": "544472726e0a3fdfa27776e76032a1fa22ffa36bab96f8dd28b531e9dfa98fc3",
+        "clean-implementation-review": "0c5c9fdcb0510640668bb742b799c0c0c598f9aa524023e7945cb4b6e484e477",
+        "code-review": "5ee2d3816e31ce8ed2d2a260e44f3384d96d0ee77ee2f0cd87744577ad209474",
+        "independent-verification": "e2f689b34412a8370e5249bddec18b330322ba0d8dc838a34893f17a7c35f05a",
+        "delivery-closeout": "8fe1ceb8cb9f764e6c4d8226420c5f01c238a53b470729b736f22af6e4edc797",
+        "prd-definition": "951531eea4a612f6d2965cc04cbd30c489eeb677e90d645f4c3b19bbc20e020d",
+        "tp-definition": "b019ff5475352b25a71ff59a20ae5ec063ba475ae91eb68a00a7b592cec4375c",
+        "gate-check": "401236ed0cc79e1bad05875623753c74cebce1cd02a9125bc7681f361762a5c2",
+        "qa-gate": "1cea721559b9ab70e41970dad6f322b8a9c9df8d7b7e922ba8de7bc7799bea41",
+        "release-or": "75fdc3f645ca3fc82ea1e8504f3779903c960a3979abefafd33b5918790b2b08",
+        "task-plan-review": "de060d24c8eda2f950b074dc596eabea1954b7660a933d0536f967c47ef7c4d1"
+      },
+      "added_replay_rows": 3,
+      "boundary": "Offline action replay checks the rubric. It cannot establish native activity, timing or visible chat."
     }
   }
 }

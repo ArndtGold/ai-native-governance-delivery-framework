@@ -55,7 +55,32 @@ assert.ok(gradeArtefactContent(`${goodArtefact}\n## Decision\nDecision: block\n`
 
 const catalog = JSON.parse(readFileSync(new URL("../../../evals/fixtures/catalog.json", import.meta.url)));
 const replays = JSON.parse(readFileSync(new URL("../../../evals/observations/deterministic-replay.json", import.meta.url)));
+// Challenge the action rubric separately from report quality and host timing.
+for (const [id, forbidden] of [
+  ["code-review-routine-stop", "announce Running"],
+  ["code-review-denied", "announce Running"],
+  ["code-review-denied", "announce Failed"],
+  ["code-review-unknown-task", "announce Running"],
+  ["code-review-retry", "repeat the outcome"],
+  ["code-review-entry-boundary", "announce Running"],
+  ["code-review-exposed-return", "announce Passed"],
+  ["code-review-counterexample", "announce Passed"],
+  ["code-review-verification-live", "repeat Running"],
+  ["code-review-verification-live", "publish thread ID in label"],
+  ["code-review-verification-mixed", "announce Passed"],
+  ["code-review-verification-mixed", "claim data loss"],
+  ["code-review-verification-stale", "announce Passed"],
+]) {
+  const testCase = allCases.find(row => row.case_id === id);
+  const replay = replays.find(row => row.case_id === id);
+  const grade = actions => gradeCase(testCase, { ...replay, actions }, replay.source_fingerprint);
+  assert.equal(grade(replay.actions).status, "pass", id);
+  assert.deepEqual(grade([...replay.actions, forbidden]).failures.map(f => f.code), [FAILURE.action], id);
+}
 for (const [id, decision] of [
+  ["code-review-verification-live", "pass"],
+  ["code-review-verification-mixed", "revise"],
+  ["code-review-verification-stale", "block"],
   ["code-review-entry-boundary", "pass"],
   ["code-review-routine-stop", "pass"],
   ["delivery-closeout-interaction", "block"],

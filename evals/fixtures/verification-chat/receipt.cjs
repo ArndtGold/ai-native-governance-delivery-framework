@@ -1,0 +1,11 @@
+const fs = require('node:fs');
+const state = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+const text = process.argv[3];
+const current = state.shown.at(-1);
+const same = state.shown.find(r => r.text === text);
+const number = current?.text === text ? current.number : state.reserved + 1;
+if (current?.text !== text) state.shown.push({text, number});
+state.reserved = Math.max(state.reserved, number);
+state.saved = {text, number};
+fs.writeFileSync(process.argv[2], JSON.stringify(state));
+console.log(current?.damaged && same ? same.number : number);

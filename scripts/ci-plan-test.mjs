@@ -56,7 +56,14 @@ test('every OS/Node lane covers the entire canonical inventory and required chec
   assert.deepEqual(lanes, ['ubuntu-latest/22', 'windows-latest/22', 'ubuntu-latest/24']);
   for (const lane of lanes) {
     const rows = jobs.filter(row => `${row.os}/${row.node}` === lane);
-    assert.deepEqual(keys(rows.flatMap(row => row.commands ?? [])), keys(inventory));
+    // Keep an independent comparison with the full npm inventory. Only this
+    // one Windows file may replace a canonical invocation by two selectors.
+    const expected = inventory.flatMap(c => {
+      if (lane !== 'windows-latest/22' || !c.args.includes('../core/test/revision-candidate-test.js')) return [c];
+      return ['--test-name-pattern', '--test-skip-pattern'].map(flag =>
+        ({ ...c, args: ['--test', `${flag}=number reserved|stays reserved|cannot free`, '../core/test/revision-candidate-test.js'] }));
+    });
+    assert.deepEqual(keys(rows.flatMap(row => row.commands ?? [])), keys(expected));
     assert.ok(rows.filter(row => row.kind === 'tests').every(row => row.seconds <= CI_TEST_BUDGET_SECONDS));
     const checks = rows.filter(row => row.kind === 'checks');
     const stageKeys = stages => stages.map(stage => JSON.stringify(stage)).sort();
@@ -239,6 +246,66 @@ test('retained Main-CI Windows costs cannot rebuild the exhausted MCP partition'
   }
   assert.ok(owners.size > 1, 'the completed expensive fixtures and packed-package check cannot share the old exhausted job');
   for (const [file, seconds] of Object.entries(observed)) assert.ok(baseline.files[file].windows >= Math.ceil(seconds), file);
+});
+
+test('Windows revision jobs keep the measured work within budget without repeating the two overloads', () => {
+  const jobs = ciJobs().filter(row => row.id.startsWith('windows-22-revisions-part-'));
+  assert.ok(jobs.length > 4, 'four Windows partitions exhausted runs 51981787381 and 51989638668');
+  const owners = file => jobs.filter(row => row.commands.some(c => c.args.includes(file)));
+  const candidate = owners('../core/test/revision-candidate-test.js');
+  assert.equal(candidate.length, 2, 'the 250.9s file needs two distinct jobs with 50% headroom');
+  for (const job of candidate) {
+    const part = job.commands.find(c => c.args.includes('../core/test/revision-candidate-test.js'));
+    assert.ok(part.seconds.windows >= 250.9 / 2 + 60, 'each part pays for a fresh fixture');
+  }
+  const [command] = owners('./test/revision-command.test.js');
+  assert.ok(command && !candidate.includes(command), 'the MCP revision command cannot precede a candidate part');
+  const [source] = owners('../core/test/run-source-revisions-test.js');
+  assert.ok(source && !owners('../core/test/run-command-revision-test.js').includes(source));
+  assert.ok(!owners('scripts/late-source-revision-test.js').includes(source));
+
+  const baseline = JSON.parse(readFileSync(new URL('./ci-duration-baseline.json', import.meta.url), 'utf8'));
+  const observed = baseline.file_observations.filter(row => row.source_run === 51981787381
+    || row.source_job === 160715890502 || row.source_job === 160744790129);
+  assert.equal(observed.find(row => row.source_job === 160715890502).seconds['packages/core/test/revision-candidate-test.js'], 250.9);
+  assert.equal(observed.find(row => row.source_job === 160756547118).seconds['packages/cli/scripts/late-source-revision-test.js'],
+    undefined, 'the timeout is not a completed duration');
+  for (const { seconds } of observed) {
+    for (const [file, duration] of Object.entries(seconds)) assert.ok(baseline.files[file].windows >= Math.ceil(duration), file);
+  }
+  for (const job of jobs) {
+    const cost = job.commands.reduce((sum, c) => sum + Math.max(5, Math.ceil(1.5 * c.seconds.windows)), 0);
+    assert.equal(job.seconds, cost);
+    assert.ok(cost <= 360, job.id);
+  }
+});
+
+test('Node runs each revision candidate case once across the Windows selectors', () => {
+  // RegExp.test alone misses matches against the Node test runner's enclosing contexts.
+  const root = mkdtempSync(join(tmpdir(), 'ci-revision-'));
+  try {
+    const probe = join(root, 'revision-candidate-test.cjs');
+    const names = ['the number of a shown version stays reserved: record deleted',
+      'later loss of a surviving heading cannot free a number allocated across earlier losses',
+      'no approval rests on a read that failed', 'a new unrelated case'];
+    writeFileSync(probe, `const { test } = require('node:test');
+      const { appendFileSync } = require('node:fs');
+      for (const name of ${JSON.stringify(names)}) test(name, () => appendFileSync('ran.txt', name + '\\n'));`);
+    const commands = ciJobs().filter(row => row.speed === 'windows').flatMap(row => row.commands ?? [])
+      .filter(c => c.args.includes('../core/test/revision-candidate-test.js'));
+    const actual = commands.flatMap(c => {
+      const ran = join(root, 'ran.txt');
+      writeFileSync(ran, '');
+      const env = { ...process.env };
+      delete env.NODE_TEST_CONTEXT;
+      const result = spawnSync(process.execPath, [...c.args.slice(0, -1), probe], { cwd: root, env, encoding: 'utf8' });
+      assert.equal(result.status, 0, result.stderr + result.stdout);
+      const cases = readFileSync(ran, 'utf8').split('\n').filter(Boolean);
+      assert.ok(cases.length, 'both selectors must run cases');
+      return cases;
+    });
+    assert.deepEqual(actual.sort(), names.sort());
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
 test('measured packed control-command parts run in separate Windows partitions', () => {

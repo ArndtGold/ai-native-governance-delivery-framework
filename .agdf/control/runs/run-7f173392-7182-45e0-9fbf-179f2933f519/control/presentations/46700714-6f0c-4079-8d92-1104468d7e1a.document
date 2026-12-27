@@ -1,0 +1,30 @@
+## Nutzeranforderungen prüfen und entscheiden
+
+UR: Rebalance Windows revision CI without reducing test coverage
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Ziel: Die Windows-Prüfungen für Revisionen auf mehr Jobs verteilen, damit sie innerhalb der bisherigen Zeitgrenzen ein vollständiges Ergebnis liefern.
+- Anlass: Auf main liefen die Teile 3 und 4 ins Zeitlimit. Bei PR #106 traf es erneut Teil 3. Betroffen sind Maintainer und Beitragende, die auf die Ergebnisse für Review und Release angewiesen sind.
+- Umfang: Gemessene Laufzeiten für die Planung übernehmen, bei Bedarf lange Tests aufteilen und die vollständige Abdeckung mit einem Regressionstest absichern.
+- Grenzen: Alle Prüffälle, Aussagen und Zeitlimits bleiben erhalten. Kein automatischer Neustart, keine Änderung am Checkout, am Produkt, an PR #106 oder an der Veröffentlichung.
+- Nachweis: Jede betroffene Prüfung läuft je Konfiguration genau einmal. Die Planung hält 360 Sekunden einschließlich 50 Prozent Reserve ein. Für die Ausführung bleiben acht Minuten, für den Job zehn. Die echten Windows-Ergebnisse werden getrennt von den lokalen Tests geprüft.
+- Grundlage: npm-Skripte, CI-Planer, Laufzeitdaten, Workflow und die Protokolle von main, #105 und #106. Mehr Jobs erhöhen den Aufwand für die Vorbereitung. Schwankende Laufzeiten und blockierte Checkouts bleiben mögliche Risiken.
+- Nächster Schritt: Nach Freigabe die Aufteilung und gemeinsame Testdaten prüfen und die Korrektur gezielt umsetzen.
+
+Als Nächstes klären wir, wer für die betroffenen Teile zuständig ist und welche Änderungen nötig sind. Die Umsetzung folgt später.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: UR.
+
+Nutzeranforderungen · Fassung 1
+
+<details><summary>Technische Details</summary>
+
+Run-ID: `run-7f173392-7182-45e0-9fbf-179f2933f519`
+
+Revision: `8696b2a4-0309-4453-b9f9-adb5a55b1449`
+
+SHA-256: `sha256:fd83bd99f4f0b89aa3fdb15e066d725d3b2ae50835214e07a9f319f4b9f9f137`
+
+</details>

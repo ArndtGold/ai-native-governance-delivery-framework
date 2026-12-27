@@ -36,6 +36,9 @@ const checkAreas = {
 // Graph names are limited to 24 characters; long phase names get a short form there only.
 const PHASE_GRAPH_LABELS = Object.freeze({ 'Brownfield Analysis': 'BA' });
 const identity = c => JSON.stringify([c.cwd, c.tool, c.args, c.env ?? {}]);
+const withId = command => ({ ...command, id: createHash('sha256').update(identity(command)).digest('hex').slice(0, 12) });
+// Each cell or part pays its own fixture setup on top of its share of the measured file.
+const share = (seconds, count) => Object.fromEntries(Object.entries(seconds ?? {}).map(([key, value]) => [key, value / count + (key === 'windows' ? 60 : 15)]));
 const packageAt = (repository, cwd) => JSON.parse(readFileSync(join(repository, cwd, 'package.json'), 'utf8'));
 const requireTestFile = (repository, cwd, file) => {
   const path = resolve(repository, cwd, file), local = relative(repository, path);
@@ -95,8 +98,6 @@ export function testInventory({ repository = root, suite = 'cli' } = {}) {
     return commands;
   }
   const commands = expand(suite === 'cli' ? 'smoke-test' : 'test', `packages/${suite === 'cli' ? 'cli' : 'mcp-server'}`);
-  // Each cell or part pays its own fixture setup on top of its share of the measured file.
-  const share = (seconds, count) => Object.fromEntries(Object.entries(seconds ?? {}).map(([key, value]) => [key, value / count + (key === 'windows' ? 60 : 15)]));
   // This file exercises 22 independent source/phase cells. Preserve the full
   // default invocation locally; CI executes each validated source/phase cell.
   return commands.flatMap(command => {
@@ -140,7 +141,22 @@ export function testInventory({ repository = root, suite = 'cli' } = {}) {
     return Object.entries(SOURCE_PHASE_MATRIX).flatMap(([gate, phases]) => phases.map(phase => ({ ...command,
       args: [...command.args, '--source-gate', gate, '--phase', phase], isolated: true, domain: 'revisions',
       seconds: share(command.seconds, total) })));
-  }).map(command => ({ ...command, id: createHash('sha256').update(identity(command)).digest('hex').slice(0, 12) }));
+  }).map(withId);
+}
+
+function windowsRevisionParts(command) {
+  const file = '../core/test/revision-candidate-test.js';
+  if (command.cwd !== 'packages/cli' || command.args.at(-1) !== file) return [command];
+  if (command.tool !== 'node' || !command.args.includes('--test')) throw Error(`Expected Node test runner for ${file}`);
+  // Run 51976062366 spent 117s on reservation cases and 121s on the rest.
+  // Use one predicate and its native complement so new names are covered too.
+  // A negative lookahead can match the enclosing Node test context instead.
+  const reservation = 'number reserved|stays reserved|cannot free';
+  return ['--test-name-pattern', '--test-skip-pattern'].map(flag => withId({
+    ...command,
+    args: [...command.args.slice(0, -1), `${flag}=${reservation}`, file],
+    seconds: share(command.seconds, 2),
+  }));
 }
 
 // CI runs only what testInventory expands from the npm chains, so a Core test file that no chain
@@ -184,9 +200,10 @@ export function partitionTests(commands, speed) {
 
 export function ciJobs({ repository = root, scope = 'all', suite = 'cli' } = {}) {
   if (!['all', 'linux'].includes(scope)) throw Error(`Unknown CI scope: ${scope}`);
-  const inventory = testInventory({ repository, suite });
+  const common = testInventory({ repository, suite });
   const rows = [];
   for (const platform of platforms.filter(row => scope === 'all' || (row.os === 'ubuntu-latest' && row.node === 22))) {
+    const inventory = platform.speed === 'windows' ? common.flatMap(windowsRevisionParts) : common;
     const prefix = `${platform.speed}-${platform.node}`;
     const suffix = `${platform.speed === 'windows' ? 'Windows' : 'Linux'} / Node ${platform.node}`;
     const graphPlatform = `${platform.speed === 'windows' ? 'Win' : 'Linux'}${platform.node}`;

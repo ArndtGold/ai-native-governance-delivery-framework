@@ -7,7 +7,7 @@ import { readArtefactBindings } from './artefact-bindings.js';
 import { readSourceRevisions } from './run-source-revisions.js';
 import { containedRegularFile, hasSymlinkComponent } from './contained-file.js';
 import { REVISION_ID_PATTERN } from './run-identity.js';
-import { validateRunPresentationEnvelope } from './run-presentation.js';
+import { validateRunPresentationEnvelope } from './run-presentation-envelope.js';
 
 // Called under the existing selected Run lock. This is identity reservation only;
 // the original family alone validates payload, eligibility, receipt and replay.

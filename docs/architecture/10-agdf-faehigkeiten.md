@@ -141,7 +141,7 @@ entsteht dadurch kein allgemeiner Codeindex.
 
 | Werkzeug | Reichweite und Prüfung |
 |---|---|
-| [Paketgrenzen](../../scripts/check-package-boundaries.mjs#L12) | Acorn liest Importe und Re-Exporte der JavaScript-Module unter `packages/core/lib/`. Das Skript prüft erlaubte Abhängigkeiten, fehlende Ziele und Zyklen. Der [Test im sauberen Checkout](../../scripts/test-clean-checkout.mjs#L20) ruft es auf. |
+| [Paketgrenzen](../../scripts/check-package-boundaries.mjs#L12) | Acorn liest Importe und Re-Exporte der JavaScript-Module unter `packages/core/lib/`. Das Skript prüft erlaubte Abhängigkeiten, fehlende Ziele und Zyklen. Der [Architekturjob](../development/verification.md#inspect-or-reproduce-ci-work) führt es bei Pull Requests und Pushes auf `main` aus. Auch der [Test im sauberen Checkout](../../scripts/test-clean-checkout.mjs#L20) ruft es auf. |
 | [Quellabhängigkeiten der Host-Prüfung](../../scripts/host-compatibility/run.mjs#L79) | `sourceClosure` verfolgt von ausgewählten Einstiegspunkten aus lokale Dateien und löst `#agdf-core` auf. Für berechnete Importausdrücke verlangt es eine Zuordnung im [Manifest](../../evals/host-compatibility/manifest.json#L44). [Tests](../../scripts/host-compatibility/test.mjs#L181) decken Zyklen und fehlende Zuordnungen ab. |
 
 Im Beispiel findet `sourceClosure` ausgehend vom

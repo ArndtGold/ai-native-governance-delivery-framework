@@ -18,6 +18,7 @@ const stages = [
   { id: 'ui-build', build: true, prepare: true,
     commands: [npm(['run', 'build:mcp'], { cwd: 'packages/control-ui' })] },
   { id: 'generate', build: true, prepare: true, commands: [node('scripts/sync-package-assets.js')] },
+  { id: 'package-boundaries', repository: true, commands: [node('scripts/check-package-boundaries.mjs')] },
   // The HTTP suite needs the generated Core resources and the browser build in dist/.
   { id: 'ui-tests', commands: [
     npm(['run', 'typecheck'], { cwd: 'packages/control-ui' }),

@@ -5,6 +5,25 @@ import { join } from 'node:path';
 import { fixture } from './control-cockpit-fixtures.js';
 import { projectCockpitWork } from '../lib/control-inspect/cockpit-work.js';
 import { projectCockpitList } from '../lib/control-inspect/cockpit-list.js';
+import { readWorkInventory } from '../lib/control-state/planned-inventory.js';
+
+test('the inventory delegates only active runs and propagates read boundary failures', t => {
+  const f = fixture(); t.after(() => f.close());
+  const seen = [];
+  const assessActiveRun = ({ run, canEvaluate }) => { seen.push([run.run_id, canEvaluate]); };
+  assert.equal(readWorkInventory(f.root, { assessActiveRun, observe: false }).state, 'complete');
+  assert.deepEqual(seen, []);
+  const inventory = readWorkInventory(f.root, { assessActiveRun });
+  // captureControlScope records dependencies and then replays the same view.
+  // Only the active run is assessed in either pass.
+  assert.deepEqual(seen, [['fixture-a', true], ['fixture-a', true]]);
+  assert.equal(inventory.entries.find(row => row.run_id === 'fixture-completed').attention.code, 'none');
+  for (const code of ['source_changed', 'resource_limit', 'resource_denied', 'timeout']) {
+    const result = readWorkInventory(f.root, { assessActiveRun() { throw Object.assign(Error(code), { code }); } });
+    assert.equal(result.state, 'unavailable');
+    assert.equal(result.findings[0].code, code);
+  }
+});
 
 test('inventory provides the UR title, objective, activity and verified seal without rewriting the run', t => {
   const f = fixture(); t.after(() => f.close());

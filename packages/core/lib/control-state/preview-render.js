@@ -19,9 +19,11 @@ const replace = (node, tag, content) => {
 // One deliberately bounded resource grammar. Ambiguous/unsupported syntax fails,
 // rather than silently omitting a resource needed for the user's review.
 export function renderPreview(descriptor, files) {
-  // Both pinned packages ship CommonJS entries. Load the actual parsers only
-  // when rendering, keeping this synchronous API and all resource guards intact.
-  const { parse, serialize } = require('parse5'), postcss = require('postcss');
+  // Keep both parsers off the startup path. Early Node 22 cannot require ESM,
+  // so the Core build also projects the same locked parser as CommonJS.
+  const { parse, serialize } = process.features.require_module
+    ? require('parse5') : require('../../generated/parse5.cjs');
+  const postcss = require('postcss');
   const resources = new Map(files.map(file => [file.path, file]));
   const styles = new Map();
   let embeddedBytes = 0;

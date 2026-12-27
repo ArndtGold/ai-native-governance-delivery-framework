@@ -597,8 +597,8 @@ export function syncPackageAssets({
   // Compatibility projection: the canonical definition owns policy. Importing generator helpers
   // is read-only; write this projection only after the normal generation prerequisites pass.
   write(join(repoRoot, 'scripts/native-probes/codex-release-policy.json'), `${JSON.stringify((releasePolicy(repoRoot).optional_cli?.codex ?? releasePolicy(repoRoot).codex), null, 2)}\n`);
-  projectPrivateCoreResources();
-  projectCore(packageRoot);
+  const projectedCore = projectCore(packageRoot);
+  projectPrivateCoreResources(projectedCore);
   const validateSchema = createPortableSchemaValidator(repoRoot);
   validateInteractionCatalog(JSON.parse(read(sourceInteractionLocalesPath)));
   const skillSlugs = getSkillDirectories().map((skillName) => {

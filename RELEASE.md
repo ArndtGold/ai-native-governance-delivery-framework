@@ -3,8 +3,8 @@
 AGDF releases are coupled across the repository packages and public surfaces.
 Use one version and one release tag for the whole release.
 
-The [draft 0.34.1 notes](docs/releases/0.34.1.md) describe the planned startup and Codex
-status corrections. Version preparation remains pending until the 0.34.0 release is tagged.
+The [0.34.1 release notes](docs/releases/0.34.1.md) cover idle startup checks, missing
+Run storage and recognition of trusted Codex SessionStart hooks.
 
 The [0.34.0 release notes](docs/releases/0.34.0.md) cover independent checks for critical changes,
 review evidence and revision numbering.

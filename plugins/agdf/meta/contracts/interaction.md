@@ -115,12 +115,12 @@ verification of a critical change (preventive or corrective). Routine work stays
 silent here. Leave native tool activity alone. These messages are separate from
 the compact review conclusion and never grant approval.
 
-Use three lines with explicit line breaks. For example, in a German chat:
+Use three lines with explicit line breaks. Example for an English chat:
 
 ```text
 🔍 **Independent Verification** · Running
 **Architecture Reviewer** · AGDF
-Prüft, ob die CI beide Importzyklen erkennt.
+Checking whether CI detects both import cycles.
 ```
 
 Keep the heading, status and role in English. Use the chat language for the short

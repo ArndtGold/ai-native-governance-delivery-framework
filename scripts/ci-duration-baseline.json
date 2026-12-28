@@ -124,6 +124,32 @@
         "packages/core/test/run-source-revisions-test.js": 149.8,
         "packages/cli/scripts/late-source-revision-test.js": 78.0
       }
+    },
+    {
+      "source_run": 52130813180,
+      "source_job": 161197130386,
+      "recorded_at": "2026-12-27",
+      "platform": "windows",
+      "seconds": {
+        "packages/mcp-server/test/prepared-reconnect.test.js": 73.9,
+        "packages/mcp-server/test/safety.test.js": 11.7
+      }
+    },
+    {
+      "source_run": 52152785108,
+      "source_job": 161267539687,
+      "recorded_at": "2026-12-27",
+      "platform": "windows",
+      "note": "Completed commands only. The shared job budget expired during prepared-reconnect.test.js. Its last complete measurement is in job 161197130386.",
+      "seconds": {
+        "packages/mcp-server/test/contract.test.js": 5.6,
+        "packages/mcp-server/test/defaulted-inputs.test.js": 12.9,
+        "packages/mcp-server/test/ergonomics.test.js": 24.0,
+        "packages/mcp-server/test/pre-dispatch-failure.test.js": 38.5,
+        "packages/mcp-server/test/companion-journal.test.js": 109.1,
+        "packages/mcp-server/test/prepared-submission.test.js": 34.5,
+        "packages/mcp-server/test/prepared-reads.test.js": 23.1
+      }
     }
   ],
   "files": {
@@ -138,10 +164,17 @@
     "packages/cli/scripts/plugin-mcp-runtime-test.js": { "windows": 138 },
     "packages/cli/scripts/mcp-runtime-retention-test.js": { "windows": 36 },
     "packages/core/test/mcp-tool-errors-test.js": { "windows": 1 },
-    "packages/mcp-server/test/contract.test.js": { "windows": 3 },
+    "packages/mcp-server/test/contract.test.js": { "windows": 6 },
     "packages/mcp-server/test/continuation.test.js": { "windows": 50 },
     "packages/mcp-server/test/tool-errors.test.js": { "windows": 60 },
-    "packages/mcp-server/test/safety.test.js": { "windows": 8 },
+    "packages/mcp-server/test/safety.test.js": { "windows": 12 },
+    "packages/mcp-server/test/defaulted-inputs.test.js": { "windows": 13 },
+    "packages/mcp-server/test/ergonomics.test.js": { "windows": 24 },
+    "packages/mcp-server/test/pre-dispatch-failure.test.js": { "windows": 39 },
+    "packages/mcp-server/test/companion-journal.test.js": { "windows": 110 },
+    "packages/mcp-server/test/prepared-submission.test.js": { "windows": 35 },
+    "packages/mcp-server/test/prepared-reads.test.js": { "windows": 24 },
+    "packages/mcp-server/test/prepared-reconnect.test.js": { "windows": 74 },
     "packages/mcp-server/test/worker-lock-release.test.js": { "windows": 5 },
     "packages/mcp-server/test/performance.test.js": { "windows": 33 },
     "packages/mcp-server/test/package.test.js": { "windows": 135 },

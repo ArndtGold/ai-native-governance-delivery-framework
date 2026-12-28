@@ -108,6 +108,50 @@ When a bound authorized continuation corrects one missing relationship from exac
 sealed reviewed proof, mention that clerical outcome in the next concise result. No extra approval
 or standalone card is needed. Explicit fresh status retains the correction's audited evidence.
 
+#### Independent verification in chat
+
+Only the Code Review coordinator speaks in the main chat for an independent
+verification of a critical change (preventive or corrective). Routine work stays
+silent here. Leave native tool activity alone. These messages are separate from
+the compact review conclusion and never grant approval.
+
+Use three lines with explicit line breaks. Example for an English chat:
+
+```text
+🔍 **Independent Verification** · Running
+**Architecture Reviewer** · AGDF
+Checking whether CI detects both import cycles.
+```
+
+Keep the heading, status and role in English. Use the chat language for the short
+task or result. Pick one role from the assignment and keep it through the outcome:
+Architecture Reviewer, Security Reviewer, Functional Reviewer,
+Data Integrity Reviewer or Governance Reviewer. Use Independent Reviewer for mixed or unclear
+scope. AGDF identifies the framework. Keep host, model, execution IDs and versions
+out of the label. Words must convey the state without icons or styling.
+
+- Show the start once, only while the matching Codex thread or Claude Code
+  `Agent` worker is confirmed active. A request, queue entry or ID is insufficient.
+  If completion is the first observable event (e.g. a blocking foreground call),
+  go directly to the assessed outcome. Never poll or launch work for display.
+- Assess the actual return under quality.md. Report one outcome for the assignment.
+  A verified violation takes precedence, even if a later step succeeds. Use
+  `🔴 **Independent Verification** · Failed` with the same role, observed discrepancy,
+  correction and targeted recheck. Keep the finding reference on replay. Name any
+  separately unverified effect alongside it. Do not infer wider impact.
+- Use `✅ **Independent Verification** · Passed` only for full independent support
+  on the assigned candidate. Name the verified behavior. Give counts only for a
+  group whose numerator and denominator the return establishes.
+- For a gap alone (including denial, interruption, exposure, stale inputs or a
+  partial return), explain the open claim and one recovery action in ordinary
+  localized text. No verdict, invented role or fourth status. Disclose a conflict
+  without quoting private context.
+
+Match assignment, candidate, attempt and return against existing history. On
+resumption reconcile uncertain work first. Neither a status read nor a permitted
+retry repeats a start or outcome. A genuinely new assignment has its own sequence.
+Keep the existing retry limits and canonical status. Store no chat event ledger.
+
 ### Deterministic Operational Presentation
 
 `status_card` is the canonical machine/audit projection. The same evaluation also exposes an additive

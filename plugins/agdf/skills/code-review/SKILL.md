@@ -105,6 +105,12 @@ matching `independent-verification` skill and quality contract, eligible reviewe
 and permissions first. Confirm execution-only capabilities within the assignment.
 Do not launch a probe agent.
 
+For critical assignments only, use **Independent verification in chat** in
+`../../meta/contracts/interaction.md`. If absent from the current contracts, read
+`interaction` through the Runtime Contract reader above before delegation.
+As coordinator, announce a confirmed active check once. If blocked before launch,
+explain the gap. If the result arrives first, skip the start.
+
 - In Codex explicitly start a separate subagent in a fresh context for the bounded
   verification and wait for its result. Do not fork the author's conversation.
 - In Claude Code explicitly delegate to a separate subagent using the native `Agent`
@@ -127,6 +133,11 @@ affected boundary before reporting user impact. Preserve any narrower proven def
 An observed failure opens or retains a finding. Recheck a critical correction on its own
 revision. Record the evidence under quality.md Code Review evidence. Check for omissions
 even when all declared fields are valid.
+
+Report the assessed outcome in the main chat using the same assignment role.
+Reconcile the original invocation on resume before announcing anything. Keep
+technical attribution in the report. The verification outcome is distinct from
+the review verdict below.
 
 Allow at most one retry per assignment on the same candidate, only for a transient failure
 confirmed to have ended without usable evidence. Check the original task first. Never
@@ -186,7 +197,7 @@ Use the shared Quality Contract for meanings and routes; do not copy its complet
 
 ### Compact Chat Output
 
-At `pass`: one line — `Code Review: pass — <one-line summary>`.
+At `pass`: one line — `Code Review: pass — <one-line summary>; <report reference>`.
 At `revise`/`block`: show blocking findings with file references. Full report remains in durable file or inline evidence as specified.
 
 ## Forbidden

@@ -130,6 +130,11 @@ positive Code Review, technical pass and clean merge recommendation for affected
 Author checks, CI, a role label or human review alone cannot replace the return. Existing
 delivery paths, human decisions and technical QA ownership remain in force.
 
+The coordinator assesses each assigned claim before reporting the outcome under
+interaction.md, Independent verification in chat. Preserve any supported violation
+and any remaining gap separately. The compact Code Review conclusion and its
+evidence reference remain required regardless of the verification outcome.
+
 ### Code Review evidence
 
 Use the existing report. Lead with the claim or finding, effective state and next action.

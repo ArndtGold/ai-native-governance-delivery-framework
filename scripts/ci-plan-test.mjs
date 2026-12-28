@@ -248,6 +248,23 @@ test('retained Main-CI Windows costs cannot rebuild the exhausted MCP partition'
   for (const [file, seconds] of Object.entries(observed)) assert.ok(baseline.files[file].windows >= Math.ceil(seconds), file);
 });
 
+function assertWindowsSchedule(suite, area, observed) {
+  const seen = new Set();
+  for (const job of ciJobs({ suite }).filter(row => row.speed === 'windows' && row.area === area)) {
+    let cost = 0;
+    for (const command of job.commands) {
+      const file = join(command.cwd, command.args.find(arg => !arg.startsWith('--'))).replaceAll('\\', '/');
+      if (!Object.hasOwn(observed, file)) continue;
+      assert.ok(!seen.has(file), file);
+      seen.add(file);
+      assert.ok(command.seconds.windows >= Math.ceil(observed[file]), file);
+      cost += Math.ceil(observed[file] * 1.5);
+    }
+    assert.ok(cost <= CI_TEST_BUDGET_SECONDS, job.id);
+  }
+  assert.deepEqual(seen, new Set(Object.keys(observed)));
+}
+
 test('Windows MCP scheduling accounts for the journal and reconnect work before the shared deadline', () => {
   const baseline = JSON.parse(readFileSync(new URL('./ci-duration-baseline.json', import.meta.url), 'utf8'));
   const measured = id => baseline.file_observations.find(row => row.source_job === id).seconds;
@@ -256,22 +273,20 @@ test('Windows MCP scheduling accounts for the journal and reconnect work before 
   assert.equal(partial[reconnect], undefined, 'the interrupted invocation is not a duration');
   const observed = { ...measured(161197130386), ...partial };
   assert.equal(observed[reconnect], 73.9);
-  for (const suite of ['cli', 'mcp']) {
-    const seen = new Set();
-    for (const job of ciJobs({ suite }).filter(row => row.speed === 'windows' && row.area === 'mcp')) {
-      let cost = 0;
-      for (const command of job.commands) {
-        const file = `${command.cwd}/${command.args[0].replace(/^\.\//, '')}`;
-        if (!Object.hasOwn(observed, file)) continue;
-        assert.ok(!seen.has(file), file);
-        seen.add(file);
-        assert.ok(command.seconds.windows >= Math.ceil(observed[file]), file);
-        cost += Math.ceil(observed[file] * 1.5);
-      }
-      assert.ok(cost <= CI_TEST_BUDGET_SECONDS, job.id);
-    }
-    assert.deepEqual(seen, new Set(Object.keys(observed)));
-  }
+  for (const suite of ['cli', 'mcp']) assertWindowsSchedule(suite, 'mcp', observed);
+});
+
+test('Windows Runs scheduling accounts for closeout and the completed review correction on retry', () => {
+  const baseline = JSON.parse(readFileSync(new URL('./ci-duration-baseline.json', import.meta.url), 'utf8'));
+  const measured = id => baseline.file_observations.find(row => row.source_job === id).seconds;
+  const first = measured(162014645985);
+  const retry = measured(162036127782);
+  const review = 'packages/core/test/review-findings-correction-test.js';
+  assert.equal(first[review], undefined, 'the first attempt timed out during review correction');
+  assert.equal(retry[review], 115.6);
+  const observed = { ...first, ...retry };
+  assert.equal(Object.keys(observed).length, 6);
+  assertWindowsSchedule('cli', 'runs', observed);
 });
 
 test('Windows revision jobs keep the measured work within budget without repeating the two overloads', () => {

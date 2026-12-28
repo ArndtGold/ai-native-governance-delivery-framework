@@ -150,6 +150,30 @@
         "packages/mcp-server/test/prepared-submission.test.js": 34.5,
         "packages/mcp-server/test/prepared-reads.test.js": 23.1
       }
+    },
+    {
+      "source_run": 52379002904,
+      "source_job": 162014645985,
+      "recorded_at": "2026-12-28",
+      "platform": "windows",
+      "note": "Completed commands that exceeded the suite estimate. The budget expired during review-findings-correction-test.js.",
+      "seconds": {
+        "packages/core/test/early-prd-command-test.js": 44.9,
+        "packages/core/test/run-closeout-command-test.js": 74.2,
+        "packages/core/test/run-closeout-slice-test.js": 73.8,
+        "packages/core/test/qa-deviation-acceptance-test.js": 35.3,
+        "packages/core/test/approval-chain-defects-test.js": 56.7
+      }
+    },
+    {
+      "source_run": 52379002904,
+      "source_job": 162036127782,
+      "recorded_at": "2026-12-28",
+      "platform": "windows",
+      "note": "The retry completed review correction before the shared budget expired during preview-session-test.js.",
+      "seconds": {
+        "packages/core/test/review-findings-correction-test.js": 115.6
+      }
     }
   ],
   "files": {
@@ -205,6 +229,12 @@
     "packages/core/test/control-read-snapshot-test.js": { "windows": 5, "linux": 3 },
     "packages/core/test/control-scoped-capture-test.js": { "windows": 5, "linux": 3 },
     "packages/core/test/history-read-bounds-test.js": { "windows": 5, "linux": 3 },
+    "packages/core/test/early-prd-command-test.js": { "windows": 45 },
+    "packages/core/test/run-closeout-command-test.js": { "windows": 75 },
+    "packages/core/test/run-closeout-slice-test.js": { "windows": 74 },
+    "packages/core/test/qa-deviation-acceptance-test.js": { "windows": 36 },
+    "packages/core/test/approval-chain-defects-test.js": { "windows": 57 },
+    "packages/core/test/review-findings-correction-test.js": { "windows": 116 },
     "packages/core/test/expanded-revision-recovery-test.js": { "windows": 174, "linux": 87 },
     "packages/core/test/large-run-revision-test.js": { "windows": 41, "linux": 21 },
     "packages/core/test/revision-candidate-test.js": { "windows": 251, "linux": 50 },

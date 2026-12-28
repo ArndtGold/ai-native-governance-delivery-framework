@@ -1,0 +1,26 @@
+## Nutzeranforderungen prüfen und entscheiden
+
+UR: Run every Core test file in CI and guard against orphaned tests
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Problem: Die CI baut ihre Partitionen nur aus npm-Skripten; 23 der 96 Core-Testdateien auf main stehen in keinem Skript und laufen daher nie in der CI (u. a. Cockpit, Control-Lesen, Run-Modell, Run-Titel, History-Grenzen). PR #80 hat dieselbe Lücke erneut erzeugt.
+- Ziel: Jede Core-Testdatei läuft in mindestens einer CI-Partition, und eine neue, nicht eingebundene Core-Testdatei lässt die CI mit einem klaren Hinweis scheitern; Tests, die beim ersten Lauf scheitern, werden repariert oder mit konkreter Ursache gemeldet.
+- Betroffene: Maintainer und Mitwirkende, die sich auf eine grüne PR-CI verlassen, sowie Reviews und QA-Gates, die CI-Ergebnisse als Nachweis nutzen.
+- Umfang: 23 Dateien in passende bestehende npm-Ketten einbinden, Schutzprüfung im CI-Plan-Vertrag mit begründeter Ausnahmeliste, beim ersten Lauf aufgedeckte Defekte beheben, Kompatibilitätsnachweise erneuern, eigener Branch und PR von main.
+- Nicht-Ziele: Tests außerhalb von packages/core/test, Änderungen an CI-Matrix oder Plattformen (z. B. macOS), Neuschreiben von Tests, die beiden schon in PR #80 eingebundenen Companion-Tests.
+- Akzeptanzsignale: Auflistung zeigt jede Core-Testdatei in einer CI-Partition; die Schutzprüfung scheitert bei einer absichtlich nicht eingebundenen Datei und besteht auf dem Branch; PR-CI grün auf Linux und Windows mit sichtbar ausgeführten Dateien; jeder Erstlauf-Fehler hat Ursache und Fix oder geprüfte Ausnahme.
+- Quellen: scripts/ci-plan.mjs, scripts/ci-test-domains.mjs, scripts/ci-plan-test.mjs, npm-Ketten in package.json und packages/cli/package.json, Kompatibilitätsnachweise.
+- Risiken: Unbekannter Reparaturaufwand für lange nicht ausgeführte Tests; Abhängigkeit von generierten Assets; längere CI-Partitionen; lokale Windows-EPERM-Fehler; Merge-Reihenfolge mit PR #80.
+- Nächster Schritt: Nach Approval: UR führt der Brownfield Review die Dateien einmal aus, schätzt die Reparaturen ein und legt den Lieferweg fest.
+
+Bestehende Owner prüfen und den angemessenen Lieferweg wählen; die Implementierung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: UR.
+
+### Fassung und Quellen
+
+Run: `run-cc6f5d1f-88f0-43e8-91ba-85a614233d97` · Nutzeranforderungen · Revision: `abb09b6a-f468-4e64-970d-e037c5b4580b`
+
+SHA-256: `sha256:06bd69323d80544f0be897076795f5647f6bdbf473b9a97e5cc2b6f52f72251a`

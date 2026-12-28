@@ -1,0 +1,21 @@
+## Aufgaben- und Testplan prüfen und entscheiden
+
+TP: Companion activity structure slice
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Ziel: Die vier Strukturthemen werden in sieben Aufgaben auf dem PR-#80-Branch umgesetzt und mit neun Szenarien belegt, ohne Verhaltensänderung.
+- Umfang: T-001 verlegt die Aktivitätsregeln in den Core und entfernt Sonderbindung, Sonderkopie und Manifest-Eintrag; T-002 sichert die Companion-Kopie per Byte-Vergleich im Test und in der Laufzeitprüfung; T-003 stellt die Control-UI auf das Core-Modul um; T-004 führt das Hook-Profil-Modul für Paketbau und Integritätsprüfung ein; T-005 führt den gemeinsamen Warte-Helfer ein; T-006 härtet das Lesen des Aktivitätsspeichers gegen Links; T-007 baut neu, hebt bei Bedarf die Copilot-Baseline an, zeichnet die Kompatibilitätsnachweise auf, testet und committet ohne Push.
+- Entscheidungen: Umsetzung auf dem PR-#80-Branch im bestehenden Worktree; Reihenfolge build:prepare, Baseline, compatibility:record und check, dann Tests.
+- Prüfung: Neue Nachweise für abweichende hooks/codex.json, Byte-Gleichheit der Companion-Kopie, Warte-Helfer mit lebendem Sperrinhaber und verlinkten Speicher; alle bestehenden Suiten und Kompatibilitätsszenarien als Regressionsschutz; Link-Fälle unter Windows ohne Recht als dokumentierte Lücke mit CI-Nachweis vor QA.
+
+Die Brownfield-Analyse vor der Implementierung durchführen; die Implementierung startet nur nach bestandenem Ergebnis.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: TP.
+
+### Fassung und Quellen
+
+Run: `run-5735be5d-98f8-4b4f-a339-9c1166671c91` · Aufgaben- und Testplan · Revision: `a3874f33-6e01-40d0-b355-fd87f7c5366b`
+
+SHA-256: `sha256:7f438ddad968c2592fce2db5c8e8a5c952a93535a5bf0824517bca36332e8551`

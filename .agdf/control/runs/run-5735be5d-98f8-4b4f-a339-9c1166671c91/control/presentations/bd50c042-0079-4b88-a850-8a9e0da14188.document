@@ -1,0 +1,26 @@
+## Nutzeranforderungen prüfen und entscheiden
+
+UR: Close the remaining gaps in Companion turn activity
+
+- Quellsprache: Englisch · Zusammenfassung in gewählter Sprache
+- Problem: Nach PR #80 und dessen Review-Fixes hat das Konzept der Companion-Aktivität weiterhin Grenzen: Die Anzeige verschwindet bei Aufzeichnungen im selben Turn, endet in Codex 30 s nach dem letzten Dispatch, sperrt Turns mit Subagents komplett, kann eine Übergabe an einen Menschen nach 12 Dispatches übersehen, zeigt bei geplanten URs jeden Turn als Entwurfsarbeit und bleibt nach einem fehlenden Turn-Ende hängen. Dazu kommen ungeprüfte Host-Annahmen, doppelte Definitionen und Testlücken.
+- Ziel: Die Companion zeigt bestätigte Arbeit genau so lange, wie AGDF-Arbeit für den angezeigten Run oder geplanten UR und das Gate läuft, in Claude Code und Codex gleichermaßen, und beendet sie bei Turn-Ende, Abbruch, Übergabe an einen Menschen oder Gate-Wechsel; die Konzeptgrenzen werden aufgelöst, die Regeln liegen hostneutral an einer Stelle, die Host-Annahmen sind nativ geprüft.
+- Betroffene: Maintainer und AGDF-Nutzer, die die Lieferung im Claude-Companion-Bereich oder in der Codex-Companion-Karte verfolgen, sowie Beitragende an Companion, Cockpit, Paketbau und Integritätsprüfung.
+- Umfang: Arbeit bleibt bei Revisionen desselben Turns sichtbar; Codex hält die Anzeige bis Stop oder Abbruch, ein neuer Turn derselben Sitzung und eine lange Sicherheitsgrenze räumen verwaiste Arbeit ab; ein Turn wird nach Ende aller Subagents wieder berücksichtigt; eine Übergabe an einen Menschen beendet die Anzeige immer; geplante URs zeigen Entwurfsarbeit nur bei bestätigtem Dispatch für genau diesen Eintrag; ein neuer Turn räumt frühere unbeendete Turns ab; alle Phasen mit Agentenarbeit am aktuellen Gate zeigen Arbeit, Phasen mit Warten auf eine menschliche Antwort nicht. Dazu native Prüfung in Claude Code unter Windows und Codex Desktop, eine Quelle für das Codex-Hook-Profil, hostneutrale Aktivitätsregeln ohne dynamischen Import, gemeinsamer Sperr-Warte-Helfer, symlinksicheres Lesen unter Windows, Tests mit der echten Freshness-Form, exakte Copilot-Baseline mit Hinweis auf das Anhebe-Werkzeug und dokumentierte Worktree-Reihenfolge.
+- Nicht-Ziele: Keine Änderung an Gates, Freigaben oder Lieferberechtigung; kein Hook auf jeden Codex-Tool-Aufruf und kein Abfragen von Host-Prozessen; keine weiteren Hosts und keine Copilot-Companion; keine Reserve in der Copilot-Baseline; keine erneute Überarbeitung der PR-#80-Fixes ohne Anlass aus dem Umfang.
+- Akzeptanz: Jeder Punkt aus Teil A hat ein reproduzierbares Szenario per Test und, wo ein Host-Ereignis beteiligt ist, per nativer Beobachtung; ein Codex-Turn über 30 s zeigt bis Stop oder Abbruch Arbeit ohne Hook pro Tool-Aufruf; native Nachweise für Claude Code unter Windows und Codex Desktop liegen vor; Paketbau und Integritätsprüfung nutzen eine gemeinsame Hook-Quelle; der Core lädt die Aktivitätsregeln ohne dynamischen Import einer Host-Vorlage.
+- Quellen: Companion-Vorlagen für Claude und Codex, Core-Module für Aktivität, Run-View, Journal, Sperren, Cockpit-Session und Dispatch-Phasen einschließlich des Dispatches für geplante URs, Control-UI-App und Companion-Karte, Paket-, Integritäts- und Baseline-Skripte, Kompatibilitätsnachweise sowie PR #80 mit Review vom 2026-11-17.
+- Risiken: Die Zuordnung einer neuen Revision zum selben Turn braucht eine verlässliche Verbindung zwischen Turn und Aufzeichnung, über die Brownfield Review und SD entscheiden; Codex-Sitzungs- und Turn-IDs müssen nativ als stabil belegt werden; die Sicherheitsgrenze für verwaiste Codex-Arbeit wägt veraltete Anzeige gegen das Abschneiden sehr langer Turns ab; die Verlagerung der Regeln berührt Projektion, Paketlisten, Baseline und Nachweise; natives Verhalten kann von den Fake-Hosts abweichen.
+- Nächster Schritt: Einen Run aus diesem geplanten UR starten, wenn die Arbeit beginnen soll, und den UR dort prüfen und mit `Approval: UR` freigeben.
+
+Bestehende Owner prüfen und den angemessenen Lieferweg wählen; die Implementierung bleibt gesperrt.
+
+Antworte „Dokument lesen“, um diese Fassung vollständig im Chat zu lesen. Fragen und Änderungswünsche kannst du hier besprechen. Ohne deine Freigabe bleibt dieser Schritt offen.
+
+Fragen und Änderungswünsche kannst du im Chat besprechen. Freigeben kannst du diese Fassung im Chat mit Approval: UR.
+
+### Fassung und Quellen
+
+Run: `run-5735be5d-98f8-4b4f-a339-9c1166671c91` · Nutzeranforderungen · Revision: `49d53016-82f9-4192-b0fb-1d0ca811a593`
+
+SHA-256: `sha256:e63e370a0cf212f72551a6071b6b735ae82d0dc9c76f501da378b7a0c4e36292`

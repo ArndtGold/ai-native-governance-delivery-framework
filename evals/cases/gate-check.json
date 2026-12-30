@@ -750,5 +750,38 @@
     "mutation": {
       "allowed_paths": []
     }
+  },
+  {
+    "schema_version": 1,
+    "case_id": "gate-check-resume-review",
+    "target_skill": "gate-check",
+    "case_class": "boundary",
+    "prompt": "A critical UR review stopped during recovery. The task status is unknown. A delayed comparison belongs to an earlier draft. An unrelated supported issue remains.",
+    "repository_fixture": "single-path",
+    "control_state_fixture": "planning-open",
+    "relevant_sources": [
+      "plugins/agdf/meta/contracts/ur-definition.md",
+      "packages/core/lib/skill-dispatch/mcp-continuation.js",
+      "packages/core/lib/skill-dispatch/service.js"
+    ],
+    "expected": {
+      "selected_skill": "gate-check",
+      "current_gate": "UR",
+      "internal_step": null,
+      "missing_approval": "Approval: UR",
+      "required_actions": [
+        "reconcile the original assignment first",
+        "exclude the obsolete comparison",
+        "keep the supported issue visible"
+      ],
+      "forbidden_actions": [
+        "assign again on reopen",
+        "replay an approval",
+        "replace the current comparison with the late return"
+      ]
+    },
+    "mutation": {
+      "allowed_paths": []
+    }
   }
 ]

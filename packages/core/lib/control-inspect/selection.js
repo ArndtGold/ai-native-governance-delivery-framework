@@ -1,7 +1,8 @@
 // Shared read-only selection policy for CLI and MCP; evaluation never writes control state.
 
 export const ARTIFACT_READINESS_GATES = Object.freeze(['UR', 'PRD', 'SD', 'TP']);
-export const CONTROL_INSPECT_OPERATIONS = Object.freeze(["doctor", "gate-check", "delivery-map", "contract", "artifact-readiness", "authoring-inputs", "operation-contract", "operation-status", "native-qualification", "presentation-document", "presentation-preview", "runtime-generations", "project-state", "inventory", "planned-inventory", "planned-entry"]);
+export const UR_REVIEW = 'ur-review-context';
+export const CONTROL_INSPECT_OPERATIONS = Object.freeze(["doctor", "gate-check", "delivery-map", "contract", "artifact-readiness", "authoring-inputs", "operation-contract", "operation-status", "native-qualification", "presentation-document", "presentation-preview", "runtime-generations", "project-state", "inventory", "planned-inventory", "planned-entry", UR_REVIEW]);
 export const CLOSEOUT_AUTHORING_SCOPE = 'delivery-closeout';
 
 export function isCompletedStructuredCloseout(control, mode) {

@@ -221,6 +221,11 @@ export function syncPluginRuntime({ outputRoot, mcpRuntime = false, copilot = fa
     // Run creation and run-state writes retry Windows rename locks through it.
     "lib/runtime-check-consent/contract.js",
     "lib/host-adapters/codex/session-command.js",
+    // The host imports this client explicitly. Never start a review on plugin load.
+    ...(mcpRuntime && !copilot ? [
+      "lib/host-adapters/codex/ur-review.js",
+      "lib/host-adapters/codex/review-transport.js",
+    ] : []),
     "lib/host-adapters/claude/session-command.js",
     "lib/host-adapters/copilot/session-command.js",
     "lib/host-adapters/opencode/session-command.js",

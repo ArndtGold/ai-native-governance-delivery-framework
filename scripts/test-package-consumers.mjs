@@ -65,10 +65,10 @@ try {
 for(const name of ['writeFileSync','mkdirSync','renameSync','unlinkSync','rmSync']) fs[name]=()=>{throw Error('unexpected import write '+name)};
 for(const name of ['spawn','spawnSync','exec','execSync','execFile','execFileSync','fork']) cp[name]=()=>{throw Error('unexpected import process '+name)};
 syncBuiltinESMExports();
-for(const specifier of ['create-agdf','create-agdf/control-command','create-agdf/mcp-dispatch-runtime','create-agdf/mcp-protocol-runtime','create-agdf/opencode-plugin']) await import(specifier);
+for(const specifier of ['create-agdf','create-agdf/control-command','create-agdf/codex-ur-review','create-agdf/mcp-dispatch-runtime','create-agdf/mcp-protocol-runtime','create-agdf/opencode-plugin']) await import(specifier);
 console.log('public imports passed');`);
   assert.match(node([auditPath]), /public imports passed/u);
-  evidence.exports = ['.', './control-command', './mcp-dispatch-runtime', './mcp-protocol-runtime', './opencode-plugin', './cli (--version/--help)'];
+  evidence.exports = ['.', './control-command', './codex-ur-review', './mcp-dispatch-runtime', './mcp-protocol-runtime', './opencode-plugin', './cli (--version/--help)'];
   const guard = join(fixture.root, 'offline-guard.cjs');
   writeFileSync(guard, `const fs=require('node:fs'),cp=require('node:child_process'),moduleAPI=require('node:module');
 for(const name of ['net','http','https','tls','dgram','dns']) {const api=require('node:'+name); for(const key of ['connect','createConnection','request','get','lookup','resolve']) if(typeof api[key]==='function') api[key]=()=>{throw Error('offline network forbidden')};}

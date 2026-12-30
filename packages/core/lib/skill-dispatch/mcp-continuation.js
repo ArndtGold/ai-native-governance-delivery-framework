@@ -2,6 +2,7 @@ import { readRunState } from '../control-evaluation/run-state.js';
 import { inspectArtefactRecordingMode } from '../control-state/run-artefact-recording.js';
 import { resolveControlCommandTarget } from '../control-state/approval-command-contract.js';
 import { continueDeliveryCall, preparedCommandCall } from '../control-state/prepared-control-calls.js';
+import { UR_REVIEW_INSTRUCTION } from './service.js';
 import { CLOSEOUT_AUTHORING_SCOPE } from '../control-inspect/selection.js';
 
 // Transport guidance over existing routes; code, tests and Git remain external.
@@ -34,6 +35,16 @@ export function mcpControlContinuation(input, result, availableGroups = []) {
   const bound = { ...common, run_id: run, expected_revision_id: revision };
   const inspect = (operation, extra = {}, bind = true) => ({ tool: 'agdf_inspect', arguments: { operation, ...(bind ? bound : common), ...extra } });
   const { steps, template_path, artifact_path, ...retained } = continuation;
+  const urDecision = continuation.phase === 'presentation_required' && result.control.current_gate === 'UR'
+    || continuation.phase === 'source_revision_preparation' && continuation.source_gate === 'UR';
+  if (urDecision && run && revision) {
+    // Separate optional reads: never auto-execute a search, leak the authoring
+    // packet or replace the sole presentation continuation with a review gate.
+    retained.review_context = {
+      guidance: inspect('contract', { module: 'ur-definition' }, false),
+      lookup: inspect('ur-review-context'), required_inputs: ['review'], authorizes: false,
+    };
+  }
   if (continuation.phase === 'completed_delivery_closeout' && run && revision) {
     return { ...result, continuation: { ...retained, control_transport: 'typed_mcp', external_execution: ['Git operations'],
       instruction: 'Use the current control snapshot and the exact registered OR and QA evidence returned by the supplied read. Follow only its supplied evidence pages. Inspect Git separately for the explicitly requested handoff. This read grants no write or VCS authority.',
@@ -74,7 +85,7 @@ export function mcpControlContinuation(input, result, availableGroups = []) {
     if (phase === 'presentation_required') nextCalls = [preparedCommandCall(group, kind, { ...bound, target_id: targetId },
       { gate: result.control.current_gate }).call];
     instruction = phase === 'presentation_required'
-      ? 'Prepare this gate via agdf_prepare/presentation.prepare, then presentation.deliver: default markdown, optional non-primary decision-view. Forward selected text once. Wait for a NEW deliberate response; earlier replies cannot approve it.'
+      ? (urDecision ? UR_REVIEW_INSTRUCTION : '') + 'Prepare this gate via agdf_prepare/presentation.prepare, then presentation.deliver: default markdown, optional non-primary decision-view. Forward selected text once. Wait for a NEW deliberate response; earlier replies cannot approve it.'
       : `${instruction} Typed MCP: honor any question/stop instruction above first. An already bound authoring assignment needs no repeated author dispatch or intake for the same snapshot. Use next_action.call and fill only its declared input fields; the adapter retains immutable target/Run/revision/UUID. Ready calls are forwarded unchanged. After a canonical save, follow its returned next action once. Read complete documents[].content and join any fragments across all bundled authoring-inputs pages; document_manifest contains metadata only. Never coerce absent content into a replacement string. The included formats and bound forms replace a second operation-contract read. The material call takes plain UTF-8 <=48 KiB per file within the 64 KiB JSON request bound: put seals the private transfer in one call. The returned recording form requires actual author/review inputs, never an automatic review attestation. For larger files use multipart through its inspected contract, retaining each supplied action UUID. Recovery-only original calls are not an alternative normal path. continue_delivery dispatches deliberately have no expected_revision_id or intake fields. Attest mappings only after source review. All four modes: control uses MCP; editing/tests/Git stay external.`;
     if (continuation.mode === 'verified_change') instruction = instruction.replace(/through the existing record\/run-update owner/gu, 'through verified_change.record phase execution')
       .replace(/Complete the linked Verified Change Mini-Closeout.*?Git-aware CLI evaluation\./u, 'Stage the linked Verified Change Mini-Closeout and use closeout.record with its exact confirmation; the Core checks actual Git observations.');

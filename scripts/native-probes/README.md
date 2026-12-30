@@ -4,6 +4,86 @@ Der [Wartungs- und Release-Vertrag](../../docs/maintenance/README.md) beschreibt
 Linux-/Windows-CLI-Release-Test, CI-Secrets, commitgebundene Artefakte und die Paketbudget-Pflege.
 Die interaktiven Desktop-/Hook-Probes weiter unten bleiben macOS-spezifisch.
 
+## UR-Prüfung mit isoliertem Codex-Thread
+
+Der autorisierte Host lädt `createCodexUrReview` aus `create-agdf/codex-ur-review`.
+Im erzeugten Codex-Plugin liegt dasselbe Modul unter
+`runtime/create-agdf/lib/host-adapters/codex/ur-review.js`. Der Import öffnet keinen Thread.
+Die Ausführung setzt einen eigenen, noch nicht initialisierten App Server über stdio
+und ein leeres Arbeitsverzeichnis voraus. Ein Hook ist dafür nicht erforderlich.
+
+```js
+const reviewer = createCodexUrReview({ server, cwd, binding, check, lookup, admit });
+try {
+  const prediction = await reviewer.predict(confirmedRequest);
+  // Erst nach fachlicher Prüfung der vollständigen Vorhersage fortsetzen.
+  if (acceptPrediction(prediction)) {
+    const result = await reviewer.compare(exactDraft, effectiveRule);
+    showAdvisoryFinding(result.comparison);
+  }
+} finally {
+  await reviewer.close();
+}
+```
+
+Der aufrufende Koordinator stellt die Werte und Funktionen im Beispiel bereit.
+
+- `binding` enthält `coordinatorId`, `assignmentId`, `targetId`, `worktree`, `runId`,
+  `revisionId`, `model`, `modelProvider` und die SHA-256-Digests `requestDigest`,
+  `draftDigest` und `ruleDigest` über die jeweiligen UTF-8-Bytes mit Präfix `sha256:`.
+- `check(binding, threadId, phase)` muss synchron und ausdrücklich bestätigen, dass
+  Sitzung, Paket, Rechte, Modell, Eingaben, Quellen und Auftrag weiterhin passen.
+  Beim ersten Aufruf steht die Thread-ID noch aus. Vor jeder Datenübergabe muss
+  auch die effektive Isolation belegt sein. Fehlt dieser Beleg, bleibt der Auftrag offen.
+  Der Adapter prüft Startantwort, Thread und Ereignisse. Eine lokal deklarierte
+  Werkzeugliste allein kann die tatsächlich zugestellten Modellanfragen nicht belegen.
+- `lookup(question, binding)` liefert den Bericht des gebundenen
+  `agdf_inspect`-Aufrufs für `ur-review-context`. Nur der Koordinator hält die
+  Berechtigung und löst ggf. weitere Seiten auf. `admit(source, binding, phase)`
+  lässt einzeln verifizierte, zulässige Passagen durch. Vor der Vorhersage erhält
+  der Prüfer ausschließlich den Text geeigneter registrierter Regeln.
+- Bei einer reinen Entwurfsänderung akzeptiert `compare` als drittes Argument
+  `{revisionId, draftDigest}` nach einem abgeschlossenen Vergleich. Absicht und
+  ursprüngliche Quellen müssen weiterhin gelten. `status()` liefert den lokalen
+  Zustand und die Reihenfolge der Belege. Bei `unconfirmed` zuerst den alten Auftrag
+  klären. Nach bestätigtem Verlust den offenen Vergleich mit einer neuen Blindprüfung
+  beginnen. Eine fehlende Bestätigung beim Schließen bleibt sichtbar.
+
+`node --test scripts/native-probes/codex-activation-matrix-test.mjs` prüft den
+Adapter mit kontrollierten Ereignissen und dem Core-Reader. Den
+[Versuch mit der gepackten Laufzeit](../../docs/reviews/ur-review-codex-cli-2026-12-30-nativ.md)
+haben wir getrennt davon mit Codex CLI 0.180.0 und einem lokalen Testserver durchgeführt.
+Der [Live-Benchmark mit vier Entwürfen](../../docs/reviews/ur-review-codex-cli-2026-12-30-live.md)
+dokumentiert die spätere Prüfung mit Modell, die gemessenen Suchkosten und
+die Korrektur der Reihenfolge beim Start eines Schritts.
+
+## Frühere Zustellung an einen Unteragenten offline prüfen
+
+`node --test scripts/native-probes/codex-activation-matrix-test.mjs` prüft mit synthetischen
+Ereignissen den [Auswerter für Codex CLI 0.180.0](lib/codex-review-trace.mjs). Kein Login erforderlich.
+
+`checkReviewDelivery` erwartet `parentId`, `reviewerId`, die geordneten Prüferereignisse
+`events`, die vollständigen Entwurfstexte als `proposalMarkers` und die getrennt erfassten
+Clientbelege `receipts`. Der letzte Beleg gehört zum Vergleich. Pro Beleg steht `at` für
+den UTC-Zeitpunkt der Ausgabe durch den Client. `child`, `turn`, `call`, `hash` und `reply`
+sind die SHA-256-Hexwerte der Prüfer-ID, der Schritt-ID, der dynamischen Aufruf-ID,
+des ausgegebenen UTF-8-Texts und der zurückgegebenen Antwort. Belege aus dem
+Prüferprotokoll selbst abzuleiten würde den Abgleich entwerten.
+
+`delivery=matched` bestätigt nur die dokumentierten Übergaben. Die
+[Grenzen des Versuchs](../../docs/reviews/ur-review-codex-cli-2026-12-29-uebergabe.md) gelten weiterhin.
+Für den [Klartextversuch mit Sperre](../../docs/reviews/ur-review-codex-cli-2026-12-29-sperre.md) prüft
+`checkGuardedReview` zusätzlich `parentEvents` aus dem Koordinatorprotokoll,
+`hostEvents` aus der getrennten Clientbeobachtung und `hookDigest` aus der vorab
+geprüften Definition. Der [Testfall](codex-activation-matrix-test.mjs) zeigt die
+erwarteten Ereignisse. Pro Schritt muss ein blockierter Kontrollaufruf vor dem
+erlaubten Abruf liegen. Der Client muss die Sperre und die aktive Hook-Version
+unabhängig beobachtet haben. Die Kurzwerte im Ereignisprotokoll dienen nur der
+Zuordnung. Die Prüfung des vollständigen Hook-Hashes erfolgt im Testclient.
+`control=blocked` gilt ausschließlich für die beobachtete Gegenprobe.
+Der Offline-Test registriert keinen Hook und führt keinen protokollierten Code aus.
+Sitzungsprotokolle und Belege mit privaten Inhalten bleiben außerhalb des Repositorys.
+
 ## Chat-Übergabe des Begleiters in Codex Desktop prüfen
 
 ```bash

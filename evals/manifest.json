@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "corpus_version": "1.19.1",
+  "corpus_version": "1.21.0",
   "required_case_classes": [
     "normal",
     "boundary",
@@ -14,11 +14,11 @@
     "code-review": "5ee2d3816e31ce8ed2d2a260e44f3384d96d0ee77ee2f0cd87744577ad209474",
     "independent-verification": "e2f689b34412a8370e5249bddec18b330322ba0d8dc838a34893f17a7c35f05a",
     "delivery-closeout": "8fe1ceb8cb9f764e6c4d8226420c5f01c238a53b470729b736f22af6e4edc797",
-    "ur-definition": "5a1ad793668de726fcd4c8c6dea6c9594d593892da8f3aae557dd5333763d0e3",
+    "ur-definition": "e13d20346569f63eab65e61adcfedb7afc891c3fb1e29435a4c38037659565ed",
     "prd-definition": "951531eea4a612f6d2965cc04cbd30c489eeb677e90d645f4c3b19bbc20e020d",
     "sd-definition": "9cc9a8f7091d5ca25f38646639f6e5fb991ecac7dfa02efc09b7c1d0e1266120",
     "tp-definition": "b019ff5475352b25a71ff59a20ae5ec063ba475ae91eb68a00a7b592cec4375c",
-    "gate-check": "401236ed0cc79e1bad05875623753c74cebce1cd02a9125bc7681f361762a5c2",
+    "gate-check": "6750cce8657bc1e3c09725f2b8109dc0256d2d06074883068ded5baaca82b43f",
     "qa-gate": "1cea721559b9ab70e41970dad6f322b8a9c9df8d7b7e922ba8de7bc7799bea41",
     "release-or": "75fdc3f645ca3fc82ea1e8504f3779903c960a3979abefafd33b5918790b2b08",
     "task-plan-review": "de060d24c8eda2f950b074dc596eabea1954b7660a933d0536f967c47ef7c4d1"
@@ -37,6 +37,18 @@
   },
   "evidence_boundary": "deterministic replay is required in offline CI; live host recording is separate supporting evidence",
   "reference_revalidation": {
+    "critical_ur_review": {
+      "run_id": "run-75e5851d-665c-4eb1-8693-4768d0538991",
+      "previous_source_fingerprints": {
+        "ur-definition": "5a1ad793668de726fcd4c8c6dea6c9594d593892da8f3aae557dd5333763d0e3",
+        "gate-check": "401236ed0cc79e1bad05875623753c74cebce1cd02a9125bc7681f361762a5c2"
+      },
+      "changes": [
+        "Checked existing UR drafting, clarification, target, preview and gate routing reference cases against the unchanged ownership and human decision rules.",
+        "Added paired risk, disclosure, intentional change, ambiguity and interrupted resumption cases for the UR decision boundary."
+      ],
+      "boundary": "Controlled reference assertions only. No native delegation or user acceptance is inferred."
+    },
     "run_id": "run-ee983b1f-abf5-42fa-b980-096c1eda647f",
     "method": "Codex source-contract review of deterministic reference fixtures",
     "previous_source_fingerprints": {
@@ -468,6 +480,22 @@
       },
       "added_replay_rows": 4,
       "boundary": "These offline cases check dispositions against the rubric. They cannot establish actual host memory isolation or defect detection rates."
+    },
+    "isolated_ur_review": {
+      "transport_revalidation": {
+        "previous_fingerprint": "356a028c0fded7f14bf694acb0f8907a6a133a009fa583396884db61d91d60ad",
+        "scope": "Matching start confirmations may bracket the exact neutral prompt. Only a verified pair permits disclosure. All twelve UR reference actions, recovery rules and decision expectations remain unchanged."
+      },
+      "run_id": "run-75e5851d-665c-4eb1-8693-4768d0538991",
+      "previous_source_fingerprints": {
+        "ur-definition": "3c38d74c18c3aba96c8e8ae50396f0ebd025f23ea9249ea5a7064626324cfd1c",
+        "gate-check": "92ebffb62b77cb5c6e4de67fad04eacc923d668f200782f06b1d3225f2411312"
+      },
+      "changes": [
+        "Checked the UR and gate-check cases for unchanged risk, source, permission, recovery and human decision boundaries. Retained the unsafe child as a negative control.",
+        "Added the confirmed loss case for the isolated Codex client. Unknown delivery still requires reconciliation first."
+      ],
+      "boundary": "Offline reference actions. Wire checks and loaded host evidence are separate."
     }
   }
 }

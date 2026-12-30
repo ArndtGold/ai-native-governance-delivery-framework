@@ -1072,21 +1072,28 @@ it.each([
   { code: 'session_invalid', state: 'ungültig', size: 320 },
   { code: 'session_expired', state: 'abgelaufen', size: 1360 },
 ])('keeps the reading and offers chat reopening for $code at $size px', async ({ code, state, size }) => {
+  // Flush the document capture and its visibility listener before signalling
+  // the expired session. A background poll must not supply the test result.
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
   width(size);
   const base = fixture();
   let rejectSession = false;
+  const rejected = vi.fn();
   const read: ReadTransport = async (path, signal, expected) => {
-    if (path.startsWith('/api/freshness')) throw Error(rejectSession ? code : 'cancelled');
+    if (path.startsWith('/api/freshness')) {
+      if (!rejectSession) throw Error('cancelled');
+      rejected(code);
+      throw Error(code);
+    }
     return base.read(path, signal, expected);
   };
-  render(<App host="codex" compact transport={read} initialRunId={base.run.run_id}/>);
-  if (size === 320) fireEvent.click(await screen.findByRole('button', { name: 'PRD-Entwurf öffnen' }));
-  const body = await screen.findByRole('article', { name: 'Originaldokument' });
+  await act(async () => { render(<App host="codex" compact transport={read} initialRunId={base.run.run_id}/>); });
+  if (size === 320) await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'PRD-Entwurf öffnen' })); });
+  const body = screen.getByRole('article', { name: 'Originaldokument' });
   rejectSession = true;
   await act(async () => { fireEvent(document, new Event('visibilitychange')); });
+  expect(rejected).toHaveBeenCalledTimes(1);
   const sessionNotice = `Die Sitzung ist ${state}. Öffne PIT im Chat erneut.`;
-  await waitFor(() => expect(screen.getByRole('region', { name: 'Entwurf lesen' })
-    .querySelector('.companion-reader-notice')?.textContent).toBe(sessionNotice));
   const reader = screen.getByRole('region', { name: 'Entwurf lesen' });
   const notice = reader.querySelector('.companion-reader-notice');
   expect(notice?.textContent).toBe(sessionNotice);

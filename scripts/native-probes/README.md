@@ -49,8 +49,10 @@ Der aufrufende Koordinator stellt die Werte und Funktionen im Beispiel bereit.
   klären. Nach bestätigtem Verlust den offenen Vergleich mit einer neuen Blindprüfung
   beginnen. Eine fehlende Bestätigung beim Schließen bleibt sichtbar.
 
-`node --test scripts/native-probes/codex-activation-matrix-test.mjs` prüft den
-Adapter mit kontrollierten Ereignissen und dem Core-Reader. Den
+`node --test scripts/native-probes/codex-activation-matrix-test.mjs` prüft die
+Aktivierung und die Übergaberegeln bereits vor dem Build. Nach `npm run build`
+prüft `npm --prefix packages/cli run test:control-inspect` den Adapter
+mit kontrollierten Ereignissen und dem Core-Reader. Den
 [Versuch mit der gepackten Laufzeit](../../docs/reviews/ur-review-codex-cli-2026-12-30-nativ.md)
 haben wir getrennt davon mit Codex CLI 0.180.0 und einem lokalen Testserver durchgeführt.
 Der [Live-Benchmark mit vier Entwürfen](../../docs/reviews/ur-review-codex-cli-2026-12-30-live.md)

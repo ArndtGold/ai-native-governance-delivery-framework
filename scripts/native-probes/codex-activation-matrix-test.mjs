@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import "./lib/codex-ur-review-cases.mjs";
+// This suite runs before generation. The real Core reader is exercised by
+// test:control-inspect with the same resources as the CLI.
 import { readFileSync } from "node:fs";
 
 test("UR handoff requires an explicitly isolated reviewer and withholds the draft on uncertainty", () => {

@@ -68,6 +68,8 @@ negative("runtime-mcp-missing", runtime, "runtime", (r) => rmSync(join(r, "mcp.j
 negative("runtime-mcp-type", runtime, "runtime", (r) => { const c = read(r, "mcp.json"); delete c.mcpServers.agdf.type; write(r, "mcp.json", c); }, /AGDF_PORTABLE_SCHEMA_INVALID/);
 negative("runtime-mcp-null-server", runtime, "runtime", (r) => { const c = read(r, "mcp.json"); c.mcpServers.agdf = null; write(r, "mcp.json", c); }, /AGDF_PORTABLE_SCHEMA_INVALID/);
 negative("runtime-mcp-extra-server", runtime, "runtime", (r) => { const c = read(r, "mcp.json"); c.mcpServers.other = c.mcpServers.agdf; write(r, "mcp.json", c); }, /AGDF_PORTABLE_PROFILE_INVALID/);
+negative("runtime-mcp-extra-env", runtime, "runtime", (r) => { const c = read(r, "mcp.json"); c.mcpServers.agdf.env_vars.push("UNRELATED"); write(r, "mcp.json", c); }, /AGDF_PORTABLE_SCHEMA_INVALID/);
+negative("runtime-mcp-review-timeout", runtime, "runtime", (r) => { const c = read(r, "mcp.json"); c.mcpServers.agdf.tool_timeout_sec++; write(r, "mcp.json", c); }, /AGDF_PORTABLE_SCHEMA_INVALID/);
 negative("identity", publicRoot, "public", (r) => write(r, "plugin.json", { ...read(r, "plugin.json"), version: "0.0.0" }), /AGDF_PUBLIC_PLUGIN_VERSION_DRIFT/);
 negative("runtime-fallback-drift", runtime, "runtime", (r) => write(r, ".codex-plugin/plugin.json", { ...read(r, ".codex-plugin/plugin.json"), mcpServers: "./mcp/claude.mcp.json" }), /AGDF_PORTABLE_PROFILE_INVALID/);
 

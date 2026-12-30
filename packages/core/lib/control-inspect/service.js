@@ -18,6 +18,7 @@ import { inspectRunOperation } from '../control-state/run-operation-status.js';
 import { resolveControlCommandTarget } from '../control-state/approval-command-contract.js';
 import { readRunState } from '../control-evaluation/run-state.js';
 import { readRunInventory } from '../control-state/run-inventory-reader.js';
+import { inspectUrReviewContext } from './ur-review-context.js';
 import { inspectArtifactReadiness } from "./artifact-readiness.js";
 import { policyForRunContent } from '../control-evaluation/run-step-policy.js';
 import { parseRunState } from '../control-state/run-state-parser.js';
@@ -301,6 +302,8 @@ export function createControlInspectService(dependencies = {}) {
               runId: input.run_id, gate: input.gate, expectedRevisionId: input.expected_revision_id,
               presentationLanguage: input.presentation_language,
             }), presentation: null };
+          case 'ur-review-context':
+            return { report: inspectUrReviewContext(target.governance_target, input, { readContract }), presentation: null };
           case 'authoring-inputs':
             return { report: inspectAuthoringInputs(target.governance_target, input, { gitObservation: dependencies.gitObservation }), presentation: null };
           case 'planned-inventory': {

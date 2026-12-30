@@ -17,7 +17,11 @@ export async function startFacadeRuntime({ input, channel, generationTransport, 
   const runtime = { ...expected, immutable: true };
   process.env.AGDF_DISPATCH_PLUGIN_ROOT = pluginRoot;
   const { runMcpServer } = await import(pathToFileURL(join(runtime.packageRoot, 'src/main.js')));
+  const reviewClient = surface === 'codex' && cockpitDir === undefined && cockpitMode === undefined
+    && process.env.AGDF_CODEX_REVIEW_BIN
+    ? (await import('../host-adapters/codex/review-host.js')).createCodexReviewHost : undefined;
   handle = await runMcpServer({ surface, cockpitDir, cockpitMode, ownedPublication: runtime,
+    reviewClient,
     generationTransport, ownedPublisher: createMcpGenerationPublisher(runtime, {
       publicationDeadline: performance.now() + Math.max(0, Number(BigInt(deadline_ns) - process.hrtime.bigint()) / 1e6),
     }), onClosed(result) {

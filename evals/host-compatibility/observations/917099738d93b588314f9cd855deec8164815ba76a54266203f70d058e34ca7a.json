@@ -1,0 +1,5029 @@
+[
+  {
+    "schema_version": 1,
+    "id": "codex.installed",
+    "scenario": "installed",
+    "claim": "installed",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "codex",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "installed"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "payload_present": true,
+      "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "original_result": "healthy"
+    },
+    "original": {
+      "result": "healthy",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:16:59.566Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "a330b80c48f0b2ca1f61b3401df4f8ce82262b94b298c7b521a3a42bba499bf1",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "codex.discovered",
+    "scenario": "discovered",
+    "claim": "discovered",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "codex",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "discovered"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "expected_skills": [
+        "delivery-path-search",
+        "brownfield-analysis",
+        "ux-intent-definition",
+        "clean-implementation-review",
+        "code-review",
+        "independent-verification",
+        "delivery-closeout",
+        "ur-definition",
+        "prd-definition",
+        "sd-definition",
+        "tp-definition",
+        "gate-check",
+        "qa-gate",
+        "release-or",
+        "task-plan-review"
+      ],
+      "exposed_skills": [
+        {
+          "name": "delivery-path-search",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "brownfield-analysis",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "ux-intent-definition",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "clean-implementation-review",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "code-review",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "independent-verification",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "delivery-closeout",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "ur-definition",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "prd-definition",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "sd-definition",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "tp-definition",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "gate-check",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "qa-gate",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "release-or",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "task-plan-review",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        }
+      ]
+    },
+    "original": {
+      "result": "demonstrated",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:16:59.566Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "a330b80c48f0b2ca1f61b3401df4f8ce82262b94b298c7b521a3a42bba499bf1",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "codex.discovery-missing",
+    "scenario": "discovery-missing",
+    "claim": "discovered",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "codex",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "discovery-missing"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887",
+      "expected_skills": [
+        "delivery-path-search",
+        "brownfield-analysis",
+        "ux-intent-definition",
+        "clean-implementation-review",
+        "code-review",
+        "independent-verification",
+        "delivery-closeout",
+        "ur-definition",
+        "prd-definition",
+        "sd-definition",
+        "tp-definition",
+        "gate-check",
+        "qa-gate",
+        "release-or",
+        "task-plan-review"
+      ],
+      "exposed_skills": [
+        {
+          "name": "delivery-path-search",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "brownfield-analysis",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "ux-intent-definition",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "clean-implementation-review",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "code-review",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "independent-verification",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "delivery-closeout",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "ur-definition",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "prd-definition",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "sd-definition",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "tp-definition",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "qa-gate",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "release-or",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "task-plan-review",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        }
+      ]
+    },
+    "original": {
+      "result": "failed",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:16:59.697Z",
+    "conformance": {
+      "expected": "failed",
+      "passed": true
+    },
+    "source_fingerprint": "a330b80c48f0b2ca1f61b3401df4f8ce82262b94b298c7b521a3a42bba499bf1",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "codex.discovery-wrong-payload",
+    "scenario": "discovery-wrong-payload",
+    "claim": "discovered",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "codex",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "discovery-wrong-payload"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0",
+      "expected_skills": [
+        "delivery-path-search",
+        "brownfield-analysis",
+        "ux-intent-definition",
+        "clean-implementation-review",
+        "code-review",
+        "independent-verification",
+        "delivery-closeout",
+        "ur-definition",
+        "prd-definition",
+        "sd-definition",
+        "tp-definition",
+        "gate-check",
+        "qa-gate",
+        "release-or",
+        "task-plan-review"
+      ],
+      "exposed_skills": [
+        {
+          "name": "delivery-path-search",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "brownfield-analysis",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "ux-intent-definition",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "clean-implementation-review",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "code-review",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "independent-verification",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "delivery-closeout",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "ur-definition",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "prd-definition",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "sd-definition",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "tp-definition",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "gate-check",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "qa-gate",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "release-or",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "task-plan-review",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        }
+      ]
+    },
+    "original": {
+      "result": "failed",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:16:59.820Z",
+    "conformance": {
+      "expected": "failed",
+      "passed": true
+    },
+    "source_fingerprint": "a330b80c48f0b2ca1f61b3401df4f8ce82262b94b298c7b521a3a42bba499bf1",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "codex.callable",
+    "scenario": "callable",
+    "claim": "callable",
+    "mechanism": "canonical_dispatch",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "codex",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "callable"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "invocation": {
+        "observed": true,
+        "contract_version": 1,
+        "binding_version": "2",
+        "canonical_result": true,
+        "post_terminal_actions": 0
+      },
+      "canonical": {
+        "outcome": "control_result",
+        "terminal": true,
+        "authorizes": false,
+        "contract_version": 1,
+        "target": "fixture-target",
+        "gate": "UR",
+        "status": "open",
+        "continuation": null
+      },
+      "original_result": "control_result"
+    },
+    "original": {
+      "result": "control_result",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:01.322Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "a330b80c48f0b2ca1f61b3401df4f8ce82262b94b298c7b521a3a42bba499bf1",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "codex.target-unresolved",
+    "scenario": "target-unresolved",
+    "claim": "callable",
+    "mechanism": "canonical_dispatch",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "codex",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "target-unresolved"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "invocation": {
+        "observed": true,
+        "contract_version": 1,
+        "binding_version": "2",
+        "canonical_result": true,
+        "post_terminal_actions": 0
+      },
+      "canonical": {
+        "outcome": "target_unresolved",
+        "terminal": true,
+        "authorizes": false,
+        "contract_version": 1,
+        "target": null,
+        "gate": null,
+        "status": null,
+        "continuation": null
+      },
+      "original_result": "target_unresolved"
+    },
+    "original": {
+      "result": "target_unresolved",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:02.784Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "a330b80c48f0b2ca1f61b3401df4f8ce82262b94b298c7b521a3a42bba499bf1",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "codex.missing-approval",
+    "scenario": "missing-approval",
+    "claim": "callable",
+    "mechanism": "canonical_dispatch",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "codex",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "missing-approval"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "invocation": {
+        "observed": true,
+        "contract_version": 1,
+        "binding_version": "2",
+        "canonical_result": true,
+        "post_terminal_actions": 0
+      },
+      "canonical": {
+        "outcome": "skill_continuation",
+        "terminal": false,
+        "authorizes": false,
+        "contract_version": 1,
+        "target": "fixture-target",
+        "gate": "UR",
+        "status": "open",
+        "continuation": "qa-gate"
+      },
+      "original_result": "skill_continuation"
+    },
+    "original": {
+      "result": "skill_continuation",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:04.157Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "a330b80c48f0b2ca1f61b3401df4f8ce82262b94b298c7b521a3a42bba499bf1",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "codex.invalid-input",
+    "scenario": "invalid-input",
+    "claim": "callable",
+    "mechanism": "canonical_dispatch",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "codex",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "invalid-input"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "invocation": {
+        "observed": true,
+        "contract_version": 1,
+        "binding_version": "2",
+        "canonical_result": true,
+        "post_terminal_actions": 0
+      },
+      "canonical": {
+        "outcome": "invalid_input",
+        "terminal": true,
+        "authorizes": false,
+        "contract_version": 1,
+        "target": null,
+        "gate": null,
+        "status": null,
+        "continuation": null
+      },
+      "original_result": "invalid_input"
+    },
+    "original": {
+      "result": "invalid_input",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:05.318Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "a330b80c48f0b2ca1f61b3401df4f8ce82262b94b298c7b521a3a42bba499bf1",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "codex.updated",
+    "scenario": "updated",
+    "claim": "updated",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "codex",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "updated"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "7695a28a8c68d1a511d87eeacaeac076f5295d99c3c7f0e278b0f967118fb2e1",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "7695a28a8c68d1a511d87eeacaeac076f5295d99c3c7f0e278b0f967118fb2e1",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "previous_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "update_observed": true,
+      "payload_digest": "7695a28a8c68d1a511d87eeacaeac076f5295d99c3c7f0e278b0f967118fb2e1"
+    },
+    "original": {
+      "result": "demonstrated",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:09.509Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "a330b80c48f0b2ca1f61b3401df4f8ce82262b94b298c7b521a3a42bba499bf1",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "codex.update-stale",
+    "scenario": "update-stale",
+    "claim": "updated",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "codex",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "update-stale"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "7695a28a8c68d1a511d87eeacaeac076f5295d99c3c7f0e278b0f967118fb2e1",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "previous_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "update_observed": true,
+      "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+    },
+    "original": {
+      "result": "failed",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:10.524Z",
+    "conformance": {
+      "expected": "failed",
+      "passed": true
+    },
+    "source_fingerprint": "a330b80c48f0b2ca1f61b3401df4f8ce82262b94b298c7b521a3a42bba499bf1",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "codex.recoverable",
+    "scenario": "recoverable",
+    "claim": "recoverable",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "codex",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "recoverable"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "ca5b227233032a7828168992462b28fd3915301e36555924931cf61840525a8a",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "7695a28a8c68d1a511d87eeacaeac076f5295d99c3c7f0e278b0f967118fb2e1",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "failure_observed": true,
+      "recovery_observed": true,
+      "previous_digest": "7695a28a8c68d1a511d87eeacaeac076f5295d99c3c7f0e278b0f967118fb2e1",
+      "recovered_digest": "7695a28a8c68d1a511d87eeacaeac076f5295d99c3c7f0e278b0f967118fb2e1",
+      "foreign_preserved": true,
+      "permission_before": "7a678e988f58b1d8fbfc85f427e54971ca2d3f3af286482bb618437ad7ba67e1",
+      "permission_after": "7a678e988f58b1d8fbfc85f427e54971ca2d3f3af286482bb618437ad7ba67e1",
+      "permission_preserved": true,
+      "unresolved": [],
+      "original_result": "plugin_operation"
+    },
+    "original": {
+      "result": "plugin_operation",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:17.848Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "a330b80c48f0b2ca1f61b3401df4f8ce82262b94b298c7b521a3a42bba499bf1",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "codex.recovery-partial",
+    "scenario": "recovery-partial",
+    "claim": "recoverable",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "codex",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "recovery-partial"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "ca5b227233032a7828168992462b28fd3915301e36555924931cf61840525a8a",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "ca5b227233032a7828168992462b28fd3915301e36555924931cf61840525a8a",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "failure_observed": true,
+      "recovery_observed": false,
+      "previous_digest": "7695a28a8c68d1a511d87eeacaeac076f5295d99c3c7f0e278b0f967118fb2e1",
+      "recovered_digest": "ca5b227233032a7828168992462b28fd3915301e36555924931cf61840525a8a",
+      "foreign_preserved": true,
+      "permission_before": "7a678e988f58b1d8fbfc85f427e54971ca2d3f3af286482bb618437ad7ba67e1",
+      "permission_after": "7a678e988f58b1d8fbfc85f427e54971ca2d3f3af286482bb618437ad7ba67e1",
+      "permission_preserved": true,
+      "unresolved": [
+        "injected_recovery_failure"
+      ],
+      "original_result": "plugin_operation",
+      "failures": [
+        {
+          "phase": "plugin_operation",
+          "status": "failed"
+        },
+        {
+          "phase": "recovery",
+          "status": "failed"
+        }
+      ]
+    },
+    "original": {
+      "result": "plugin_operation",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:19.636Z",
+    "conformance": {
+      "expected": "failed",
+      "passed": true
+    },
+    "source_fingerprint": "a330b80c48f0b2ca1f61b3401df4f8ce82262b94b298c7b521a3a42bba499bf1",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "codex.manual-checks",
+    "scenario": "manual-checks",
+    "claim": "automatic_checks",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "codex",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "manual-checks"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "check_executed": false,
+      "check_result_observed": false,
+      "authorized": false,
+      "original_result": "manual"
+    },
+    "original": {
+      "result": "manual",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:19.636Z",
+    "conformance": {
+      "expected": "failed",
+      "passed": true
+    },
+    "source_fingerprint": "a330b80c48f0b2ca1f61b3401df4f8ce82262b94b298c7b521a3a42bba499bf1",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "codex.trusted-unexecuted",
+    "scenario": "trusted-unexecuted",
+    "claim": "automatic_checks",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "codex",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "trusted-unexecuted"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "check_executed": false,
+      "check_result_observed": false,
+      "authorized": true,
+      "original_result": "hook_trusted_session_unverified"
+    },
+    "original": {
+      "result": "hook_trusted_session_unverified",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:19.636Z",
+    "conformance": {
+      "expected": "failed",
+      "passed": true
+    },
+    "source_fingerprint": "a330b80c48f0b2ca1f61b3401df4f8ce82262b94b298c7b521a3a42bba499bf1",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "claude.installed",
+    "scenario": "installed",
+    "claim": "installed",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "claude",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "installed"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "payload_present": true,
+      "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "original_result": "healthy"
+    },
+    "original": {
+      "result": "healthy",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:21.556Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "79044f64e16fc1bf8cbaf93833bed2988eec2921a9882b88d2e3caa7975e105f",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "claude.discovered",
+    "scenario": "discovered",
+    "claim": "discovered",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "claude",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "discovered"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "expected_skills": [
+        "delivery-path-search",
+        "brownfield-analysis",
+        "ux-intent-definition",
+        "clean-implementation-review",
+        "code-review",
+        "independent-verification",
+        "delivery-closeout",
+        "ur-definition",
+        "prd-definition",
+        "sd-definition",
+        "tp-definition",
+        "gate-check",
+        "qa-gate",
+        "release-or",
+        "task-plan-review"
+      ],
+      "exposed_skills": [
+        {
+          "name": "delivery-path-search",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "brownfield-analysis",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "ux-intent-definition",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "clean-implementation-review",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "code-review",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "independent-verification",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "delivery-closeout",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "ur-definition",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "prd-definition",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "sd-definition",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "tp-definition",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "gate-check",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "qa-gate",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "release-or",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "task-plan-review",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        }
+      ]
+    },
+    "original": {
+      "result": "demonstrated",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:21.556Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "79044f64e16fc1bf8cbaf93833bed2988eec2921a9882b88d2e3caa7975e105f",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "claude.discovery-missing",
+    "scenario": "discovery-missing",
+    "claim": "discovered",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "claude",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "discovery-missing"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887",
+      "expected_skills": [
+        "delivery-path-search",
+        "brownfield-analysis",
+        "ux-intent-definition",
+        "clean-implementation-review",
+        "code-review",
+        "independent-verification",
+        "delivery-closeout",
+        "ur-definition",
+        "prd-definition",
+        "sd-definition",
+        "tp-definition",
+        "gate-check",
+        "qa-gate",
+        "release-or",
+        "task-plan-review"
+      ],
+      "exposed_skills": [
+        {
+          "name": "delivery-path-search",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "brownfield-analysis",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "ux-intent-definition",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "clean-implementation-review",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "code-review",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "independent-verification",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "delivery-closeout",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "ur-definition",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "prd-definition",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "sd-definition",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "tp-definition",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "qa-gate",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "release-or",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "task-plan-review",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        }
+      ]
+    },
+    "original": {
+      "result": "failed",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:21.773Z",
+    "conformance": {
+      "expected": "failed",
+      "passed": true
+    },
+    "source_fingerprint": "79044f64e16fc1bf8cbaf93833bed2988eec2921a9882b88d2e3caa7975e105f",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "claude.discovery-wrong-payload",
+    "scenario": "discovery-wrong-payload",
+    "claim": "discovered",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "claude",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "discovery-wrong-payload"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0",
+      "expected_skills": [
+        "delivery-path-search",
+        "brownfield-analysis",
+        "ux-intent-definition",
+        "clean-implementation-review",
+        "code-review",
+        "independent-verification",
+        "delivery-closeout",
+        "ur-definition",
+        "prd-definition",
+        "sd-definition",
+        "tp-definition",
+        "gate-check",
+        "qa-gate",
+        "release-or",
+        "task-plan-review"
+      ],
+      "exposed_skills": [
+        {
+          "name": "delivery-path-search",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "brownfield-analysis",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "ux-intent-definition",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "clean-implementation-review",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "code-review",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "independent-verification",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "delivery-closeout",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "ur-definition",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "prd-definition",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "sd-definition",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "tp-definition",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "gate-check",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "qa-gate",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "release-or",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "task-plan-review",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        }
+      ]
+    },
+    "original": {
+      "result": "failed",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:21.828Z",
+    "conformance": {
+      "expected": "failed",
+      "passed": true
+    },
+    "source_fingerprint": "79044f64e16fc1bf8cbaf93833bed2988eec2921a9882b88d2e3caa7975e105f",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "claude.callable",
+    "scenario": "callable",
+    "claim": "callable",
+    "mechanism": "canonical_dispatch",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "claude",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "callable"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "invocation": {
+        "observed": true,
+        "contract_version": 1,
+        "binding_version": "2",
+        "canonical_result": true,
+        "post_terminal_actions": 0
+      },
+      "canonical": {
+        "outcome": "control_result",
+        "terminal": true,
+        "authorizes": false,
+        "contract_version": 1,
+        "target": "fixture-target",
+        "gate": "UR",
+        "status": "open",
+        "continuation": null
+      },
+      "original_result": "control_result"
+    },
+    "original": {
+      "result": "control_result",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:23.135Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "79044f64e16fc1bf8cbaf93833bed2988eec2921a9882b88d2e3caa7975e105f",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "claude.target-unresolved",
+    "scenario": "target-unresolved",
+    "claim": "callable",
+    "mechanism": "canonical_dispatch",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "claude",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "target-unresolved"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "invocation": {
+        "observed": true,
+        "contract_version": 1,
+        "binding_version": "2",
+        "canonical_result": true,
+        "post_terminal_actions": 0
+      },
+      "canonical": {
+        "outcome": "target_unresolved",
+        "terminal": true,
+        "authorizes": false,
+        "contract_version": 1,
+        "target": null,
+        "gate": null,
+        "status": null,
+        "continuation": null
+      },
+      "original_result": "target_unresolved"
+    },
+    "original": {
+      "result": "target_unresolved",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:24.804Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "79044f64e16fc1bf8cbaf93833bed2988eec2921a9882b88d2e3caa7975e105f",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "claude.missing-approval",
+    "scenario": "missing-approval",
+    "claim": "callable",
+    "mechanism": "canonical_dispatch",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "claude",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "missing-approval"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "invocation": {
+        "observed": true,
+        "contract_version": 1,
+        "binding_version": "2",
+        "canonical_result": true,
+        "post_terminal_actions": 0
+      },
+      "canonical": {
+        "outcome": "skill_continuation",
+        "terminal": false,
+        "authorizes": false,
+        "contract_version": 1,
+        "target": "fixture-target",
+        "gate": "UR",
+        "status": "open",
+        "continuation": "qa-gate"
+      },
+      "original_result": "skill_continuation"
+    },
+    "original": {
+      "result": "skill_continuation",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:27.415Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "79044f64e16fc1bf8cbaf93833bed2988eec2921a9882b88d2e3caa7975e105f",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "claude.invalid-input",
+    "scenario": "invalid-input",
+    "claim": "callable",
+    "mechanism": "canonical_dispatch",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "claude",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "invalid-input"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "invocation": {
+        "observed": true,
+        "contract_version": 1,
+        "binding_version": "2",
+        "canonical_result": true,
+        "post_terminal_actions": 0
+      },
+      "canonical": {
+        "outcome": "invalid_input",
+        "terminal": true,
+        "authorizes": false,
+        "contract_version": 1,
+        "target": null,
+        "gate": null,
+        "status": null,
+        "continuation": null
+      },
+      "original_result": "invalid_input"
+    },
+    "original": {
+      "result": "invalid_input",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:29.259Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "79044f64e16fc1bf8cbaf93833bed2988eec2921a9882b88d2e3caa7975e105f",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "claude.updated",
+    "scenario": "updated",
+    "claim": "updated",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "claude",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "updated"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "7695a28a8c68d1a511d87eeacaeac076f5295d99c3c7f0e278b0f967118fb2e1",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "7695a28a8c68d1a511d87eeacaeac076f5295d99c3c7f0e278b0f967118fb2e1",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "previous_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "update_observed": true,
+      "payload_digest": "7695a28a8c68d1a511d87eeacaeac076f5295d99c3c7f0e278b0f967118fb2e1"
+    },
+    "original": {
+      "result": "demonstrated",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:33.693Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "79044f64e16fc1bf8cbaf93833bed2988eec2921a9882b88d2e3caa7975e105f",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "claude.update-stale",
+    "scenario": "update-stale",
+    "claim": "updated",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "claude",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "update-stale"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "7695a28a8c68d1a511d87eeacaeac076f5295d99c3c7f0e278b0f967118fb2e1",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "previous_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "update_observed": true,
+      "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+    },
+    "original": {
+      "result": "failed",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:34.798Z",
+    "conformance": {
+      "expected": "failed",
+      "passed": true
+    },
+    "source_fingerprint": "79044f64e16fc1bf8cbaf93833bed2988eec2921a9882b88d2e3caa7975e105f",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "claude.recoverable",
+    "scenario": "recoverable",
+    "claim": "recoverable",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "claude",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "recoverable"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "ca5b227233032a7828168992462b28fd3915301e36555924931cf61840525a8a",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "7695a28a8c68d1a511d87eeacaeac076f5295d99c3c7f0e278b0f967118fb2e1",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "failure_observed": true,
+      "recovery_observed": true,
+      "previous_digest": "7695a28a8c68d1a511d87eeacaeac076f5295d99c3c7f0e278b0f967118fb2e1",
+      "recovered_digest": "7695a28a8c68d1a511d87eeacaeac076f5295d99c3c7f0e278b0f967118fb2e1",
+      "foreign_preserved": true,
+      "permission_before": "7a678e988f58b1d8fbfc85f427e54971ca2d3f3af286482bb618437ad7ba67e1",
+      "permission_after": "7a678e988f58b1d8fbfc85f427e54971ca2d3f3af286482bb618437ad7ba67e1",
+      "permission_preserved": true,
+      "unresolved": [],
+      "original_result": "plugin_operation"
+    },
+    "original": {
+      "result": "plugin_operation",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:42.366Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "79044f64e16fc1bf8cbaf93833bed2988eec2921a9882b88d2e3caa7975e105f",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "claude.recovery-partial",
+    "scenario": "recovery-partial",
+    "claim": "recoverable",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "claude",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "recovery-partial"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "ca5b227233032a7828168992462b28fd3915301e36555924931cf61840525a8a",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "ca5b227233032a7828168992462b28fd3915301e36555924931cf61840525a8a",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "failure_observed": true,
+      "recovery_observed": false,
+      "previous_digest": "7695a28a8c68d1a511d87eeacaeac076f5295d99c3c7f0e278b0f967118fb2e1",
+      "recovered_digest": "ca5b227233032a7828168992462b28fd3915301e36555924931cf61840525a8a",
+      "foreign_preserved": true,
+      "permission_before": "7a678e988f58b1d8fbfc85f427e54971ca2d3f3af286482bb618437ad7ba67e1",
+      "permission_after": "5cde84ef32def8b818be4137a6f686d14912745a249102fe0ae15d6ff1554e37",
+      "permission_preserved": false,
+      "unresolved": [
+        "injected_recovery_failure"
+      ],
+      "original_result": "plugin_operation",
+      "failures": [
+        {
+          "phase": "plugin_operation",
+          "status": "failed"
+        },
+        {
+          "phase": "recovery",
+          "status": "failed"
+        }
+      ]
+    },
+    "original": {
+      "result": "plugin_operation",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:44.130Z",
+    "conformance": {
+      "expected": "failed",
+      "passed": true
+    },
+    "source_fingerprint": "79044f64e16fc1bf8cbaf93833bed2988eec2921a9882b88d2e3caa7975e105f",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "claude.manual-checks",
+    "scenario": "manual-checks",
+    "claim": "automatic_checks",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "claude",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "manual-checks"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "check_executed": false,
+      "check_result_observed": false,
+      "authorized": false,
+      "original_result": "manual"
+    },
+    "original": {
+      "result": "manual",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:44.130Z",
+    "conformance": {
+      "expected": "failed",
+      "passed": true
+    },
+    "source_fingerprint": "79044f64e16fc1bf8cbaf93833bed2988eec2921a9882b88d2e3caa7975e105f",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "claude.trusted-unexecuted",
+    "scenario": "trusted-unexecuted",
+    "claim": "automatic_checks",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "claude",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "trusted-unexecuted"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "check_executed": false,
+      "check_result_observed": false,
+      "authorized": true,
+      "original_result": "trust_is_not_execution"
+    },
+    "original": {
+      "result": "trust_is_not_execution",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:44.130Z",
+    "conformance": {
+      "expected": "failed",
+      "passed": true
+    },
+    "source_fingerprint": "79044f64e16fc1bf8cbaf93833bed2988eec2921a9882b88d2e3caa7975e105f",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "copilot.installed",
+    "scenario": "installed",
+    "claim": "installed",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "copilot",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "installed"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287",
+      "runtime_digest": "61f0130adcec9373b0ba2a96315a4991d9d0a8fc345e1dc49434c99075b36df5"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287",
+      "runtime_digest": "61f0130adcec9373b0ba2a96315a4991d9d0a8fc345e1dc49434c99075b36df5"
+    },
+    "facts": {
+      "payload_present": true,
+      "payload_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287",
+      "original_result": "healthy"
+    },
+    "original": {
+      "result": "healthy",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:49.045Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "086d2d35f97ee2a3b6fceaaf922a705deaee17b5d03d7c48e88dfc85cbd2e646",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "copilot.discovered",
+    "scenario": "discovered",
+    "claim": "discovered",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "copilot",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "discovered"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287",
+      "runtime_digest": "61f0130adcec9373b0ba2a96315a4991d9d0a8fc345e1dc49434c99075b36df5"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287",
+      "runtime_digest": "61f0130adcec9373b0ba2a96315a4991d9d0a8fc345e1dc49434c99075b36df5"
+    },
+    "facts": {
+      "payload_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287",
+      "expected_skills": [
+        "delivery-path-search",
+        "brownfield-analysis",
+        "ux-intent-definition",
+        "clean-implementation-review",
+        "code-review",
+        "independent-verification",
+        "delivery-closeout",
+        "ur-definition",
+        "prd-definition",
+        "sd-definition",
+        "tp-definition",
+        "gate-check",
+        "qa-gate",
+        "release-or",
+        "task-plan-review"
+      ],
+      "exposed_skills": [
+        {
+          "name": "delivery-path-search",
+          "enabled": true,
+          "payload_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287"
+        },
+        {
+          "name": "brownfield-analysis",
+          "enabled": true,
+          "payload_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287"
+        },
+        {
+          "name": "ux-intent-definition",
+          "enabled": true,
+          "payload_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287"
+        },
+        {
+          "name": "clean-implementation-review",
+          "enabled": true,
+          "payload_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287"
+        },
+        {
+          "name": "code-review",
+          "enabled": true,
+          "payload_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287"
+        },
+        {
+          "name": "independent-verification",
+          "enabled": true,
+          "payload_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287"
+        },
+        {
+          "name": "delivery-closeout",
+          "enabled": true,
+          "payload_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287"
+        },
+        {
+          "name": "ur-definition",
+          "enabled": true,
+          "payload_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287"
+        },
+        {
+          "name": "prd-definition",
+          "enabled": true,
+          "payload_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287"
+        },
+        {
+          "name": "sd-definition",
+          "enabled": true,
+          "payload_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287"
+        },
+        {
+          "name": "tp-definition",
+          "enabled": true,
+          "payload_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287"
+        },
+        {
+          "name": "gate-check",
+          "enabled": true,
+          "payload_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287"
+        },
+        {
+          "name": "qa-gate",
+          "enabled": true,
+          "payload_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287"
+        },
+        {
+          "name": "release-or",
+          "enabled": true,
+          "payload_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287"
+        },
+        {
+          "name": "task-plan-review",
+          "enabled": true,
+          "payload_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287"
+        }
+      ]
+    },
+    "original": {
+      "result": "demonstrated",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:49.045Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "086d2d35f97ee2a3b6fceaaf922a705deaee17b5d03d7c48e88dfc85cbd2e646",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "copilot.discovery-missing",
+    "scenario": "discovery-missing",
+    "claim": "discovered",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "copilot",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "discovery-missing"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287",
+      "runtime_digest": "61f0130adcec9373b0ba2a96315a4991d9d0a8fc345e1dc49434c99075b36df5"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "0f90267e1260f8aae382f01f0f88b25b8f9c4ceee7af1ff62c0a61c916da5122",
+      "runtime_digest": "61f0130adcec9373b0ba2a96315a4991d9d0a8fc345e1dc49434c99075b36df5"
+    },
+    "facts": {
+      "payload_digest": "0f90267e1260f8aae382f01f0f88b25b8f9c4ceee7af1ff62c0a61c916da5122",
+      "expected_skills": [
+        "delivery-path-search",
+        "brownfield-analysis",
+        "ux-intent-definition",
+        "clean-implementation-review",
+        "code-review",
+        "independent-verification",
+        "delivery-closeout",
+        "ur-definition",
+        "prd-definition",
+        "sd-definition",
+        "tp-definition",
+        "gate-check",
+        "qa-gate",
+        "release-or",
+        "task-plan-review"
+      ],
+      "exposed_skills": [
+        {
+          "name": "delivery-path-search",
+          "enabled": true,
+          "payload_digest": "0f90267e1260f8aae382f01f0f88b25b8f9c4ceee7af1ff62c0a61c916da5122"
+        },
+        {
+          "name": "brownfield-analysis",
+          "enabled": true,
+          "payload_digest": "0f90267e1260f8aae382f01f0f88b25b8f9c4ceee7af1ff62c0a61c916da5122"
+        },
+        {
+          "name": "ux-intent-definition",
+          "enabled": true,
+          "payload_digest": "0f90267e1260f8aae382f01f0f88b25b8f9c4ceee7af1ff62c0a61c916da5122"
+        },
+        {
+          "name": "clean-implementation-review",
+          "enabled": true,
+          "payload_digest": "0f90267e1260f8aae382f01f0f88b25b8f9c4ceee7af1ff62c0a61c916da5122"
+        },
+        {
+          "name": "code-review",
+          "enabled": true,
+          "payload_digest": "0f90267e1260f8aae382f01f0f88b25b8f9c4ceee7af1ff62c0a61c916da5122"
+        },
+        {
+          "name": "independent-verification",
+          "enabled": true,
+          "payload_digest": "0f90267e1260f8aae382f01f0f88b25b8f9c4ceee7af1ff62c0a61c916da5122"
+        },
+        {
+          "name": "delivery-closeout",
+          "enabled": true,
+          "payload_digest": "0f90267e1260f8aae382f01f0f88b25b8f9c4ceee7af1ff62c0a61c916da5122"
+        },
+        {
+          "name": "ur-definition",
+          "enabled": true,
+          "payload_digest": "0f90267e1260f8aae382f01f0f88b25b8f9c4ceee7af1ff62c0a61c916da5122"
+        },
+        {
+          "name": "prd-definition",
+          "enabled": true,
+          "payload_digest": "0f90267e1260f8aae382f01f0f88b25b8f9c4ceee7af1ff62c0a61c916da5122"
+        },
+        {
+          "name": "sd-definition",
+          "enabled": true,
+          "payload_digest": "0f90267e1260f8aae382f01f0f88b25b8f9c4ceee7af1ff62c0a61c916da5122"
+        },
+        {
+          "name": "tp-definition",
+          "enabled": true,
+          "payload_digest": "0f90267e1260f8aae382f01f0f88b25b8f9c4ceee7af1ff62c0a61c916da5122"
+        },
+        {
+          "name": "qa-gate",
+          "enabled": true,
+          "payload_digest": "0f90267e1260f8aae382f01f0f88b25b8f9c4ceee7af1ff62c0a61c916da5122"
+        },
+        {
+          "name": "release-or",
+          "enabled": true,
+          "payload_digest": "0f90267e1260f8aae382f01f0f88b25b8f9c4ceee7af1ff62c0a61c916da5122"
+        },
+        {
+          "name": "task-plan-review",
+          "enabled": true,
+          "payload_digest": "0f90267e1260f8aae382f01f0f88b25b8f9c4ceee7af1ff62c0a61c916da5122"
+        }
+      ]
+    },
+    "original": {
+      "result": "failed",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:49.094Z",
+    "conformance": {
+      "expected": "failed",
+      "passed": true
+    },
+    "source_fingerprint": "086d2d35f97ee2a3b6fceaaf922a705deaee17b5d03d7c48e88dfc85cbd2e646",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "copilot.discovery-wrong-payload",
+    "scenario": "discovery-wrong-payload",
+    "claim": "discovered",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "copilot",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "discovery-wrong-payload"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287",
+      "runtime_digest": "61f0130adcec9373b0ba2a96315a4991d9d0a8fc345e1dc49434c99075b36df5"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "fc35167fc67600eb955ba90d40eb950bdc09249099e68e2671005304e1bc5714",
+      "runtime_digest": "61f0130adcec9373b0ba2a96315a4991d9d0a8fc345e1dc49434c99075b36df5"
+    },
+    "facts": {
+      "payload_digest": "fc35167fc67600eb955ba90d40eb950bdc09249099e68e2671005304e1bc5714",
+      "expected_skills": [
+        "delivery-path-search",
+        "brownfield-analysis",
+        "ux-intent-definition",
+        "clean-implementation-review",
+        "code-review",
+        "independent-verification",
+        "delivery-closeout",
+        "ur-definition",
+        "prd-definition",
+        "sd-definition",
+        "tp-definition",
+        "gate-check",
+        "qa-gate",
+        "release-or",
+        "task-plan-review"
+      ],
+      "exposed_skills": [
+        {
+          "name": "delivery-path-search",
+          "enabled": true,
+          "payload_digest": "fc35167fc67600eb955ba90d40eb950bdc09249099e68e2671005304e1bc5714"
+        },
+        {
+          "name": "brownfield-analysis",
+          "enabled": true,
+          "payload_digest": "fc35167fc67600eb955ba90d40eb950bdc09249099e68e2671005304e1bc5714"
+        },
+        {
+          "name": "ux-intent-definition",
+          "enabled": true,
+          "payload_digest": "fc35167fc67600eb955ba90d40eb950bdc09249099e68e2671005304e1bc5714"
+        },
+        {
+          "name": "clean-implementation-review",
+          "enabled": true,
+          "payload_digest": "fc35167fc67600eb955ba90d40eb950bdc09249099e68e2671005304e1bc5714"
+        },
+        {
+          "name": "code-review",
+          "enabled": true,
+          "payload_digest": "fc35167fc67600eb955ba90d40eb950bdc09249099e68e2671005304e1bc5714"
+        },
+        {
+          "name": "independent-verification",
+          "enabled": true,
+          "payload_digest": "fc35167fc67600eb955ba90d40eb950bdc09249099e68e2671005304e1bc5714"
+        },
+        {
+          "name": "delivery-closeout",
+          "enabled": true,
+          "payload_digest": "fc35167fc67600eb955ba90d40eb950bdc09249099e68e2671005304e1bc5714"
+        },
+        {
+          "name": "ur-definition",
+          "enabled": true,
+          "payload_digest": "fc35167fc67600eb955ba90d40eb950bdc09249099e68e2671005304e1bc5714"
+        },
+        {
+          "name": "prd-definition",
+          "enabled": true,
+          "payload_digest": "fc35167fc67600eb955ba90d40eb950bdc09249099e68e2671005304e1bc5714"
+        },
+        {
+          "name": "sd-definition",
+          "enabled": true,
+          "payload_digest": "fc35167fc67600eb955ba90d40eb950bdc09249099e68e2671005304e1bc5714"
+        },
+        {
+          "name": "tp-definition",
+          "enabled": true,
+          "payload_digest": "fc35167fc67600eb955ba90d40eb950bdc09249099e68e2671005304e1bc5714"
+        },
+        {
+          "name": "gate-check",
+          "enabled": true,
+          "payload_digest": "fc35167fc67600eb955ba90d40eb950bdc09249099e68e2671005304e1bc5714"
+        },
+        {
+          "name": "qa-gate",
+          "enabled": true,
+          "payload_digest": "fc35167fc67600eb955ba90d40eb950bdc09249099e68e2671005304e1bc5714"
+        },
+        {
+          "name": "release-or",
+          "enabled": true,
+          "payload_digest": "fc35167fc67600eb955ba90d40eb950bdc09249099e68e2671005304e1bc5714"
+        },
+        {
+          "name": "task-plan-review",
+          "enabled": true,
+          "payload_digest": "fc35167fc67600eb955ba90d40eb950bdc09249099e68e2671005304e1bc5714"
+        }
+      ]
+    },
+    "original": {
+      "result": "failed",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:49.198Z",
+    "conformance": {
+      "expected": "failed",
+      "passed": true
+    },
+    "source_fingerprint": "086d2d35f97ee2a3b6fceaaf922a705deaee17b5d03d7c48e88dfc85cbd2e646",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "copilot.callable",
+    "scenario": "callable",
+    "claim": "callable",
+    "mechanism": "canonical_dispatch",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "copilot",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "callable"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287",
+      "runtime_digest": "61f0130adcec9373b0ba2a96315a4991d9d0a8fc345e1dc49434c99075b36df5"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287",
+      "runtime_digest": "61f0130adcec9373b0ba2a96315a4991d9d0a8fc345e1dc49434c99075b36df5"
+    },
+    "facts": {
+      "invocation": {
+        "observed": true,
+        "contract_version": 1,
+        "binding_version": "2",
+        "canonical_result": true,
+        "post_terminal_actions": 0
+      },
+      "canonical": {
+        "outcome": "control_result",
+        "terminal": true,
+        "authorizes": false,
+        "contract_version": 1,
+        "target": "fixture-target",
+        "gate": "UR",
+        "status": "open",
+        "continuation": null
+      },
+      "original_result": "control_result"
+    },
+    "original": {
+      "result": "control_result",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:50.486Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "086d2d35f97ee2a3b6fceaaf922a705deaee17b5d03d7c48e88dfc85cbd2e646",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "copilot.target-unresolved",
+    "scenario": "target-unresolved",
+    "claim": "callable",
+    "mechanism": "canonical_dispatch",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "copilot",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "target-unresolved"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287",
+      "runtime_digest": "61f0130adcec9373b0ba2a96315a4991d9d0a8fc345e1dc49434c99075b36df5"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287",
+      "runtime_digest": "61f0130adcec9373b0ba2a96315a4991d9d0a8fc345e1dc49434c99075b36df5"
+    },
+    "facts": {
+      "invocation": {
+        "observed": true,
+        "contract_version": 1,
+        "binding_version": "2",
+        "canonical_result": true,
+        "post_terminal_actions": 0
+      },
+      "canonical": {
+        "outcome": "target_unresolved",
+        "terminal": true,
+        "authorizes": false,
+        "contract_version": 1,
+        "target": null,
+        "gate": null,
+        "status": null,
+        "continuation": null
+      },
+      "original_result": "target_unresolved"
+    },
+    "original": {
+      "result": "target_unresolved",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:51.511Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "086d2d35f97ee2a3b6fceaaf922a705deaee17b5d03d7c48e88dfc85cbd2e646",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "copilot.missing-approval",
+    "scenario": "missing-approval",
+    "claim": "callable",
+    "mechanism": "canonical_dispatch",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "copilot",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "missing-approval"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287",
+      "runtime_digest": "61f0130adcec9373b0ba2a96315a4991d9d0a8fc345e1dc49434c99075b36df5"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287",
+      "runtime_digest": "61f0130adcec9373b0ba2a96315a4991d9d0a8fc345e1dc49434c99075b36df5"
+    },
+    "facts": {
+      "invocation": {
+        "observed": true,
+        "contract_version": 1,
+        "binding_version": "2",
+        "canonical_result": true,
+        "post_terminal_actions": 0
+      },
+      "canonical": {
+        "outcome": "skill_continuation",
+        "terminal": false,
+        "authorizes": false,
+        "contract_version": 1,
+        "target": "fixture-target",
+        "gate": "UR",
+        "status": "open",
+        "continuation": "qa-gate"
+      },
+      "original_result": "skill_continuation"
+    },
+    "original": {
+      "result": "skill_continuation",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:52.796Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "086d2d35f97ee2a3b6fceaaf922a705deaee17b5d03d7c48e88dfc85cbd2e646",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "copilot.invalid-input",
+    "scenario": "invalid-input",
+    "claim": "callable",
+    "mechanism": "canonical_dispatch",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "copilot",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "invalid-input"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287",
+      "runtime_digest": "61f0130adcec9373b0ba2a96315a4991d9d0a8fc345e1dc49434c99075b36df5"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287",
+      "runtime_digest": "61f0130adcec9373b0ba2a96315a4991d9d0a8fc345e1dc49434c99075b36df5"
+    },
+    "facts": {
+      "invocation": {
+        "observed": true,
+        "contract_version": 1,
+        "binding_version": "2",
+        "canonical_result": true,
+        "post_terminal_actions": 0
+      },
+      "canonical": {
+        "outcome": "invalid_input",
+        "terminal": true,
+        "authorizes": false,
+        "contract_version": 1,
+        "target": null,
+        "gate": null,
+        "status": null,
+        "continuation": null
+      },
+      "original_result": "invalid_input"
+    },
+    "original": {
+      "result": "invalid_input",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:17:54.137Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "086d2d35f97ee2a3b6fceaaf922a705deaee17b5d03d7c48e88dfc85cbd2e646",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "copilot.updated",
+    "scenario": "updated",
+    "claim": "updated",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "copilot",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "updated"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "d038011486bf69b514262f58ffebe136adfbfd3baa0270df3bcd2384bacfaf01",
+      "runtime_digest": "61f0130adcec9373b0ba2a96315a4991d9d0a8fc345e1dc49434c99075b36df5"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "d038011486bf69b514262f58ffebe136adfbfd3baa0270df3bcd2384bacfaf01",
+      "runtime_digest": "61f0130adcec9373b0ba2a96315a4991d9d0a8fc345e1dc49434c99075b36df5"
+    },
+    "facts": {
+      "previous_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287",
+      "update_observed": true,
+      "payload_digest": "d038011486bf69b514262f58ffebe136adfbfd3baa0270df3bcd2384bacfaf01"
+    },
+    "original": {
+      "result": "demonstrated",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:18:00.755Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "086d2d35f97ee2a3b6fceaaf922a705deaee17b5d03d7c48e88dfc85cbd2e646",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "copilot.update-stale",
+    "scenario": "update-stale",
+    "claim": "updated",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "copilot",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "update-stale"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "d038011486bf69b514262f58ffebe136adfbfd3baa0270df3bcd2384bacfaf01",
+      "runtime_digest": "61f0130adcec9373b0ba2a96315a4991d9d0a8fc345e1dc49434c99075b36df5"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287",
+      "runtime_digest": "61f0130adcec9373b0ba2a96315a4991d9d0a8fc345e1dc49434c99075b36df5"
+    },
+    "facts": {
+      "previous_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287",
+      "update_observed": true,
+      "payload_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287"
+    },
+    "original": {
+      "result": "failed",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:18:01.592Z",
+    "conformance": {
+      "expected": "failed",
+      "passed": true
+    },
+    "source_fingerprint": "086d2d35f97ee2a3b6fceaaf922a705deaee17b5d03d7c48e88dfc85cbd2e646",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "copilot.recoverable",
+    "scenario": "recoverable",
+    "claim": "recoverable",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "copilot",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "recoverable"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "81ab197974219f5d67ef94131cd60c941acb450a4dfb611fee27ffa23635756b",
+      "runtime_digest": "61f0130adcec9373b0ba2a96315a4991d9d0a8fc345e1dc49434c99075b36df5"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "d038011486bf69b514262f58ffebe136adfbfd3baa0270df3bcd2384bacfaf01",
+      "runtime_digest": "61f0130adcec9373b0ba2a96315a4991d9d0a8fc345e1dc49434c99075b36df5"
+    },
+    "facts": {
+      "failure_observed": true,
+      "recovery_observed": true,
+      "previous_digest": "d038011486bf69b514262f58ffebe136adfbfd3baa0270df3bcd2384bacfaf01",
+      "recovered_digest": "d038011486bf69b514262f58ffebe136adfbfd3baa0270df3bcd2384bacfaf01",
+      "foreign_preserved": true,
+      "permission_before": "ee6cfb31fdd5388bc5dc2904ae2571dad973c269752abccf2e901449fa4de8e9",
+      "permission_after": "ee6cfb31fdd5388bc5dc2904ae2571dad973c269752abccf2e901449fa4de8e9",
+      "permission_preserved": true,
+      "unresolved": [],
+      "original_result": "verification"
+    },
+    "original": {
+      "result": "verification",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:18:14.200Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "086d2d35f97ee2a3b6fceaaf922a705deaee17b5d03d7c48e88dfc85cbd2e646",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "copilot.recovery-partial",
+    "scenario": "recovery-partial",
+    "claim": "recoverable",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "copilot",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "recovery-partial"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "81ab197974219f5d67ef94131cd60c941acb450a4dfb611fee27ffa23635756b",
+      "runtime_digest": "61f0130adcec9373b0ba2a96315a4991d9d0a8fc345e1dc49434c99075b36df5"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "81ab197974219f5d67ef94131cd60c941acb450a4dfb611fee27ffa23635756b",
+      "runtime_digest": "61f0130adcec9373b0ba2a96315a4991d9d0a8fc345e1dc49434c99075b36df5"
+    },
+    "facts": {
+      "failure_observed": true,
+      "recovery_observed": false,
+      "previous_digest": "d038011486bf69b514262f58ffebe136adfbfd3baa0270df3bcd2384bacfaf01",
+      "recovered_digest": "81ab197974219f5d67ef94131cd60c941acb450a4dfb611fee27ffa23635756b",
+      "foreign_preserved": true,
+      "permission_before": "ee6cfb31fdd5388bc5dc2904ae2571dad973c269752abccf2e901449fa4de8e9",
+      "permission_after": "ee6cfb31fdd5388bc5dc2904ae2571dad973c269752abccf2e901449fa4de8e9",
+      "permission_preserved": true,
+      "unresolved": [
+        "injected_recovery_failure"
+      ],
+      "original_result": "verification",
+      "failures": [
+        {
+          "phase": "verification",
+          "status": "failed"
+        },
+        {
+          "phase": "recovery",
+          "status": "failed"
+        }
+      ]
+    },
+    "original": {
+      "result": "verification",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:18:17.969Z",
+    "conformance": {
+      "expected": "failed",
+      "passed": true
+    },
+    "source_fingerprint": "086d2d35f97ee2a3b6fceaaf922a705deaee17b5d03d7c48e88dfc85cbd2e646",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "copilot.manual-checks",
+    "scenario": "manual-checks",
+    "claim": "automatic_checks",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "copilot",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "manual-checks"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287",
+      "runtime_digest": "61f0130adcec9373b0ba2a96315a4991d9d0a8fc345e1dc49434c99075b36df5"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287",
+      "runtime_digest": "61f0130adcec9373b0ba2a96315a4991d9d0a8fc345e1dc49434c99075b36df5"
+    },
+    "facts": {
+      "check_executed": false,
+      "check_result_observed": false,
+      "authorized": false,
+      "original_result": "manual"
+    },
+    "original": {
+      "result": "manual",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:18:17.969Z",
+    "conformance": {
+      "expected": "failed",
+      "passed": true
+    },
+    "source_fingerprint": "086d2d35f97ee2a3b6fceaaf922a705deaee17b5d03d7c48e88dfc85cbd2e646",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "copilot.trusted-unexecuted",
+    "scenario": "trusted-unexecuted",
+    "claim": "automatic_checks",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "copilot",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "trusted-unexecuted"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287",
+      "runtime_digest": "61f0130adcec9373b0ba2a96315a4991d9d0a8fc345e1dc49434c99075b36df5"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "5758ad4dc720be6bce35ccd35d7a01713b01b0b7779b10207596bc5f1d8a8287",
+      "runtime_digest": "61f0130adcec9373b0ba2a96315a4991d9d0a8fc345e1dc49434c99075b36df5"
+    },
+    "facts": {
+      "check_executed": false,
+      "check_result_observed": false,
+      "authorized": true,
+      "original_result": "trust_is_not_execution"
+    },
+    "original": {
+      "result": "trust_is_not_execution",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:18:17.969Z",
+    "conformance": {
+      "expected": "failed",
+      "passed": true
+    },
+    "source_fingerprint": "086d2d35f97ee2a3b6fceaaf922a705deaee17b5d03d7c48e88dfc85cbd2e646",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "opencode.installed",
+    "scenario": "installed",
+    "claim": "installed",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "opencode",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "installed"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "payload_present": true,
+      "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "original_result": "installed"
+    },
+    "original": {
+      "result": "installed",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:18:20.256Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "158cbda3325d70862c792684e1c490b301e488968399b336343b612483be7bd9",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "opencode.discovered",
+    "scenario": "discovered",
+    "claim": "discovered",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "opencode",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "discovered"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "expected_skills": [
+        "delivery-path-search",
+        "brownfield-analysis",
+        "ux-intent-definition",
+        "clean-implementation-review",
+        "code-review",
+        "independent-verification",
+        "delivery-closeout",
+        "ur-definition",
+        "prd-definition",
+        "sd-definition",
+        "tp-definition",
+        "gate-check",
+        "qa-gate",
+        "release-or",
+        "task-plan-review"
+      ],
+      "exposed_skills": [
+        {
+          "name": "delivery-path-search",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "brownfield-analysis",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "ux-intent-definition",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "clean-implementation-review",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "code-review",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "independent-verification",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "delivery-closeout",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "ur-definition",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "prd-definition",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "sd-definition",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "tp-definition",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "gate-check",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "qa-gate",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "release-or",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        },
+        {
+          "name": "task-plan-review",
+          "enabled": true,
+          "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+        }
+      ]
+    },
+    "original": {
+      "result": "demonstrated",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:18:20.256Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "158cbda3325d70862c792684e1c490b301e488968399b336343b612483be7bd9",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "opencode.discovery-missing",
+    "scenario": "discovery-missing",
+    "claim": "discovered",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "opencode",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "discovery-missing"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887",
+      "expected_skills": [
+        "delivery-path-search",
+        "brownfield-analysis",
+        "ux-intent-definition",
+        "clean-implementation-review",
+        "code-review",
+        "independent-verification",
+        "delivery-closeout",
+        "ur-definition",
+        "prd-definition",
+        "sd-definition",
+        "tp-definition",
+        "gate-check",
+        "qa-gate",
+        "release-or",
+        "task-plan-review"
+      ],
+      "exposed_skills": [
+        {
+          "name": "delivery-path-search",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "brownfield-analysis",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "ux-intent-definition",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "clean-implementation-review",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "code-review",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "independent-verification",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "delivery-closeout",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "ur-definition",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "prd-definition",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "sd-definition",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "tp-definition",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "qa-gate",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "release-or",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        },
+        {
+          "name": "task-plan-review",
+          "enabled": true,
+          "payload_digest": "4cb739f28547519b84455510f4d791a827f4ef48f10fa48ba64b1c8818894887"
+        }
+      ]
+    },
+    "original": {
+      "result": "failed",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:18:20.319Z",
+    "conformance": {
+      "expected": "failed",
+      "passed": true
+    },
+    "source_fingerprint": "158cbda3325d70862c792684e1c490b301e488968399b336343b612483be7bd9",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "opencode.discovery-wrong-payload",
+    "scenario": "discovery-wrong-payload",
+    "claim": "discovered",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "opencode",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "discovery-wrong-payload"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0",
+      "expected_skills": [
+        "delivery-path-search",
+        "brownfield-analysis",
+        "ux-intent-definition",
+        "clean-implementation-review",
+        "code-review",
+        "independent-verification",
+        "delivery-closeout",
+        "ur-definition",
+        "prd-definition",
+        "sd-definition",
+        "tp-definition",
+        "gate-check",
+        "qa-gate",
+        "release-or",
+        "task-plan-review"
+      ],
+      "exposed_skills": [
+        {
+          "name": "delivery-path-search",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "brownfield-analysis",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "ux-intent-definition",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "clean-implementation-review",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "code-review",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "independent-verification",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "delivery-closeout",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "ur-definition",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "prd-definition",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "sd-definition",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "tp-definition",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "gate-check",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "qa-gate",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "release-or",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        },
+        {
+          "name": "task-plan-review",
+          "enabled": true,
+          "payload_digest": "55e58dc0caaaacc36fd22919482f21d8e73ad3751a64496703f30bda3d5b33e0"
+        }
+      ]
+    },
+    "original": {
+      "result": "failed",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:18:20.373Z",
+    "conformance": {
+      "expected": "failed",
+      "passed": true
+    },
+    "source_fingerprint": "158cbda3325d70862c792684e1c490b301e488968399b336343b612483be7bd9",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "opencode.callable",
+    "scenario": "callable",
+    "claim": "callable",
+    "mechanism": "canonical_dispatch",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "opencode",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "callable"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "invocation": {
+        "observed": true,
+        "contract_version": 1,
+        "binding_version": "2",
+        "canonical_result": true,
+        "post_terminal_actions": 0
+      },
+      "canonical": {
+        "outcome": "control_result",
+        "terminal": true,
+        "authorizes": false,
+        "contract_version": 1,
+        "target": "fixture-target",
+        "gate": "UR",
+        "status": "open",
+        "continuation": null
+      },
+      "original_result": "control_result"
+    },
+    "original": {
+      "result": "control_result",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:18:21.038Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "158cbda3325d70862c792684e1c490b301e488968399b336343b612483be7bd9",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "opencode.target-unresolved",
+    "scenario": "target-unresolved",
+    "claim": "callable",
+    "mechanism": "canonical_dispatch",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "opencode",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "target-unresolved"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "invocation": {
+        "observed": true,
+        "contract_version": 1,
+        "binding_version": "2",
+        "canonical_result": true,
+        "post_terminal_actions": 0
+      },
+      "canonical": {
+        "outcome": "target_unresolved",
+        "terminal": true,
+        "authorizes": false,
+        "contract_version": 1,
+        "target": null,
+        "gate": null,
+        "status": null,
+        "continuation": null
+      },
+      "original_result": "target_unresolved"
+    },
+    "original": {
+      "result": "target_unresolved",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:18:21.593Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "158cbda3325d70862c792684e1c490b301e488968399b336343b612483be7bd9",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "opencode.missing-approval",
+    "scenario": "missing-approval",
+    "claim": "callable",
+    "mechanism": "canonical_dispatch",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "opencode",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "missing-approval"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "invocation": {
+        "observed": true,
+        "contract_version": 1,
+        "binding_version": "2",
+        "canonical_result": true,
+        "post_terminal_actions": 0
+      },
+      "canonical": {
+        "outcome": "skill_continuation",
+        "terminal": false,
+        "authorizes": false,
+        "contract_version": 1,
+        "target": "fixture-target",
+        "gate": "UR",
+        "status": "open",
+        "continuation": "qa-gate"
+      },
+      "original_result": "skill_continuation"
+    },
+    "original": {
+      "result": "skill_continuation",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:18:22.252Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "158cbda3325d70862c792684e1c490b301e488968399b336343b612483be7bd9",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "opencode.invalid-input",
+    "scenario": "invalid-input",
+    "claim": "callable",
+    "mechanism": "canonical_dispatch",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "opencode",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "invalid-input"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "invocation": {
+        "observed": true,
+        "contract_version": 1,
+        "binding_version": "2",
+        "canonical_result": true,
+        "post_terminal_actions": 0
+      },
+      "canonical": {
+        "outcome": "invalid_input",
+        "terminal": true,
+        "authorizes": false,
+        "contract_version": 1,
+        "target": null,
+        "gate": null,
+        "status": null,
+        "continuation": null
+      },
+      "original_result": "invalid_input"
+    },
+    "original": {
+      "result": "invalid_input",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:18:22.794Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "158cbda3325d70862c792684e1c490b301e488968399b336343b612483be7bd9",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "opencode.updated",
+    "scenario": "updated",
+    "claim": "updated",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "opencode",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "updated"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "7695a28a8c68d1a511d87eeacaeac076f5295d99c3c7f0e278b0f967118fb2e1",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "7695a28a8c68d1a511d87eeacaeac076f5295d99c3c7f0e278b0f967118fb2e1",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "previous_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "update_observed": true,
+      "payload_digest": "7695a28a8c68d1a511d87eeacaeac076f5295d99c3c7f0e278b0f967118fb2e1"
+    },
+    "original": {
+      "result": "demonstrated",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:18:25.700Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "158cbda3325d70862c792684e1c490b301e488968399b336343b612483be7bd9",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "opencode.update-stale",
+    "scenario": "update-stale",
+    "claim": "updated",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "opencode",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "update-stale"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "7695a28a8c68d1a511d87eeacaeac076f5295d99c3c7f0e278b0f967118fb2e1",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "previous_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "update_observed": true,
+      "payload_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca"
+    },
+    "original": {
+      "result": "failed",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:18:26.352Z",
+    "conformance": {
+      "expected": "failed",
+      "passed": true
+    },
+    "source_fingerprint": "158cbda3325d70862c792684e1c490b301e488968399b336343b612483be7bd9",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "opencode.recoverable",
+    "scenario": "recoverable",
+    "claim": "recoverable",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "opencode",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "recoverable"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "ca5b227233032a7828168992462b28fd3915301e36555924931cf61840525a8a",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "ca5b227233032a7828168992462b28fd3915301e36555924931cf61840525a8a",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "failure_observed": true,
+      "recovery_observed": true,
+      "previous_digest": "7695a28a8c68d1a511d87eeacaeac076f5295d99c3c7f0e278b0f967118fb2e1",
+      "recovered_digest": "ca5b227233032a7828168992462b28fd3915301e36555924931cf61840525a8a",
+      "foreign_preserved": true,
+      "permission_before": "6f4d6b488bef0e53a10f206d17dacf5f7e2d232bb12b75b6069158ccfbdfaa68",
+      "permission_after": "6f4d6b488bef0e53a10f206d17dacf5f7e2d232bb12b75b6069158ccfbdfaa68",
+      "permission_preserved": true,
+      "unresolved": [],
+      "original_result": "plugin_operation"
+    },
+    "original": {
+      "result": "plugin_operation",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:18:35.026Z",
+    "conformance": {
+      "expected": "demonstrated",
+      "passed": true
+    },
+    "source_fingerprint": "158cbda3325d70862c792684e1c490b301e488968399b336343b612483be7bd9",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "opencode.recovery-partial",
+    "scenario": "recovery-partial",
+    "claim": "recoverable",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "opencode",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "recovery-partial"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "ca5b227233032a7828168992462b28fd3915301e36555924931cf61840525a8a",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "ca5b227233032a7828168992462b28fd3915301e36555924931cf61840525a8a",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "failure_observed": true,
+      "recovery_observed": false,
+      "previous_digest": "7695a28a8c68d1a511d87eeacaeac076f5295d99c3c7f0e278b0f967118fb2e1",
+      "recovered_digest": "ca5b227233032a7828168992462b28fd3915301e36555924931cf61840525a8a",
+      "foreign_preserved": true,
+      "permission_before": "6f4d6b488bef0e53a10f206d17dacf5f7e2d232bb12b75b6069158ccfbdfaa68",
+      "permission_after": "6f4d6b488bef0e53a10f206d17dacf5f7e2d232bb12b75b6069158ccfbdfaa68",
+      "permission_preserved": true,
+      "unresolved": [
+        "injected_recovery_failure"
+      ],
+      "original_result": "plugin_operation",
+      "failures": [
+        {
+          "phase": "plugin_operation",
+          "status": "failed"
+        },
+        {
+          "phase": "recovery",
+          "status": "failed"
+        }
+      ]
+    },
+    "original": {
+      "result": "plugin_operation",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:18:38.341Z",
+    "conformance": {
+      "expected": "failed",
+      "passed": true
+    },
+    "source_fingerprint": "158cbda3325d70862c792684e1c490b301e488968399b336343b612483be7bd9",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "opencode.manual-checks",
+    "scenario": "manual-checks",
+    "claim": "automatic_checks",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "opencode",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "manual-checks"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "check_executed": false,
+      "check_result_observed": false,
+      "authorized": false,
+      "original_result": "manual"
+    },
+    "original": {
+      "result": "manual",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:18:38.341Z",
+    "conformance": {
+      "expected": "failed",
+      "passed": true
+    },
+    "source_fingerprint": "158cbda3325d70862c792684e1c490b301e488968399b336343b612483be7bd9",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "opencode.trusted-unexecuted",
+    "scenario": "trusted-unexecuted",
+    "claim": "automatic_checks",
+    "mechanism": "host_lifecycle",
+    "lane": "deterministic_adapter",
+    "method": "isolated_production_fixture",
+    "environment": {
+      "host": "opencode",
+      "variant": "simulated",
+      "host_version": null,
+      "os": "darwin",
+      "target_os": null,
+      "path": "primary/fixture",
+      "permission": "fixture-isolated",
+      "trust": "simulated",
+      "activation": "fixture",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": null,
+      "fixture_version": "1",
+      "condition": "trusted-unexecuted"
+    },
+    "expected": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "observed": {
+      "canonical_version": "0.34.1",
+      "source_digest": "180fe04e9a094780861d705df28c3b3b5198394898912ada97e266a034fbfeca",
+      "runtime_digest": "e4577e9285b21f9069d6e3e824004bd6a7a732602b32426f67b0eea8327e7141"
+    },
+    "facts": {
+      "check_executed": false,
+      "check_result_observed": false,
+      "authorized": true,
+      "original_result": "trust_is_not_execution"
+    },
+    "original": {
+      "result": "trust_is_not_execution",
+      "evidence_class": "repository_fixture"
+    },
+    "observed_at": "2026-12-30T19:18:38.341Z",
+    "conformance": {
+      "expected": "failed",
+      "passed": true
+    },
+    "source_fingerprint": "158cbda3325d70862c792684e1c490b301e488968399b336343b612483be7bd9",
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/facts.json",
+        "sha256": "6bb016f3b4e3933107e8d928957086381579bb64bcbc917f2cc5f9d873e26018"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/facts.json",
+      "method": "structured_fixture_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "claude-20261024075045438-dispatch.installed",
+    "scenario": "dispatch",
+    "observed_at": "2026-10-24T07:50:45.438Z",
+    "environment": {
+      "host": "claude",
+      "variant": "cli",
+      "host_version": "2.1.302",
+      "os": "win32",
+      "target_os": null,
+      "path": "primary/native",
+      "permission": "explicit_test_scope",
+      "trust": "native_process",
+      "activation": "deliberate_native_test",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": "claude-sonnet-5-5",
+      "fixture_version": null,
+      "condition": "release_qualification"
+    },
+    "expected": {
+      "canonical_version": "0.20.0",
+      "source_digest": "99053ec327424c19acf76de2d69dc1f98b0d1b36b47b74e905eb0281f30fd529",
+      "runtime_digest": "6c5ec6dd015c3b5e00250e18b5d5101bce545b386e0625969e1dd41489ae466a"
+    },
+    "observed": {
+      "canonical_version": "0.20.0",
+      "source_digest": "99053ec327424c19acf76de2d69dc1f98b0d1b36b47b74e905eb0281f30fd529",
+      "runtime_digest": "6c5ec6dd015c3b5e00250e18b5d5101bce545b386e0625969e1dd41489ae466a"
+    },
+    "source_fingerprint": null,
+    "lane": "fresh_host",
+    "method": "fresh_host_observation",
+    "claim": "installed",
+    "mechanism": "claude_cli_native_release",
+    "facts": {
+      "payload_present": true,
+      "payload_digest": "99053ec327424c19acf76de2d69dc1f98b0d1b36b47b74e905eb0281f30fd529"
+    },
+    "original": {
+      "result": "pass",
+      "evidence_class": "native_process"
+    },
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/claude-cli-release-8e2b86992e009f5a597fdd45075c7e43f054b836f584fc68fc891c73f32bb692.json",
+        "sha256": "33768215b7d92a67c54d5d35b3e0c4137cec24f0dc1b93bd3963fb23a8f1dc1c"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/claude-cli-release-8e2b86992e009f5a597fdd45075c7e43f054b836f584fc68fc891c73f32bb692.json",
+      "method": "reviewed_native_release_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "claude-20261024075321621-upgrade.updated",
+    "scenario": "upgrade",
+    "observed_at": "2026-10-24T07:53:21.621Z",
+    "environment": {
+      "host": "claude",
+      "variant": "cli",
+      "host_version": "2.1.302",
+      "os": "win32",
+      "target_os": null,
+      "path": "primary/native",
+      "permission": "explicit_test_scope",
+      "trust": "native_process",
+      "activation": "deliberate_native_test",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": "claude-sonnet-5-5",
+      "fixture_version": null,
+      "condition": "release_qualification"
+    },
+    "expected": {
+      "canonical_version": "0.20.0",
+      "source_digest": "99053ec327424c19acf76de2d69dc1f98b0d1b36b47b74e905eb0281f30fd529",
+      "runtime_digest": "6c5ec6dd015c3b5e00250e18b5d5101bce545b386e0625969e1dd41489ae466a"
+    },
+    "observed": {
+      "canonical_version": "0.20.0",
+      "source_digest": "99053ec327424c19acf76de2d69dc1f98b0d1b36b47b74e905eb0281f30fd529",
+      "runtime_digest": "6c5ec6dd015c3b5e00250e18b5d5101bce545b386e0625969e1dd41489ae466a"
+    },
+    "source_fingerprint": null,
+    "lane": "fresh_host",
+    "method": "fresh_host_observation",
+    "claim": "updated",
+    "mechanism": "claude_cli_native_release",
+    "facts": {
+      "update_observed": true,
+      "previous_digest": "26a67e664c7436a6ce8b0be5379c70b5a6c645a1b9e0dd2cab60a20863775289",
+      "payload_digest": "99053ec327424c19acf76de2d69dc1f98b0d1b36b47b74e905eb0281f30fd529",
+      "fresh_session_observed": true
+    },
+    "original": {
+      "result": "pass",
+      "evidence_class": "native_process"
+    },
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/claude-cli-release-8e2b86992e009f5a597fdd45075c7e43f054b836f584fc68fc891c73f32bb692.json",
+        "sha256": "33768215b7d92a67c54d5d35b3e0c4137cec24f0dc1b93bd3963fb23a8f1dc1c"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/claude-cli-release-8e2b86992e009f5a597fdd45075c7e43f054b836f584fc68fc891c73f32bb692.json",
+      "method": "reviewed_native_release_facts"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "claude-20261024075425903-recovery.recoverable",
+    "scenario": "recovery",
+    "observed_at": "2026-10-24T07:54:25.903Z",
+    "environment": {
+      "host": "claude",
+      "variant": "cli",
+      "host_version": "2.1.302",
+      "os": "win32",
+      "target_os": null,
+      "path": "primary/native",
+      "permission": "explicit_test_scope",
+      "trust": "native_process",
+      "activation": "deliberate_native_test",
+      "runtime_version": "v22.22.3",
+      "sdk_version": null,
+      "model": "claude-sonnet-5-5",
+      "fixture_version": null,
+      "condition": "release_qualification"
+    },
+    "expected": {
+      "canonical_version": "0.20.0",
+      "source_digest": "99053ec327424c19acf76de2d69dc1f98b0d1b36b47b74e905eb0281f30fd529",
+      "runtime_digest": "6c5ec6dd015c3b5e00250e18b5d5101bce545b386e0625969e1dd41489ae466a"
+    },
+    "observed": {
+      "canonical_version": "0.20.0",
+      "source_digest": "99053ec327424c19acf76de2d69dc1f98b0d1b36b47b74e905eb0281f30fd529",
+      "runtime_digest": "6c5ec6dd015c3b5e00250e18b5d5101bce545b386e0625969e1dd41489ae466a"
+    },
+    "source_fingerprint": null,
+    "lane": "fresh_host",
+    "method": "fresh_host_observation",
+    "claim": "recoverable",
+    "mechanism": "claude_cli_native_release",
+    "facts": {
+      "failure_observed": true,
+      "recovery_observed": true,
+      "foreign_preserved": true,
+      "permission_preserved": true,
+      "previous_digest": "26a67e664c7436a6ce8b0be5379c70b5a6c645a1b9e0dd2cab60a20863775289",
+      "recovered_digest": "99053ec327424c19acf76de2d69dc1f98b0d1b36b47b74e905eb0281f30fd529",
+      "unresolved": []
+    },
+    "original": {
+      "result": "pass",
+      "evidence_class": "native_process"
+    },
+    "references": [
+      {
+        "path": "docs/compatibility/evidence/claude-cli-release-8e2b86992e009f5a597fdd45075c7e43f054b836f584fc68fc891c73f32bb692.json",
+        "sha256": "33768215b7d92a67c54d5d35b3e0c4137cec24f0dc1b93bd3963fb23a8f1dc1c"
+      }
+    ],
+    "publication": {
+      "reviewed": true,
+      "evidence": "docs/compatibility/evidence/claude-cli-release-8e2b86992e009f5a597fdd45075c7e43f054b836f584fc68fc891c73f32bb692.json",
+      "method": "reviewed_native_release_facts"
+    }
+  }
+]

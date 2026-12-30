@@ -1,3 +1,7 @@
+// Advisory pre-decision guidance only. The existing presentation and approval
+// owners retain the exact candidate, decision authority and delivery order.
+export const UR_REVIEW_INSTRUCTION = 'Before preparing this UR decision apply Independent review before a UR decision in ur-definition (read that contract if absent). For material risk reconcile resumed work first and verify the same reviewer’s isolation and exact inputs before each disclosure (Codex: isolatedDynamicTools and only review_input). If unverified, withhold reviewer input and explain the gap. Otherwise obtain the separate prediction before revealing the draft. Keep the ordinary decision intact. ';
+
 import { sourceRevisionBoundary } from '../control-state/run-revision-boundary.js';
 import { runDocumentPath } from '../control-state/run-identity.js';
 import { inspectDefinitionSources } from "../control-evaluation/definition-sources.js";
@@ -538,7 +542,7 @@ export function createSkillDispatchService(dependencies = {}) {
           result.continuation = Object.freeze({ phase: "source_revision_preparation", skill_id: "gate-check",
             governance_target: target.governance_target, run_id: result.control.run_id, revision_id: result.control.revision_id,
             source_gate: sourceGate, presentation_language: input.presentation_language,
-            instruction: "Prepare the complete proposed source and reviewed impact as proposal.candidate and proposal.impact. Resolve required prior reviews against the candidate and include their reports in proposal.reviews. Keep the existing approval effective. Follow the prepared presentation and deliver every part in Chat. Offer one decision on the final version or continue editing. Only a new deliberate approval for that presentation can replace the source. Ask a focused question if the intended change is unclear." });
+            instruction: (sourceGate === "UR" ? UR_REVIEW_INSTRUCTION : "") + "Prepare the complete proposed source and reviewed impact as proposal.candidate and proposal.impact. Resolve required prior reviews against the candidate and include their reports in proposal.reviews. Keep the existing approval effective. Follow the prepared presentation and deliver every part in Chat. Offer one decision on the final version or continue editing. Only a new deliberate approval for that presentation can replace the source. Ask a focused question if the intended change is unclear." });
           timing.total_ms = round(milliseconds(started, now()));
           return bindHostAction(result);
         }
@@ -832,7 +836,7 @@ export function createSkillDispatchService(dependencies = {}) {
           authorizes: false,
         }) : null;
         result.continuation = Object.freeze({
-          instruction: "Prepare this exact gate with run-present, show its returned text verbatim, then stop and wait for a NEW deliberate user response. Do not redispatch or apply an earlier reply.",
+          instruction: (control.current_gate === "UR" ? UR_REVIEW_INSTRUCTION : "") + "Prepare this exact gate with run-present, show its returned text verbatim, then stop and wait for a NEW deliberate user response. Do not redispatch or apply an earlier reply.",
           phase: "presentation_required", governance_target: target.governance_target,
           run_id: result.control.run_id, revision_id: result.control.revision_id,
           steps: [{ id: "prepare_presentation", argv: ["run-present", "--dir", target.governance_target, "--run", result.control.run_id, "--gate", control.current_gate, "--revision", result.control.revision_id, "--language", input.presentation_language], command: `run-present --dir ${quoteDispatchArgument(target.governance_target)} --run ${result.control.run_id} --gate ${control.current_gate} --revision ${result.control.revision_id} --language ${input.presentation_language}` }],

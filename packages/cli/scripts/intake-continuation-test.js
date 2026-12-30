@@ -52,7 +52,13 @@ try {
   const text = clarifiedUr + '\n## AGDF Approval Summary (de; source=en)\n- Problem: Ein persönlicher Filter muss erneut aufgebaut werden.\n- Ziel: Den eigenen Filter speichern und wiederherstellen.\n- Umfang: Ein Filter ohne Teilen oder Berechtigungsänderung.\n';
   writeFileSync(incoming, text);
   const recorded = invoke('run-step', '--dir', root, '--run', runId, '--revision', revision(), '--step', 'ur', '--title', 'Bound intake', '--evidence', incoming, '--json');
-  assert.equal(recorded.outcome, 'accepted'); assert.equal(resume().continuation.phase, 'presentation_required');
+  assert.equal(recorded.outcome, 'accepted');
+  const decision = resume().continuation;
+  assert.equal(decision.phase, 'presentation_required');
+  assert.match(decision.instruction, /independent prediction|separate prediction before revealing the draft/);
+  assert.match(decision.instruction, /verify the same reviewer.s isolation and exact inputs before each disclosure .*isolatedDynamicTools and only review_input/i);
+  assert.match(decision.instruction, /withhold reviewer input and explain the gap/i);
+  assert.equal(decision.steps.length, 1, 'advisory review introduces no second human gate');
   const old = revision(), revise = rev => resume('--revision', rev, '--ur-action', 'revise');
   assert.equal(revise(old).continuation.draft_registered, true);
   const commandPath = join(root, 'replace-input.json'), replacement = `.agdf/control/runs/${runId}/evidence/incoming-UR.md`;

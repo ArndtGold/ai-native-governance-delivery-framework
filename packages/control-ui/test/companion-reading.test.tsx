@@ -1036,34 +1036,35 @@ it('keeps the past Companion observation and offers reload when the scoped retry
 });
 
 it('shows a single recovery notice at the open draft and logs the operation and typed error', async () => {
+  // Settle the automatic draft read before firing visibilitychange. The
+  // freshness effect skips that event while an initial read is pending.
+  vi.useFakeTimers();
   width(1360);
   const base = fixture();
   const log = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  const failedCaptures: string[] = [];
   let failing = false;
   const read: ReadTransport = async path => {
     if (path.startsWith('/api/freshness')) return { ...fixtureMeta, code: 'source_changed', data: null } as never;
     if (path.startsWith('/api/documents/')) return { ...fixtureMeta, snapshot_id: 'document',
       data: { kind: 'document', run: base.run, document: base.document } } as never;
-    if (failing) throw Error('timeout');
+    if (failing) { failedCaptures.push(path); throw Error('timeout'); }
     return runScope(base.run, 'named-run') as never;
   };
-  render(<App host="codex" compact transport={read} initialRunId={base.run.run_id}/>);
-  const body = await screen.findByRole('article', { name: 'Originaldokument' });
+  await act(async () => { render(<App host="codex" compact transport={read} initialRunId={base.run.run_id}/>); });
+  const body = screen.getByRole('article', { name: 'Originaldokument' });
   failing = true;
   await act(async () => { fireEvent(document, new Event('visibilitychange')); });
-  // The failed capture settles after the freshness check; a loaded runner may need a further render.
-  const notices = await waitFor(() => {
-    const found = screen.getByRole('region', { name: 'Entwurf lesen' }).querySelectorAll('.companion-reader-notice');
-    expect(found).toHaveLength(1);
-    return found;
-  });
+  expect(failedCaptures).toEqual(Array(2).fill('/api/snapshot?run_id=' + base.run.run_id));
+  const notices = screen.getByRole('region', { name: 'Entwurf lesen' }).querySelectorAll('.companion-reader-notice');
+  expect(notices).toHaveLength(1);
   expect(notices[0].textContent).toContain('Aktueller Stand nicht bestätigt.');
   expect(screen.queryByText('Aktualisierung fehlgeschlagen')).toBeNull();
   expect(screen.getByRole('article', { name: 'Originaldokument' })).toBe(body);
   expect(log).toHaveBeenCalledWith(`AGDF Companion read ${JSON.stringify({ operation: 'snapshot', code: 'timeout', run_id: base.run.run_id })}`);
   failing = false;
-  fireEvent.click(screen.getByRole('button', { name: 'Erneut prüfen' }));
-  await screen.findByRole('link', { name: 'Originaldatei herunterladen' });
+  await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Erneut prüfen' })); });
+  expect(screen.getByRole('link', { name: 'Originaldatei herunterladen' })).toBeTruthy();
   expect(screen.queryByText('Aktueller Stand nicht bestätigt.', { exact: false })).toBeNull();
 });
 
@@ -1072,21 +1073,28 @@ it.each([
   { code: 'session_invalid', state: 'ungültig', size: 320 },
   { code: 'session_expired', state: 'abgelaufen', size: 1360 },
 ])('keeps the reading and offers chat reopening for $code at $size px', async ({ code, state, size }) => {
+  // Flush the document capture and its visibility listener before signalling
+  // the expired session. A background poll must not supply the test result.
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
   width(size);
   const base = fixture();
   let rejectSession = false;
+  const rejected = vi.fn();
   const read: ReadTransport = async (path, signal, expected) => {
-    if (path.startsWith('/api/freshness')) throw Error(rejectSession ? code : 'cancelled');
+    if (path.startsWith('/api/freshness')) {
+      if (!rejectSession) throw Error('cancelled');
+      rejected(code);
+      throw Error(code);
+    }
     return base.read(path, signal, expected);
   };
-  render(<App host="codex" compact transport={read} initialRunId={base.run.run_id}/>);
-  if (size === 320) fireEvent.click(await screen.findByRole('button', { name: 'PRD-Entwurf öffnen' }));
-  const body = await screen.findByRole('article', { name: 'Originaldokument' });
+  await act(async () => { render(<App host="codex" compact transport={read} initialRunId={base.run.run_id}/>); });
+  if (size === 320) await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'PRD-Entwurf öffnen' })); });
+  const body = screen.getByRole('article', { name: 'Originaldokument' });
   rejectSession = true;
   await act(async () => { fireEvent(document, new Event('visibilitychange')); });
+  expect(rejected).toHaveBeenCalledTimes(1);
   const sessionNotice = `Die Sitzung ist ${state}. Öffne PIT im Chat erneut.`;
-  await waitFor(() => expect(screen.getByRole('region', { name: 'Entwurf lesen' })
-    .querySelector('.companion-reader-notice')?.textContent).toBe(sessionNotice));
   const reader = screen.getByRole('region', { name: 'Entwurf lesen' });
   const notice = reader.querySelector('.companion-reader-notice');
   expect(notice?.textContent).toBe(sessionNotice);

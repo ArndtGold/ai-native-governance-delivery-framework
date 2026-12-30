@@ -108,6 +108,7 @@ else try {
   const manifest = JSON.parse(readFileSync(join(externalPackage, "package.json"), "utf8"));
   assert.deepEqual(manifest.exports, {
     ".": "./opencode-plugin.js", "./control-command": "./lib/control-command.js", "./cli": "./bin/create-agdf.js",
+    "./codex-ur-review": "./lib/host-adapters/codex/ur-review.js",
     "./mcp-dispatch-runtime": "./lib/mcp-dispatch-runtime.js", "./opencode-plugin": "./opencode-plugin.js",
     "./mcp-protocol-runtime": "./lib/mcp-protocol-runtime.js",
     "./mcp-worker-runtime": "./lib/mcp-worker-runtime.js",
@@ -116,6 +117,7 @@ else try {
   for (const path of Object.values(manifest.exports)) assert.ok(existsSync(join(externalPackage, path)));
   assert.equal(report.files.some(({ path }) => path.startsWith("scripts/")), false, "private fault harness does not ship");
   const closure = checkDependencyClosure(join(externalPackage, "lib/control-command.js"), externalPackage);
+  checkDependencyClosure(join(externalPackage, manifest.exports["./codex-ur-review"]), externalPackage);
   console.log(`PASS SCN-005/006/027 package exports and ${closure.length} pure runtime dependency modules`);
 
   // Import audit patches native operations before the package resolves. Metadata reads are allowed;
@@ -136,6 +138,9 @@ const resolved=import.meta.resolve('create-agdf/control-command');
 assert.ok(resolved.startsWith(new URL('./node_modules/create-agdf/',import.meta.url).href));
 const module=await import('create-agdf/control-command');
 assert.deepEqual(Object.keys(module).sort(),['CONTROL_COMMAND_SCHEMA_VERSION','recordGateApprovalCommand','resolveControlCommandTarget']);
+const review=await import('create-agdf/codex-ur-review');
+assert.deepEqual(Object.keys(review),['createCodexUrReview']);
+assert.equal(typeof review.createCodexUrReview,'function');
 assert.equal(printed.length,0); assert.equal(process.exitCode,undefined);
 const packageRoot=fileURLToPath(new URL('./node_modules/create-agdf/',import.meta.url));
 assert.ok(reads.length>=3); for(const path of reads) packageRelativePath(packageRoot,path);

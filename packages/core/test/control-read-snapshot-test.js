@@ -4,8 +4,36 @@ import * as fs from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { captureControl } from '../lib/control-read/snapshot.js';
+import { reviewDocuments } from '../lib/control-read/review-documents.js';
 import { symlinkOrSkip } from './control-cockpit-fixtures.js';
 const setup = () => { const root = fs.realpathSync(fs.mkdtempSync(join(tmpdir(), 'control-capture-'))); fs.mkdirSync(join(root, '.agdf/control'), { recursive: true }); fs.writeFileSync(join(root, '.agdf/control/a.txt'), 'before'); return root; };
+test('UR documentation reads enforce exact ceilings, present and absent members, and link identity', t => {
+  const root = setup();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const docs = join(root, 'docs');
+  fs.mkdirSync(docs);
+  const fresh = () => reviewDocuments(root, Date.now() + 10000);
+  const selected = fresh();
+  for (let i = 0; i < 8; i++) {
+    fs.writeFileSync(join(docs, i + '.md'), Buffer.alloc(524288, 65));
+    assert.equal(selected.read('docs/' + i + '.md').bytes.length, 524288);
+  }
+  selected.revalidate();
+  fs.writeFileSync(join(docs, 'extra.md'), 'x');
+  assert.throws(() => selected.read('docs/extra.md'), /resource_limit/);
+  fs.appendFileSync(join(docs, '0.md'), 'x');
+  assert.throws(() => fresh().read('docs/0.md'), /resource_limit/);
+  assert.throws(() => selected.revalidate(), /source_changed/);
+  const absent = fresh();
+  for (let i = 0; i < 32; i++) assert.equal(absent.read('docs/unknown' + i + '.md'), null);
+  assert.throws(() => absent.read('docs/another.md'), /resource_limit/);
+  fs.writeFileSync(join(docs, 'unknown0.md'), 'added');
+  assert.throws(() => absent.revalidate(), /source_changed/);
+  fs.linkSync(join(docs, 'extra.md'), join(docs, 'alias.md'));
+  assert.throws(() => fresh().read('docs/alias.md'), /resource_denied/);
+  if (symlinkOrSkip(docs, join(docs, 'sub'), t, 'dir'))
+    assert.throws(() => fresh().read('docs/sub/1.md'), /resource_denied/);
+});
 test('SCN-013: private immutable bytes, edits and membership invalidate revalidation', () => {
   const root = setup(); try {
     const path = join(root, '.agdf/control/a.txt'), view = captureControl(root);

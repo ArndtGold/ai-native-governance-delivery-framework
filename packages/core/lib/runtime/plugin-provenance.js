@@ -91,7 +91,8 @@ export function renderCodexPluginMcpConfig({ pluginRoot = CODEX_ROOT_TOKEN, data
         ...(portable || nativeStartup ? { type: "stdio" } : {}),
         command: "node",
         args: [`${root}/mcp/agdf-mcp-launch.js`, "--surface", "codex", "--data", dataRoot.replaceAll("\\", "/")],
-        ...(nativeStartup ? { startup_timeout_sec: 90 } : {}),
+        ...(nativeStartup ? { startup_timeout_sec: 90, tool_timeout_sec: 120,
+          env_vars: ['AGDF_CODEX_REVIEW_BIN', 'CODEX_HOME'] } : {}),
       },
       ...(cockpit ? { 'agdf-cockpit': {
         ...(portable || nativeStartup ? { type: 'stdio' } : {}), command: 'node',
@@ -221,6 +222,14 @@ const OWNER_MCP_DISPATCHER_RUNTIME_ENTRIES = Object.freeze([...WORKER_MCP_DISPAT
   'lib/mcp-lifecycle/owner-client.js', 'lib/mcp-lifecycle/thread-owner.js']);
 const DEFAULT_RESOURCE_ENTRIES = Object.freeze(['generated/plugins/agdf/meta/agdf-defaults.json', 'generated/plugins/agdf/meta/agdf-defaults.schema.json']);
 const PREPARED_JOURNAL_ENTRY = 'lib/mcp-lifecycle/prepared-call-journal.js';
+// Only the full plugin declares this private dispatcher entry. A standalone
+// CLI's public client export has no authority to open a host session.
+const reviewEntry = './lib/host-adapters/codex/review-assignment.js';
+function declaresReviewEntry(root) {
+  const entry = readJson(join(root, 'package.json'))?.exports?.['./codex-review-assignment'];
+  if (entry !== undefined && entry !== reviewEntry) throw Error('AGDF_MCP_REVIEW_EXPORT_INVALID');
+  return entry !== undefined;
+}
 export const MCP_DISPATCHER_RUNTIME_ENTRIES = Object.freeze([...OWNER_MCP_DISPATCHER_RUNTIME_ENTRIES, PREPARED_JOURNAL_ENTRY, ...DEFAULT_RESOURCE_ENTRIES]);
 function declaresOwnerEntry(root) {
   const entry = readJson(join(root, 'package.json'))?.exports?.['./mcp-owner-protocol'];
@@ -245,7 +254,10 @@ const legacyDispatcherEntries = root => existsSync(join(root, "runtime", "core")
 // Selection follows digested consumer bytes, so deleting a required resource
 // cannot silently downgrade a new dispatcher to a historical image inventory.
 const dispatcherEntries = root => {
-  const entries = legacyDispatcherEntries(root);
+  const base = legacyDispatcherEntries(root);
+  const entries = declaresReviewEntry(root) ? [...base, reviewEntry.slice(2),
+    'lib/host-adapters/codex/review-host.js', 'lib/host-adapters/codex/review-session.js',
+    'lib/host-adapters/codex/review-transport.js', 'lib/host-adapters/codex/ur-review.js'] : base;
   const protocol = join(root, 'lib/mcp-protocol-runtime.js');
   const withResources = entries.includes('lib/mcp-protocol-runtime.js') && readFileSync(protocol, 'utf8').includes('resolveMcpInput')
     ? [...entries, ...DEFAULT_RESOURCE_ENTRIES] : entries;
@@ -262,6 +274,7 @@ const dispatcherEntries = root => {
 export const mcpDispatcherRuntimeEntries = root => dispatcherEntries(root);
 export function mcpDispatcherPackageExports(root) {
   return { './mcp-dispatch-runtime': './lib/mcp-dispatch-runtime.js',
+    ...(declaresReviewEntry(root) ? { './codex-review-assignment': reviewEntry } : {}),
     ...(dispatcherEntries(root).includes('lib/mcp-protocol-runtime.js') ? { './mcp-protocol-runtime': './lib/mcp-protocol-runtime.js' } : {}),
     ...(declaresWorkerEntry(root) ? { './mcp-worker-runtime': './lib/mcp-worker-runtime.js' } : {}),
     ...(declaresOwnerEntry(root) ? { './mcp-owner-protocol': './lib/mcp-owner-protocol.js' } : {}) };

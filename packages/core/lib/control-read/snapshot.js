@@ -19,7 +19,7 @@ const changeTime = process.platform === 'win32' ? () => '' : s => s.ctimeNs;
 const signature = s => `${identity(s)}:${s.size}:${s.mtimeNs}:${changeTime(s)}`;
 
 // Both broad and dependency captures use the same bounded descriptor read.
-function capturedFile(path, before, deadline, verifyAncestors, checkpoint) {
+export function capturedFile(path, before, deadline, verifyAncestors, checkpoint) {
   const check = () => { if (Date.now() > deadline) fail('timeout'); };
   verifyAncestors(path);
   let fd;

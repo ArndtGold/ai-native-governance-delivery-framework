@@ -221,6 +221,14 @@ export function syncPluginRuntime({ outputRoot, mcpRuntime = false, copilot = fa
     // Run creation and run-state writes retry Windows rename locks through it.
     "lib/runtime-check-consent/contract.js",
     "lib/host-adapters/codex/session-command.js",
+    // The host imports this client explicitly. Never start a review on plugin load.
+    ...(mcpRuntime && !copilot ? [
+      "lib/host-adapters/codex/ur-review.js",
+      "lib/host-adapters/codex/review-transport.js",
+      "lib/host-adapters/codex/review-assignment.js",
+      "lib/host-adapters/codex/review-host.js",
+      "lib/host-adapters/codex/review-session.js",
+    ] : []),
     "lib/host-adapters/claude/session-command.js",
     "lib/host-adapters/copilot/session-command.js",
     "lib/host-adapters/opencode/session-command.js",
@@ -263,7 +271,8 @@ export function syncPluginRuntime({ outputRoot, mcpRuntime = false, copilot = fa
     private: true,
     type: "module",
     imports: coreImports,
-    ...(mcpRuntime ? { exports: { './mcp-worker-runtime': './lib/mcp-worker-runtime.js', './mcp-owner-protocol': './lib/mcp-owner-protocol.js' } } : {}),
+    ...(mcpRuntime ? { exports: { './mcp-worker-runtime': './lib/mcp-worker-runtime.js', './mcp-owner-protocol': './lib/mcp-owner-protocol.js',
+      ...(!copilot ? { './codex-review-assignment': './lib/host-adapters/codex/review-assignment.js' } : {}) } } : {}),
   };
   writeFileSync(join(bundledPackageRoot, "package.json"), `${JSON.stringify(runtimePackageManifest, null, 2)}\n`, "utf8");
   expectedPackageFiles.add("package.json");

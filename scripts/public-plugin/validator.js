@@ -133,7 +133,13 @@ export function validatePortableProfile(root, { profile, validateSchema } = {}) 
       mcpServers: Object.fromEntries(Object.entries(mcp.mcpServers ?? {}).map(([name, entry]) => {
         // Leave invalid entries intact so the schema reports the contract error.
         if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) return [name, entry];
-        const { startup_timeout_sec, ...transport } = entry;
+        const { startup_timeout_sec, tool_timeout_sec, env_vars, ...transport } = entry;
+        // Project the known native transport independently of its key. The
+        // exact profile comparison below owns server names and role bindings.
+        if (tool_timeout_sec === 120
+          && isDeepStrictEqual(env_vars, ['AGDF_CODEX_REVIEW_BIN', 'CODEX_HOME']) && startup_timeout_sec === 90)
+          return [name, transport];
+        if (tool_timeout_sec !== undefined || env_vars !== undefined) return [name, entry];
         return [name, startup_timeout_sec === 90 ? transport : entry];
       })),
     };

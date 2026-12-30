@@ -6,6 +6,39 @@ Die interaktiven Desktop-/Hook-Probes weiter unten bleiben macOS-spezifisch.
 
 ## UR-Prüfung mit isoliertem Codex-Thread
 
+### Regulärer Ablauf über das Codex-Plugin
+
+Für den automatischen Aufruf setzt der Betreiber beim Start von Codex
+`AGDF_CODEX_REVIEW_BIN` auf den absoluten, geprüften Pfad zur nativen
+ausführbaren Datei `codex` der Version 0.180.0. Der Pfad darf weder
+auf einen npm-Starter noch ins Zielprojekt zeigen. Die Einstellung erlaubt
+zusätzliche Modellaufrufe für materielle UR-Prüfungen. Sie gehört ausschließlich
+in die vertrauenswürdige Hostumgebung. Die installierte Version muss die
+neue MCP-Deklaration enthalten. Die Umgebung eines laufenden Servers bleibt
+beim Ändern der Variablen unverändert.
+
+Der lokale Codex-Host nutzt den vorhandenen ChatGPT-Login unter `CODEX_HOME`
+(sonst `~/.codex`) und die explizite Modellangabe im Benutzerprofil.
+Der Prüfer startet mit einem eigenen temporären Profil, einer Verknüpfung
+zum Login, leeren Arbeits- und Ausführungsumgebungen sowie deaktivierten
+Hooks, Apps, Plugins, Skills, Agenten und Memory. Der Host entfernt das
+temporäre Profil nach Abschluss oder Abbruch. Die Anwendung vertraut der
+lokalen Codex-Installation, dem Kontozugang und dem Koordinator.
+
+Der Koordinator ermittelt das fachliche Risiko und die belegbare Nutzereingabe.
+Bei `ur.review` führt er das einmalige Formular des Servers aus. Die normale
+Vorbereitung bleibt separat. Bei relevantem Risiko prüft der Host Auftrag und
+Originalregel, startet den Prüfer und wertet die geordnete Rückgabe aus.
+Bei einer reinen Schreibkorrektur entfällt der Modellaufruf. Bei unklarer
+Herkunft, fehlender Hostkonfiguration oder verlorener Isolation bleibt die
+Lücke vor der regulären Entscheidung sichtbar. Unklare Zustellung zuerst mit
+dem laufenden Auftrag abgleichen. Eine erneute Verbindung übernimmt keinen Thread.
+
+Der [Testnachweis für den automatischen Ablauf](../../docs/reviews/ur-review-codex-automatic.md)
+trennt die Live-Prüfung von den kontrollierten Tests der Modellanfragen.
+
+### Direkte Prüfung des Clients
+
 Der autorisierte Host lädt `createCodexUrReview` aus `create-agdf/codex-ur-review`.
 Im erzeugten Codex-Plugin liegt dasselbe Modul unter
 `runtime/create-agdf/lib/host-adapters/codex/ur-review.js`. Der Import öffnet keinen Thread.

@@ -506,10 +506,11 @@ function expectedSkillDescription(skill, suffix) {
 function codexMcpTemplate({ pluginRoot = "{{AGDF_PLUGIN_ROOT}}", dataRoot = "{{AGDF_MCP_DATA}}", portable = true, cockpit = false, nativeStartup = false } = {}) {
   const transport = portable || nativeStartup ? { type: "stdio" } : {};
   const startup = nativeStartup ? { startup_timeout_sec: 90 } : {};
+  const review = nativeStartup ? { tool_timeout_sec: 120, env_vars: ['AGDF_CODEX_REVIEW_BIN', 'CODEX_HOME'] } : {};
   return `${JSON.stringify({
     ...(portable ? { $schema: "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json" } : {}),
     mcpServers: { agdf: { ...transport, command: "node",
-      args: [`${pluginRoot.replaceAll("\\", "/")}/mcp/agdf-mcp-launch.js`, "--surface", "codex", "--data", dataRoot.replaceAll("\\", "/")], ...startup },
+      args: [`${pluginRoot.replaceAll("\\", "/")}/mcp/agdf-mcp-launch.js`, "--surface", "codex", "--data", dataRoot.replaceAll("\\", "/")], ...startup, ...review },
       ...(cockpit ? { 'agdf-cockpit': { ...transport, command: 'node',
         args: [`${pluginRoot.replaceAll('\\', '/')}/mcp/agdf-mcp-launch.js`, '--surface', 'codex', '--data', dataRoot.replaceAll('\\', '/'), '--cockpit'], ...startup } } : {}) },
   }, null, 2)}\n`;

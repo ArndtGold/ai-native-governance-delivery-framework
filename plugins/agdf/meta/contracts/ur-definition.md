@@ -150,6 +150,15 @@ intercept an already prepared response or retroactively review a decided version
    cannot establish this. If proof is missing, withhold input. Never fall back
    to unrestricted delegation or spawn another reviewer as a probe.
 
+   When the Codex plugin offers `next_action.operation.kind = ur.review`,
+   use that supplied `agdf_prepare` form before the ordinary preparation.
+   The host runs both steps on one isolated thread. The form cannot prepare
+   a presentation, save a document or record an approval. Supply the verified
+   user input and applicable original as instructed, never a request assembled
+   from the draft. For an approved-source edit bind the exact proposed text.
+   Check findings and version before using the returned continuation. Treat
+   missing host provisioning or any unconfirmed result as a visible gap.
+
    Verify the exact content at the host delivery boundary against the inputs
    allowed for this step. Matching opaque relays alone cannot establish the supplied text.
    Keep only the necessary identities and order in task context. If delivery

@@ -76,6 +76,8 @@ export async function runMcpServer({ surface, cockpitDir, cockpitMode, runtime, 
       releaseGuard: dispatcherRuntime?.releaseAbandonedGuard ?? null }));
   const handle = serveAgdfStdio({
     runtime,
+    reviewClient: thin && surface === 'codex' && process.env.AGDF_CODEX_REVIEW_BIN
+      ? await import('create-agdf/codex-review-assignment') : undefined,
     executor: dispatchExecutor,
     preparedCallStore: ownedPublication ? ownedPublisher?.preparedCallStore?.({ surface }) : undefined,
     onerror(code) {

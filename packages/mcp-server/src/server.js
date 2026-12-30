@@ -1,6 +1,7 @@
 import { createPreparedCallTransport, preparedTransportSchema } from './prepared-call-transport.js';
 import { appendSafeReadContinuation, nextActionOutputSchema } from './safe-read-continuation.js';
 import { createNextActionProjection } from './next-action.js';
+import { createReviewStep } from './codex-review.js';
 import { boundStdioOutput } from './stdio-output.js';
 import { McpServer, ProtocolError, ProtocolErrorCode, fromJsonSchema } from "@modelcontextprotocol/server";
 import { serveStdio, StdioServerTransport } from "@modelcontextprotocol/server/stdio";
@@ -28,7 +29,7 @@ function omittedFollowup(nextRead) {
 }
 
 function toolResult(runtime, name, input, result, { serialize = runtime.serialize, consume = runtime.consumeToolResult,
-  provider, peer, facts, preparedCalls, actions, nextRead } = {}) {
+  provider, peer, facts, preparedCalls, actions, nextRead, review } = {}) {
   // A generation must supply its own descriptor. Never reinterpret old results
   // with the facade's current runtime. Local owners project after postprocessing.
   const emit = (value, { followup, decorate = true } = {}) => {
@@ -49,6 +50,7 @@ function toolResult(runtime, name, input, result, { serialize = runtime.serializ
         'JSON.parse(response.content[0].text).next_read.result.report');
     }
     const output = actions ? actions.project(decorated) : decorated;
+    if (decorate && name === 'agdf_dispatch' && !descriptor.failed) review?.offer(output);
     const next = output.next_action;
     if (next?.call) {
       const title = runtime.documentSaveTitle?.(next.recovery_only?.original_call);
@@ -87,7 +89,7 @@ function toolResult(runtime, name, input, result, { serialize = runtime.serializ
   return response;
 }
 
-export function buildAgdfServer({ runtime, executor, era, preparedCallStore } = {}) {
+export function buildAgdfServer({ runtime, executor, era, preparedCallStore, reviewClient } = {}) {
   if (!runtime?.definition || typeof runtime.serialize !== "function") {
     throw new TypeError("AGDF MCP runtime is required");
   }
@@ -115,6 +117,11 @@ export function buildAgdfServer({ runtime, executor, era, preparedCallStore } = 
     },
     close: async () => runtime.close?.(),
   };
+  const review = reviewClient && createReviewStep(reviewClient);
+  const outputSchema = (name, schema) => review && name === 'agdf_prepare'
+    ? { type: 'object', anyOf: [schema, { type: 'object', required: ['outcome', 'authorizes', 'ur_review', 'next_action'],
+      properties: { outcome: { const: 'ur_review' }, authorizes: { const: false } } }] }
+    : nextActionOutputSchema(name, schema);
   const registrations = new Map(), preparedCalls = createPreparedCallTransport({
     store: preparedCallStore,
     // A read reference retains a supplied canonical request, never an inferred
@@ -153,7 +160,7 @@ export function buildAgdfServer({ runtime, executor, era, preparedCallStore } = 
     return consumed.get(value);
   };
   const respond = (name, input, result, serialize, context, facts, nextRead) => toolResult(runtime, name, input, result, {
-    serialize, consume, provider, facts, preparedCalls, actions, nextRead, peer: provider ? {
+    serialize, consume, provider, facts, preparedCalls, actions, nextRead, review, peer: provider ? {
       client_info: requestMcpClientInfo(server.server, context), capabilities: requestMcpClientCapabilities(server.server, context),
     } : undefined });
   // Companion events (SD SDD-006): only the process that executed a call journals its final result.
@@ -215,7 +222,7 @@ export function buildAgdfServer({ runtime, executor, era, preparedCallStore } = 
         description: definition.description,
         annotations: definition.annotations,
         inputSchema: schema,
-        ...(definition.outputSchema ? { outputSchema: fromJsonSchema(nextActionOutputSchema(name, definition.outputSchema), deferredSchemas) } : {}),
+        ...(definition.outputSchema ? { outputSchema: fromJsonSchema(outputSchema(name, definition.outputSchema), deferredSchemas) } : {}),
         ...(definition._meta ? { _meta: definition._meta } : {}),
       },
       async (argumentsValue, context) => {
@@ -233,6 +240,10 @@ export function buildAgdfServer({ runtime, executor, era, preparedCallStore } = 
         let journaled = false;
         try {
           phase = 'parse';
+          if (review && name === 'agdf_prepare') {
+            const reviewed = await review.handle(name, argumentsValue, context.signal);
+            if (reviewed) return reviewed;
+          }
           argumentsValue = preparedCalls.resolve(name, argumentsValue);
           parentOwned = typeof tool.parentOwned === 'function' ? tool.parentOwned(argumentsValue) : tool.parentOwned;
           argumentsValue = runtime.prepareInput?.(name, argumentsValue) ?? argumentsValue;
@@ -281,7 +292,7 @@ export function buildAgdfServer({ runtime, executor, era, preparedCallStore } = 
   const listedTools = tools.map(({ name, definition }) => ({
     name, description: definition.description, inputSchema: server.toolInputSchemaJson(name),
     annotations: definition.annotations, ...(definition._meta ? { _meta: definition._meta } : {}),
-    ...(definition.outputSchema ? { outputSchema: nextActionOutputSchema(name, definition.outputSchema) } : {}),
+    ...(definition.outputSchema ? { outputSchema: outputSchema(name, definition.outputSchema) } : {}),
   }));
   server.server.removeRequestHandler("tools/list");
   server.server.setRequestHandler("tools/list", (request, context) => {
@@ -309,14 +320,14 @@ export function buildAgdfServer({ runtime, executor, era, preparedCallStore } = 
     }
   }
   return Object.assign(server, {
-    closeAgdfRuntime: async () => { preparedCalls.close(); actions.close(); await dispatchExecutor.close(); return runtime.close?.(); },
+    closeAgdfRuntime: async () => { review?.close(); preparedCalls.close(); actions.close(); await dispatchExecutor.close(); return runtime.close?.(); },
   });
 }
 
-export function serveAgdfStdio({ runtime, executor, onerror, preparedCallStore } = {}) {
+export function serveAgdfStdio({ runtime, executor, onerror, preparedCallStore, reviewClient } = {}) {
   const instances = new Set();
   const handle = serveStdio(({ era }) => {
-    const server = buildAgdfServer({ runtime, executor, era, preparedCallStore });
+    const server = buildAgdfServer({ runtime, executor, era, preparedCallStore, reviewClient });
     instances.add(server);
     return server;
   }, {

@@ -7,10 +7,14 @@ import { createOwnedRuntimeFixture } from './owned-runtime.js';
 import { withStdioClient } from './helpers.js';
 import { createMcpDeliveryHarness } from './delivery-harness.js';
 import { clarifiedUr } from '../../core/test/planned-fixtures.js';
+import { pluginRoot } from '../../../scripts/support/plugin-mcp-fixture.js';
 
 for (const modern of [false, true]) {
- const fixture = createOwnedRuntimeFixture({ controlRuns: [] }), root = fixture.governanceTarget;
- try { await withStdioClient({ ...fixture, modern }, async client => {
+ const fixture = createOwnedRuntimeFixture({ controlRuns: [], ...(modern && {
+   pluginSourceRoot: process.env.AGDF_TEST_CANDIDATE_PLUGIN_ROOT ?? pluginRoot,
+ }) }), root = fixture.governanceTarget;
+ const env = modern ? { AGDF_CODEX_REVIEW_BIN: join(root, 'missing', 'codex'), CODEX_HOME: root } : undefined;
+ try { await withStdioClient({ ...fixture, modern, env }, async client => {
   const h = await createMcpDeliveryHarness(client, root);
   const { operation_id, schema_version, assurance, ...context } = h.bound();
   // A real adapter call in both profiles must keep comparison metadata out of the blind view.
@@ -76,7 +80,22 @@ for (const modern of [false, true]) {
   const pending = await h.call(dispatch.tool, dispatch.arguments);
   assert.equal(pending.continuation.phase, 'presentation_required');
   assert.match(pending.continuation.instruction, /separate prediction before revealing the draft/);
-  assert.equal(pending.next_action.operation.kind, 'presentation.prepare');
+  if (modern) {
+   const state = readFileSync(h.state, 'utf8');
+   assert.equal(pending.next_action.operation.kind, 'ur.review');
+   const step = pending.next_action.call;
+   assert.equal(step.tool, 'agdf_prepare');
+   const input = { ...step.arguments, inputs: { ur_review: { risk: 'material', request: 'Simplify editing.',
+     rule_query: 'rules invalidation approvals', rule_path: gate, rule_line: 73 } } };
+   const advisory = await h.call(step.tool, input);
+   assert.equal(advisory.outcome, 'ur_review');
+   assert.equal(advisory.ur_review.reason, 'isolated_host_unavailable');
+   assert.equal(advisory.authorizes, false);
+   assert.equal(advisory.next_action.operation.kind, 'presentation.prepare');
+   assert.notEqual(advisory.next_action.call.arguments.prepared_call_id, step.arguments.prepared_call_id);
+   assert.equal((await client.callTool({ name: step.tool, arguments: input })).isError, true);
+   assert.equal(readFileSync(h.state, 'utf8'), state);
+  } else assert.equal(pending.next_action.operation.kind, 'presentation.prepare');
   const { lookup: boundLookup, guidance } = pending.continuation.review_context;
   assert.equal(boundLookup.arguments.run_id, h.runId);
   assert.equal(boundLookup.arguments.expected_revision_id, pending.control.revision_id);

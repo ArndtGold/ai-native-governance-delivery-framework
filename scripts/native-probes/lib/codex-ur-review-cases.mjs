@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import test from "node:test";
 import { createCodexUrReview } from "../../../packages/cli/lib/host-adapters/codex/ur-review.js";
+import { createReviewStep } from "../../../packages/mcp-server/src/codex-review.js";
 import { inspectUrReviewContext } from "../../../packages/core/lib/control-inspect/ur-review-context.js";
 import { fixture, treeBytes } from "../../../packages/core/test/control-cockpit-fixtures.js";
 
@@ -75,10 +76,12 @@ function wire(t, { mutate = () => {}, replies = [prediction, comparison], lookup
   const binding = { coordinatorId: "author", assignmentId: "one", targetId: "target", worktree: "here", runId: "run",
     revisionId: "v1", requestDigest: hash(goal), draftDigest: hash(draft), ruleDigest: hash(rule),
     model: thread.model, modelProvider: thread.modelProvider };
-  const client = createCodexUrReview({ server, cwd, binding, check, timeoutMs,
-    lookup(question) { questions.push(question); return lookup(question); },
-    admit: source => source.text !== "WITHHELD" });
-  return { client, sent, delivered, questions, notify, server };
+  let client;
+  return { get client() {
+    return client ??= createCodexUrReview({ server, cwd, binding, check, timeoutMs,
+      lookup(question) { questions.push(question); return lookup(question); },
+      admit: source => source.text !== "WITHHELD" });
+  }, sent, delivered, questions, notify, server, cwd };
 }
 
 for (const startReply of ["afterStart", "afterPrompt"]) test("UR joins the start reply with earlier events: " + startReply, async t => {
@@ -224,4 +227,85 @@ test("late exposure or loss between turns invalidates the original assignment", 
     if (trigger === "guard") await client.close();
     else await assert.rejects(client.close());
   }
+});
+
+function automatic(t, options = {}) {
+  const { server, cwd, delivered, sent } = wire(t, options);
+  const original = { state: "ready", authorizes: false, call: { tool: "agdf_prepare",
+    arguments: { prepared_call_id: "original", inputs: {} } }, operation: { kind: "presentation.prepare", gate: "UR" } };
+  const lookup = { arguments: { operation: "ur-review-context", run_id: "run", expected_revision_id: "v1" } };
+  const continuation = { control_transport: "typed_mcp", phase: "presentation_required", run_id: "run",
+    revision_id: "v1", review_context: { lookup } };
+  const row = { path: "registered", digest: hash(rule), line: 42, status: "registered_contract", text: rule };
+  const source = { draft, identity: "snapshot", binding: { runId: "run", revisionId: "v1", targetId: "target", worktree: "here" },
+    check() {}, lookup: () => ({ available: true, authorizes: false, passages: [row] }) };
+  let opens = 0, closed = 0;
+  const step = createReviewStep({ createCodexUrReview, readReviewAssignment: () => source, open() {
+    opens++;
+    return { server, cwd, model: "fixture", modelProvider: "local", close() { closed++; } };
+  } });
+  t.after(() => step.close());
+  function offer(overrides = {}) {
+    const output = { continuation, next_action: original, ...overrides };
+    step.offer(output);
+    return output.next_action;
+  }
+  const input = { risk: "material", request: goal, rule_query: "rules Editing", rule_path: row.path, rule_line: row.line };
+  const handle = (action, ur_review = input) => step.handle(action.call.tool, { ...action.call.arguments, inputs: { ur_review } });
+  return { offer, handle, original, input, continuation, source, row, delivered, sent, counts: () => [opens, closed] };
+}
+
+test("Codex automatic UR step isolates the prediction and restores the original presentation unchanged", async t => {
+  const a = automatic(t, { replies: [{ question: "rules Editing" }, prediction, comparison] });
+  const action = a.offer();
+  assert.equal(action.operation.kind, "ur.review");
+  assert.deepEqual(a.counts(), [0, 0]);
+  const { structuredContent: result } = await a.handle(action);
+  assert.deepEqual(a.delivered, [{ request: goal }, { passages: [rule], coverage: "limited" }, { draft, effectiveRule: rule }]);
+  assert.equal(result.ur_review.status, "compared");
+  assert.deepEqual(result.next_action.call, a.original.call);
+  assert.equal(result.authorizes, false);
+  assert.deepEqual(result.ur_review.receipts.map(e => e.phase), ["predicting", "predicting", "comparing"]);
+  assert.equal(a.sent.at(-1).method, "thread/unsubscribe");
+  assert.equal(await a.handle(action), null);
+  assert.equal((await a.handle(a.offer())).structuredContent.ur_review.reason, "reconcile_before_retry");
+  assert.deepEqual(a.counts(), [1, 1]);
+});
+
+test("views, routine changes, missing intent, bad evidence and stale forms never launch a reviewer", async t => {
+  const a = automatic(t);
+  for (const override of [{ terminal: true }, { continuation: {} },
+    { continuation: { ...a.continuation, phase: "approved" } },
+    { continuation: { ...a.continuation, revision_id: "other" } }]) assert.equal(a.offer(override), a.original);
+  for (const input of [{ risk: "routine" }, { risk: "unavailable" }, { ...a.input, request: draft },
+    { ...a.input, rule_line: 17 }, { ...a.input, command: "untrusted" }]) {
+    const reply = await a.handle(a.offer(), input);
+    assert.deepEqual(reply.structuredContent.next_action.call, a.original.call);
+    assert.notEqual(reply.structuredContent.ur_review.status, "compared");
+  }
+  const action = a.offer();
+  a.source.identity = "changed";
+  assert.equal((await a.handle(action)).structuredContent.next_action.call, null);
+  assert.deepEqual(a.counts(), [0, 0]);
+});
+
+test("an approved-source revision compares only the separate proposed bytes", async t => {
+  const a = automatic(t);
+  const action = a.offer({ continuation: { ...a.continuation, phase: "source_revision_preparation", source_gate: "UR" } });
+  const { structuredContent: result } = await a.handle(action, { ...a.input, proposal: "Exact replacement" });
+  assert.equal(result.ur_review.draftDigest, hash("Exact replacement"));
+  assert.deepEqual(a.delivered, [{ request: goal }, { draft: "Exact replacement", effectiveRule: rule }]);
+});
+
+for (const fault of ["ack", "rule", "partial"]) test("automatic review fails closed on " + fault, async t => {
+  const a = automatic(t, { replies: fault === "partial" ? [{ outcome: "no prediction" }] : [prediction, comparison],
+    mutate(message) {
+      if (fault === "ack" && message.result?.isolatedDynamicTools) message.result.isolatedDynamicTools = false;
+      if (fault === "rule" && message.method === "turn/completed") a.row.digest = hash("source changed");
+    } });
+  const { structuredContent: result } = await a.handle(a.offer());
+  assert.equal(result.ur_review.status, "unverified");
+  assert.equal(result.authorizes, false);
+  assert.deepEqual(a.delivered, fault === "ack" ? [] : [{ request: goal }]);
+  assert.deepEqual(a.counts(), [1, 1]);
 });

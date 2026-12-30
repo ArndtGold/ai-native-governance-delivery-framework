@@ -9,6 +9,7 @@ import { PassThrough } from "node:stream";
 import test from "node:test";
 import { createCodexUrReview } from "../../../packages/cli/lib/host-adapters/codex/ur-review.js";
 import { createReviewStep } from "../../../packages/mcp-server/src/codex-review.js";
+import { createCodexReviewHost } from "../../../packages/cli/lib/host-adapters/codex/review-host.js";
 import { inspectUrReviewContext } from "../../../packages/core/lib/control-inspect/ur-review-context.js";
 import { fixture, treeBytes } from "../../../packages/core/test/control-cockpit-fixtures.js";
 
@@ -240,10 +241,10 @@ function automatic(t, options = {}) {
   const source = { draft, identity: "snapshot", binding: { runId: "run", revisionId: "v1", targetId: "target", worktree: "here" },
     check() {}, lookup: () => ({ available: true, authorizes: false, passages: [row] }) };
   let opens = 0, closed = 0;
-  const step = createReviewStep({ createCodexUrReview, readReviewAssignment: () => source, open() {
+  const step = createReviewStep(() => createCodexReviewHost({ readReviewAssignment: () => source, open() {
     opens++;
     return { server, cwd, model: "fixture", modelProvider: "local", close() { closed++; } };
-  } });
+  } }));
   t.after(() => step.close());
   function offer(overrides = {}) {
     const output = { continuation, next_action: original, ...overrides };

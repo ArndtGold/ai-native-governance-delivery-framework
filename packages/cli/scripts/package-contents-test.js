@@ -147,7 +147,8 @@ for (const [name, target] of Object.entries(packageManifest.exports ?? {})) {
 assert.equal(files.some((path) => path.startsWith("plugins/agdf/runtime/")), false, "package must not leak a source plugin runtime path");
 const sessionCommands = ["session-command.js", ...["codex", "claude", "copilot", "opencode"]
   .map(host => `${host}/session-command.js`)];
-const reviewClient = ["codex/ur-review.js", "codex/review-transport.js", "codex/review-assignment.js"];
+const reviewClient = ["codex/ur-review.js", "codex/review-transport.js", "codex/review-assignment.js",
+  "codex/review-host.js", "codex/review-session.js"];
 const adapters = "lib/host-adapters/";
 const pluginRuntime = "generated/plugins/agdf/runtime/create-agdf/" + adapters;
 const copilotRuntime = "generated/plugins/copilot/agdf/runtime/create-agdf/" + adapters;

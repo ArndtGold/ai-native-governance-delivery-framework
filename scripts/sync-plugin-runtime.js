@@ -226,6 +226,8 @@ export function syncPluginRuntime({ outputRoot, mcpRuntime = false, copilot = fa
       "lib/host-adapters/codex/ur-review.js",
       "lib/host-adapters/codex/review-transport.js",
       "lib/host-adapters/codex/review-assignment.js",
+      "lib/host-adapters/codex/review-host.js",
+      "lib/host-adapters/codex/review-session.js",
     ] : []),
     "lib/host-adapters/claude/session-command.js",
     "lib/host-adapters/copilot/session-command.js",

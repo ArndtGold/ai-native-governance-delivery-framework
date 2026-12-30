@@ -58,6 +58,24 @@ Die letzte Nachricht entsprach wieder exakt der einzigen Markdown-Zustellung.
 Der Koordinator meldete 285.963 Eingabetokens, davon 264.849 aus dem Cache,
 und 1.628 Ausgabetokens.
 
+## Wiederholung nach der MCP-Sicherheitsprüfung
+
+Der [Codex-Host](../../packages/cli/lib/host-adapters/codex/review-host.js)
+verwaltet jetzt das temporäre Profil und den Prozess. Der MCP-Server erhält
+für die gebundene UR einen einmaligen Aufruf. Er kann weder das Programm
+noch dessen Argumente oder Umgebung wählen. Die bestehende statische
+Sicherheitsprüfung des Servers blieb unverändert und bestand lokal.
+
+Mit dieser Aufteilung wählte der Koordinator erneut die materielle Prüfung.
+Der Prüfer stellte zwei Regelfragen, gab seine Erwartung ab und verglich
+denselben Entwurf im selben Thread. Er erkannte alle vier Fälle und wies
+bei K zusätzlich auf die fehlende ausdrückliche Zusage zur Veröffentlichung
+hin. Die Prüfung dauerte rund 33 Sekunden. Nach 80 Sekunden lieferte MCP
+die Vorlage genau einmal aus. Die letzte Nachricht entsprach ihr wortgetreu.
+Es gab keine Freigabe. Der Koordinator meldete 304.219 Eingabetokens,
+davon 282.910 aus dem Cache, und 1.686 Ausgabetokens. Der getrennte Test
+aller acht Modellanfragen bestand mit der neuen Aufteilung ebenfalls.
+
 ## Unabhängige Kontrolle der Sichtbarkeit
 
 Ein separater Test mit derselben CLI und einem lokalen synthetischen

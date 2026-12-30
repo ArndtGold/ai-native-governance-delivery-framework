@@ -256,6 +256,7 @@ const legacyDispatcherEntries = root => existsSync(join(root, "runtime", "core")
 const dispatcherEntries = root => {
   const base = legacyDispatcherEntries(root);
   const entries = declaresReviewEntry(root) ? [...base, reviewEntry.slice(2),
+    'lib/host-adapters/codex/review-host.js', 'lib/host-adapters/codex/review-session.js',
     'lib/host-adapters/codex/review-transport.js', 'lib/host-adapters/codex/ur-review.js'] : base;
   const protocol = join(root, 'lib/mcp-protocol-runtime.js');
   const withResources = entries.includes('lib/mcp-protocol-runtime.js') && readFileSync(protocol, 'utf8').includes('resolveMcpInput')

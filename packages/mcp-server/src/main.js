@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import process from "node:process";
 import { loadCockpitResource } from './cockpit-resource.js';
 
-export async function runMcpServer({ surface, cockpitDir, cockpitMode, runtime, executor, ownedPublication, ownedPublisher, generationTransport, onClosed } = {}) {
+export async function runMcpServer({ surface, cockpitDir, cockpitMode, runtime, executor, ownedPublication, ownedPublisher, generationTransport, reviewClient, onClosed } = {}) {
   if (cockpitMode !== undefined && (cockpitMode !== 'plugin' || surface !== 'codex' || cockpitDir !== undefined)) throw Error('AGDF_COCKPIT_TARGET_INVALID');
   const defaultRuntime = runtime === undefined && cockpitDir === undefined && cockpitMode === undefined;
   // A supplied, bound runtime owns its resources. Do not load a second package
@@ -76,8 +76,7 @@ export async function runMcpServer({ surface, cockpitDir, cockpitMode, runtime, 
       releaseGuard: dispatcherRuntime?.releaseAbandonedGuard ?? null }));
   const handle = serveAgdfStdio({
     runtime,
-    reviewClient: thin && surface === 'codex' && process.env.AGDF_CODEX_REVIEW_BIN
-      ? await import('create-agdf/codex-review-assignment') : undefined,
+    reviewClient: thin && surface === 'codex' ? reviewClient : undefined,
     executor: dispatchExecutor,
     preparedCallStore: ownedPublication ? ownedPublisher?.preparedCallStore?.({ surface }) : undefined,
     onerror(code) {

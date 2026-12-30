@@ -9,7 +9,8 @@ const disabled = ['hooks', 'plugins', 'apps', 'memories', 'shell_tool', 'view_im
   'shell_snapshot', 'computer_use', 'image_generation', 'goals', 'config_tools', 'skill_mcp_dependency_install'];
 const outside = (root, path) => relative(root, path).startsWith('..' + sep);
 
-// Provisioned by the host, never by a tool argument, project file or PATH.
+// The Codex host alone provisions the executable. Never resolve a tool
+// argument, project file or PATH entry as a reviewer program.
 // Codex alone handles its existing ChatGPT login. No credentials in the
 // coordinator's messages, child environment, receipts or persistent copies.
 export function openReviewSession(worktree) {

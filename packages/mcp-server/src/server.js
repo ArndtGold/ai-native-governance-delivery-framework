@@ -7,6 +7,7 @@ import { serveStdio, StdioServerTransport } from "@modelcontextprotocol/server/s
 import { AjvJsonSchemaValidator } from '@modelcontextprotocol/server/validators/ajv';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { executeRead } from './read-recovery.js';
 import { DispatchExecutionError } from "./worker.js";
 import { loadCockpitResource } from './cockpit-resource.js';
 import { requestDeclaresMcpAppUi, requestMcpClientInfo, requestMcpClientCapabilities, requiresMcpAppUi,
@@ -172,6 +173,31 @@ export function buildAgdfServer({ runtime, executor, era, preparedCallStore } = 
   };
   const uiAllowed = (context) => !gated || requestDeclaresMcpAppUi(server.server, context, runtime.ui.mimeType);
   const supportsUi = context => !!runtime.ui && requestDeclaresMcpAppUi(server.server, context, runtime.ui.mimeType);
+  const invokeTool = async (tool, input, parentOwned, context, original, executing = () => {}) => {
+    const { name, definition } = tool;
+    const generation = parentOwned && runtime.readOwner && runtime.requiresProjectedResult && runtime.mode !== 'cockpit';
+    const eligible = (generation || !parentOwned && executor) && runtime.recoverableInspect?.(name, input)
+      && definition.annotations?.readOnlyHint === true && definition.annotations?.idempotentHint === true
+      && validateInspect(input).valid;
+    const invoke = async read => {
+      if (parentOwned) {
+        const parsed = tool.parse(input);
+        executing();
+        return tool.execute(parsed, context.signal, { client: requestMcpClientInfo(server.server, context),
+          uiSupported: supportsUi(context), ...(read && { read }) });
+      }
+      return dispatchExecutor.execute(input, { signal: context.signal, toolName: name,
+        trusted: runtime.prepareDispatch?.(name, input), ...(read && { read }) });
+    };
+    if (!eligible) return invoke();
+    const reference = structuredClone(original);
+    return executeRead({ input, signal: context.signal, invoke,
+      owner: generation ? runtime.readOwner : () => dispatchExecutor,
+      resolve: () => {
+        const raw = preparedCalls.resolve(name, structuredClone(reference));
+        return runtime.prepareInput?.(name, raw) ?? raw;
+      } });
+  };
   const nextRead = async (result, context) => appendSafeReadContinuation(result, {
     allowed: !context.signal?.aborted && !!inspectTool && inspectTool.definition.annotations?.readOnlyHint === true
       && uiAllowed(context) && (!inspectTool.requiresUi || supportsUi(context)),
@@ -182,11 +208,15 @@ export function buildAgdfServer({ runtime, executor, era, preparedCallStore } = 
       const name = call.tool;
       const input = runtime.prepareInput?.(name, call.arguments) ?? call.arguments;
       const parentOwned = typeof inspectTool.parentOwned === 'function' ? inspectTool.parentOwned(input) : inspectTool.parentOwned;
-      let observed = parentOwned
-        ? await inspectTool.execute(inspectTool.parse(input), context.signal,
-          { client: requestMcpClientInfo(server.server, context), uiSupported: supportsUi(context) })
-        : await dispatchExecutor.execute(input, { signal: context.signal, toolName: name,
-          trusted: runtime.prepareDispatch?.(name, input) });
+      const started = performance.now();
+      let observed;
+      try { observed = await invokeTool(inspectTool, input, parentOwned, context, call.arguments); }
+      catch (error) {
+        if (!error?.readAttempt || error.code !== 'dispatch_timeout') throw error;
+        const facts = runtime.normalizeFailure(error, { phase: 'execute' });
+        observed = runtime.failure(facts.code, name, input, { ...facts, readAttempt: error.readAttempt,
+          elapsed_ms: performance.now() - started });
+      }
       if (runtime.postprocessToolResult) observed = await runtime.postprocessToolResult(name, input, observed,
         { uiSupported: supportsUi(context), client: requestMcpClientInfo(server.server, context) });
       const projected = runtime.projectToolResult(name, input, observed);
@@ -233,19 +263,12 @@ export function buildAgdfServer({ runtime, executor, era, preparedCallStore } = 
         let journaled = false;
         try {
           phase = 'parse';
+          const original = argumentsValue;
           argumentsValue = preparedCalls.resolve(name, argumentsValue);
           parentOwned = typeof tool.parentOwned === 'function' ? tool.parentOwned(argumentsValue) : tool.parentOwned;
           argumentsValue = runtime.prepareInput?.(name, argumentsValue) ?? argumentsValue;
           phase = parentOwned ? 'parse' : 'execute';
-          let result;
-          if (parentOwned) {
-            const parsed = tool.parse(argumentsValue); phase = 'execute';
-            result = await tool.execute(parsed, context.signal,
-              { client: requestMcpClientInfo(server.server, context), uiSupported: supportsUi(context) });
-          } else {
-            result = await dispatchExecutor.execute(argumentsValue, { signal: context.signal, toolName: name,
-              trusted: runtime.prepareDispatch?.(name, argumentsValue) });
-          }
+          let result = await invokeTool(tool, argumentsValue, parentOwned, context, original, () => { phase = 'execute'; });
           // Behind the facade the generation journaled the result it returned.
           journaled = generationJournaled(name, argumentsValue, result);
           if (runtime.postprocessToolResult) result = await runtime.postprocessToolResult(name, argumentsValue, result,
@@ -263,7 +286,7 @@ export function buildAgdfServer({ runtime, executor, era, preparedCallStore } = 
           journaled ||= generationJournaled(name, argumentsValue, error?.generationResult);
           const facts = runtime.normalizeFailure(error, { phase });
           const help = phase === 'parse' ? preparedCalls.validationHint(name, argumentsValue) : '';
-          const failure = { ...runtime.failure(facts.code, name, argumentsValue, { ...facts, elapsed_ms: performance.now() - started }),
+          const failure = { ...runtime.failure(facts.code, name, argumentsValue, { ...facts, readAttempt: error?.readAttempt, elapsed_ms: performance.now() - started }),
             ...(help ? { prepared_call_help: help } : {}) };
           // A local execution/delivery failure is owned here, including malformed
           // producer output. It never causes re-execution or a second write.

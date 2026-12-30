@@ -1349,6 +1349,13 @@
       },
       "mcpErrors": {
         "failure": "AGDF tool failed:",
+        "readTimeout": {
+          "title": "AGDF read timed out",
+          "single": "No automatic retry was made.",
+          "repeated": "The single retry also timed out.",
+          "unavailable": "duration unavailable",
+          "next": "Check the binding and runtime before repeating only this read. Keep any earlier action unchanged."
+        },
         "effects": {
           "not_dispatched": "This attempt did not dispatch an operation.",
           "owner_reported": "The existing domain result remains authoritative for state and effects.",
@@ -2960,6 +2967,13 @@
       },
       "mcpErrors": {
         "failure": "AGDF-Tool fehlgeschlagen:",
+        "readTimeout": {
+          "title": "Zeitlimit der AGDF-Leseanfrage erreicht",
+          "single": "Keine automatische Wiederholung.",
+          "repeated": "Auch die einmalige Wiederholung hat das Zeitlimit erreicht.",
+          "unavailable": "Dauer unbekannt",
+          "next": "Bezug und Laufzeit prüfen. Bei Bedarf nur diese Leseanfrage erneut stellen. Die vorherige Aktion bleibt unverändert."
+        },
         "effects": {
           "not_dispatched": "Dieser Versuch hat keine Operation gestartet.",
           "owner_reported": "Das fachliche Ergebnis bleibt für Zustand und Wirkung maßgeblich.",

@@ -7,8 +7,10 @@ export function validGenerationMessage(value, { epoch, generation, reply = false
     || value.schema_version !== '1' || value.owner_epoch !== epoch || value.generation_id !== generation
     || !uuid(value.request_id) || !(value.original_operation_id === null || uuid(value.original_operation_id))
     || !Number.isSafeInteger(value.generation_id) || value.generation_id < 1
-    || !(reply ? ['qualified', 'result', 'status', 'closed', 'failure'] : ['qualify', 'invoke', 'session_inspect', 'shutdown']).includes(value.kind)
+    || !(reply ? ['qualified', 'result', 'status', 'closed', 'failure'] : ['qualify', 'invoke', 'session_inspect', 'shutdown', 'cancel_read']).includes(value.kind)
     || !value.context || typeof value.context !== 'object' || Array.isArray(value.context)) return false;
+  if (value.kind === 'cancel_read' && (value.original_operation_id !== null || !uuid(value.payload?.request_id)
+    || Object.keys(value.payload).length !== 1 || Object.keys(value.context).length)) return false;
   if (['status', 'closed'].includes(value.kind) && (!value.payload || !['views', 'inflight', 'executor', 'uncertain'].every(key =>
     Number.isSafeInteger(value.payload[key]) && value.payload[key] >= 0) || typeof value.payload.closing !== 'boolean' || value.kind === 'closed' && value.payload.closing !== true)) return false;
   try { return Buffer.byteLength(JSON.stringify(value)) <= (reply ? GENERATION_LIMITS.result : GENERATION_LIMITS.input); } catch { return false; }

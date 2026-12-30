@@ -214,7 +214,16 @@ a lost connection cannot establish rollback. For an uncertain command, inspect
 `operation-status` with the original UUID and retain its exact payload. Recovery,
 receipts, approval eligibility and any permitted replay remain Core-owned.
 
-Worker requests retain a ten-second total deadline, including shutdown confirmation.
+Worker requests normally retain a ten-second total deadline, including shutdown confirmation.
+Validated, worker-backed `agdf_inspect` reads of `operation-contract`, `authoring-inputs` and
+`gate-check` have up to 30 seconds per attempt including queue time. A confirmed timer
+expiry allows one identical invocation within 60 seconds total. Earlier caller limits,
+cancellation, uncertain shutdown, stale references and changed generation prevent recovery.
+A supervised read reserves transport time inside the existing generation deadline.
+The server never retries a command, dispatch, approval or parent action. Check the original
+receipt separately. The `agdf.inspect.attempt` diagnostics channel reports the operation,
+attempt, outcome and bounded milliseconds for elapsed time, queue, execution and shutdown.
+A null timing means unavailable. It never includes arguments, paths or exception text.
 Execution reserves up to one second (one quarter of shorter configured deadlines) for
 termination. Capacity and owned locks are released only after confirmed termination or
 an observed exit, including an exit after a rejected termination request. If shutdown

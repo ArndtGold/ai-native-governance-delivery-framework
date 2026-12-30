@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { generationMessage, validGenerationMessage, generationManifest, manifestDigest, generationFailureReason, GENERATION_LIMITS as L } from './generation-protocol.js';
 import { loadCockpitResource } from './cockpit-resource.js';
+import { phases } from './read-recovery.js';
 import { DispatchExecutionError } from './worker.js';
 
 // One live facade, three directly owned children, no process registry or PID
@@ -24,15 +25,23 @@ export async function createOwnedGenerationFacade({ runtime, publisher, createCo
         uncertain_operations: row.unknown.size, views: row.observed?.views ?? null,
         confirmed_exit: row.exited, usable: row === current && row.state === 'current' && !row.exited })), authorizes: false };
   }
-  function request(row, kind, payload, context = {}, original = null, timeout = qualifyMs) {
+  function request(row, kind, payload, context = {}, original = null, timeout = qualifyMs, readSignal) {
     if (row.exited || !row.child?.connected) return Promise.reject(new DispatchExecutionError('generation_unavailable', 'not_dispatched'));
     const id = randomUUID(), message = generationMessage(epoch, row.id, kind, payload, context, original, id);
     if (!validGenerationMessage(message, { epoch, generation: row.id })) return Promise.reject(new DispatchExecutionError('generation_input_limit', 'not_dispatched'));
+    const cancel = () => {
+      // Only a live, validated read can be cancelled in the child. Keep its
+      // request pending until it reports cleanup or the supervisor expires.
+      const stop = generationMessage(epoch, row.id, 'cancel_read', { request_id: id }, {}, null, randomUUID());
+      try { row.child.send(stop, () => {}); } catch { /* supervisor still owns the deadline */ }
+    };
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => { row.pending.delete(id); reject(new DispatchExecutionError('generation_response_unknown')); }, timeout);
       row.pending.set(id, { kind, original, resolve, reject, timer });
       row.child.send(message, error => { if (error) { clearTimeout(timer); row.pending.delete(id); reject(new DispatchExecutionError('generation_connection_lost')); } });
-    });
+      readSignal?.addEventListener('abort', cancel, { once: true });
+      if (readSignal?.aborted) cancel();
+    }).finally(() => readSignal?.removeEventListener('abort', cancel));
   }
   async function observe(row) {
     try { const reply = await request(row, 'session_inspect', {}); row.observed = reply.payload; return row.observed; }
@@ -213,7 +222,30 @@ export async function createOwnedGenerationFacade({ runtime, publisher, createCo
     ++row.inflight; event(row, 'invoke', name);
     let replied;
     try {
-      const result = replied = (await request(row, 'invoke', { name, arguments: args }, actualContext, canonical ? args.operation_id : null, invokeMs)).payload;
+      const read = host.read && row === current && runtime.recoverableInspect?.(name, args) ? host.read : null;
+      const now = performance.now();
+      const budget = read ? Math.min(invokeMs, read.deadline - now) : invokeMs;
+      if (read && budget <= 1) throw new DispatchExecutionError('dispatch_timeout', 'not_dispatched');
+      const context = read ? { ...actualContext, read: { attempt: read.attempt,
+        started: performance.timeOrigin + read.started,
+        deadline: performance.timeOrigin + now + budget - Math.min(500, budget / 4),
+        binding: read.binding } } : actualContext;
+      const reply = await request(row, 'invoke', { name, arguments: args }, context, canonical ? args.operation_id : null,
+        budget, read ? signal : undefined);
+      const result = replied = reply.payload;
+      if (read) {
+        const { domain, descriptor } = runtime.consumeToolResult(name, result);
+        if (descriptor.failed) read.failureCode = domain.diagnostics?.[0]?.code ?? descriptor.code;
+        Object.assign(read, phases(reply.context));
+        // A projected error alone is insufficient. The matched child must also
+        // attest its own timer, completed cleanup and normalized request.
+        if (reply.context.confirmedTimeout === true && /^[0-9a-f]{64}$/u.test(reply.context.binding)
+          && descriptor.failed && descriptor.code === 'dispatch_timeout' && domain.outcome === 'evaluator_error'
+          && domain.diagnostics?.[0]?.code === 'dispatch_timeout' && domain.diagnostics[0].read_attempt === read.attempt) {
+          read.confirmedTimeout = true;
+          read.binding = reply.context.binding;
+        }
+      }
       if (canonical && result.outcome === 'effect_unknown') row.unknown.add(key);
       if (name === 'agdf_inspect' && args.operation === 'operation-status' && result.report?.status === 'recorded'
         && (result.report.receipt?.operation_id ?? result.report.receipt?.operation?.operation_id) === id) row.unknown.delete(key);
@@ -247,6 +279,7 @@ export async function createOwnedGenerationFacade({ runtime, publisher, createCo
   // The server supplies actual initialize/request context only at this seam.
   for (const tool of tools) tool.execute = (input, signal, host) => invoke(tool.name, input, host, signal);
   return Object.freeze({ ...runtime, tools, tool: name => tools.find(tool => tool.name === name),
+    readOwner: () => !closed && current?.state === 'current' && !current.exited ? current.id : null,
     requiresProjectedResult: true, prepareInput: undefined, postprocessToolResult: undefined, inspectOwnership: status, runtimeControl: control,
     close() {
       return closing ??= (async () => {

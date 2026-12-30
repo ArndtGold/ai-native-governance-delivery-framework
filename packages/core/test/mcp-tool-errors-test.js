@@ -80,6 +80,17 @@ for (const facts of [
   { ...shutdownFacts, private: 'PRIVATE_VALUE' },
 ]) assert.deepEqual(executionFacts({ facts }), { code: 'dispatch_worker_failed', dispatch: 'unknown' });
 for (const language of ['de', 'en']) {
+  const read = { operation: 'operation-contract', module: 'agdf_record/material.stage' };
+  const timeout = { ...dispatch('evaluator_error'), operation: null, report: null, timing: { ...base.timing, total_ms: 58243 },
+    diagnostics: [{ code: 'dispatch_timeout', read_attempt: 2 }] };
+  const projection = projectToolResult('agdf_inspect', read, timeout, localePack(registry, language));
+  const readError = consumeToolResult('agdf_inspect', projection).descriptor;
+  assert.equal(readError.code, 'dispatch_timeout');
+  assert.equal(readError.action, 'retry_after_prerequisite');
+  assert.match(readError.message, /operation-contract, 58243 ms/);
+  assert.match(readError.message, language === 'de' ? /einmalige Wiederholung/ : /single retry/);
+  assert.equal(describeToolResult('agdf_dispatch', {}, timeout, localePack(registry, language)).action, 'inspect_operation');
+  assert.throws(() => consumeToolResult('agdf_dispatch', projection), /tool_result_invalid/);
   const result = { ...dispatch('evaluator_error'), diagnostics: [{ code: shutdownFacts.code }] };
   const descriptor = describeToolResult('agdf_dispatch', {}, result, localePack(registry, language), shutdownFacts);
   assert.match(descriptor.message, /cause_code=dispatch_timeout, worker_phase=operation/);

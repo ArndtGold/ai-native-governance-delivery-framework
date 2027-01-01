@@ -278,6 +278,13 @@ export function createPreparedCallTransport({ now = Date.now, maxEntries = 256, 
         ? `Fill exactly these named inputs from actual author/review/reply data: ${JSON.stringify(row.names)}. Do not invent values or mix named and legacy pointer inputs.`
         : `Exact ready call: ${JSON.stringify({ tool: name, arguments: { prepared_call_id: id, inputs: {} } })}`)).slice(0, 768);
     },
+    // Called only for a successfully resolved reference. Reading this bound
+    // never renews it, including when a later lookup returns another row.
+    expiresAt(input) {
+      if (!Object.hasOwn(input, 'prepared_call_id')) return undefined;
+      const row = rows.get(input.prepared_call_id);
+      return row ? row.created + lifetimeMs : 0;
+    },
     resolve(name, input) {
       if (!Object.hasOwn(input, 'prepared_call_id')) return input;
       const state = referenceState(input.prepared_call_id);

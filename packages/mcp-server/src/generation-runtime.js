@@ -1,6 +1,6 @@
 // A directly owned private child. It never reads or writes public MCP STDIO.
 import { createHash } from 'node:crypto';
-import { phases } from './read-recovery.js';
+import { phases, resolvedReadTarget, retryStartCheck } from './read-recovery.js';
 import { createAgdfWorkerExecutor, confirmedReadTimeout, DispatchExecutionError } from './worker.js';
 import { loadCockpitResource } from './cockpit-resource.js';
 import { generationMessage, validGenerationMessage, generationManifest, generationFailureReason } from './generation-protocol.js';
@@ -85,14 +85,16 @@ export function startGenerationRuntime({ epoch, generation, channel }) {
             if (request && runtime.recoverableInspect?.(name, args) && tool.definition.annotations?.readOnlyHint === true
               && tool.definition.annotations.idempotentHint === true && runtime.validatePublicInput(name, args)
               && [1, 2].includes(request.attempt) && Number.isFinite(request.deadline) && Number.isFinite(request.started)) {
-              binding = createHash('sha256').update(JSON.stringify(args)).digest('hex');
+              if (resolvedReadTarget(runtime, args)) binding = createHash('sha256').update(JSON.stringify(args)).digest('hex');
+              else if (request.attempt === 2) throw new DispatchExecutionError('target_unresolved', 'not_dispatched');
               if (request.attempt === 2 && binding !== request.binding)
                 throw new DispatchExecutionError('session_expired', 'not_dispatched');
               reads.set(input.request_id, new AbortController());
-              read = { operation: args.operation, attempt: request.attempt, deadline: request.deadline - performance.timeOrigin };
+              read = { operation: args.operation, attempt: request.attempt, expiresAt: request.expiresAt,
+                deadline: request.deadline - performance.timeOrigin };
             }
             result = await executor.execute(args, { toolName: name, trusted: runtime.prepareDispatch?.(name, args),
-              read, signal: reads.get(input.request_id)?.signal });
+              read, beforeStart: retryStartCheck(runtime, args, read), signal: reads.get(input.request_id)?.signal });
           }
           if (runtime.postprocessToolResult) result = await runtime.postprocessToolResult(name, args, result, input.context);
           if (input.original_operation_id && result.outcome === 'effect_unknown') unknown.add(input.original_operation_id);
@@ -109,7 +111,7 @@ export function startGenerationRuntime({ epoch, generation, channel }) {
           // One call leaves at most one event: a failure after its result left an event adds none.
           if (!journaled) journal(name, args, projected);
           send(input, 'result', projected, read ? { ...phases(read),
-            ...(confirmedReadTimeout(error) && { confirmedTimeout: true, binding }) } : {});
+            ...(binding && confirmedReadTimeout(error) && { confirmedTimeout: true, binding }) } : {});
         } finally { reads.delete(input.request_id); --inflight; }
       }
     } catch (error) { if (input.kind === 'qualify') starting = false; send(input, 'failure', { reason: generationFailureReason(error) }); }

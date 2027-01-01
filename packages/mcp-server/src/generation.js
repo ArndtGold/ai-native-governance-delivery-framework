@@ -229,7 +229,7 @@ export async function createOwnedGenerationFacade({ runtime, publisher, createCo
       const context = read ? { ...actualContext, read: { attempt: read.attempt,
         started: performance.timeOrigin + read.started,
         deadline: performance.timeOrigin + now + budget - Math.min(500, budget / 4),
-        binding: read.binding } } : actualContext;
+        binding: read.binding, expiresAt: read.expiresAt } } : actualContext;
       const reply = await request(row, 'invoke', { name, arguments: args }, context, canonical ? args.operation_id : null,
         budget, read ? signal : undefined);
       const result = replied = reply.payload;

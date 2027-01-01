@@ -7,7 +7,7 @@ import { serveStdio, StdioServerTransport } from "@modelcontextprotocol/server/s
 import { AjvJsonSchemaValidator } from '@modelcontextprotocol/server/validators/ajv';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { executeRead } from './read-recovery.js';
+import { executeRead, resolvedReadTarget, retryStartCheck } from './read-recovery.js';
 import { DispatchExecutionError } from "./worker.js";
 import { loadCockpitResource } from './cockpit-resource.js';
 import { requestDeclaresMcpAppUi, requestMcpClientInfo, requestMcpClientCapabilities, requiresMcpAppUi,
@@ -173,33 +173,43 @@ export function buildAgdfServer({ runtime, executor, era, preparedCallStore } = 
   };
   const uiAllowed = (context) => !gated || requestDeclaresMcpAppUi(server.server, context, runtime.ui.mimeType);
   const supportsUi = context => !!runtime.ui && requestDeclaresMcpAppUi(server.server, context, runtime.ui.mimeType);
+  const requestSignal = context => context.mcpReq?.signal ?? context.signal;
   const invokeTool = async (tool, input, parentOwned, context, original, executing = () => {}) => {
     const { name, definition } = tool;
     const generation = parentOwned && runtime.readOwner && runtime.requiresProjectedResult && runtime.mode !== 'cockpit';
     const eligible = (generation || !parentOwned && executor) && runtime.recoverableInspect?.(name, input)
       && definition.annotations?.readOnlyHint === true && definition.annotations?.idempotentHint === true
       && validateInspect(input).valid;
+    const signal = eligible ? requestSignal(context) : context.signal;
+    const expiresAt = eligible ? preparedCalls.expiresAt(original) : undefined;
     const invoke = async read => {
+      if (read && expiresAt !== undefined) read.expiresAt = expiresAt;
       if (parentOwned) {
         const parsed = tool.parse(input);
         executing();
-        return tool.execute(parsed, context.signal, { client: requestMcpClientInfo(server.server, context),
+        return tool.execute(parsed, signal, { client: requestMcpClientInfo(server.server, context),
           uiSupported: supportsUi(context), ...(read && { read }) });
       }
-      return dispatchExecutor.execute(input, { signal: context.signal, toolName: name,
-        trusted: runtime.prepareDispatch?.(name, input), ...(read && { read }) });
+      if (read) read.retryAllowed = resolvedReadTarget(runtime, input);
+      const result = await dispatchExecutor.execute(input, { signal, toolName: name,
+        trusted: runtime.prepareDispatch?.(name, input), ...(read && { read, beforeStart: retryStartCheck(runtime, input, read) }) });
+      if (read) read.failureCode = runtime.inspectFailureCode(input, result);
+      return result;
     };
     if (!eligible) return invoke();
     const reference = structuredClone(original);
-    return executeRead({ input, signal: context.signal, invoke,
+    return executeRead({ input, signal, invoke,
       owner: generation ? runtime.readOwner : () => dispatchExecutor,
       resolve: () => {
         const raw = preparedCalls.resolve(name, structuredClone(reference));
-        return runtime.prepareInput?.(name, raw) ?? raw;
+        const next = runtime.prepareInput?.(name, raw) ?? raw;
+        if (!generation && !resolvedReadTarget(runtime, next))
+          throw new DispatchExecutionError('target_unresolved', 'not_dispatched');
+        return next;
       } });
   };
   const nextRead = async (result, context) => appendSafeReadContinuation(result, {
-    allowed: !context.signal?.aborted && !!inspectTool && inspectTool.definition.annotations?.readOnlyHint === true
+    allowed: !requestSignal(context)?.aborted && !!inspectTool && inspectTool.definition.annotations?.readOnlyHint === true
       && uiAllowed(context) && (!inspectTool.requiresUi || supportsUi(context)),
     validate: call => ['working_directory', 'presentation_language', 'primary_target', 'target_source']
       .every(key => typeof call.arguments[key] === 'string' && call.arguments[key].length)
@@ -212,8 +222,8 @@ export function buildAgdfServer({ runtime, executor, era, preparedCallStore } = 
       let observed;
       try { observed = await invokeTool(inspectTool, input, parentOwned, context, call.arguments); }
       catch (error) {
-        if (!error?.readAttempt || error.code !== 'dispatch_timeout') throw error;
         const facts = runtime.normalizeFailure(error, { phase: 'execute' });
+        if (facts.code === 'dispatch_worker_failed' && !error?.readAttempt) throw error;
         observed = runtime.failure(facts.code, name, input, { ...facts, readAttempt: error.readAttempt,
           elapsed_ms: performance.now() - started });
       }

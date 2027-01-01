@@ -1,7 +1,12 @@
-import { test } from 'node:test';
+import { after, test } from 'node:test';
+import { mkdtempSync, rmSync, symlinkSync, unlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { Worker } from 'node:worker_threads';
 import { EventEmitter } from 'node:events';
+import { createHash, randomUUID } from 'node:crypto';
 import { channel } from 'node:diagnostics_channel';
 import { Client } from '@modelcontextprotocol/client';
 import { InMemoryTransport } from '@modelcontextprotocol/server';
@@ -35,7 +40,11 @@ test('a real twelve-second read completes once before shutdown', async () => {
 
 const runtime = createTestRuntime();
 const name = 'agdf_inspect';
-const base = { working_directory: '/tmp/PRIVATE', primary_target: '/tmp/PRIVATE',
+const scratch = mkdtempSync(join(tmpdir(), 'PRIVATE-recovery-'));
+after(() => rmSync(scratch, { recursive: true, force: true }));
+const root = join(scratch, 'A');
+execFileSync('git', ['init', '-q', root]);
+const base = { working_directory: root, primary_target: root,
   presentation_language: 'de', target_source: 'explicit_target', run_id: 'fixture' };
 const request = { ...base, ...input, expected_revision_id: '00000000-0000-4000-8000-000000000003' };
 function envelope(args, report) {
@@ -58,8 +67,8 @@ function fixture(start, terminate = async () => {}) {
   }
   return { calls, executor: createWorkerDispatchExecutor({ WorkerClass: Probe, timeoutMs: 120 }) };
 }
-async function clientRun(executor, fn) {
-  const server = buildAgdfServer({ runtime, executor });
+async function clientRun(executor, fn, preparedCallStore) {
+  const server = buildAgdfServer({ runtime, executor, preparedCallStore });
   const client = new Client({ name: 'read-recovery', version: '1' });
   const [a, b] = InMemoryTransport.createLinkedPair();
   try { await server.connect(b); await client.connect(a); await fn(client); }
@@ -213,6 +222,151 @@ test('unresolved guard prevents repetition even after the Worker has exited', as
   await assert.rejects(execute(executor), { code: 'dispatch_timeout' });
   assert.equal(calls.length, 1);
   await executor.close();
+});
+
+test('SDK cancellation interrupts active and queued reads before any retry', async () => {
+  for (const queued of [false, true]) {
+    const controller = new AbortController();
+    const { promise: started, resolve: ready } = Promise.withResolvers();
+    const { calls, executor } = fixture((worker, seq, args) => {
+      ready();
+      if (queued && seq === 1) setTimeout(() => worker.emit('message', { type: 'result', result: envelope(args, {}) }), 45);
+    });
+    await clientRun(executor, async client => {
+      const first = queued && client.callTool({ name, arguments: { ...base, operation: 'gate-check' } });
+      if (queued) await started;
+      const pending = client.callTool({ name, arguments: request }, { signal: controller.signal });
+      if (!queued) await started;
+      setTimeout(() => controller.abort(), 10);
+      await assert.rejects(pending, /AbortError/);
+      if (first) await first;
+      await new Promise(done => setTimeout(done, 180));
+      assert.equal(calls.length, 1);
+      assert.equal(executor.active, false);
+    });
+  }
+});
+
+test('a redirected project alias cannot select a new target after timeout or during admission', async () => {
+  const other = join(scratch, 'B'), alias = join(scratch, 'alias');
+  execFileSync('git', ['init', '-q', other]);
+  symlinkSync(root, alias, 'junction');
+  const lookup = { ...base, primary_target: alias, operation: 'operation-contract', module: 'agdf_project/project.initialize' };
+  delete lookup.run_id;
+  const admitted = runtime.prepareInput(name, lookup);
+  const { calls, executor } = fixture(() => {}, async () => {
+    unlinkSync(alias);
+    symlinkSync(other, alias, 'junction');
+  });
+  await clientRun(executor, async client => {
+    const reply = await client.callTool({ name, arguments: lookup });
+    assert.equal(calls.length, 1);
+    assert.equal(reply.isError, true);
+    assert.equal(reply.structuredContent.diagnostics[0].code, 'target_binding_mismatch');
+    assert.ok(!reply.structuredContent.next_action?.call);
+    // The target may also change after validation while a worker is queued.
+    const inspect = runtime.tool(name);
+    assert.deepEqual(calls[0], admitted);
+    const stale = await inspect.execute(inspect.parse(admitted));
+    assert.equal(stale.diagnostics[0].code, 'target_binding_mismatch');
+    assert.ok(!stale.report?.prepared_call);
+  });
+});
+
+test('a supplied target hash cannot authorize a retry when the project disappears', async () => {
+  const alias = join(scratch, 'removed');
+  symlinkSync(root, alias, 'junction');
+  const bound = { ...request, primary_target: alias, target_id: runtime.prepareInput(name, request).target_id };
+  assert.match(bound.target_id, /^sha256:[a-f0-9]{64}$/);
+  const { calls, executor } = fixture(() => {}, async () => {
+    if (calls.length === 1) unlinkSync(alias);
+  });
+  await clientRun(executor, async client => {
+    const reply = await client.callTool({ name, arguments: bound });
+    assert.equal(calls.length, 1);
+    assert.equal(reply.isError, true);
+    assert.equal(reply.structuredContent.diagnostics[0].code, 'target_unresolved');
+  });
+});
+
+test('a queued retry checks the original expiry and project immediately before worker start', async t => {
+  const now = Date.now;
+  let offset = 0;
+  t.mock.method(Date, 'now', () => now() + offset);
+  for (const kind of ['expired', 'changed', 'stable']) {
+    const alias = join(scratch, kind);
+    symlinkSync(root, alias, 'junction');
+    const id = randomUUID(), args = { ...request, primary_target: alias };
+    const value = JSON.stringify({ call: { tool: name, arguments: args }, required: [] });
+    const row = { state: 'available', created: Date.now(), value, signature: createHash('sha256').update(value).digest('hex') };
+    const store = { load: token => token === id ? row : { state: 'reference_unknown' },
+      register: v => ({ id: randomUUID(), created: v.created }) };
+    const started = Promise.withResolvers(), queue = [];
+    class WaitingWorker extends EventEmitter {
+      constructor(_, { workerData: { argumentsValue: input } }) {
+        super();
+        this.input = input;
+        if (queue.push(input.operation) === 1) started.resolve();
+        else setTimeout(() => this.emit('message', { type: 'result', result: envelope(input, {}) }), 30);
+      }
+      async terminate() {
+        if (this.input.operation !== 'gate-check') return;
+        if (kind === 'expired') offset += 1800001;
+        if (kind === 'changed') unlinkSync(alias);
+      }
+    }
+    const executor = createWorkerDispatchExecutor({ WorkerClass: WaitingWorker, timeoutMs: 400 });
+    await clientRun(executor, async client => {
+      const read = client.callTool({ name, arguments: { prepared_call_id: id, inputs: {} } });
+      await started.promise;
+      await new Promise(done => setTimeout(done, 150));
+      const blocker = client.callTool({ name, arguments: { ...base, operation: 'gate-check' } });
+      const [reply, other] = await Promise.all([read, blocker]);
+      assert.equal(other.structuredContent.report.available, true);
+      assert.deepEqual(queue, ['operation-contract', 'gate-check', ...(kind === 'stable' ? ['operation-contract'] : [])]);
+      if (kind === 'stable') assert.equal(reply.structuredContent.report.available, true);
+      else assert.equal(reply.structuredContent.diagnostics[0].code, kind === 'expired' ? 'session_expired' : 'target_unresolved');
+    }, store);
+  }
+});
+
+test('a folded failure keeps its own cause and cannot issue write recovery advice', async () => {
+  for (const presentation_language of ['de', 'en']) for (const uncertain of [false, true]) {
+    const { calls, executor } = fixture((worker, seq, args) => {
+      if (seq === 1) worker.emit('message', { type: 'result', result: envelope(args,
+        { marker: 'retained', next_calls: [{ tool: name, arguments: { ...request, presentation_language } }] }) });
+      if (seq === 3) worker.emit('message', { type: 'failure', code: 'dispatch_busy' });
+    }, worker => uncertain && calls.length === 2 ? new Promise(done => setTimeout(done, 80)) : Promise.resolve());
+    await clientRun(executor, async client => {
+      const reply = await client.callTool({ name, arguments: { ...base, operation: 'gate-check', presentation_language } });
+      assert.equal(reply.structuredContent.report.marker, 'retained');
+      assert.equal(calls.length, uncertain ? 2 : 3);
+      const result = reply.structuredContent.next_read.result;
+      const expected = uncertain ? 'dispatch_worker_termination_unconfirmed' : 'dispatch_busy';
+      assert.equal(result?.diagnostics[0].code, expected);
+      assert.ok(result.host_action.text.includes(expected));
+      assert.doesNotMatch(result.host_action.text, /rollback|operation-status|UUID/iu);
+      if (uncertain) assert.match(result.host_action.text, presentation_language === 'de' ? /Beendigung/ : /termination/);
+    });
+  }
+});
+
+test('a rejected second result is a failed attempt with only a bounded cause', async () => {
+  const trace = [], record = event => trace.push(event), events = channel('agdf.inspect.attempt');
+  const { executor } = fixture((worker, seq, args) => {
+    if (seq === 2) worker.emit('message', { type: 'result',
+      result: envelope(args, { available: false, reason: 'PRIVATE' }) });
+  });
+  events.subscribe(record);
+  try {
+    await clientRun(executor, async client => {
+      const reply = await client.callTool({ name, arguments: request });
+      assert.equal(reply.isError, true);
+    });
+  } finally { events.unsubscribe(record); }
+  assert.deepEqual(trace.map(t => t.outcome), ['retry_eligible', 'failed']);
+  assert.ok(trace[1].cause);
+  assert.ok(!JSON.stringify(trace).includes('PRIVATE'));
 });
 
 test('a folded double timeout cannot replace the original result', async () => {

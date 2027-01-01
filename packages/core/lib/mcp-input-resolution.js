@@ -6,7 +6,7 @@ import { schemaDiagnostics, RUN_COMMAND_VERSION } from './control-state/run-comm
 import { resolveConfiguration } from './resources/configuration.js';
 import { createInputResolution, restoreResolvedInput, validInputResolution } from './control-state/input-resolution.js';
 import { canonicalizeLanguageTag } from './interaction-presentation.js';
-import { validExecutionFacts } from './mcp-tool-errors.js';
+import { recoverableInspect, validExecutionFacts } from './mcp-tool-errors.js';
 
 function reject(code, field) {
   return Object.assign(Error(code), { code, facts: { code, dispatch: 'not_dispatched', ...(field ? { field } : {}) } });
@@ -42,6 +42,14 @@ export function resolveMcpInput(definition, original, { defaults, executionConte
       // Read/dispatch retain the Core's existing unresolved-target result plane.
       // An unconfirmed target cannot supply project settings.
     } else root = target.governance_target;
+    // Pin the canonical project in the effective read, including unbound
+    // setup lookups. The original reference remains untouched. Core checks
+    // this selector again after the worker leaves the queue.
+    if (root && recoverableInspect(definition.name, effective)) {
+      const targetId = resolveControlCommandTarget(root).target_id;
+      if (effective.target_id && effective.target_id !== targetId) throw reject('target_binding_mismatch', 'target_id');
+      effective.target_id = targetId;
+    }
     if (effective.command && effective.target_id !== undefined && resolveControlCommandTarget(root).target_id !== effective.target_id) throw reject('target_binding_mismatch');
   }
   let readLocator;

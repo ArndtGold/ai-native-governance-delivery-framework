@@ -72,6 +72,11 @@ export function chatPresentation(directory = process.cwd()) {
 export function errorSupport(cockpit = false) {
   return {
     recoverableInspect, inputValidationHint: mcpInputValidationHint,
+    inspectFailureCode(input, result) {
+      const pack = localePack(interactionLocales, input.presentation_language ?? 'en');
+      const descriptor = describeToolResult('agdf_inspect', input, result, pack);
+      return descriptor.failed ? result.diagnostics?.[0]?.code ?? descriptor.code : null;
+    },
     isEphemeralControlCommand, toolErrorContract: TOOL_ERROR_CONTRACT, responseLimit: SKILL_DISPATCH_MAX_OUTPUT_BYTES,
     projectToolResult(name, input = {}, result, facts) {
       const pack = localePack(interactionLocales, input.presentation_language ?? (cockpit ? 'de' : 'en'));

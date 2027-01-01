@@ -160,6 +160,8 @@ export function describeToolResult(name, input, result, pack, facts) {
     return { ...descriptor, code, category: 'runtime', action: 'retry_after_prerequisite', effect_state: 'owner_reported',
       message: `${copy.title} (dispatch_timeout, agdf_inspect/${input.operation}, ${duration}). ${retry} ${copy.next}` };
   }
+  const readFailure = recoverableInspect(name, input) && result.outcome === 'evaluator_error';
+  const unconfirmed = readFailure && code === 'dispatch_worker_termination_unconfirmed';
   if (['agdf_inspect', 'agdf_cockpit_read', 'agdf_decision_view'].includes(name) && causes.get(code).action === 'inspect_operation') code = 'read_unavailable';
   let { action, category } = causes.get(code);
   if (uncertain) { action = 'inspect_operation'; category = 'uncertain'; }
@@ -175,7 +177,11 @@ export function describeToolResult(name, input, result, pack, facts) {
     && !/[\0\x01-\x08]/u.test(result.recovery.action) ? result.recovery.action : null;
   const workerDetails = validExecutionFacts(facts)
     ? [facts.cause_code && `cause_code=${facts.cause_code}`, facts.worker_phase && `worker_phase=${facts.worker_phase}`].filter(Boolean) : [];
-  const message = `${copy.failure} ${code}${field ? ` (${field})` : ''}${workerDetails.length ? ` (${workerDetails.join(', ')})` : ''}. ${copy.effects[effect]} ${ownerAction ?? (action === causes.get(code).action ? copy.causes?.[code] : null) ?? copy.actions[action]}`;
+  const detail = workerDetails.length ? ` (${workerDetails.join(', ')})` : '';
+  const guidance = ownerAction ?? (action === causes.get(code).action ? copy.causes?.[code] : null) ?? copy.actions[action];
+  const message = unconfirmed
+    ? `${copy.readTimeout.unconfirmed} (dispatch_worker_termination_unconfirmed, ${code}, agdf_inspect/${input.operation})${detail}. ${copy.readTimeout.wait}`
+    : `${copy.failure} ${code}${field ? ` (${field})` : ''}${detail}. ${readFailure ? copy.readTimeout.unchanged : copy.effects[effect]} ${guidance}`;
   return { ...descriptor, code, category, effect_state: effect, action, message };
 }
 

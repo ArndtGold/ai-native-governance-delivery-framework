@@ -51,14 +51,15 @@ export function createWorkerDispatchExecutor({
   const drain = () => {
     if (active || closed || !waiting.length) return;
     const job = waiting.shift(); job.cleanup();
-    execute(job.argumentsValue, { ...job.options, deadline: job.deadline }).then(job.resolve, job.reject).finally(drain);
+    execute(job.argumentsValue, { ...job.options, deadline: job.deadline, queued: true }).then(job.resolve, job.reject).finally(drain);
   };
   const event = (phase, started) => {
     try { onEvent({ phase, elapsed_ms: performance.now() - started }); } catch {}
   };
-  const execute = async (argumentsValue, { signal, toolName, trusted, deadline, read } = {}) => {
+  const execute = async (argumentsValue, { signal, toolName, trusted, deadline, read, beforeStart, queued = false } = {}) => {
       if (active) throw new DispatchExecutionError("dispatch_busy", 'not_dispatched');
       if (signal?.aborted) throw new DispatchExecutionError("dispatch_cancelled", 'not_dispatched');
+      beforeStart?.(queued);
       return new Promise((resolve, reject) => {
         let settled = false, exited = false, completion, workerPhase = 'worker_start';
         let confirmExit;

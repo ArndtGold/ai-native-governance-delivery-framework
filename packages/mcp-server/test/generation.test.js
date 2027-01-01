@@ -28,8 +28,21 @@ try {
   ui.digest = loadCockpitResource(ui).digest; runtime = await protocol.createMcpDecisionTransportRuntime({ runtime, ui });
   const publisher = createMcpGenerationPublisher(base), trace = [];
   const lostOperation = randomUUID();
+  const reads = [];
+  let forceTimeouts = 0;
   const ownedFork = (entry, args, options) => {
     const child = fork(entry, args, options), emit = child.emit;
+    const send = child.send.bind(child);
+    child.send = function(message, ...rest) {
+      if (message.kind === 'invoke' && message.context.read && message.payload.arguments.module === 'agdf_record/material.stage') {
+        reads.push({ generation: message.generation_id, args: structuredClone(message.payload.arguments),
+          attempt: message.context.read.attempt });
+        // Expire the real child's queue budget before admission. Its typed
+        // outcome must still pass Core validation and the private wire.
+        if (forceTimeouts > 0) { forceTimeouts--; message.context.read.deadline = 1; }
+      }
+      return send(message, ...rest);
+    };
     child.emit = function(kind, ...values) {
       if (kind === 'message' && values[0]?.kind === 'result' && values[0]?.original_operation_id === lostOperation) return true;
       return emit.call(this, kind, ...values);
@@ -72,6 +85,23 @@ try {
     if (reply.structuredContent.outcome === 'effect_unknown' && reply.structuredContent.reason === 'generation_response_unknown') throw Error('generation_response_unknown');
     return { ...reply.structuredContent, ...(reply._meta ? { _meta: reply._meta } : {}) };
   };
+  const lookup = { operation: 'operation-contract', module: 'agdf_record/material.stage', presentation_language: 'de',
+    working_directory: target, primary_target: target, target_source: 'explicit_target',
+    run_id: f.runId, expected_revision_id: f.revision() };
+  forceTimeouts = 1;
+  const recovered = await invoke('agdf_inspect', lookup);
+  assert.equal(recovered.report.available, true);
+  assert.deepEqual(reads.map(row => row.attempt), [1, 2]);
+  assert.equal(reads[0].generation, reads[1].generation);
+  assert.deepEqual(reads[0].args, reads[1].args);
+  forceTimeouts = 2;
+  const exhausted = await client.callTool({ name: 'agdf_inspect', arguments: lookup });
+  assert.equal(exhausted.isError, true);
+  assert.deepEqual(exhausted.structuredContent.diagnostics[0], { code: 'dispatch_timeout', read_attempt: 2 });
+  assert.match(exhausted.content[1].text, /einmalige Wiederholung/);
+  assert.deepEqual(reads.map(row => row.attempt), [1, 2, 1, 2]);
+  assert.equal(readFileSync(f.state, 'utf8'), state);
+  console.log('Owned generation: confirmed queue timeout recovered, double timeout stopped and original Run unchanged.');
   const open = async () => {
     const prepared=await invoke('agdf_prepare',{...envelope(),command:{kind:'presentation.prepare',payload:{gate:'SD'}}});
     assert.equal(prepared._meta?.agdf_decision,undefined,'preparation never opens a view');

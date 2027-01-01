@@ -19,7 +19,7 @@ import { ReadSelectionError } from '#agdf-core/control-inspect/selection.js';
 import { canonicalizeLanguageTag, localePack } from '#agdf-core/interaction-presentation.js';
 import { commandGate, deriveEvent } from '#agdf-core/companion/events.js';
 import { companionEventLabel } from '#agdf-core/companion/event-label.js';
-import { TOOL_ERROR_CONTRACT, TOOL_RESULT_META, describeToolResult, projectToolResult, consumeToolResult, executionFacts, validExecutionFacts, isEphemeralControlCommand } from '#agdf-core/mcp-tool-errors.js';
+import { TOOL_ERROR_CONTRACT, TOOL_RESULT_META, recoverableInspect, describeToolResult, projectToolResult, consumeToolResult, executionFacts, validExecutionFacts, isEphemeralControlCommand } from '#agdf-core/mcp-tool-errors.js';
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { CONTROL_INSPECT_FUNCTION_DEFINITION, parseControlInspectFunctionArguments, serializeControlInspectResult } from "#agdf-core/control-inspect/contract.js";
@@ -71,7 +71,12 @@ export function chatPresentation(directory = process.cwd()) {
 }
 export function errorSupport(cockpit = false) {
   return {
-    inputValidationHint: mcpInputValidationHint,
+    recoverableInspect, inputValidationHint: mcpInputValidationHint,
+    inspectFailureCode(input, result) {
+      const pack = localePack(interactionLocales, input.presentation_language ?? 'en');
+      const descriptor = describeToolResult('agdf_inspect', input, result, pack);
+      return descriptor.failed ? result.diagnostics?.[0]?.code ?? descriptor.code : null;
+    },
     isEphemeralControlCommand, toolErrorContract: TOOL_ERROR_CONTRACT, responseLimit: SKILL_DISPATCH_MAX_OUTPUT_BYTES,
     projectToolResult(name, input = {}, result, facts) {
       const pack = localePack(interactionLocales, input.presentation_language ?? (cockpit ? 'de' : 'en'));
@@ -297,7 +302,7 @@ export function composeMcpProtocolRuntime({ surface, inspected = inspectMcpDispa
     producerIdentity: inspected.generationIdentity ?? null,
     tool: name => tools.find(tool => tool.name === name) ?? null,
     serialize: compactDispatchResult,
-    failure(code, toolName = SKILL_DISPATCH_FUNCTION_DEFINITION.name, argumentsValue, { dispatch = 'unknown', field, cause_code, worker_phase, elapsed_ms, configuration } = {}) {
+    failure(code, toolName = SKILL_DISPATCH_FUNCTION_DEFINITION.name, argumentsValue, { dispatch = 'unknown', field, cause_code, worker_phase, elapsed_ms, configuration, readAttempt } = {}) {
       const facts = { code, dispatch, ...(field ? { field } : {}),
         ...(cause_code ? { cause_code } : {}), ...(worker_phase ? { worker_phase } : {}) };
       const finish = value => {
@@ -306,6 +311,9 @@ export function composeMcpProtocolRuntime({ surface, inspected = inspectMcpDispa
           const { code: _code, dispatch: _dispatch, ...details } = facts;
           if (value.diagnostics?.length) value = { ...value, diagnostics: value.diagnostics.map((d, i) => i === 0 ? { ...d, ...details } : d) };
           else if (facts.cause_code || facts.worker_phase) value = { ...value, diagnostics: [{ code, ...details }] };
+        }
+        if (code === 'dispatch_timeout' && recoverableInspect(toolName, argumentsValue) && [1, 2].includes(readAttempt) && value.diagnostics?.length) {
+          value = { ...value, diagnostics: [{ ...value.diagnostics[0], read_attempt: readAttempt }, ...value.diagnostics.slice(1)] };
         }
         const message = describeToolResult(toolName, argumentsValue ?? {}, value,
           localePack(interactionLocales, argumentsValue?.presentation_language ?? 'en'), facts).message;

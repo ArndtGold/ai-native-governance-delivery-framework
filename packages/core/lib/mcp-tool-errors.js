@@ -22,6 +22,14 @@ export const isEphemeralControlCommand = (name, input = {}) => commandNames.has(
 const commandOutcomes = new Set(['accepted', 'already_applied', 'rejected', 'recovery_required', 'effect_unknown']);
 const dispatchOutcomes = new Set(['invalid_input', 'target_unresolved', 'control_result', 'skill_continuation', 'intake_continuation', 'evaluator_error']);
 const inspectOutcomes = new Set(['invalid_input', 'target_unresolved', 'inspect_result', 'evaluator_error']);
+// These Inspect routes read immutable inputs and never allocate sessions or
+// reconcile pending operations. A command in the subject module is only data.
+const boundedReads = new Set(['operation-contract', 'authoring-inputs', 'gate-check']);
+export function recoverableInspect(name, input) {
+  return name === 'agdf_inspect' && boundedReads.has(input?.operation)
+    && !['command', 'operation_id', 'session_id', 'presentation_id'].some(key => Object.hasOwn(input, key));
+}
+
 const exactReads = new Set(['presentation-document', 'presentation-preview', 'operation-contract', 'runtime-generations', 'authoring-inputs', 'project-state', 'planned-entry']);
 const reportReads = new Set(['doctor', 'gate-check', 'delivery-map', 'artifact-readiness', 'operation-status', 'native-qualification', 'contract', 'inventory', 'planned-inventory']);
 const readStates = new Set(['available', 'empty', 'partial', 'invalid', 'missing', 'unsupported', 'blocked', 'stale', 'error']);
@@ -144,6 +152,16 @@ export function describeToolResult(name, input, result, pack, facts) {
     : result.outcome === 'invalid_input' ? 'invalid_input' : result.report?.available === false ? 'read_unavailable' : 'unclassified_tool_failure';
   const canonicalWrite = commandNames.has(name) && !isEphemeralControlCommand(name, input);
   const uncertain = canonicalWrite && ['effect_unknown', 'recovery_required'].includes(result.outcome);
+  if (recoverableInspect(name, input) && code === 'dispatch_timeout' && result.outcome === 'evaluator_error') {
+    const copy = pack.mcpErrors.readTimeout;
+    const elapsed = result.timing?.total_ms;
+    const retry = result.diagnostics?.[0]?.read_attempt === 2 ? copy.repeated : copy.single;
+    const duration = Number.isFinite(elapsed) && elapsed >= 0 ? Math.round(elapsed) + ' ms' : copy.unavailable;
+    return { ...descriptor, code, category: 'runtime', action: 'retry_after_prerequisite', effect_state: 'owner_reported',
+      message: `${copy.title} (dispatch_timeout, agdf_inspect/${input.operation}, ${duration}). ${retry} ${copy.next}` };
+  }
+  const readFailure = recoverableInspect(name, input) && result.outcome === 'evaluator_error';
+  const unconfirmed = readFailure && code === 'dispatch_worker_termination_unconfirmed';
   if (['agdf_inspect', 'agdf_cockpit_read', 'agdf_decision_view'].includes(name) && causes.get(code).action === 'inspect_operation') code = 'read_unavailable';
   let { action, category } = causes.get(code);
   if (uncertain) { action = 'inspect_operation'; category = 'uncertain'; }
@@ -159,7 +177,11 @@ export function describeToolResult(name, input, result, pack, facts) {
     && !/[\0\x01-\x08]/u.test(result.recovery.action) ? result.recovery.action : null;
   const workerDetails = validExecutionFacts(facts)
     ? [facts.cause_code && `cause_code=${facts.cause_code}`, facts.worker_phase && `worker_phase=${facts.worker_phase}`].filter(Boolean) : [];
-  const message = `${copy.failure} ${code}${field ? ` (${field})` : ''}${workerDetails.length ? ` (${workerDetails.join(', ')})` : ''}. ${copy.effects[effect]} ${ownerAction ?? (action === causes.get(code).action ? copy.causes?.[code] : null) ?? copy.actions[action]}`;
+  const detail = workerDetails.length ? ` (${workerDetails.join(', ')})` : '';
+  const guidance = ownerAction ?? (action === causes.get(code).action ? copy.causes?.[code] : null) ?? copy.actions[action];
+  const message = unconfirmed
+    ? `${copy.readTimeout.unconfirmed} (dispatch_worker_termination_unconfirmed, ${code}, agdf_inspect/${input.operation})${detail}. ${copy.readTimeout.wait}`
+    : `${copy.failure} ${code}${field ? ` (${field})` : ''}${detail}. ${readFailure ? copy.readTimeout.unchanged : copy.effects[effect]} ${guidance}`;
   return { ...descriptor, code, category, effect_state: effect, action, message };
 }
 
@@ -172,7 +194,9 @@ export function validateToolDescriptor(value) {
     || !['not_dispatched', 'owner_reported', 'unknown'].includes(value.effect_state) || !Object.hasOwn(actions, value.action)
     || typeof value.message !== 'string' || !value.message.trim() || value.message.length > 1200) invalid();
   const expected = causes.get(value.code);
-  if (value.failed && !(value.action === expected.action && value.category === expected.category)
+  const readTimeout = value.code === 'dispatch_timeout' && value.category === 'runtime'
+    && value.action === 'retry_after_prerequisite' && value.effect_state === 'owner_reported';
+  if (value.failed && !readTimeout && !(value.action === expected.action && value.category === expected.category)
     && !(value.action === 'inspect_operation' && value.category === 'uncertain' && value.effect_state === 'unknown')) invalid();
   return value;
 }
@@ -184,6 +208,8 @@ export function projectToolResult(name, input, result, pack, facts) {
 export function consumeToolResult(name, result) {
   validateToolDomain(name, result);
   const descriptor = validateToolDescriptor(result._meta?.[TOOL_RESULT_META]);
+  if (descriptor.code === 'dispatch_timeout' && descriptor.action === 'retry_after_prerequisite'
+    && (name !== 'agdf_inspect' || result.outcome !== 'evaluator_error' || result.diagnostics?.[0]?.code !== descriptor.code)) invalid();
   if ((!descriptor.failed && (commandNames.has(name) && !['accepted', 'already_applied'].includes(result.outcome)
     || ['agdf_dispatch', 'agdf_inspect'].includes(name) && ['invalid_input', 'target_unresolved', 'evaluator_error'].includes(result.outcome)))
     || descriptor.failed && (commandNames.has(name) && ['accepted', 'already_applied'].includes(result.outcome)

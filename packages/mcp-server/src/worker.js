@@ -14,6 +14,21 @@ export class DispatchExecutionError extends Error {
   }
 }
 
+// Only our timer can attest a timeout. A failure posted by a worker, a
+// supervisor error or a nested cause is not termination evidence.
+const timers = new WeakSet();
+function timeout(dispatch) {
+  const error = new DispatchExecutionError('dispatch_timeout', dispatch);
+  timers.add(error);
+  return error;
+}
+export const confirmedReadTimeout = error => timers.has(error);
+
+export function workerBudget(timeoutMs, read, now) {
+  const limit = timeoutMs ?? (read ? 30_000 : 10_000);
+  return read ? Math.min(limit, read.deadline - now) : limit;
+}
+
 // Forwards Core lock ownership announcements from a dispatch thread to its executor.
 // Used by worker-entry.js; posting is synchronous, and Node drains posted messages
 // before it emits the worker's exit event.
@@ -23,13 +38,12 @@ export function ownedLockForwarder(send) {
 }
 
 export function createWorkerDispatchExecutor({
-  surface, expectedVersion, commandGroups, timeoutMs = 10_000, WorkerClass = Worker,
+  surface, expectedVersion, commandGroups, timeoutMs, WorkerClass = Worker,
   onEvent = () => {}, releaseOwnedLock = null, releaseGuard = null,
 } = {}) {
-  if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 10_000) throw Error('dispatch_deadline_invalid');
+  if (timeoutMs !== undefined && (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 10_000)) throw Error('dispatch_deadline_invalid');
   // The request budget includes both execution and confirmed worker shutdown.
   // Reserve up to one second instead of beginning shutdown at the deadline.
-  const terminationReserveMs = Math.min(1_000, Math.max(1, Math.floor(timeoutMs / 4)));
   let active = null;
   let closed = false;
   const waiting = [];
@@ -37,21 +51,23 @@ export function createWorkerDispatchExecutor({
   const drain = () => {
     if (active || closed || !waiting.length) return;
     const job = waiting.shift(); job.cleanup();
-    execute(job.argumentsValue, { ...job.options, deadline: job.deadline }).then(job.resolve, job.reject).finally(drain);
+    execute(job.argumentsValue, { ...job.options, deadline: job.deadline, queued: true }).then(job.resolve, job.reject).finally(drain);
   };
   const event = (phase, started) => {
     try { onEvent({ phase, elapsed_ms: performance.now() - started }); } catch {}
   };
-  const execute = async (argumentsValue, { signal, toolName, trusted, deadline: queuedDeadline } = {}) => {
+  const execute = async (argumentsValue, { signal, toolName, trusted, deadline, read, beforeStart, queued = false } = {}) => {
       if (active) throw new DispatchExecutionError("dispatch_busy", 'not_dispatched');
       if (signal?.aborted) throw new DispatchExecutionError("dispatch_cancelled", 'not_dispatched');
+      beforeStart?.(queued);
       return new Promise((resolve, reject) => {
         let settled = false, exited = false, completion, workerPhase = 'worker_start';
         let confirmExit;
         const actualExit = new Promise(resolve => { confirmExit = resolve; });
-        const started = performance.now(), deadline = queuedDeadline ?? started + timeoutMs;
+        const started = performance.now();
+        if (read) read.queue_ms = started - read.admitted;
         const budget = deadline - started;
-        if (budget <= 0) { reject(new DispatchExecutionError('dispatch_timeout', 'not_dispatched')); return; }
+        if (budget <= (read ? 1 : 0)) { reject(timeout('not_dispatched')); return; }
         let worker;
         try { worker = new WorkerClass(WORKER_URL, {
           workerData: { surface, expectedVersion, commandGroups, argumentsValue, toolName: toolName ?? null, materialGrants: trusted?.materialGrants, inputContext: trusted?.inputContext },
@@ -62,6 +78,7 @@ export function createWorkerDispatchExecutor({
         // Locks this worker announced and has not reported released. Its thread shares the
         // server PID, so stale-lock recovery would treat them as live forever.
         const held = new Map(), guards = new Map();
+        let cleanupConfirmed = true;
         const releaseHeldLocks = () => {
           if (!held.size && !guards.size) return;
           let released = 0;
@@ -81,10 +98,11 @@ export function createWorkerDispatchExecutor({
             try {
               const state = releaseOwnedLock?.(lockPath, token);
               if (state === 'released') released++;
-              if (state === 'guarded' || state === 'unknown') unresolved.add(lockPath);
+              if (!['released', 'absent', 'foreign'].includes(state)) unresolved.add(lockPath);
             } catch { unresolved.add(lockPath); }
           }
           if (unresolved.size) {
+            cleanupConfirmed = false;
             try { onEvent({ phase: 'lock_recovery_required', count: unresolved.size, elapsed_ms: performance.now() - started }); } catch {}
           }
           guards.clear();
@@ -98,6 +116,8 @@ export function createWorkerDispatchExecutor({
           settled = true;
           clearTimeout(current.timer);
           current.cleanupSignal?.();
+          const endingAt = performance.now();
+          if (read) read.execution_ms = endingAt - started;
           event('termination', started);
           completion = (async () => {
             let confirmationTimer;
@@ -112,8 +132,11 @@ export function createWorkerDispatchExecutor({
             catch { ending = actualExit; }
             const confirmed = exited || await Promise.race([ending, actualExit, bounded]);
             clearTimeout(confirmationTimer);
+            if (read) read.closure_ms = performance.now() - endingAt;
             if (confirmed) {
-              release(); event('terminated', started); callback(value);
+              release();
+              if (!cleanupConfirmed) timers.delete(value);
+              event('terminated', started); callback(value);
             } else {
               // A late actual exit may release capacity; rejection alone never proves termination.
               event('termination_unconfirmed', started);
@@ -132,8 +155,8 @@ export function createWorkerDispatchExecutor({
           current.cleanupSignal = () => signal.removeEventListener("abort", cancel);
           signal.addEventListener("abort", cancel, { once: true });
         }
-        current.timer = setTimeout(() => finish(reject, new DispatchExecutionError("dispatch_timeout")),
-          budget - Math.min(terminationReserveMs, Math.max(1, Math.floor(budget / 4))));
+        const reserve = Math.min(1_000, Math.max(1, Math.floor(budget / 4)));
+        current.timer = setTimeout(() => finish(reject, timeout()), Math.max(0, deadline - performance.now() - reserve));
         worker.on("message", message => {
           // Lock messages also arrive after settlement while the worker drains.
           if (message?.type === 'lock') {
@@ -168,7 +191,14 @@ export function createWorkerDispatchExecutor({
     execute(argumentsValue, options = {}) {
       if (closed) return Promise.reject(new DispatchExecutionError(active ? 'dispatch_busy' : 'dispatch_cancelled', 'not_dispatched'));
       if (options.signal?.aborted) return Promise.reject(new DispatchExecutionError('dispatch_cancelled', 'not_dispatched'));
-      const deadline = performance.now() + timeoutMs;
+      const now = performance.now();
+      const read = options.toolName === 'agdf_inspect' && options.read?.operation === argumentsValue?.operation
+        ? options.read : undefined;
+      if (options.read && !read) return Promise.reject(new DispatchExecutionError('dispatch_input_invalid', 'not_dispatched'));
+      if (read) read.admitted = now;
+      const budget = workerBudget(timeoutMs, read, now);
+      if (!(budget > 0)) return Promise.reject(timeout('not_dispatched'));
+      const deadline = now + budget;
       if (!active && !waiting.length) return execute(argumentsValue, { ...options, deadline });
       // Only immutable Inspect requests wait. Commands still report contention;
       // no write is replayed, parallelized or admitted after unknown termination.
@@ -180,10 +210,12 @@ export function createWorkerDispatchExecutor({
         const remove = error => {
           const index = waiting.indexOf(job);
           if (index < 0) return;
-          waiting.splice(index, 1); job.cleanup(); reject(error);
+          waiting.splice(index, 1); job.cleanup();
+          if (read) read.queue_ms = performance.now() - now;
+          reject(error);
         };
         const abort = () => remove(new DispatchExecutionError('dispatch_cancelled', 'not_dispatched'));
-        const timer = setTimeout(() => remove(new DispatchExecutionError('dispatch_timeout', 'not_dispatched')), timeoutMs);
+        const timer = setTimeout(() => remove(timeout('not_dispatched')), budget);
         job.cleanup = () => { clearTimeout(timer); options.signal?.removeEventListener('abort', abort); };
         waiting.push(job); options.signal?.addEventListener('abort', abort, { once: true });
         if (options.signal?.aborted) abort();
